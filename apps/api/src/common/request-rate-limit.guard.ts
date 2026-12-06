@@ -23,6 +23,8 @@ export class RequestRateLimitGuard implements CanActivate {
   constructor(private readonly clock: Clock) {}
 
   canActivate(context: ExecutionContext): boolean {
+    // Only the automated tests set this: they create dozens of users from one address in seconds.
+    if (process.env.DISABLE_REQUEST_RATE_LIMIT === '1') return true;
     const http = context.switchToHttp();
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();

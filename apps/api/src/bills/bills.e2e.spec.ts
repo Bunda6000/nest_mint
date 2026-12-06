@@ -261,12 +261,17 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const user = await e2e.newUser();
       await addObligation(user, { name: 'Rent', dueDay: 10 });
       await sync(user);
-      const before = await inbox(user, 'due', `${THIS}-09`);
-      const after = await inbox(user, 'due', `${THIS}-11`).catch(() => null);
-      expect(before.counts.overdue).toBe(0);
-      if (TODAY >= `${THIS}-11`) expect(after!.counts.overdue).toBe(1);
-      const onDay = await inbox(user, 'due', `${THIS}-10`);
-      expect(onDay.counts.overdue).toBe(0); // due that day is not late yet
+      // The server refuses days in the future, so only ask for days that have already happened.
+      const probe = (day: number) => {
+        const iso = `${THIS}-${String(day).padStart(2, '0')}`;
+        return TODAY >= iso ? inbox(user, 'due', iso) : null;
+      };
+      const before = await probe(9);
+      if (before) expect(before.counts.overdue).toBe(0);
+      const after = await probe(11);
+      if (after) expect(after.counts.overdue).toBe(1);
+      const onDay = await probe(10);
+      if (onDay) expect(onDay.counts.overdue).toBe(0); // due that day is not late yet
     });
 
     it('defaults to the Due tab and answers 400 for a bad tab or day', async () => {

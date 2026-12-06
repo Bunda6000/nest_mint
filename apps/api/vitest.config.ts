@@ -6,6 +6,10 @@ export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   test: {
     include: ['src/**/*.spec.ts'],
-    env: { JWT_SECRET: 'test-only-secret-that-is-at-least-32-characters-long' },
+    env: {
+      JWT_SECRET: 'test-only-secret-that-is-at-least-32-characters-long',
+      // The end-to-end tests make many sign-ups from one address; the guard's own spec turns it back on.
+      DISABLE_REQUEST_RATE_LIMIT: '1',
+    },
   },
 });
