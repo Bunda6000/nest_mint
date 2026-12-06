@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -337,6 +338,7 @@ function renderPage(path = '/obligations') {
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.unstubAllGlobals();
 });
 
@@ -1296,5 +1298,20 @@ describe('ObligationsPage: groups', () => {
       expect(screen.queryByRole('region', { name: 'Group Streaming' })).toBeNull(),
     );
     expect(api.groupCalls()[0]!.method).toBe('DELETE');
+  });
+});
+
+describe('ObligationsPage in Macedonian', () => {
+  it('shows the title, the buttons, the form labels and the bill line in Macedonian', async () => {
+    setLanguage('mk');
+    fakeApi();
+    renderPage();
+    const user = userEvent.setup();
+    expect(await screen.findByRole('heading', { name: 'Повторливи сметки' })).toBeTruthy();
+    expect(screen.getByText(/Секој месец · рок на 15-ти · од/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Додај повторлива сметка' }));
+    expect(screen.getByLabelText('Име')).toBeTruthy();
+    expect(screen.getByLabelText('Вообичаен износ (МКД)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Зачувај сметка' })).toBeTruthy();
   });
 });

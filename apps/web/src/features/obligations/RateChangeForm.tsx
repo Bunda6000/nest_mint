@@ -1,4 +1,5 @@
 import { suggestedPaymentMkd } from '@nestmint/finance-engine';
+import { useT } from '../../i18n/translate';
 import {
   type CreateRateChangeData,
   createRateChangeSchema,
@@ -36,6 +37,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
  * payment from the letter. The app's own calculation is only a hint under the payment box.
  */
 export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) {
+  const { t } = useT();
   const details = loan.loan;
   const [effectiveMonth, setEffectiveMonth] = useState(localDay().slice(0, 7));
   const [rateText, setRateText] = useState('');
@@ -89,7 +91,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -100,7 +102,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       <div>
         <label htmlFor="rate-month" className={label}>
-          New terms start in
+          {t('rcf.start')}
         </label>
         <input
           id="rate-month"
@@ -118,7 +120,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="rate-new-rate" className={label}>
-            New yearly interest (%)
+            {t('rcf.rate')}
           </label>
           <input
             id="rate-new-rate"
@@ -134,7 +136,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
         </div>
         <div>
           <label htmlFor="rate-new-payment" className={label}>
-            New monthly payment (MKD)
+            {t('rcf.payment')}
           </label>
           <input
             id="rate-new-payment"
@@ -152,13 +154,10 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
       </div>
       <p id="rate-payment-hint" aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">
         {suggestion === null
-          ? 'Type the payment from the bank’s letter.'
-          : `For reference, the payment that pays off what is left by the last month is about ${formatMkd(suggestion)}. Use the bank’s figure.`}
+          ? t('rcf.hintEmpty')
+          : t('rcf.hint', { amount: formatMkd(suggestion) })}
       </p>
-      <p className="text-sm text-gray-500">
-        Bills you have not paid from that month on get the new payment. Paid bills and earlier
-        months stay as they are.
-      </p>
+      <p className="text-sm text-gray-500">{t('rcf.note')}</p>
 
       {errors.form && (
         <p role="alert" className="text-sm text-red-700">
@@ -177,7 +176,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save rate change'}
+          {saving ? t('common.saving') : t('rcf.save')}
         </button>
         <button
           type="button"
@@ -185,7 +184,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { useT } from '../../i18n/translate';
 import type { LedgerResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -17,6 +18,7 @@ export function LedgerPage() {
   const [search, setSearch] = useSearchParams();
   const yearParam = search.get('year');
   const { authedGet } = useAuth();
+  const { t } = useT();
   const [state, setState] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -37,9 +39,9 @@ export function LedgerPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <Link to="/obligations" className="text-sm text-emerald-700 underline">
-        ← Recurring bills
+        {t('led.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">{data ? data.name : 'History'}</h1>
+      <h1 className="mt-3 text-2xl font-semibold">{data ? data.name : t('led.title')}</h1>
       {data && (
         <p className="mt-1 text-sm text-gray-500">
           {[data.payee, data.categoryName].filter(Boolean).join(' · ')}
@@ -48,13 +50,13 @@ export function LedgerPage() {
 
       {state.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
 
       {state.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load the history.</p>
+          <p>{t('led.loadError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -63,14 +65,14 @@ export function LedgerPage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
 
       {data && (
         <>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Year">
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t('led.year')}>
             {data.years.map((year) => (
               <button
                 key={year}
@@ -87,7 +89,7 @@ export function LedgerPage() {
           </div>
 
           {data.rows.length === 0 ? (
-            <p className="mt-4 text-sm text-gray-500">No bills in {data.year}.</p>
+            <p className="mt-4 text-sm text-gray-500">{t('led.none', { year: data.year })}</p>
           ) : (
             <ul className="mt-4 flex flex-col divide-y rounded-lg border">
               {data.rows.map((row) => (
@@ -95,7 +97,9 @@ export function LedgerPage() {
                   <div className="min-w-0">
                     <p className="font-medium">{formatMonth(row.period)}</p>
                     <p className="text-xs text-gray-500">
-                      {row.paidOn ? `Paid ${formatDay(row.paidOn)}` : 'Not paid yet'}
+                      {row.paidOn
+                        ? t('led.paid', { day: formatDay(row.paidOn) })
+                        : t('led.notPaid')}
                       {row.invoiceRef ? ` · ${row.invoiceRef}` : ''}
                     </p>
                   </div>
@@ -111,17 +115,17 @@ export function LedgerPage() {
           )}
 
           <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-lg bg-gray-50 p-4 text-sm">
-            <dt>Billed in {data.year}</dt>
+            <dt>{t('led.billed', { year: data.year })}</dt>
             <dd className="text-right">
               {formatMkd(data.yearTotalMkd)}{' '}
               <span className="text-xs text-gray-500">({eurOf(data.yearTotalMkd, today)})</span>
             </dd>
-            <dt>Paid in {data.year}</dt>
+            <dt>{t('led.paidIn', { year: data.year })}</dt>
             <dd className="text-right">
               {formatMkd(data.yearPaidMkd)}{' '}
               <span className="text-xs text-gray-500">({eurOf(data.yearPaidMkd, today)})</span>
             </dd>
-            <dt className="font-medium">All years</dt>
+            <dt className="font-medium">{t('led.all')}</dt>
             <dd className="text-right font-medium">
               {formatMkd(data.lifetimeMkd)}{' '}
               <span className="text-xs font-normal text-gray-500">

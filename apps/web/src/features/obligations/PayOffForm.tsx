@@ -4,6 +4,7 @@ import {
   fieldErrors,
   payOffLoanSchema,
 } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
@@ -29,6 +30,7 @@ function FieldError({ message }: { message: string | undefined }) {
 
 /** Pays the whole loan off: the day and the amount the bank asks for. */
 export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
+  const { t } = useT();
   const [paidOn, setPaidOn] = useState(localDay());
   const [amountText, setAmountText] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -61,7 +63,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -73,7 +75,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="payoff-date" className={label}>
-            Paid on
+            {t('exf.paidOn')}
           </label>
           <input
             id="payoff-date"
@@ -88,7 +90,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
         </div>
         <div>
           <label htmlFor="payoff-amount" className={label}>
-            Payoff amount from the bank (MKD)
+            {t('pof.amount')}
           </label>
           <input
             id="payoff-amount"
@@ -106,14 +108,10 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
       </div>
       {estimate !== null && (
         <p className="text-sm text-gray-500">
-          For reference, the app estimates about {formatMkd(estimate)} is still owed after this
-          month's payment. Use the bank's figure.
+          {t('pof.estimate', { amount: formatMkd(estimate) })}
         </p>
       )}
-      <p className="text-sm text-gray-500">
-        It is saved as an expense. The loan ends in that month and its unpaid bills from that month
-        on are removed; paid bills stay.
-      </p>
+      <p className="text-sm text-gray-500">{t('pof.note')}</p>
       {errors.form && (
         <p role="alert" className="text-sm text-red-700">
           {errors.form}
@@ -130,7 +128,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Pay off loan'}
+          {saving ? t('common.saving') : t('pof.save')}
         </button>
         <button
           type="button"
@@ -138,7 +136,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

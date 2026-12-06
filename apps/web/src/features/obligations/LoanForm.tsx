@@ -1,4 +1,5 @@
 import { annuityPaymentMkd, loanTermMonths } from '@nestmint/finance-engine';
+import { useT } from '../../i18n/translate';
 import { convertMkdToEur } from '../../rates';
 import {
   type CategoryGroupResponse,
@@ -45,6 +46,7 @@ function FieldError({ message }: { message: string | undefined }) {
 
 /** The loan fields. Leave the monthly payment empty and the app works it out. */
 export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
+  const { t } = useT();
   const today = localDay();
   const editing = initial !== undefined;
   const [loanType, setLoanType] = useState<LoanType>(initial?.loan?.loanType ?? 'housing');
@@ -129,7 +131,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -139,7 +141,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
   return (
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       <fieldset>
-        <legend className={label}>Type of loan</legend>
+        <legend className={label}>{t('lnf.type')}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {LOAN_TYPES.map((value) => (
             <label key={value} className={chip}>
@@ -163,7 +165,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
 
       <div>
         <label htmlFor="loan-name" className={label}>
-          Name
+          {t('lnf.name')}
         </label>
         <input
           id="loan-name"
@@ -180,7 +182,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
 
       <div>
         <label htmlFor="loan-lender" className={label}>
-          Lender
+          {t('lnf.lender')}
         </label>
         <input
           id="loan-lender"
@@ -204,7 +206,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="loan-principal" className={label}>
-            Amount borrowed (MKD)
+            {t('lnf.principal')}
           </label>
           <input
             id="loan-principal"
@@ -221,7 +223,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
         {!editing && (
           <div>
             <label htmlFor="loan-rate" className={label}>
-              Yearly interest (%)
+              {t('lnf.rate')}
             </label>
             <input
               id="loan-rate"
@@ -241,7 +243,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="loan-start" className={label}>
-            First payment month
+            {t('lnf.start')}
           </label>
           <input
             id="loan-start"
@@ -255,7 +257,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
         </div>
         <div>
           <label htmlFor="loan-end" className={label}>
-            Last payment month
+            {t('lnf.end')}
           </label>
           <input
             id="loan-end"
@@ -272,7 +274,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="loan-due-day" className={label}>
-            Due day (1–31)
+            {t('lnf.dueDay')}
           </label>
           <input
             id="loan-due-day"
@@ -289,7 +291,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
         {!editing && (
           <div>
             <label htmlFor="loan-payment" className={label}>
-              Monthly payment (MKD, optional)
+              {t('lnf.payment')}
             </label>
             <input
               id="loan-payment"
@@ -313,8 +315,11 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
           className="-mt-2 min-h-5 text-sm text-gray-500"
         >
           {shownPayment === null
-            ? 'Leave the payment empty and it is worked out from the amount, interest and dates.'
-            : `${estimate !== null ? 'Worked out: ' : 'Payment: '}${formatMkd(shownPayment)} a month (≈ ${formatEurCents(convertMkdToEur(shownPayment, today).eurCents)})`}
+            ? t('lnf.hintEmpty')
+            : t(estimate !== null ? 'lnf.workedOut' : 'lnf.paymentIs', {
+                amount: formatMkd(shownPayment),
+                eur: formatEurCents(convertMkdToEur(shownPayment, today).eurCents),
+              })}
         </p>
       )}
 
@@ -335,7 +340,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : editing ? 'Save changes' : 'Save loan'}
+          {saving ? t('common.saving') : editing ? t('lnf.saveChanges') : t('lnf.saveLoan')}
         </button>
         <button
           type="button"
@@ -343,7 +348,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

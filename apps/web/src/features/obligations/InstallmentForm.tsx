@@ -6,6 +6,7 @@ import {
   MAX_OBLIGATION_NAME_LENGTH,
   MAX_PAYEE_LENGTH,
 } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
@@ -62,6 +63,7 @@ function AmountField({ id, title, value, onChange, error }: AmountFieldProps) {
 
 /** A purchase paid to the seller in installments: the total, the first one and the regular one. */
 export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormProps) {
+  const { t } = useT();
   const [name, setName] = useState('');
   const [seller, setSeller] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -122,7 +124,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -133,7 +135,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       <div>
         <label htmlFor="plan-name" className={label}>
-          Name
+          {t('isf.name')}
         </label>
         <input
           id="plan-name"
@@ -150,7 +152,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
 
       <div>
         <label htmlFor="plan-seller" className={label}>
-          Seller (optional)
+          {t('isf.seller')}
         </label>
         <input
           id="plan-seller"
@@ -173,7 +175,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
 
       <AmountField
         id="plan-total"
-        title="Contract total (MKD)"
+        title={t('isf.total')}
         value={totalText}
         onChange={setTotalText}
         error={errors.contractTotalMkd}
@@ -182,14 +184,14 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
       <div className="grid grid-cols-2 gap-3">
         <AmountField
           id="plan-first"
-          title="First installment (MKD)"
+          title={t('isf.first')}
           value={firstText}
           onChange={setFirstText}
           error={errors.firstInstallmentMkd}
         />
         <AmountField
           id="plan-regular"
-          title="Regular installment (MKD)"
+          title={t('isf.regular')}
           value={regularText}
           onChange={setRegularText}
           error={errors.regularInstallmentMkd}
@@ -199,7 +201,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="plan-start" className={label}>
-            First installment month
+            {t('isf.start')}
           </label>
           <input
             id="plan-start"
@@ -213,7 +215,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
         </div>
         <div>
           <label htmlFor="plan-due-day" className={label}>
-            Due day (1–31)
+            {t('isf.dueDay')}
           </label>
           <input
             id="plan-due-day"
@@ -229,7 +231,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
         </div>
       </div>
       <p aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">
-        {preview ?? 'The last installment is whatever is left of the contract total.'}
+        {preview ?? t('isf.lastHint')}
       </p>
 
       {errors.form && (
@@ -249,7 +251,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save installment plan'}
+          {saving ? t('common.saving') : t('isf.save')}
         </button>
         <button
           type="button"
@@ -257,7 +259,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>
