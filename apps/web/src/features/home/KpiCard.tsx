@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/translate';
 import type { ChangeView, Tone } from './kpi';
 
 const toneClass: Record<Tone, string> = {
@@ -15,6 +16,7 @@ interface KpiCardProps {
 
 /** One number of the dashboard with, when known, how it moved since the month before. */
 export function KpiCard({ label, value, change }: KpiCardProps) {
+  const { t } = useT();
   return (
     <div role="group" aria-label={label} className="rounded-lg border p-4">
       <p className="text-sm text-gray-500">{label}</p>
@@ -29,7 +31,11 @@ export function KpiCard({ label, value, change }: KpiCardProps) {
             <span aria-hidden="true">{change.direction === 'up' ? '▲' : '▼'} </span>
           )}
           <span className="sr-only">
-            {change.direction === 'up' ? 'Up ' : change.direction === 'down' ? 'Down ' : ''}
+            {change.direction === 'up'
+              ? t('kpi.up')
+              : change.direction === 'down'
+                ? t('kpi.down')
+                : ''}
           </span>
           {change.text}
         </p>

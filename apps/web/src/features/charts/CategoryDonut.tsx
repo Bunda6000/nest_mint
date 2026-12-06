@@ -1,4 +1,5 @@
 import { donutSlices } from '@nestmint/finance-engine';
+import { useT } from '../../i18n/translate';
 import type { CategoryTotalResponse } from '@nestmint/shared';
 import { formatMonth } from '../spending/months';
 import type { Currency } from '../home/currency';
@@ -19,12 +20,15 @@ interface CategoryDonutProps {
 
 /** Where the month's money went, by category group; the smallest groups are merged into "Other". */
 export function CategoryDonut({ categories, currency, month }: CategoryDonutProps) {
+  const { t, category } = useT();
   const slices = donutSlices(
     categories.map((c) => ({ key: c.groupId, label: c.groupName, amount: c.amountMkd })),
     MAX_SLICES,
   );
   if (slices.length === 0) {
-    return <p className="text-sm text-gray-500">No spending in {formatMonth(month)}.</p>;
+    return (
+      <p className="text-sm text-gray-500">{t('ch.noSpending', { month: formatMonth(month) })}</p>
+    );
   }
   const total = slices.reduce((sum, s) => sum + s.amount, 0);
   const paths = donutPaths(
@@ -39,9 +43,10 @@ export function CategoryDonut({ categories, currency, month }: CategoryDonutProp
       <svg
         viewBox="0 0 100 100"
         role="img"
-        aria-label={`Spending by group in ${formatMonth(month)}: ${slices
-          .map((s) => `${s.label} ${formatShare(s.share)}`)
-          .join(', ')}`}
+        aria-label={t('ch.donutAria', {
+          month: formatMonth(month),
+          parts: slices.map((s) => `${category(s.label)} ${formatShare(s.share)}`).join(', '),
+        })}
         className="w-40"
       >
         {paths.map((d, i) => (
@@ -59,7 +64,7 @@ export function CategoryDonut({ categories, currency, month }: CategoryDonutProp
               className="inline-block h-3 w-3 shrink-0 rounded-sm"
               style={{ backgroundColor: colorOf(slice.key, i) }}
             />
-            <span className="flex-1">{slice.label}</span>
+            <span className="flex-1">{category(slice.label)}</span>
             <span>{formatAmount(slice.amount, currency, month)}</span>
             <span className="w-10 text-right text-gray-500">{formatShare(slice.share)}</span>
           </li>

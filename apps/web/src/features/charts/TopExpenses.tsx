@@ -1,4 +1,5 @@
 import type { TransactionResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import type { Currency } from '../home/currency';
 import { formatAmount } from '../home/kpi';
@@ -13,8 +14,11 @@ interface Props {
 
 /** The biggest single transactions of the month. */
 export function TopExpenses({ transactions, currency, month }: Props) {
+  const { t: tr, category } = useT();
   if (transactions.length === 0) {
-    return <p className="text-sm text-gray-500">No spending in {formatMonth(month)}.</p>;
+    return (
+      <p className="text-sm text-gray-500">{tr('ch.noSpending', { month: formatMonth(month) })}</p>
+    );
   }
   return (
     <ol className="space-y-2">
@@ -24,11 +28,11 @@ export function TopExpenses({ transactions, currency, month }: Props) {
             {i + 1}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate">{t.note || t.categoryName}</span>
+            <span className="block truncate">{t.note || category(t.categoryName)}</span>
             <span className="block text-xs text-gray-500">
-              {t.note ? `${t.categoryName} · ` : ''}
+              {t.note ? `${category(t.categoryName)} · ` : ''}
               {formatDay(t.occurredOn)}
-              {t.kind === 'cash_withdrawal' ? ' · Cash withdrawal' : ''}
+              {t.kind === 'cash_withdrawal' ? tr('ch.cash') : ''}
             </span>
           </span>
           <span className="font-medium">{formatAmount(t.amountMkd, currency, month)}</span>

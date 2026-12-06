@@ -1308,7 +1308,7 @@ describe('ObligationsPage in Macedonian', () => {
     renderPage();
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: 'Повторливи сметки' })).toBeTruthy();
-    expect(screen.getByText(/Секој месец · рок на 15-ти · од/)).toBeTruthy();
+    expect(await screen.findByText(/Секој месец · рок на 15-ти · од/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Додај повторлива сметка' }));
     expect(screen.getByLabelText('Име')).toBeTruthy();
     expect(screen.getByLabelText('Вообичаен износ (МКД)')).toBeTruthy();

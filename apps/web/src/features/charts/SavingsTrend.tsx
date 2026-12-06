@@ -1,4 +1,5 @@
 import type { HistoryMonthResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import type { Currency } from '../home/currency';
 import { formatAmount } from '../home/kpi';
@@ -17,6 +18,7 @@ interface Props {
 
 /** What was left each month (bars: green gained, red lost) and the running total of it (line). */
 export function SavingsTrend({ months, currency, month }: Props) {
+  const { t } = useT();
   const shape = trend(
     months.map((m) => m.netMkd),
     months.map((m) => m.cumulativeNetMkd),
@@ -29,12 +31,18 @@ export function SavingsTrend({ months, currency, month }: Props) {
   return (
     <div>
       <p className="mb-1 text-sm">
-        Running total: <strong>{formatAmount(total, currency, month)}</strong>
+        {t('ch.runningLine', { amount: '\u0000' })
+          .split('\u0000')
+          .flatMap((part, i) =>
+            i === 0
+              ? [part]
+              : [<strong key="total">{formatAmount(total, currency, month)}</strong>, part],
+          )}
       </p>
       <svg
         viewBox={`0 0 ${WIDTH} ${PLOT_HEIGHT + 18}`}
         role="img"
-        aria-label={`Monthly net and running total for the ${months.length} months up to ${formatMonth(month)}; the figures are in the table below`}
+        aria-label={t('ch.trendAria', { n: months.length, month: formatMonth(month) })}
         className="w-full"
       >
         <line
@@ -58,27 +66,27 @@ export function SavingsTrend({ months, currency, month }: Props) {
       <p className="mt-1 flex gap-4 text-xs text-gray-600">
         <span>
           <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-emerald-700" />
-          Net gained
+          {t('ch.netGained')}
         </span>
         <span>
           <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-red-600" />
-          Net lost
+          {t('ch.netLost')}
         </span>
         <span>
           <span
             aria-hidden="true"
             className="mr-1 inline-block h-0.5 w-3 bg-gray-800 align-middle"
           />
-          Running total
+          {t('ch.running')}
         </span>
       </p>
       <table className="sr-only">
-        <caption>Net and running total by month</caption>
+        <caption>{t('ch.trendCaption')}</caption>
         <thead>
           <tr>
-            <th>Month</th>
-            <th>Net</th>
-            <th>Running total</th>
+            <th>{t('ch.month')}</th>
+            <th>{t('ch.net')}</th>
+            <th>{t('ch.running')}</th>
           </tr>
         </thead>
         <tbody>

@@ -1,4 +1,5 @@
 import type { HistoryMonthResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import type { Currency } from '../home/currency';
 import { formatAmount } from '../home/kpi';
@@ -17,6 +18,7 @@ interface Props {
 
 /** Income and expenses side by side for each of the last months. */
 export function IncomeExpensesChart({ months, currency, month }: Props) {
+  const { t } = useT();
   const bars = groupedBars(
     months.map((m) => [m.incomeMkd, m.expensesMkd] as const),
     { width: WIDTH, height: BARS_HEIGHT },
@@ -26,7 +28,7 @@ export function IncomeExpensesChart({ months, currency, month }: Props) {
       <svg
         viewBox={`0 0 ${WIDTH} ${BARS_HEIGHT + 18}`}
         role="img"
-        aria-label={`Income and expenses for the ${months.length} months up to ${formatMonth(month)}; the figures are in the table below`}
+        aria-label={t('ch.ieAria', { n: months.length, month: formatMonth(month) })}
         className="w-full"
       >
         {bars.map((pair, i) => (
@@ -44,20 +46,20 @@ export function IncomeExpensesChart({ months, currency, month }: Props) {
       <p className="mt-1 flex gap-4 text-xs text-gray-600">
         <span>
           <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-emerald-700" />
-          Income
+          {t('ch.income')}
         </span>
         <span>
           <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-red-600" />
-          Expenses
+          {t('ch.expenses')}
         </span>
       </p>
       <table className="sr-only">
-        <caption>Income and expenses by month</caption>
+        <caption>{t('ch.ieCaption')}</caption>
         <thead>
           <tr>
-            <th>Month</th>
-            <th>Income</th>
-            <th>Expenses</th>
+            <th>{t('ch.month')}</th>
+            <th>{t('ch.income')}</th>
+            <th>{t('ch.expenses')}</th>
           </tr>
         </thead>
         <tbody>

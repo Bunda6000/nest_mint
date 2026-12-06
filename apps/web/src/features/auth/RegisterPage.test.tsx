@@ -2,10 +2,12 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { RegisterPage } from './RegisterPage';
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.unstubAllGlobals();
 });
 
@@ -83,5 +85,20 @@ describe('RegisterPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Account created' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login');
+  });
+});
+
+describe('RegisterPage in Macedonian', () => {
+  it('shows the title, the labels and the button in Macedonian', () => {
+    setLanguage('mk');
+    render(
+      <MemoryRouter>
+        <RegisterPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: 'Направи профил' })).toBeTruthy();
+    expect(screen.getByLabelText('Лозинка')).toBeTruthy();
+    expect(screen.getByLabelText('Име (незадолжително)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Направи профил' })).toBeTruthy();
   });
 });

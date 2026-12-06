@@ -1,4 +1,5 @@
 import type { BillResponse, BillsInboxResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -21,6 +22,7 @@ type Load =
 /** NM-30: overdue bills and bills due within a week, each with a one-tap "Paid". Nothing shows when all is well. */
 export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [paying, setPaying] = useState<string | null>(null);
@@ -58,9 +60,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
       setAttempt((n) => n + 1);
       onPaid();
     } catch (error) {
-      setProblem(
-        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
-      );
+      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
     } finally {
       setPaying(null);
     }
@@ -71,7 +71,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
   if (load.status === 'error') {
     return (
       <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-        Could not check your bills.{' '}
+        {t('att.loadError')}{' '}
         <button
           type="button"
           onClick={() => {
@@ -80,7 +80,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
           }}
           className="underline"
         >
-          Try again
+          {t('home.tryAgain')}
         </button>
       </p>
     );
@@ -90,13 +90,13 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
 
   return (
     <section
-      aria-label="Needs attention"
+      aria-label={t('att.title')}
       className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-medium">Needs attention</h2>
+        <h2 className="font-medium">{t('att.title')}</h2>
         <Link to="/bills" className="text-sm text-emerald-700 underline">
-          All bills
+          {t('att.all')}
         </Link>
       </div>
       {problem && (
@@ -112,7 +112,9 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{bill.obligationName}</p>
                 <p className={`text-xs ${late ? 'text-red-700' : 'text-gray-600'}`}>
-                  {late ? `${late} · was due ${formatDueDate(bill)}` : `Due ${formatDueDate(bill)}`}
+                  {late
+                    ? t('att.lateDue', { late, day: formatDueDate(bill) })
+                    : t('att.due', { day: formatDueDate(bill) })}
                   {' · '}
                   {formatAmount(bill.amountMkd, currency, bill.dueDate.slice(0, 7))}
                 </p>
@@ -120,11 +122,11 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
               <button
                 type="button"
                 disabled={paying !== null}
-                aria-label={`Mark ${bill.obligationName} as paid`}
+                aria-label={t('att.markPaid', { name: bill.obligationName })}
                 onClick={() => void pay(bill)}
                 className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
               >
-                Paid
+                {t('att.paid')}
               </button>
             </li>
           );

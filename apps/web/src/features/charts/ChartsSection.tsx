@@ -1,4 +1,5 @@
 import type { HistoryResponse, MonthBreakdownResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import type { Currency } from '../home/currency';
@@ -28,6 +29,7 @@ const Card = ({ title, children }: { title: string; children: React.ReactNode })
 /** The dashboard charts. Loads its own data, so a problem here never hides the numbers above. */
 export function ChartsSection({ month, currency }: Props) {
   const { authedGet } = useAuth();
+  const { t } = useT();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -49,14 +51,14 @@ export function ChartsSection({ month, currency }: Props) {
   if (load.status === 'loading') {
     return (
       <p className="mt-6 text-sm text-gray-500" aria-live="polite">
-        Loading charts…
+        {t('ch.loading')}
       </p>
     );
   }
   if (load.status === 'error') {
     return (
       <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-        <p>Could not load the charts.</p>
+        <p>{t('ch.loadError')}</p>
         <button
           type="button"
           onClick={() => {
@@ -65,23 +67,23 @@ export function ChartsSection({ month, currency }: Props) {
           }}
           className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
         >
-          Try charts again
+          {t('ch.retry')}
         </button>
       </div>
     );
   }
   return (
     <div className="mt-6 grid gap-4 xl:grid-cols-2">
-      <Card title="Spending by group">
+      <Card title={t('ch.spending')}>
         <CategoryDonut categories={load.breakdown.categories} currency={currency} month={month} />
       </Card>
-      <Card title="Income vs expenses">
+      <Card title={t('ch.incomeVsExp')}>
         <IncomeExpensesChart months={load.history.months} currency={currency} month={month} />
       </Card>
-      <Card title="Savings trend">
+      <Card title={t('ch.trend')}>
         <SavingsTrend months={load.history.months} currency={currency} month={month} />
       </Card>
-      <Card title="Top 5 expenses">
+      <Card title={t('ch.top')}>
         <TopExpenses transactions={load.breakdown.top} currency={currency} month={month} />
       </Card>
     </div>

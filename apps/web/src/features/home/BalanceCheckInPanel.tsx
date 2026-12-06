@@ -1,4 +1,5 @@
 import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
@@ -29,6 +30,7 @@ function parseBalance(text: string): { value: number } | { message: string } | n
 /** NM-31: type the real balance of the main account; the app says how much money it cannot explain. */
 export function BalanceCheckInPanel({ month }: Props) {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -52,7 +54,7 @@ export function BalanceCheckInPanel({ month }: Props) {
   if (load.status === 'error') {
     return (
       <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-        Could not load the balance check.{' '}
+        {t('bal.loadError')}{' '}
         <button
           type="button"
           onClick={() => {
@@ -61,7 +63,7 @@ export function BalanceCheckInPanel({ month }: Props) {
           }}
           className="underline"
         >
-          Try again
+          {t('home.tryAgain')}
         </button>
       </p>
     );
@@ -76,14 +78,14 @@ export function BalanceCheckInPanel({ month }: Props) {
     event.preventDefault();
     if (saving) return;
     const close = parseBalance(closing);
-    if (close === null) return setProblem('Enter the balance of your account');
+    if (close === null) return setProblem(t('bal.enterClose'));
     if ('message' in close) return setProblem(close.message);
     const body: { closingBalanceMkd: number; openingBalanceMkd?: number } = {
       closingBalanceMkd: close.value,
     };
     if (askOpening) {
       const open = parseBalance(opening);
-      if (open === null) return setProblem('Enter the balance at the start of the month');
+      if (open === null) return setProblem(t('bal.enterOpen'));
       if ('message' in open) return setProblem(open.message);
       body.openingBalanceMkd = open.value;
     }
@@ -98,9 +100,7 @@ export function BalanceCheckInPanel({ month }: Props) {
       setLoad({ status: 'ready', data: { month, checkIn: saved, needsOpening: false } });
       setEditing(false);
     } catch (error) {
-      setProblem(
-        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
-      );
+      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
     } finally {
       setSaving(false);
     }
@@ -108,27 +108,31 @@ export function BalanceCheckInPanel({ month }: Props) {
 
   return (
     <section
-      aria-label="Balance check"
+      aria-label={t('bal.aria')}
       className={`mt-4 rounded-lg border p-4 text-sm ${
         checkIn?.alert ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'
       }`}
     >
-      <h3 className="font-medium text-gray-900">Balance check · {formatMonth(month)}</h3>
+      <h3 className="font-medium text-gray-900">{t('bal.title', { month: formatMonth(month) })}</h3>
 
       {checkIn && (
         <div className="mt-2 space-y-1 text-gray-700">
           <p role={checkIn.alert ? 'alert' : undefined} className="font-medium">
             {checkIn.untrackedMkd > 0
-              ? `${formatMkd(checkIn.untrackedMkd)} of spending is not recorded`
+              ? t('bal.unrecorded', { amount: formatMkd(checkIn.untrackedMkd) })
               : checkIn.untrackedMkd < 0
-                ? `${formatMkd(-checkIn.untrackedMkd)} more in the account than recorded`
-                : 'Your records match the account'}
-            {checkIn.alert && ' — more than 10% of your income'}
+                ? t('bal.more', { amount: formatMkd(-checkIn.untrackedMkd) })
+                : t('bal.match')}
+            {checkIn.alert && t('bal.alert')}
           </p>
           <p>
-            Expected {formatMkd(checkIn.expectedMkd)} (opening {formatMkd(checkIn.openingMkd)} +
-            income {formatMkd(checkIn.incomeMkd)} − expenses {formatMkd(checkIn.expensesMkd)}), in
-            the account {formatMkd(checkIn.closingMkd)}.
+            {t('bal.expected', {
+              expected: formatMkd(checkIn.expectedMkd),
+              opening: formatMkd(checkIn.openingMkd),
+              income: formatMkd(checkIn.incomeMkd),
+              expenses: formatMkd(checkIn.expensesMkd),
+              closing: formatMkd(checkIn.closingMkd),
+            })}
           </p>
           {!editing && (
             <button
@@ -139,7 +143,7 @@ export function BalanceCheckInPanel({ month }: Props) {
               }}
               className="underline"
             >
-              Change balance
+              {t('bal.change')}
             </button>
           )}
         </div>
@@ -147,15 +151,10 @@ export function BalanceCheckInPanel({ month }: Props) {
 
       {showForm && (
         <form onSubmit={save} className="mt-2 space-y-2" noValidate>
-          {!checkIn && (
-            <p className="text-gray-600">
-              Type what your main salary account holds at the end of the month. The app will show
-              how much money it cannot explain.
-            </p>
-          )}
+          {!checkIn && <p className="text-gray-600">{t('bal.intro')}</p>}
           {askOpening && (
             <label className="block">
-              <span className="text-gray-700">Balance at the start of the month (MKD)</span>
+              <span className="text-gray-700">{t('bal.opening')}</span>
               <input
                 inputMode="numeric"
                 value={opening}
@@ -165,7 +164,7 @@ export function BalanceCheckInPanel({ month }: Props) {
             </label>
           )}
           <label className="block">
-            <span className="text-gray-700">Balance at the end of the month (MKD)</span>
+            <span className="text-gray-700">{t('bal.closing')}</span>
             <input
               inputMode="numeric"
               value={closing}
@@ -184,7 +183,7 @@ export function BalanceCheckInPanel({ month }: Props) {
               disabled={saving}
               className="rounded-lg bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-60"
             >
-              {saving ? 'Saving…' : 'Check'}
+              {saving ? t('common.saving') : t('bal.check')}
             </button>
             {editing && (
               <button
@@ -195,7 +194,7 @@ export function BalanceCheckInPanel({ month }: Props) {
                 }}
                 className="rounded-lg border border-gray-300 px-3 py-1.5"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             )}
           </div>
