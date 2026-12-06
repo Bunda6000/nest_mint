@@ -79,7 +79,7 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'home.savingsRate': 'Стапка на штедење',
   'home.comparedWith': 'Промена во споредба со {month}.',
   'home.noDataToCompare': 'Нема податоци за {month} за споредба.',
-  'home.nothingYet': 'Сӣ уште нема запишано ништо за {month}.',
+  'home.nothingYet': 'Сè уште нема запишано ништо за {month}.',
   'home.addExpense': 'Додај расход',
   'home.pace': 'Темпо на трошење',
   'home.paceOf': '{spent} од планираните {planned}',
