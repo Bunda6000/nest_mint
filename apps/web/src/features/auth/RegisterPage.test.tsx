@@ -96,9 +96,9 @@ describe('RegisterPage in Macedonian', () => {
         <RegisterPage />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Направи профил' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Направете профил' })).toBeTruthy();
     expect(screen.getByLabelText('Лозинка')).toBeTruthy();
     expect(screen.getByLabelText('Име (незадолжително)')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Направи профил' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Направете профил' })).toBeTruthy();
   });
 });

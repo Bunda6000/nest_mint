@@ -97,6 +97,6 @@ describe('SettingsPage in Macedonian', () => {
     expect(await screen.findByText('61.7 МКД / ЕУР')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Валута' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Зачувај курс' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Одјави се насекаде' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Одјавете се насекаде' })).toBeTruthy();
   });
 });

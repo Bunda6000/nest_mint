@@ -3,6 +3,7 @@ import { useT } from '../../i18n/translate';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router';
 import { AppShell } from '../../components/AppShell';
+import { DailyQuote } from '../quotes/DailyQuote';
 import { setRates } from '../../rates';
 import { useAuth } from './AuthContext';
 
@@ -37,5 +38,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
   if (state.status === 'anonymous') return <Navigate to="/login" replace />;
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      {children}
+      <DailyQuote />
+    </AppShell>
+  );
 }
