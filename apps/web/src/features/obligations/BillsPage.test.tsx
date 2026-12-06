@@ -319,7 +319,7 @@ describe('BillsPage: showing', () => {
     fakeApi([]);
     const router = renderPage('/');
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('link', { name: 'Bills' }));
+    await user.click((await screen.findAllByRole('link', { name: 'Bills' }))[0]!);
     await waitFor(() => expect(router.state.location.pathname).toBe('/bills'));
     await loaded();
     await user.click(screen.getByRole('link', { name: 'Recurring bills' }));

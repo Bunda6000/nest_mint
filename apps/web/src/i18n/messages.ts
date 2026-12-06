@@ -195,6 +195,7 @@ export const en = {
   'coach.chip.score': 'How is my financial health score?',
   'coach.chip.goals': 'Will I reach my goals?',
   'coach.chip.first': 'What should I do first?',
+  'nav.quick': 'Quick menu',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -394,6 +395,7 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'coach.chip.score': 'Каква е мојата оценка за финансиско здравје?',
   'coach.chip.goals': 'Дали ќе ги постигнам целите?',
   'coach.chip.first': 'Што да направам прво?',
+  'nav.quick': 'Брзо мени',
 };
 
 /**

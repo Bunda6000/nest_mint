@@ -19,13 +19,27 @@ const LINKS: { to: string; label: MessageKey; end?: boolean }[] = [
   { to: '/settings', label: 'nav.settings' },
 ];
 
+/** The five screens used most, always one tap away on phones. */
+const TABS: { to: string; label: MessageKey; end?: boolean }[] = [
+  { to: '/', label: 'nav.home', end: true },
+  { to: '/bills', label: 'nav.bills' },
+  { to: '/goals', label: 'nav.goals' },
+  { to: '/forecast', label: 'nav.forecast' },
+  { to: '/coach', label: 'nav.coach' },
+];
+
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `flex min-h-14 items-center justify-center px-1 text-center text-xs ${
+    isActive ? 'font-semibold text-emerald-800' : 'text-gray-600'
+  }`;
+
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-lg px-3 py-2 text-sm ${
     isActive ? 'bg-emerald-50 font-medium text-emerald-800' : 'text-gray-700 hover:bg-gray-100'
   }`;
 
 /**
- * The frame of every logged-in screen. Phones: a top bar with a menu button. Desktop (lg and up):
+ * The frame of every logged-in screen. Phones: a top bar with a menu button and a bar of the five main screens at the bottom. Desktop (lg and up):
  * a fixed side menu, so every screen is one click away and the content gets the rest of the width.
  */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -82,7 +96,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="lg:pl-60">{children}</main>
+      <main className="pb-16 lg:pb-0 lg:pl-60">{children}</main>
+
+      <nav
+        aria-label={t('nav.quick')}
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white lg:hidden"
+      >
+        {TABS.map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
+            {t(tab.label)}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

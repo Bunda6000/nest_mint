@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -29,9 +29,27 @@ describe('AppShell', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Main menu' });
     expect(nav.querySelectorAll('a')).toHaveLength(11);
-    expect(screen.getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe('page');
+    expect(within(nav).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
     expect(screen.getByText('Page content')).toBeTruthy();
     expect(screen.getByText('Filip')).toBeTruthy();
+  });
+
+  it('has a bar of the five main screens for phones, marking the current one', () => {
+    renderShell();
+    const bar = screen.getByRole('navigation', { name: 'Quick menu' });
+    const links = within(bar).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Dashboard',
+      'Bills',
+      'Goals',
+      'Forecast',
+      'Coach',
+    ]);
+    expect(within(bar).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
   });
 
   it('opens and closes the menu on small screens', async () => {
