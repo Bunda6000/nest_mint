@@ -2,6 +2,7 @@ import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
+import { formatMkd } from '../../format';
 import { useAuth } from '../auth/AuthContext';
 import { GoalCard } from './GoalCard';
 import { NewGoalForm } from './NewGoalForm';
@@ -48,6 +49,8 @@ export function GoalsPage() {
   }
 
   const goals = load.status === 'ready' ? load.data.goals : [];
+  const active = goals.filter((g) => !g.archived);
+  const pace = active.filter((g) => g.status !== 'done').reduce((sum, g) => sum + g.paceMkd, 0);
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
@@ -55,6 +58,13 @@ export function GoalsPage() {
         ← Home
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">Savings goals</h1>
+      {active.length > 0 && (
+        <p data-testid="goals-summary" className="text-sm text-gray-600">
+          {formatMkd(active.reduce((sum, g) => sum + g.savedMkd, 0))} saved across {active.length}{' '}
+          {active.length === 1 ? 'goal' : 'goals'}
+          {pace > 0 && ` · about ${formatMkd(pace)} a month`}
+        </p>
+      )}
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">

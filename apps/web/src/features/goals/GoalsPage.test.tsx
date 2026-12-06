@@ -101,6 +101,29 @@ describe('GoalsPage', () => {
     );
   });
 
+  it('summarises saved money and pace across active goals', async () => {
+    auth.authedGet.mockResolvedValue({
+      goals: [
+        goal(),
+        goal({ id: 'g2', name: 'Fund', savedMkd: 6_000, paceMkd: 1_000 }),
+        goal({ id: 'g3', name: 'Old', archived: true, savedMkd: 99_000, paceMkd: 9_000 }),
+      ],
+    });
+    renderPage();
+    const text = (await screen.findByTestId('goals-summary')).textContent;
+    expect(text).toMatch(/30,000 MKD saved across 2 goals/);
+    expect(text).toMatch(/about 5,000 MKD a month/);
+  });
+
+  it('picks the kind of goal from cards, and shows the fields for it', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: '+ New goal' }));
+    expect(screen.getByLabelText('Reach it by (month)')).toBeTruthy();
+    await userEvent.click(screen.getByRole('radio', { name: /A fixed amount every month/ }));
+    expect(screen.queryByLabelText('Reach it by (month)')).toBeNull();
+    expect(screen.getByLabelText('Every month (MKD)')).toBeTruthy();
+  });
+
   it('shows the error from the server', async () => {
     const { ApiError } = await import('../../api/client');
     auth.authedSend.mockRejectedValueOnce(

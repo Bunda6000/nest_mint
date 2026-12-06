@@ -7,6 +7,24 @@ interface Props {
   onCancel: () => void;
 }
 
+const KINDS: { kind: GoalKind; title: string; text: string }[] = [
+  {
+    kind: 'target_date',
+    title: 'An amount by a date',
+    text: 'We tell you the monthly amount needed and whether it is realistic.',
+  },
+  {
+    kind: 'target',
+    title: 'An amount, no deadline',
+    text: 'Set the amount. We show when you reach it at your current pace.',
+  },
+  {
+    kind: 'monthly',
+    title: 'A fixed amount every month',
+    text: 'Set what you save each month. We show what it adds up to.',
+  },
+];
+
 const num = (value: string): number => Number(value.replace(/[ ,]/g, ''));
 
 /** The form for a new goal; which amounts it asks for depends on the kind. */
@@ -39,18 +57,32 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
 
   return (
     <form onSubmit={submit} className="mt-4 flex flex-col gap-3 rounded-lg border p-4 text-sm">
-      <label>
-        Kind
-        <select
-          value={kind}
-          onChange={(e) => setKind(e.target.value as GoalKind)}
-          className={field}
-        >
-          <option value="target_date">An amount by a date</option>
-          <option value="target">An amount, no deadline</option>
-          <option value="monthly">A fixed amount every month</option>
-        </select>
-      </label>
+      <fieldset>
+        <legend>How do you want to set it?</legend>
+        <div className="mt-1 flex flex-col gap-2">
+          {KINDS.map((option) => (
+            <label
+              key={option.kind}
+              className={`flex cursor-pointer flex-col rounded-lg border p-3 ${
+                kind === option.kind
+                  ? 'border-2 border-emerald-700 bg-emerald-50'
+                  : 'border-gray-300'
+              }`}
+            >
+              <input
+                type="radio"
+                name="goal-kind"
+                value={option.kind}
+                checked={kind === option.kind}
+                onChange={() => setKind(option.kind)}
+                className="sr-only"
+              />
+              <span className="font-medium">{option.title}</span>
+              <span className="text-gray-600">{option.text}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label>
         Goal name
         <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
