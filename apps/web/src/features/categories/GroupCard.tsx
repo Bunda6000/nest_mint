@@ -21,33 +21,39 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
   const activeCount = active.length;
 
   return (
-    <li className={`rounded-lg border p-4 ${group.archived ? 'bg-gray-50' : ''}`}>
-      <ItemRow
-        heading
-        name={group.name}
-        archived={group.archived}
-        canRestore
-        canMoveUp={position !== null && position.index > 0}
-        canMoveDown={position !== null && position.index < position.count - 1}
-        busy={actions.busy}
-        archiveNote={
-          activeCount > 0
-            ? t(activeCount === 1 ? 'cat.archiveNoteOne' : 'cat.archiveNoteMany', {
-                n: String(activeCount),
-              })
-            : ''
-        }
-        onRename={(name) => actions.rename('group', group.id, name)}
-        onMove={(direction) => void actions.moveGroup(group.id, direction)}
-        onArchive={() => void actions.setArchived('group', group.id, true)}
-        onRestore={() => void actions.setArchived('group', group.id, false)}
-      />
+    <li
+      className={`overflow-hidden rounded-2xl border shadow-sm ${
+        group.archived ? 'border-gray-200 bg-gray-50' : 'border-emerald-100 bg-white'
+      }`}
+    >
+      <div className={`px-4 py-3 ${group.archived ? 'bg-gray-100' : 'bg-emerald-50'}`}>
+        <ItemRow
+          heading
+          name={group.name}
+          archived={group.archived}
+          canRestore
+          canMoveUp={position !== null && position.index > 0}
+          canMoveDown={position !== null && position.index < position.count - 1}
+          busy={actions.busy}
+          archiveNote={
+            activeCount > 0
+              ? t(activeCount === 1 ? 'cat.archiveNoteOne' : 'cat.archiveNoteMany', {
+                  n: String(activeCount),
+                })
+              : ''
+          }
+          onRename={(name) => actions.rename('group', group.id, name)}
+          onMove={(direction) => void actions.moveGroup(group.id, direction)}
+          onArchive={() => void actions.setArchived('group', group.id, true)}
+          onRestore={() => void actions.setArchived('group', group.id, false)}
+        />
+      </div>
 
-      <ul className="mt-3 flex flex-col gap-2 border-t pt-3">
+      <ul className="flex flex-col divide-y divide-gray-100 px-4">
         {group.categories.map((category) => {
           const index = active.findIndex((candidate) => candidate.id === category.id);
           return (
-            <li key={category.id}>
+            <li key={category.id} className="py-3">
               <ItemRow
                 name={category.name}
                 archived={category.archived}
@@ -59,17 +65,18 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
                 onMove={(direction) => void actions.moveCategory(group.id, category.id, direction)}
                 onArchive={() => void actions.setArchived('category', category.id, true)}
                 onRestore={() => void actions.setArchived('category', category.id, false)}
-              />
-              {!category.archived && !group.archived && (
-                <CategoryRelocate category={category} actions={actions} />
-              )}
+              >
+                {!category.archived && !group.archived && (
+                  <CategoryRelocate category={category} actions={actions} />
+                )}
+              </ItemRow>
             </li>
           );
         })}
       </ul>
 
       {!group.archived && (
-        <div className="mt-3">
+        <div className="border-t border-gray-100 p-4">
           {adding ? (
             <NameForm
               label={t('cat.newCategoryIn', { name: group.name })}
@@ -83,7 +90,7 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
               type="button"
               onClick={() => setAdding(true)}
               aria-label={t('cat.addCategoryTo', { name: group.name })}
-              className="text-sm text-emerald-700 underline"
+              className="flex min-h-10 w-full items-center justify-center rounded-xl border border-dashed border-emerald-300 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
             >
               {t('cat.addCategory')}
             </button>

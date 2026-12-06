@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { NameForm } from './NameForm';
 
@@ -18,12 +18,18 @@ interface ItemRowProps {
   onMove: (direction: -1 | 1) => void;
   onArchive: () => void;
   onRestore: () => void;
+  /** Extra buttons next to Rename (move to group, merge). */
+  children?: ReactNode;
 }
 
-const small =
-  'rounded-lg border border-gray-300 px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
+export const smallButton =
+  'min-h-9 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40';
+const arrowButton =
+  'flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30';
+const dangerButton =
+  'min-h-9 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40';
 
-/** One group or category in edit mode: rename, move, archive or restore. */
+/** One group or category in edit mode: the name and arrows on top, the actions below. */
 export function ItemRow(props: ItemRowProps) {
   const { name, archived, busy } = props;
   const { t } = useT();
@@ -44,74 +50,89 @@ export function ItemRow(props: ItemRowProps) {
   }
 
   const Name = props.heading ? 'h2' : 'span';
+  const showActions = !archived && !confirming;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Name
-        className={`${props.heading ? 'font-medium' : ''} ${archived ? 'text-gray-400 line-through' : ''} mr-auto`}
-      >
-        {name}
-        {archived && <span className="ml-2 text-xs no-underline">{t('cat.archived')}</span>}
-      </Name>
-
-      {archived && props.canRestore && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={props.onRestore}
-          aria-label={t('cat.restoreName', { name })}
-          className={small}
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center gap-2">
+        <Name
+          className={`mr-auto min-w-0 break-words ${
+            props.heading ? 'font-display text-lg font-semibold text-emerald-900' : 'font-medium'
+          } ${archived ? 'text-gray-400 line-through' : ''}`}
         >
-          {t('cat.restore')}
-        </button>
-      )}
+          {name}
+          {archived && (
+            <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600 no-underline">
+              {t('cat.archived')}
+            </span>
+          )}
+        </Name>
 
-      {!archived && !confirming && (
-        <>
+        {archived && props.canRestore && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={props.onRestore}
+            aria-label={t('cat.restoreName', { name })}
+            className={smallButton}
+          >
+            {t('cat.restore')}
+          </button>
+        )}
+
+        {showActions && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              disabled={busy || !props.canMoveUp}
+              onClick={() => props.onMove(-1)}
+              aria-label={t('cat.moveUp', { name })}
+              className={arrowButton}
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              disabled={busy || !props.canMoveDown}
+              onClick={() => props.onMove(1)}
+              aria-label={t('cat.moveDown', { name })}
+              className={arrowButton}
+            >
+              ▼
+            </button>
+          </div>
+        )}
+      </div>
+
+      {showActions && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => setRenaming(true)}
             aria-label={t('cat.renameName', { name })}
-            className={small}
+            className={smallButton}
           >
             {t('cat.rename')}
           </button>
-          <button
-            type="button"
-            disabled={busy || !props.canMoveUp}
-            onClick={() => props.onMove(-1)}
-            aria-label={t('cat.moveUp', { name })}
-            className={small}
-          >
-            ▲
-          </button>
-          <button
-            type="button"
-            disabled={busy || !props.canMoveDown}
-            onClick={() => props.onMove(1)}
-            aria-label={t('cat.moveDown', { name })}
-            className={small}
-          >
-            ▼
-          </button>
+          {props.children}
           <button
             type="button"
             disabled={busy}
             onClick={() => setConfirming(true)}
             aria-label={t('cat.archiveName', { name })}
-            className={small}
+            className={`${dangerButton} ml-auto`}
           >
             {t('cat.archive')}
           </button>
-        </>
+        </div>
       )}
 
       {!archived && confirming && (
         <div
           role="group"
           aria-label={t('cat.archiveAsk', { name })}
-          className="flex w-full flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-2 text-sm"
+          className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
         >
           <span className="mr-auto">
             {t('cat.archiveText', { name, note: props.archiveNote ?? '' })}
@@ -124,11 +145,11 @@ export function ItemRow(props: ItemRowProps) {
               props.onArchive();
             }}
             aria-label={t('cat.confirmArchive', { name })}
-            className="rounded-lg bg-amber-700 px-2 py-1 text-white disabled:opacity-50"
+            className="min-h-9 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
             {t('cat.archive')}
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className={small}>
+          <button type="button" onClick={() => setConfirming(false)} className={smallButton}>
             {t('common.cancel')}
           </button>
         </div>

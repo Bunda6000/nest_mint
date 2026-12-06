@@ -112,7 +112,7 @@ export function CategoriesPage() {
         {t('inc.back')}
       </Link>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t('cat.title')}</h1>
+        <h1 className="font-display text-2xl font-bold">{t('cat.title')}</h1>
         {load.status === 'ready' && (
           <button
             type="button"
@@ -121,7 +121,11 @@ export function CategoriesPage() {
               setProblem(null);
               setAddingGroup(false);
             }}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+            className={`min-h-10 rounded-xl px-4 text-sm font-medium ${
+              editing
+                ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                : 'border border-gray-300 bg-white hover:bg-gray-50'
+            }`}
           >
             {editing ? t('cat.done') : t('cat.edit')}
           </button>
@@ -151,7 +155,7 @@ export function CategoriesPage() {
       )}
 
       {load.status === 'ready' && editing && (
-        <label className="mt-4 flex items-center gap-2 text-sm text-gray-700">
+        <label className="mt-4 flex items-center gap-2 text-sm text-gray-700 accent-emerald-700">
           <input
             type="checkbox"
             checked={showArchived}
@@ -170,13 +174,18 @@ export function CategoriesPage() {
       {load.status === 'ready' && !editing && (
         <ul className="mt-6 flex flex-col gap-4">
           {groups.map((group) => (
-            <li key={group.id} className="rounded-lg border p-4">
-              <h2 className="font-medium">{label(group.name)}</h2>
-              <ul className="mt-2 flex flex-wrap gap-2">
+            <li
+              key={group.id}
+              className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm"
+            >
+              <h2 className="bg-emerald-50 px-4 py-3 font-display text-lg font-semibold text-emerald-900">
+                {label(group.name)}
+              </h2>
+              <ul className="flex flex-wrap gap-2 p-4">
                 {group.categories.map((category) => (
                   <li
                     key={category.id}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
+                    className="rounded-full border border-emerald-100 bg-emerald-50/50 px-3 py-1 text-sm text-gray-800"
                   >
                     {label(category.name)}
                   </li>
@@ -215,7 +224,7 @@ export function CategoriesPage() {
               <button
                 type="button"
                 onClick={() => setAddingGroup(true)}
-                className="text-sm text-emerald-700 underline"
+                className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-dashed border-emerald-300 bg-white text-sm font-medium text-emerald-700 hover:bg-emerald-50"
               >
                 {t('cat.addGroup')}
               </button>
