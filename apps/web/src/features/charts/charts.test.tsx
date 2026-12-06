@@ -186,13 +186,13 @@ describe('IncomeExpensesChart', () => {
     expect(Number(labels.at(-1)!.getAttribute('x'))).toBe(345);
   });
 
-  it('colours income green and expenses red', () => {
+  it('colours income green and expenses amber', () => {
     const { container } = render(
       <IncomeExpensesChart months={twelveMonths()} currency="MKD" month="2026-11" />,
     );
     const rects = container.querySelectorAll('svg rect');
-    expect(rects[0]!.getAttribute('fill')).toBe('#047857');
-    expect(rects[1]!.getAttribute('fill')).toBe('#dc2626');
+    expect(rects[0]!.getAttribute('fill')).toBe('#0F5F46');
+    expect(rects[1]!.getAttribute('fill')).toBe('#F6C453');
   });
 
   it('has a table with the exact figures in the chosen currency', () => {
@@ -238,7 +238,7 @@ describe('SavingsTrend', () => {
     const fills = [...container.querySelectorAll('svg rect')].map((r) => r.getAttribute('fill'));
     expect(fills).toHaveLength(12);
     expect(fills[3]).toBe('#dc2626');
-    expect(fills.filter((f) => f === '#047857')).toHaveLength(11);
+    expect(fills.filter((f) => f === '#0F5F46')).toHaveLength(11);
   });
 
   it('writes each month name under the middle of its bar, oldest on the left', () => {

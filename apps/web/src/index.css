@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+
+/* The look of the design boards: warm greys, one deep green, Inter text and Space Grotesk headings. */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+  --color-gray-50: #f5f6f2;
+  --color-gray-100: #e9ece5;
+  --color-gray-200: #e3e6df;
+  --color-gray-500: #5b665f;
+  --color-gray-600: #5b665f;
+  --color-gray-900: #15201b;
+
+  --color-emerald-50: #dcf1e5;
+  --color-emerald-600: #0f6b4f;
+  --color-emerald-700: #0f5f46;
+  --color-emerald-800: #0a4a36;
+  --color-emerald-900: #0a4a36;
+}
+
+@layer base {
+  body {
+    color: var(--color-gray-900);
+    background: var(--color-gray-50);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}

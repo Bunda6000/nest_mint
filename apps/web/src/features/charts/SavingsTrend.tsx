@@ -57,7 +57,7 @@ export function SavingsTrend({ months, currency, month }: Props) {
           <rect
             key={months[i]!.month}
             {...bar}
-            fill={months[i]!.netMkd >= 0 ? '#047857' : '#dc2626'}
+            fill={months[i]!.netMkd >= 0 ? '#0F5F46' : '#dc2626'}
           />
         ))}
         <polyline points={shape.line} fill="none" stroke="#1f2937" strokeWidth="2" />

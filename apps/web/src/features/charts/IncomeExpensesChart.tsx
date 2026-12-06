@@ -33,8 +33,8 @@ export function IncomeExpensesChart({ months, currency, month }: Props) {
       >
         {bars.map((pair, i) => (
           <g key={months[i]!.month}>
-            <rect {...pair.a} fill="#047857" />
-            <rect {...pair.b} fill="#dc2626" />
+            <rect {...pair.a} fill="#0F5F46" />
+            <rect {...pair.b} fill="#F6C453" />
           </g>
         ))}
         <MonthLabels
@@ -49,7 +49,7 @@ export function IncomeExpensesChart({ months, currency, month }: Props) {
           {t('ch.income')}
         </span>
         <span>
-          <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-red-600" />
+          <span aria-hidden="true" className="mr-1 inline-block h-2 w-2 bg-amber-300" />
           {t('ch.expenses')}
         </span>
       </p>

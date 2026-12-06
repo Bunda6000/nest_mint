@@ -8,7 +8,7 @@ import { formatShare } from './format';
 import { donutPaths } from './geometry';
 
 const MAX_SLICES = 6;
-const COLORS = ['#047857', '#0284c7', '#d97706', '#7c3aed', '#dc2626', '#0d9488'];
+const COLORS = ['#0F5F46', '#0284c7', '#d97706', '#7c3aed', '#dc2626', '#0d9488'];
 const OTHER_COLOR = '#9ca3af';
 
 interface CategoryDonutProps {

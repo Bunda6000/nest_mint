@@ -4,38 +4,46 @@ import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
+import { Logo, NavIcon, type NavIconName } from './NavIcon';
 
-const LINKS: { to: string; label: MessageKey; end?: boolean }[] = [
-  { to: '/', label: 'nav.home', end: true },
-  { to: '/transactions', label: 'nav.expenses' },
-  { to: '/income', label: 'nav.income' },
-  { to: '/bills', label: 'nav.bills' },
-  { to: '/budget', label: 'nav.budget' },
-  { to: '/forecast', label: 'nav.forecast' },
-  { to: '/goals', label: 'nav.goals' },
-  { to: '/coach', label: 'nav.coach' },
-  { to: '/categories', label: 'nav.categories' },
-  { to: '/import', label: 'nav.import' },
-  { to: '/settings', label: 'nav.settings' },
+interface NavItem {
+  to: string;
+  label: MessageKey;
+  icon: NavIconName;
+  end?: boolean;
+}
+
+const LINKS: NavItem[] = [
+  { to: '/', label: 'nav.home', icon: 'home', end: true },
+  { to: '/transactions', label: 'nav.expenses', icon: 'expenses' },
+  { to: '/income', label: 'nav.income', icon: 'income' },
+  { to: '/bills', label: 'nav.bills', icon: 'bills' },
+  { to: '/budget', label: 'nav.budget', icon: 'budget' },
+  { to: '/forecast', label: 'nav.forecast', icon: 'forecast' },
+  { to: '/goals', label: 'nav.goals', icon: 'goals' },
+  { to: '/coach', label: 'nav.coach', icon: 'coach' },
+  { to: '/categories', label: 'nav.categories', icon: 'categories' },
+  { to: '/import', label: 'nav.import', icon: 'import' },
+  { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ];
 
 /** The five screens used most, always one tap away on phones. */
-const TABS: { to: string; label: MessageKey; end?: boolean }[] = [
-  { to: '/', label: 'nav.home', end: true },
-  { to: '/bills', label: 'nav.bills' },
-  { to: '/goals', label: 'nav.goals' },
-  { to: '/forecast', label: 'nav.forecast' },
-  { to: '/coach', label: 'nav.coach' },
+const TABS: NavItem[] = [
+  { to: '/', label: 'nav.home', icon: 'home', end: true },
+  { to: '/bills', label: 'nav.bills', icon: 'bills' },
+  { to: '/goals', label: 'nav.goals', icon: 'goals' },
+  { to: '/forecast', label: 'nav.forecast', icon: 'forecast' },
+  { to: '/coach', label: 'nav.coach', icon: 'coach' },
 ];
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-14 items-center justify-center px-1 text-center text-xs ${
-    isActive ? 'font-semibold text-emerald-800' : 'text-gray-600'
+  `flex min-h-[52px] flex-col items-center justify-center gap-[3px] px-1 text-center text-[11px] ${
+    isActive ? 'font-semibold text-emerald-700' : 'font-medium text-gray-600'
   }`;
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-lg px-3 py-2 text-sm ${
-    isActive ? 'bg-emerald-50 font-medium text-emerald-800' : 'text-gray-700 hover:bg-gray-100'
+  `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${
+    isActive ? 'bg-emerald-50 font-semibold text-emerald-800' : 'text-gray-700 hover:bg-gray-100'
   }`;
 
 /**
@@ -49,9 +57,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
   return (
-    <div className="min-h-screen bg-gray-50/40">
+    <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-3 lg:hidden">
-        <span className="text-lg font-semibold">NestMint</span>
+        <span className="flex items-center gap-2">
+          <Logo />
+          <span className="font-display text-lg font-bold tracking-tight">NestMint</span>
+        </span>
         <button
           type="button"
           aria-expanded={open}
@@ -67,7 +78,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="main-menu"
         className={`${open ? 'block' : 'hidden'} border-b bg-white px-4 py-3 lg:fixed lg:inset-y-0 lg:left-0 lg:z-10 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-b-0 lg:px-4 lg:py-6`}
       >
-        <p className="hidden px-3 text-xl font-semibold lg:block">NestMint</p>
+        <p className="hidden items-center gap-2.5 px-2 lg:flex">
+          <Logo size={34} />
+          <span className="font-display text-[21px] font-bold tracking-tight">NestMint</span>
+        </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
           {LINKS.map((link) => (
             <NavLink
@@ -77,6 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={linkClass}
               onClick={() => setOpen(false)}
             >
+              <NavIcon name={link.icon} size={20} />
               {t(link.label)}
             </NavLink>
           ))}
@@ -96,15 +111,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="pb-16 lg:pb-0 lg:pl-60">{children}</main>
+      <main className="pb-20 lg:pb-0 lg:pl-60">{children}</main>
 
       <nav
         aria-label={t('nav.quick')}
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white px-1 pt-1 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
       >
         {TABS.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
-            {t(tab.label)}
+            <NavIcon name={tab.icon} />
+            <span>{t(tab.label)}</span>
           </NavLink>
         ))}
       </nav>

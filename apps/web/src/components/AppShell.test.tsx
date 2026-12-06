@@ -36,6 +36,18 @@ describe('AppShell', () => {
     expect(screen.getByText('Filip')).toBeTruthy();
   });
 
+  it('draws an icon above every label in the phone bar and beside every label in the menu', () => {
+    const { container } = renderShell();
+    const bar = screen.getByRole('navigation', { name: 'Quick menu' });
+    for (const link of within(bar).getAllByRole('link')) {
+      expect(link.querySelector('svg path')).toBeTruthy();
+    }
+    const menu = container.querySelector('#main-menu')!;
+    const menuLinks = menu.querySelectorAll('nav a');
+    expect(menuLinks).toHaveLength(11);
+    for (const link of menuLinks) expect(link.querySelector('svg path')).toBeTruthy();
+  });
+
   it('has a bar of the five main screens for phones, marking the current one', () => {
     renderShell();
     const bar = screen.getByRole('navigation', { name: 'Quick menu' });
