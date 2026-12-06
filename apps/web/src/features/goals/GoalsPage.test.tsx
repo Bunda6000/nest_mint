@@ -30,10 +30,12 @@ const goal = (over: Partial<GoalResponse> = {}): GoalResponse => ({
 });
 
 beforeEach(() => {
+  localStorage.setItem('nestmint.currency', 'MKD');
   auth.authedGet.mockResolvedValue({ goals: [goal()] });
   auth.authedSend.mockResolvedValue({});
 });
 afterEach(() => {
+  localStorage.clear();
   cleanup();
   vi.clearAllMocks();
 });
@@ -122,6 +124,15 @@ describe('GoalsPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: /A fixed amount every month/ }));
     expect(screen.queryByLabelText('Reach it by (month)')).toBeNull();
     expect(screen.getByLabelText('Every month (MKD)')).toBeTruthy();
+  });
+
+  it('switches the amounts to euro with the toggle', async () => {
+    renderPage();
+    await screen.findByRole('heading', { name: 'Car' });
+    await userEvent.click(screen.getByRole('button', { name: 'EUR' }));
+    expect(screen.queryByText(/you need 8,000 MKD/)).toBeNull();
+    expect(screen.getByTestId('goals-summary').textContent).toMatch(/€/);
+    expect(localStorage.getItem('nestmint.currency')).toBe('EUR');
   });
 
   it('shows the error from the server', async () => {

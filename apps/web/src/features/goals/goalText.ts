@@ -1,5 +1,9 @@
 import type { GoalResponse, GoalStatus } from '@nestmint/shared';
 import { currentLocale } from '../../i18n/language';
+import type { MessageKey } from '../../i18n/messages';
+import type { Params } from '../../i18n/translate';
+
+export type Translate = (key: MessageKey, params?: Params) => string;
 
 /** "2027-09" → "Sep 2027". */
 export function formatMonthYear(month: string): string {
@@ -10,13 +14,13 @@ export function formatMonthYear(month: string): string {
   }).format(new Date(`${month}-01T00:00:00Z`));
 }
 
-export const STATUS_LABEL: Record<GoalStatus, string> = {
-  done: 'Reached',
-  on_track: 'On track',
-  behind: 'Behind',
-  overdue: 'Past its date',
-  no_pace: 'Not started',
-  ongoing: 'Ongoing',
+export const STATUS_KEY: Record<GoalStatus, MessageKey> = {
+  done: 'goals.status.done',
+  on_track: 'goals.status.on_track',
+  behind: 'goals.status.behind',
+  overdue: 'goals.status.overdue',
+  no_pace: 'goals.status.no_pace',
+  ongoing: 'goals.status.ongoing',
 };
 
 export const STATUS_TONE: Record<GoalStatus, string> = {
@@ -29,23 +33,34 @@ export const STATUS_TONE: Record<GoalStatus, string> = {
 };
 
 /** The sentence under a goal that says what to do or expect, with the numbers behind it. */
-export function goalAdvice(goal: GoalResponse, money: (mkd: number) => string): string {
+export function goalAdvice(
+  goal: GoalResponse,
+  money: (mkd: number) => string,
+  t: Translate,
+): string {
   switch (goal.status) {
     case 'done':
-      return 'You have reached this goal.';
+      return t('goals.advice.done');
     case 'ongoing':
-      return `Planned: ${money(goal.paceMkd)} every month.`;
+      return t('goals.advice.ongoing', { pace: money(goal.paceMkd) });
     case 'overdue':
-      return `The date has passed. ${money(goal.remainingMkd ?? 0)} is still missing.`;
+      return t('goals.advice.overdue', { missing: money(goal.remainingMkd ?? 0) });
     case 'no_pace':
       return goal.requiredMonthlyMkd !== null
-        ? `Put aside ${money(goal.requiredMonthlyMkd)} a month to get there on time.`
-        : 'Add some money to see when you will get there.';
+        ? t('goals.advice.noPaceRequired', { required: money(goal.requiredMonthlyMkd) })
+        : t('goals.advice.noPace');
     case 'behind':
-      return `At ${money(goal.paceMkd)} a month you finish in ${formatMonthYear(goal.completionMonth!)}. To meet the date you need ${money(goal.requiredMonthlyMkd!)} a month.`;
+      return t('goals.advice.behind', {
+        pace: money(goal.paceMkd),
+        when: formatMonthYear(goal.completionMonth!),
+        required: money(goal.requiredMonthlyMkd!),
+      });
     case 'on_track':
       return goal.completionMonth
-        ? `At ${money(goal.paceMkd)} a month you reach it in ${formatMonthYear(goal.completionMonth)}.`
+        ? t('goals.advice.onTrack', {
+            pace: money(goal.paceMkd),
+            when: formatMonthYear(goal.completionMonth),
+          })
         : '';
   }
 }

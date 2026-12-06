@@ -1,5 +1,7 @@
 import type { CreateGoalData, GoalKind } from '@nestmint/shared';
 import { useState, type FormEvent } from 'react';
+import type { MessageKey } from '../../i18n/messages';
+import { useT } from '../../i18n/translate';
 
 interface Props {
   busy: boolean;
@@ -7,28 +9,17 @@ interface Props {
   onCancel: () => void;
 }
 
-const KINDS: { kind: GoalKind; title: string; text: string }[] = [
-  {
-    kind: 'target_date',
-    title: 'An amount by a date',
-    text: 'We tell you the monthly amount needed and whether it is realistic.',
-  },
-  {
-    kind: 'target',
-    title: 'An amount, no deadline',
-    text: 'Set the amount. We show when you reach it at your current pace.',
-  },
-  {
-    kind: 'monthly',
-    title: 'A fixed amount every month',
-    text: 'Set what you save each month. We show what it adds up to.',
-  },
+const KINDS: { kind: GoalKind; title: MessageKey; text: MessageKey }[] = [
+  { kind: 'target_date', title: 'goals.form.targetDate', text: 'goals.form.targetDateText' },
+  { kind: 'target', title: 'goals.form.target', text: 'goals.form.targetText' },
+  { kind: 'monthly', title: 'goals.form.monthly', text: 'goals.form.monthlyText' },
 ];
 
 const num = (value: string): number => Number(value.replace(/[ ,]/g, ''));
 
 /** The form for a new goal; which amounts it asks for depends on the kind. */
 export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
+  const { t } = useT();
   const [kind, setKind] = useState<GoalKind>('target_date');
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
@@ -58,7 +49,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
   return (
     <form onSubmit={submit} className="mt-4 flex flex-col gap-3 rounded-lg border p-4 text-sm">
       <fieldset>
-        <legend>How do you want to set it?</legend>
+        <legend>{t('goals.form.how')}</legend>
         <div className="mt-1 flex flex-col gap-2">
           {KINDS.map((option) => (
             <label
@@ -77,19 +68,19 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
                 onChange={() => setKind(option.kind)}
                 className="sr-only"
               />
-              <span className="font-medium">{option.title}</span>
-              <span className="text-gray-600">{option.text}</span>
+              <span className="font-medium">{t(option.title)}</span>
+              <span className="text-gray-600">{t(option.text)}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <label>
-        Goal name
+        {t('goals.form.name')}
         <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
       </label>
       {kind !== 'monthly' && (
         <label>
-          Target (MKD)
+          {t('goals.form.targetAmount')}
           <input
             inputMode="numeric"
             value={target}
@@ -100,7 +91,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
       )}
       {kind === 'target_date' && (
         <label>
-          Reach it by (month)
+          {t('goals.form.reachBy')}
           <input
             type="month"
             value={month}
@@ -111,7 +102,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
       )}
       {kind === 'monthly' && (
         <label>
-          Every month (MKD)
+          {t('goals.form.everyMonth')}
           <input
             inputMode="numeric"
             value={monthly}
@@ -121,7 +112,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
         </label>
       )}
       <label>
-        Already saved (MKD, optional)
+        {t('goals.form.saved')}
         <input
           inputMode="numeric"
           value={starting}
@@ -130,15 +121,15 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
         />
       </label>
       <label>
-        Priority
+        {t('goals.form.priority')}
         <select
           value={priority}
           onChange={(e) => setPriority(e.target.value as '1' | '2' | '3')}
           className={field}
         >
-          <option value="1">High</option>
-          <option value="2">Normal</option>
-          <option value="3">Low</option>
+          <option value="1">{t('goals.form.high')}</option>
+          <option value="2">{t('goals.form.normal')}</option>
+          <option value="3">{t('goals.form.low')}</option>
         </select>
       </label>
       <div className="flex gap-2">
@@ -147,10 +138,10 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
           disabled={busy}
           className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
         >
-          Create goal
+          {t('goals.form.create')}
         </button>
         <button type="button" onClick={onCancel} className="rounded-lg border px-4 py-2">
-          Cancel
+          {t('goals.form.cancel')}
         </button>
       </div>
     </form>

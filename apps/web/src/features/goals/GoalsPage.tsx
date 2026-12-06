@@ -2,16 +2,24 @@ import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
-import { formatMkd } from '../../format';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
+import { type Currency, useCurrency } from '../home/currency';
+import { formatAmount } from '../home/kpi';
+import { currentMonth } from '../spending/months';
 import { GoalCard } from './GoalCard';
 import { NewGoalForm } from './NewGoalForm';
+
+const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: GoalsResponse };
 
 /** Phase 2: savings goals with progress and the monthly amount needed. */
 export function GoalsPage() {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
+  const [currency, setCurrency] = useCurrency();
+  const month = currentMonth();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
@@ -40,7 +48,7 @@ export function GoalsPage() {
       setProblem(
         error instanceof ApiError
           ? (Object.values(error.details)[0] ?? error.message)
-          : 'Something went wrong. Please try again.',
+          : t('goals.problem'),
       );
       return false;
     } finally {
@@ -55,27 +63,46 @@ export function GoalsPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
       <Link to="/" className="text-emerald-700 underline">
-        ← Home
+        {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">Savings goals</h1>
+      <h1 className="mt-2 text-2xl font-semibold">{t('goals.title')}</h1>
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
-          {formatMkd(active.reduce((sum, g) => sum + g.savedMkd, 0))} saved across {active.length}{' '}
-          {active.length === 1 ? 'goal' : 'goals'}
-          {pace > 0 && ` · about ${formatMkd(pace)} a month`}
+          {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {
+            saved: formatAmount(
+              active.reduce((sum, g) => sum + g.savedMkd, 0),
+              currency,
+              month,
+            ),
+            count: active.length,
+          })}
+          {pace > 0 && t('goals.summaryPace', { pace: formatAmount(pace, currency, month) })}
         </p>
       )}
+      <div role="group" aria-label={t('home.currency')} className="mt-3 flex gap-2">
+        {CURRENCIES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={currency === option}
+            onClick={() => setCurrency(option)}
+            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+          >
+            {option}
+          </button>
+        ))}
+      </div>
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">
-          Loading goals…
+          {t('goals.loading')}
         </p>
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load your goals.{' '}
+          {t('goals.loadError')}{' '}
           <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
+            {t('home.tryAgain')}
           </button>
         </p>
       )}
@@ -88,15 +115,15 @@ export function GoalsPage() {
       {load.status === 'ready' && (
         <>
           {goals.length === 0 && !adding && (
-            <p className="mt-4 text-gray-600">
-              No goals yet. A goal turns “I should save” into a number you can follow.
-            </p>
+            <p className="mt-4 text-gray-600">{t('goals.empty')}</p>
           )}
           <ul className="mt-4 flex flex-col gap-3">
             {goals.map((goal) => (
               <GoalCard
                 key={goal.id}
                 goal={goal}
+                currency={currency}
+                month={month}
                 busy={busy}
                 onContribute={(id, amountMkd, occurredOn) =>
                   run(() =>
@@ -126,7 +153,7 @@ export function GoalsPage() {
               onClick={() => setAdding(true)}
               className="mt-4 text-sm text-emerald-700 underline"
             >
-              + New goal
+              {t('goals.new')}
             </button>
           )}
 
@@ -136,7 +163,7 @@ export function GoalsPage() {
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
             />
-            Show archived
+            {t('goals.showArchived')}
           </label>
         </>
       )}
