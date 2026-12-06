@@ -13,6 +13,7 @@ const LINKS: { to: string; label: MessageKey; end?: boolean }[] = [
   { to: '/budget', label: 'nav.budget' },
   { to: '/forecast', label: 'nav.forecast' },
   { to: '/goals', label: 'nav.goals' },
+  { to: '/coach', label: 'nav.coach' },
   { to: '/categories', label: 'nav.categories' },
   { to: '/import', label: 'nav.import' },
   { to: '/settings', label: 'nav.settings' },

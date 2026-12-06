@@ -165,6 +165,7 @@ describe('ForecastPage', () => {
 
   it('cuts several categories at once', async () => {
     renderPage();
+    await screen.findByRole('option', { name: 'Restaurants' });
     await userEvent.selectOptions(await screen.findByLabelText('Spend less on'), 'Restaurants');
     await userEvent.type(screen.getByLabelText('By (MKD a month)'), '3000');
     await userEvent.click(screen.getByRole('button', { name: '+ Add another category' }));

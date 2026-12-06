@@ -6,6 +6,7 @@ import { RegisterPage } from './features/auth/RegisterPage';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { BudgetGridPage } from './features/budget/BudgetGridPage';
 import { CategoriesPage } from './features/categories/CategoriesPage';
+import { CoachPage } from './features/coach/CoachPage';
 import { ForecastPage } from './features/forecast/ForecastPage';
 import { GoalsPage } from './features/goals/GoalsPage';
 import { HomePage } from './features/home/HomePage';
@@ -40,6 +41,14 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth>
         <ForecastPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/coach',
+    element: (
+      <RequireAuth>
+        <CoachPage />
       </RequireAuth>
     ),
   },

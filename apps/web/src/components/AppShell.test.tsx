@@ -28,7 +28,7 @@ describe('AppShell', () => {
   it('shows every screen in the main menu and marks the current one', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Main menu' });
-    expect(nav.querySelectorAll('a')).toHaveLength(10);
+    expect(nav.querySelectorAll('a')).toHaveLength(11);
     expect(screen.getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByText('Page content')).toBeTruthy();
     expect(screen.getByText('Filip')).toBeTruthy();

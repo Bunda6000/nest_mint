@@ -4,27 +4,48 @@ import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 
 /** NM-80: ask a question in plain words; the answer comes with why and the numbers it rests on. */
-export function AskCoach() {
+export function AskCoach({ suggestions = [] }: { suggestions?: string[] }) {
   const { authedSend } = useAuth();
   const { t } = useT();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<CoachAnswerResponse | null>(null);
   const [failed, setFailed] = useState(false);
 
-  async function ask(event: React.FormEvent) {
-    event.preventDefault();
-    if (question.trim().length < 2) return;
+  async function send(text: string) {
+    if (text.trim().length < 2) return;
     setFailed(false);
     try {
-      setAnswer(await authedSend<CoachAnswerResponse>('POST', '/coach/ask', { question }));
+      setAnswer(await authedSend<CoachAnswerResponse>('POST', '/coach/ask', { question: text }));
     } catch {
       setFailed(true);
     }
   }
 
+  function ask(event: React.FormEvent) {
+    event.preventDefault();
+    void send(question);
+  }
+
   return (
     <section aria-label={t('forecast.coach.title')} className="mt-6 rounded-lg border p-4 text-sm">
       <h2 className="font-medium">{t('forecast.coach.title')}</h2>
+      {suggestions.length > 0 && (
+        <div className="mt-2 flex flex-col gap-2">
+          {suggestions.map((text) => (
+            <button
+              key={text}
+              type="button"
+              onClick={() => {
+                setQuestion(text);
+                void send(text);
+              }}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-left hover:bg-gray-50"
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
       <form onSubmit={ask} className="mt-2 flex gap-2">
         <input
           aria-label={t('forecast.coach.question')}

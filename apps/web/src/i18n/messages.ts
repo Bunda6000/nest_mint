@@ -180,6 +180,21 @@ export const en = {
   'forecast.coach.ask': 'Ask',
   'forecast.coach.failed': 'The coach could not answer. Try again.',
   'forecast.coach.why': 'Why: {why}',
+  'nav.coach': 'Coach',
+  'coach.title': 'Coach',
+  'coach.subtitle': 'Ideas to save faster, each with the numbers behind it',
+  'coach.loadError': 'Could not load the ideas.',
+  'coach.hero': 'Biggest opportunity',
+  'coach.more': 'More ideas',
+  'coach.noneLeft': 'No ideas left for now. New ones appear as your spending changes.',
+  'coach.impact': '{amount} a month',
+  'coach.notNow': 'Not now',
+  'coach.notNowName': 'Hide “{title}” for now',
+  'coach.disclaimer': 'Answers come from your own numbers. Not financial advice.',
+  'coach.chip.save': 'Where can I save more?',
+  'coach.chip.score': 'How is my financial health score?',
+  'coach.chip.goals': 'Will I reach my goals?',
+  'coach.chip.first': 'What should I do first?',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -363,6 +378,22 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'forecast.coach.ask': 'Праши',
   'forecast.coach.failed': 'Тренерот не можеше да одговори. Обидете се повторно.',
   'forecast.coach.why': 'Зошто: {why}',
+  'nav.coach': 'Тренер',
+  'coach.title': 'Тренер',
+  'coach.subtitle': 'Идеи за побрзо штедење, секоја со бројките зад неа',
+  'coach.loadError': 'Идеите не можеа да се вчитаат.',
+  'coach.hero': 'Најголема можност',
+  'coach.more': 'Уште идеи',
+  'coach.noneLeft':
+    'Засега нема повеќе идеи. Нови се појавуваат како што се менуваат вашите трошоци.',
+  'coach.impact': '{amount} месечно',
+  'coach.notNow': 'Не сега',
+  'coach.notNowName': 'Сокриј „{title}“ засега',
+  'coach.disclaimer': 'Одговорите доаѓаат од вашите бројки. Не е финансиски совет.',
+  'coach.chip.save': 'Каде можам да заштедам повеќе?',
+  'coach.chip.score': 'Каква е мојата оценка за финансиско здравје?',
+  'coach.chip.goals': 'Дали ќе ги постигнам целите?',
+  'coach.chip.first': 'Што да направам прво?',
 };
 
 /**

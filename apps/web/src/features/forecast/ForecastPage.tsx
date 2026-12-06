@@ -1,6 +1,6 @@
 import type { ForecastResponse, HistoryMonthResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { type Currency, useCurrency } from '../home/currency';
@@ -25,7 +25,12 @@ export function ForecastPage() {
   const [months, setMonths] = useState<number>(12);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [preset, setPreset] = useState<{ key: number; value: IdeaPreset } | null>(null);
+  const fromCoach = useLocation().state as Partial<IdeaPreset> | null;
+  const [preset, setPreset] = useState<{ key: number; value: IdeaPreset } | null>(() =>
+    typeof fromCoach?.categoryId === 'string' && typeof fromCoach.amountMkd === 'number'
+      ? { key: 1, value: { categoryId: fromCoach.categoryId, amountMkd: fromCoach.amountMkd } }
+      : null,
+  );
 
   useEffect(() => {
     let active = true;
