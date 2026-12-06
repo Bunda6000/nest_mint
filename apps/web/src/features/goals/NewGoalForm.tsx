@@ -44,17 +44,20 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
     await onCreate(data);
   }
 
-  const field = 'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2';
+  const field = 'mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2';
 
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-col gap-3 rounded-lg border p-4 text-sm">
+    <form
+      onSubmit={submit}
+      className="mt-4 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
+    >
       <fieldset>
         <legend>{t('goals.form.how')}</legend>
         <div className="mt-1 flex flex-col gap-2">
           {KINDS.map((option) => (
             <label
               key={option.kind}
-              className={`flex cursor-pointer flex-col rounded-lg border p-3 ${
+              className={`flex cursor-pointer flex-col rounded-2xl border border-gray-200 bg-white shadow-sm p-3 ${
                 kind === option.kind
                   ? 'border-2 border-emerald-700 bg-emerald-50'
                   : 'border-gray-300'
@@ -136,11 +139,11 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 text-white disabled:opacity-60"
         >
           {t('goals.form.create')}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border px-4 py-2">
+        <button type="button" onClick={onCancel} className="rounded-xl border px-4 py-2">
           {t('goals.form.cancel')}
         </button>
       </div>

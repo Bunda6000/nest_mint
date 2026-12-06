@@ -146,7 +146,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
           onChange={(event) => setAmountText(event.target.value)}
           aria-invalid={errors.amountMkd ? true : undefined}
           aria-describedby="amount-hint"
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-lg"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-lg"
         />
         <p id="amount-hint" aria-live="polite" className="mt-1 min-h-5 text-sm text-gray-500">
           {eurPreview ? `≈ ${eurPreview}` : ''}
@@ -176,7 +176,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
             value={day}
             onChange={(event) => setDay(event.target.value)}
             aria-invalid={errors.occurredOn ? true : undefined}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
           />
           {errors.occurredOn && (
             <p role="alert" className="text-sm text-red-700">
@@ -194,7 +194,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
             value={note}
             maxLength={MAX_NOTE_LENGTH}
             onChange={(event) => setNote(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
           />
           {errors.note && (
             <p role="alert" className="text-sm text-red-700">
@@ -205,7 +205,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
       </div>
 
       {problem && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -214,7 +214,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
+          className="flex-1 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
           {saving ? t('common.saving') : props.submitLabel}
         </button>
@@ -223,7 +223,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
             type="button"
             onClick={props.onCancel}
             disabled={saving}
-            className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
+            className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-base disabled:opacity-50"
           >
             {t('common.cancel')}
           </button>

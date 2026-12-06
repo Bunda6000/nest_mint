@@ -105,11 +105,14 @@ export function ScenarioPanel({
     }
   }
 
-  const field = 'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2';
+  const field = 'mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2';
 
   return (
-    <section aria-label={t('forecast.whatIf')} className="mt-6 rounded-lg border p-4">
-      <h2 className="font-medium">{t('forecast.whatIfTitle')}</h2>
+    <section
+      aria-label={t('forecast.whatIf')}
+      className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
+    >
+      <h2 className="font-display text-base font-semibold">{t('forecast.whatIfTitle')}</h2>
       <form onSubmit={submit} className="mt-2 flex flex-col gap-3 text-sm">
         <label>
           {t('forecast.income')}
@@ -185,7 +188,7 @@ export function ScenarioPanel({
         <button
           type="submit"
           disabled={busy}
-          className="self-start rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
+          className="self-start min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 text-white disabled:opacity-60"
         >
           {t('forecast.calculate')}
         </button>

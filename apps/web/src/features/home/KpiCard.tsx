@@ -18,7 +18,11 @@ interface KpiCardProps {
 export function KpiCard({ label, value, change }: KpiCardProps) {
   const { t } = useT();
   return (
-    <div role="group" aria-label={label} className="rounded-lg border p-4">
+    <div
+      role="group"
+      aria-label={label}
+      className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
+    >
       <p className="text-sm text-gray-500">{label}</p>
       <p className="text-lg font-semibold">{value}</p>
       {change && (

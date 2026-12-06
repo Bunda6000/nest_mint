@@ -20,7 +20,7 @@ interface Props {
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-lg border p-4">
+  <section className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
     <h3 className="mb-3 text-base font-medium">{title}</h3>
     {children}
   </section>
@@ -57,7 +57,7 @@ export function ChartsSection({ month, currency }: Props) {
   }
   if (load.status === 'error') {
     return (
-      <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+      <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
         <p>{t('ch.loadError')}</p>
         <button
           type="button"
@@ -65,7 +65,7 @@ export function ChartsSection({ month, currency }: Props) {
             setLoad({ status: 'loading' });
             setAttempt((n) => n + 1);
           }}
-          className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+          className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
         >
           {t('ch.retry')}
         </button>

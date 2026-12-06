@@ -27,9 +27,9 @@ export function ForgotPasswordPage() {
 
   return (
     <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="text-2xl font-semibold">{t('auth.forgotTitle')}</h1>
+      <h1 className="font-display text-2xl font-bold">{t('auth.forgotTitle')}</h1>
       {sent ? (
-        <p className="mt-6 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
           {t('auth.linkSent')}
         </p>
       ) : (
@@ -44,7 +44,7 @@ export function ForgotPasswordPage() {
           />
           <button
             type="submit"
-            className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700"
+            className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white"
           >
             {t('auth.sendLink')}
           </button>

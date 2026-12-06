@@ -38,17 +38,20 @@ export function SavingsIdeas({
     return (
       <section
         aria-label={t('forecast.ideas.title')}
-        className="mt-6 rounded-lg border p-4 text-sm"
+        className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
       >
-        <h2 className="font-medium">{t('forecast.ideas.title')}</h2>
+        <h2 className="font-display text-base font-semibold">{t('forecast.ideas.title')}</h2>
         <p className="mt-1 text-gray-600">{t('forecast.ideas.empty')}</p>
       </section>
     );
   }
 
   return (
-    <section aria-label={t('forecast.ideas.title')} className="mt-6 rounded-lg border p-4">
-      <h2 className="font-medium">{t('forecast.ideas.title')}</h2>
+    <section
+      aria-label={t('forecast.ideas.title')}
+      className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
+    >
+      <h2 className="font-display text-base font-semibold">{t('forecast.ideas.title')}</h2>
       {data.totalMonthlyMkd > 0 && (
         <p className="mt-1 text-sm text-gray-700">
           {t('forecast.ideas.following')}{' '}
@@ -60,7 +63,7 @@ export function SavingsIdeas({
       )}
       <ul className="mt-3 flex flex-col gap-3 text-sm">
         {data.ideas.map((idea) => (
-          <li key={idea.id} className="rounded-lg bg-gray-50 p-3">
+          <li key={idea.id} className="rounded-xl bg-gray-50 p-3">
             <p className="font-medium">{idea.title}</p>
             <p className="mt-1 text-gray-700">{idea.why}</p>
             <p className="mt-1 text-gray-500">

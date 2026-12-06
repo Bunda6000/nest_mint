@@ -54,7 +54,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
           maxLength={MAX_GROUP_NAME_LENGTH}
           onChange={(event) => setName(event.target.value)}
           aria-invalid={error ? true : undefined}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
         {error && (
           <p role="alert" className="text-sm text-red-700">
@@ -66,7 +66,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="flex-1 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white disabled:opacity-50"
         >
           {saving ? t('common.saving') : submitLabel}
         </button>
@@ -74,7 +74,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
+          className="rounded-xl border border-gray-300 bg-white px-4 py-2 disabled:opacity-50"
         >
           {t('common.cancel')}
         </button>

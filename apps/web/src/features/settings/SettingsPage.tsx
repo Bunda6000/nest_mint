@@ -69,7 +69,7 @@ export function SettingsPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-xl font-semibold text-gray-900">{t('set.title')}</h1>
+      <h1 className="mt-2 font-display text-xl font-bold text-gray-900">{t('set.title')}</h1>
       <p className="mt-1 text-sm text-gray-600">{t('set.intro')}</p>
 
       {load.status === 'loading' && (
@@ -95,7 +95,7 @@ export function SettingsPage() {
 
       {load.status === 'ready' && (
         <>
-          <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white text-sm">
+          <ul className="mt-4 divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white text-sm">
             <li className="flex justify-between p-3 text-gray-600">
               <span>{t('set.untilFirst')}</span>
               <span className="tabular-nums">
@@ -130,7 +130,7 @@ export function SettingsPage() {
                 type="date"
                 value={day}
                 onChange={(e) => setDay(e.target.value)}
-                className="mt-1 block rounded-lg border border-gray-300 px-3 py-2"
+                className="mt-1 block rounded-xl border border-gray-300 bg-white px-3 py-2"
               />
             </label>
             <label className="block">
@@ -139,7 +139,7 @@ export function SettingsPage() {
                 inputMode="decimal"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
-                className="mt-1 block w-32 rounded-lg border border-gray-300 px-3 py-2"
+                className="mt-1 block w-32 rounded-xl border border-gray-300 bg-white px-3 py-2"
               />
             </label>
             {problem && (
@@ -150,7 +150,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 text-white disabled:opacity-60"
             >
               {t('set.save')}
             </button>
@@ -158,7 +158,7 @@ export function SettingsPage() {
         </>
       )}
 
-      <h2 className="mt-8 text-xl font-semibold text-gray-900">{t('set.security')}</h2>
+      <h2 className="mt-8 font-display text-xl font-semibold text-gray-900">{t('set.security')}</h2>
       <p className="mt-1 text-sm text-gray-600">{t('set.securityText')}</p>
       <button
         type="button"
@@ -170,7 +170,7 @@ export function SettingsPage() {
             setProblem(t('set.logoutFailed'));
           });
         }}
-        className="mt-3 rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50 disabled:opacity-60"
+        className="mt-3 rounded-xl border border-gray-300 bg-white px-4 py-2 hover:bg-gray-50 disabled:opacity-60"
       >
         {t('set.logoutAll')}
       </button>

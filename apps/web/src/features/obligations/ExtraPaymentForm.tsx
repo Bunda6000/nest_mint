@@ -20,10 +20,10 @@ interface ExtraPaymentFormProps {
   onCancel: () => void;
 }
 
-const input = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2';
+const input = 'mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2';
 const label = 'text-sm font-medium text-gray-700';
 const chip =
-  'flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm has-checked:border-emerald-700 has-checked:bg-emerald-50 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500';
+  'flex cursor-pointer items-center gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm has-checked:border-emerald-700 has-checked:bg-emerald-50 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500';
 
 function FieldError({ message }: { message: string | undefined }) {
   return message ? (
@@ -172,7 +172,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
         </p>
       )}
       {problem && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -181,7 +181,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
+          className="flex-1 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
           {saving ? t('common.saving') : t('exf.save')}
         </button>
@@ -189,7 +189,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
+          className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-base disabled:opacity-50"
         >
           {t('common.cancel')}
         </button>

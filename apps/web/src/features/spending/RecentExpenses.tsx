@@ -14,7 +14,7 @@ export function RecentExpenses({ expenses }: RecentExpensesProps) {
     return <p className="mt-3 text-sm text-gray-500">{t('exp.none')}</p>;
   }
   return (
-    <ul className="mt-3 flex flex-col divide-y rounded-lg border">
+    <ul className="mt-3 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       {expenses.map((expense) => (
         <li key={expense.id} className="flex items-start justify-between gap-4 p-3">
           <div className="min-w-0">

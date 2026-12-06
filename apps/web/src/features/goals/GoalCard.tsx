@@ -31,7 +31,9 @@ export function GoalCard({ goal, currency, month, busy, onContribute, onArchive 
   }
 
   return (
-    <li className={`rounded-lg border p-4 ${goal.archived ? 'bg-gray-50' : ''}`}>
+    <li
+      className={`rounded-2xl border border-gray-200 bg-white shadow-sm p-4 ${goal.archived ? 'bg-gray-50' : ''}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-medium">{goal.name}</h2>
         <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_TONE[goal.status]}`}>
@@ -76,14 +78,14 @@ export function GoalCard({ goal, currency, month, busy, onContribute, onArchive 
               aria-label={t('goals.amountFor', { name: goal.name })}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-36 rounded-lg border border-gray-300 px-3 py-1.5"
+              className="w-36 rounded-xl border border-gray-300 bg-white px-3 py-1.5"
             />
           </label>
           <button
             type="submit"
             disabled={busy}
             aria-label={t('goals.addTo', { name: goal.name })}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-sm text-white disabled:opacity-60"
           >
             {t('goals.add')}
           </button>
@@ -92,7 +94,7 @@ export function GoalCard({ goal, currency, month, busy, onContribute, onArchive 
             disabled={busy}
             aria-label={t('goals.takeOutOf', { name: goal.name })}
             onClick={(e) => void submit(e, -1)}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-60"
+            className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-60"
           >
             {t('goals.takeOut')}
           </button>

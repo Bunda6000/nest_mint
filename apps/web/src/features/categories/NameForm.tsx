@@ -45,19 +45,19 @@ export function NameForm({
           maxLength={MAX_CATEGORY_NAME_LENGTH}
           onChange={(event) => setName(event.target.value)}
           autoFocus
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+          className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm"
         />
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-sm text-white disabled:opacity-50"
         >
           {submitLabel}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm"
         >
           {t('common.cancel')}
         </button>

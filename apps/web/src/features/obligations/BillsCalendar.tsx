@@ -37,9 +37,12 @@ export function BillsCalendar({ today, refreshKey }: { today: string; refreshKey
   ); // 1 June 2026 is a Monday
 
   return (
-    <section aria-label={t('bills.calendar')} className="mt-4 rounded-lg border p-3">
+    <section
+      aria-label={t('bills.calendar')}
+      className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-3"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-medium">{formatMonth(month)}</h2>
+        <h2 className="font-display text-base font-semibold">{formatMonth(month)}</h2>
         <div className="flex gap-3 text-xs text-gray-600">
           {(['paid', 'due', 'overdue'] as const).map((status) => (
             <span key={status} className="flex items-center gap-1">
@@ -73,7 +76,7 @@ export function BillsCalendar({ today, refreshKey }: { today: string; refreshKey
                     })
                   : undefined
               }
-              className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg text-sm ${
+              className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm ${
                 cell.isToday
                   ? 'border-2 border-emerald-700 font-semibold'
                   : 'border border-transparent'

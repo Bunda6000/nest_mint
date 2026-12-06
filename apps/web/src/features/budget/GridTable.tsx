@@ -47,7 +47,7 @@ export function GridTable({ grid, currency }: GridTableProps) {
   const { t } = useT();
   const yearEnd = grid.months[11]!;
   return (
-    <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+    <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200">
       <table className="min-w-[56rem] border-collapse text-sm">
         <caption className="sr-only">{t('grid.caption', { year: String(grid.year) })}</caption>
         <thead>

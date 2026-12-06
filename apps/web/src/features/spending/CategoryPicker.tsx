@@ -24,7 +24,7 @@ export function CategoryPicker({ groups, value, onChange, error }: CategoryPicke
                 {group.categories.map((category) => (
                   <label
                     key={category.id}
-                    className="cursor-pointer rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 has-checked:bg-emerald-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
+                    className="cursor-pointer rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 has-checked:border-emerald-700 has-checked:bg-emerald-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
                   >
                     <input
                       type="radio"

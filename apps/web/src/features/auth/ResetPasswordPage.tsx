@@ -31,9 +31,9 @@ export function ResetPasswordPage() {
 
   return (
     <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="text-2xl font-semibold">{t('auth.resetTitle')}</h1>
+      <h1 className="font-display text-2xl font-bold">{t('auth.resetTitle')}</h1>
       {done ? (
-        <p className="mt-6 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
           {t('auth.passwordChanged')}{' '}
           <Link to="/login" className="underline">
             {t('auth.logIn')}
@@ -42,7 +42,7 @@ export function ResetPasswordPage() {
       ) : (
         <form className="mt-6 flex flex-col gap-4" onSubmit={submit} noValidate>
           {(errors.form ?? errors.token) && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
               {errors.form ?? errors.token}{' '}
               <Link to="/forgot-password" className="underline">
                 {t('auth.askNewLink')}
@@ -59,7 +59,7 @@ export function ResetPasswordPage() {
           />
           <button
             type="submit"
-            className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700"
+            className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white"
           >
             {t('auth.changePassword')}
           </button>

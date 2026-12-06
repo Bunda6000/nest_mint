@@ -11,7 +11,7 @@ interface RemoveObligationProps {
   onCancel: () => void;
 }
 
-const button = 'rounded-lg border px-3 py-2 text-sm disabled:opacity-50';
+const button = 'rounded-xl border px-3 py-2 text-sm disabled:opacity-50';
 
 /**
  * Delete, as far as it can go. With no payments it is deleted. With payments the app says how many
@@ -44,7 +44,7 @@ export function RemoveObligation({ name, onDelete, onArchive, onCancel }: Remove
     <div
       role="alertdialog"
       aria-label={t('obl.removeAria', { name })}
-      className="mt-2 rounded-lg bg-red-50 p-3"
+      className="mt-2 rounded-xl bg-red-50 p-3"
     >
       {paidBills === null ? (
         <>

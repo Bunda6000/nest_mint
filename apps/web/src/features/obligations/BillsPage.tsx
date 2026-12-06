@@ -136,7 +136,7 @@ export function BillsPage() {
         {t('bills.back')}
       </Link>
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t('bills.title')}</h1>
+        <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
         <Link to="/obligations" className="text-sm text-emerald-700 underline">
           {t('bills.recurring')}
         </Link>
@@ -147,7 +147,7 @@ export function BillsPage() {
       <div
         role="tablist"
         aria-label={t('bills.title')}
-        className="mt-4 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1"
+        className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1"
       >
         {TABS.map(({ id, label }) => {
           const count = counts?.[id];
@@ -174,7 +174,7 @@ export function BillsPage() {
 
       <div id="bills-panel" role="tabpanel" aria-labelledby={`bills-tab-${tab}`}>
         {notice && (
-          <p role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             {notice}
           </p>
         )}
@@ -186,7 +186,7 @@ export function BillsPage() {
         )}
 
         {load.status === 'error' && (
-          <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
             <p>{t('bills.loadError')}</p>
             <button
               type="button"
@@ -194,7 +194,7 @@ export function BillsPage() {
                 setLoad({ status: 'loading' });
                 reload();
               }}
-              className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+              className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
             >
               {t('home.tryAgain')}
             </button>

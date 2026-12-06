@@ -42,7 +42,7 @@ export function BudgetGridPage() {
     <section className="mx-auto max-w-6xl p-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{t('grid.title')}</h1>
+          <h1 className="font-display text-2xl font-bold">{t('grid.title')}</h1>
           <p className="mt-1 text-sm text-gray-500">{t('grid.intro')}</p>
         </div>
         <Link to="/" className="text-sm text-emerald-700 underline">
@@ -57,7 +57,7 @@ export function BudgetGridPage() {
             aria-label={t('grid.prevYear')}
             onClick={() => goTo(year - 1)}
             disabled={year <= FIRST_YEAR}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+            className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-40"
           >
             ◀
           </button>
@@ -69,7 +69,7 @@ export function BudgetGridPage() {
             aria-label={t('grid.nextYear')}
             onClick={() => goTo(year + 1)}
             disabled={year >= thisYear}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+            className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-40"
           >
             ▶
           </button>
@@ -81,7 +81,7 @@ export function BudgetGridPage() {
               type="button"
               aria-pressed={currency === option}
               onClick={() => setCurrency(option)}
-              className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
             >
               {option}
             </button>
@@ -96,7 +96,7 @@ export function BudgetGridPage() {
       )}
 
       {load.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('grid.loadError')}</p>
           <button
             type="button"
@@ -104,7 +104,7 @@ export function BudgetGridPage() {
               setLoad({ status: 'loading' });
               setAttempt((n) => n + 1);
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>

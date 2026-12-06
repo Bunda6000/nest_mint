@@ -76,7 +76,7 @@ export function AddExpensePage() {
           {t('exp.all')}
         </Link>
       </div>
-      <h1 className="mt-3 text-2xl font-semibold">{t('exp.addTitle')}</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.addTitle')}</h1>
 
       {categories.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
@@ -85,7 +85,7 @@ export function AddExpensePage() {
       )}
 
       {categories.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('exp.categoriesError')}</p>
           <button
             type="button"
@@ -93,7 +93,7 @@ export function AddExpensePage() {
               setCategories({ status: 'loading' });
               setCategoriesAttempt((n) => n + 1);
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -113,7 +113,7 @@ export function AddExpensePage() {
               ).map(([value, label]) => (
                 <label
                   key={value}
-                  className="cursor-pointer rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 has-checked:bg-emerald-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
+                  className="cursor-pointer rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 has-checked:border-emerald-700 has-checked:bg-emerald-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
                 >
                   <input
                     type="radio"
@@ -143,7 +143,7 @@ export function AddExpensePage() {
           />
 
           {saved && (
-            <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
               {t('exp.saved', {
                 amount: formatMkd(saved.amountMkd),
                 category: label(saved.categoryName),
@@ -153,7 +153,7 @@ export function AddExpensePage() {
         </div>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">{t('exp.recent')}</h2>
+      <h2 className="mt-8 font-display text-lg font-semibold">{t('exp.recent')}</h2>
       {recent.status === 'loading' && (
         <p className="mt-3 text-sm text-gray-500">{t('exp.loadingRecent')}</p>
       )}

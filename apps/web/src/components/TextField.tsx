@@ -20,7 +20,7 @@ export function TextField({ label, error, hint, ...input }: TextFieldProps) {
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={message ? messageId : undefined}
-        className={`rounded-lg border px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500 ${
+        className={`rounded-xl border px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500 ${
           error ? 'border-red-500' : 'border-gray-300'
         }`}
         {...input}

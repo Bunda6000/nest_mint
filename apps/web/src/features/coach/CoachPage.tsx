@@ -63,7 +63,7 @@ export function CoachPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">{t('coach.title')}</h1>
+      <h1 className="mt-2 font-display text-2xl font-bold">{t('coach.title')}</h1>
       <p className="text-sm text-gray-600">{t('coach.subtitle')}</p>
 
       <div role="group" aria-label={t('home.currency')} className="mt-3 flex gap-2">
@@ -73,7 +73,7 @@ export function CoachPage() {
             type="button"
             aria-pressed={currency === option}
             onClick={() => setCurrency(option)}
-            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
           >
             {option}
           </button>
@@ -104,7 +104,7 @@ export function CoachPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-emerald-100">
                 {t('coach.hero')}
               </p>
-              <h2 className="mt-1 text-xl font-semibold">{hero.title}</h2>
+              <h2 className="mt-1 font-display text-xl font-semibold">{hero.title}</h2>
               <p className="mt-1 text-emerald-50">{hero.why}</p>
               <p className="mt-1 text-sm text-emerald-100">
                 {t('forecast.ideas.calculation', { method: hero.method })}
@@ -112,7 +112,7 @@ export function CoachPage() {
               <button
                 type="button"
                 onClick={() => tryIt(hero)}
-                className="mt-3 rounded-lg bg-white px-4 py-2 font-medium text-emerald-800"
+                className="mt-3 rounded-xl bg-white px-4 py-2 font-medium text-emerald-800"
               >
                 {t('forecast.ideas.try')}
               </button>
@@ -120,17 +120,20 @@ export function CoachPage() {
           )}
 
           {visible.length === 0 && (
-            <p className="mt-4 rounded-lg border p-4 text-gray-700">
+            <p className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-gray-700">
               {ideas.length === 0 ? t('forecast.ideas.empty') : t('coach.noneLeft')}
             </p>
           )}
 
           {others.length > 0 && (
             <div className="mt-6">
-              <h2 className="font-medium">{t('coach.more')}</h2>
+              <h2 className="font-display text-base font-semibold">{t('coach.more')}</h2>
               <ul className="mt-2 flex flex-col gap-3">
                 {others.map((idea) => (
-                  <li key={idea.id} className="rounded-lg border p-4 text-sm">
+                  <li
+                    key={idea.id}
+                    className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
+                  >
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="font-medium">{idea.title}</h3>
                       {idea.monthlyImpactMkd > 0 && (

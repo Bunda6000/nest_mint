@@ -70,7 +70,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
 
   if (load.status === 'error') {
     return (
-      <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+      <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
         {t('att.loadError')}{' '}
         <button
           type="button"
@@ -91,10 +91,10 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
   return (
     <section
       aria-label={t('att.title')}
-      className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3"
+      className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-medium">{t('att.title')}</h2>
+        <h2 className="font-display text-base font-semibold">{t('att.title')}</h2>
         <Link to="/bills" className="text-sm text-emerald-700 underline">
           {t('att.all')}
         </Link>
@@ -124,7 +124,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
                 disabled={paying !== null}
                 aria-label={t('att.markPaid', { name: bill.obligationName })}
                 onClick={() => void pay(bill)}
-                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+                className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
               >
                 {t('att.paid')}
               </button>

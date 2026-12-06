@@ -23,11 +23,11 @@ interface ItemRowProps {
 }
 
 export const smallButton =
-  'min-h-9 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40';
+  'min-h-9 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40';
 const arrowButton =
-  'flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30';
+  'flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30';
 const dangerButton =
-  'min-h-9 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40';
+  'min-h-9 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40';
 
 /** One group or category in edit mode: the name and arrows on top, the actions below. */
 export function ItemRow(props: ItemRowProps) {
@@ -145,7 +145,7 @@ export function ItemRow(props: ItemRowProps) {
               props.onArchive();
             }}
             aria-label={t('cat.confirmArchive', { name })}
-            className="min-h-9 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            className="min-h-9 rounded-xl bg-amber-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
             {t('cat.archive')}
           </button>

@@ -26,7 +26,7 @@ interface BillRowProps {
 type Mode = 'view' | 'pay' | 'details' | 'undo';
 
 const small =
-  'rounded-lg border border-gray-300 px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
+  'rounded-xl border border-gray-300 bg-white px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
 
 /** One bill: what it is and costs, and what can be done with it (pay, enter details, undo). */
 export function BillRow(props: BillRowProps) {
@@ -126,7 +126,7 @@ export function BillRow(props: BillRowProps) {
                 disabled={locked}
                 onClick={() => open('pay')}
                 aria-label={t('bills.payName', { name: bill.obligationName })}
-                className="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-40"
+                className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-40"
               >
                 {t('bills.pay')}
               </button>
@@ -160,7 +160,7 @@ export function BillRow(props: BillRowProps) {
       )}
 
       {mode === 'undo' && (
-        <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm">
+        <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">
           <p>{t('bills.undoAsk', { amount: formatMkd(bill.amountMkd) })}</p>
           {problem && (
             <p role="alert" className="mt-2 text-red-700">
@@ -172,7 +172,7 @@ export function BillRow(props: BillRowProps) {
               type="button"
               disabled={undoing}
               onClick={() => void undo()}
-              className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white disabled:opacity-50"
+              className="rounded-xl bg-amber-700 px-3 py-1.5 font-medium text-white disabled:opacity-50"
             >
               {undoing ? t('bills.undoing') : t('bills.undoYes')}
             </button>
@@ -180,7 +180,7 @@ export function BillRow(props: BillRowProps) {
               type="button"
               disabled={undoing}
               onClick={close}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-50"
+              className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-50"
             >
               {t('bills.keep')}
             </button>

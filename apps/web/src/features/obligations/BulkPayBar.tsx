@@ -51,7 +51,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+    <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm">
           <span className="font-medium">{t('bills.selected', { count })}</span> ·{' '}
@@ -62,7 +62,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
             type="button"
             disabled={disabled || tooMany}
             onClick={() => toggle(true)}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
+            className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
           >
             {t('bills.markPaid')}
           </button>
@@ -88,12 +88,12 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
               type="date"
               value={day}
               onChange={(event) => setDay(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
             />
             <p className="mt-1 text-sm text-gray-600">{t('bills.ownAmount')}</p>
           </div>
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
               {error}
             </p>
           )}
@@ -101,7 +101,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+              className="flex-1 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white disabled:opacity-50"
             >
               {saving
                 ? t('common.saving')
@@ -113,7 +113,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
               type="button"
               disabled={saving}
               onClick={() => toggle(false)}
-              className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
+              className="rounded-xl border border-gray-300 bg-white px-4 py-2 disabled:opacity-50"
             >
               {t('common.cancel')}
             </button>

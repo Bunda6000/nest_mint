@@ -65,7 +65,7 @@ export function GoalsPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">{t('goals.title')}</h1>
+      <h1 className="mt-2 font-display text-2xl font-bold">{t('goals.title')}</h1>
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
           {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {
@@ -86,7 +86,7 @@ export function GoalsPage() {
             type="button"
             aria-pressed={currency === option}
             onClick={() => setCurrency(option)}
-            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
           >
             {option}
           </button>
@@ -107,7 +107,7 @@ export function GoalsPage() {
         </p>
       )}
       {problem && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}

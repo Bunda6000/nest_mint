@@ -77,7 +77,7 @@ export function CategoryRelocate({ category, actions }: Props) {
             value={choice}
             onChange={(event) => setChoice(event.target.value)}
             aria-label={mode === 'move' ? t('cat.targetGroup') : t('cat.mergeTarget')}
-            className="min-h-9 rounded-lg border border-gray-300 bg-white px-2 py-1"
+            className="min-h-9 rounded-xl border border-gray-300 bg-white px-2 py-1"
           >
             <option value="">{t('cat.choose')}</option>
             {options.map((o) => (
@@ -121,7 +121,7 @@ export function CategoryRelocate({ category, actions }: Props) {
             type="button"
             disabled={actions.busy}
             aria-label={t('cat.confirmMerge', { name: category.name })}
-            className="min-h-9 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            className="min-h-9 rounded-xl bg-amber-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
             onClick={async () => {
               if (await actions.merge(category.id, choice)) close();
             }}

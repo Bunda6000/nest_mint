@@ -46,7 +46,7 @@ interface ObligationItemProps {
 }
 
 const small =
-  'rounded-lg border border-gray-300 px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
+  'rounded-xl border border-gray-300 bg-white px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
 
 /** One recurring bill in the list: view, or edit in place. */
 export function ObligationItem({

@@ -184,7 +184,7 @@ export function ObligationsPage() {
       <Link to="/bills" className="text-sm text-emerald-700 underline">
         {t('obl.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">{t('obl.title')}</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold">{t('obl.title')}</h1>
       <p className="mt-1 text-sm text-gray-500">{t('obl.intro')}</p>
 
       {page.status === 'loading' && (
@@ -194,7 +194,7 @@ export function ObligationsPage() {
       )}
 
       {page.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('obl.loadError')}</p>
           <button
             type="button"
@@ -202,7 +202,7 @@ export function ObligationsPage() {
               setPage({ status: 'loading' });
               reload();
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -212,7 +212,7 @@ export function ObligationsPage() {
       {page.status === 'ready' && (
         <>
           {adding === 'bill' && (
-            <div className="mt-6 rounded-lg border p-4">
+            <div className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
               <p className="mb-3 font-medium">{t('obl.addBill')}</p>
               <ObligationForm
                 groups={groups}
@@ -223,13 +223,13 @@ export function ObligationsPage() {
             </div>
           )}
           {adding === 'loan' && (
-            <div className="mt-6 rounded-lg border p-4">
+            <div className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
               <p className="mb-3 font-medium">{t('obl.addLoan')}</p>
               <LoanForm groups={groups} onSave={addLoan} onCancel={() => setAdding(null)} />
             </div>
           )}
           {adding === 'installment' && (
-            <div className="mt-6 rounded-lg border p-4">
+            <div className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
               <p className="mb-3 font-medium">{t('obl.addInstallment')}</p>
               <InstallmentForm
                 groups={groups}
@@ -244,7 +244,7 @@ export function ObligationsPage() {
                 type="button"
                 disabled={editing || addingGroup}
                 onClick={() => setAdding('bill')}
-                className="w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+                className="w-full min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-3 font-medium text-white disabled:opacity-50"
               >
                 {t('obl.addBill')}
               </button>
@@ -252,7 +252,7 @@ export function ObligationsPage() {
                 type="button"
                 disabled={editing || addingGroup}
                 onClick={() => setAdding('loan')}
-                className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
+                className="w-full rounded-xl border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
                 {t('obl.addLoan')}
               </button>
@@ -260,7 +260,7 @@ export function ObligationsPage() {
                 type="button"
                 disabled={editing || addingGroup}
                 onClick={() => setAdding('installment')}
-                className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
+                className="w-full rounded-xl border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
                 {t('obl.addInstallment')}
               </button>
@@ -268,7 +268,7 @@ export function ObligationsPage() {
                 type="button"
                 disabled={editing || addingGroup}
                 onClick={() => setAddingGroup(true)}
-                className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
+                className="w-full rounded-xl border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
                 {t('obl.addGroupBtn')}
               </button>
@@ -276,7 +276,7 @@ export function ObligationsPage() {
           )}
 
           {addingGroup && (
-            <div className="mt-6 rounded-lg border p-4">
+            <div className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
               <p className="mb-3 font-medium">{t('obl.addGroup')}</p>
               <GroupNameForm
                 submitLabel={t('obl.saveGroup')}
@@ -306,7 +306,7 @@ export function ObligationsPage() {
             <p className="mt-4 text-sm text-gray-500">{t('obl.empty')}</p>
           ) : (
             standAlone.length > 0 && (
-              <ul className="mt-4 flex flex-col divide-y rounded-lg border">
+              <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 {standAlone.map(renderItem)}
               </ul>
             )

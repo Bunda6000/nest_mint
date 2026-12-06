@@ -53,7 +53,7 @@ export function BalanceCheckInPanel({ month }: Props) {
 
   if (load.status === 'error') {
     return (
-      <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+      <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
         {t('bal.loadError')}{' '}
         <button
           type="button"
@@ -109,7 +109,7 @@ export function BalanceCheckInPanel({ month }: Props) {
   return (
     <section
       aria-label={t('bal.aria')}
-      className={`mt-4 rounded-lg border p-4 text-sm ${
+      className={`mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm ${
         checkIn?.alert ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'
       }`}
     >
@@ -159,7 +159,7 @@ export function BalanceCheckInPanel({ month }: Props) {
                 inputMode="numeric"
                 value={opening}
                 onChange={(e) => setOpening(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
               />
             </label>
           )}
@@ -169,7 +169,7 @@ export function BalanceCheckInPanel({ month }: Props) {
               inputMode="numeric"
               value={closing}
               onChange={(e) => setClosing(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
             />
           </label>
           {problem && (
@@ -181,7 +181,7 @@ export function BalanceCheckInPanel({ month }: Props) {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-700 px-3 py-1.5 text-white disabled:opacity-60"
+              className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-white disabled:opacity-60"
             >
               {saving ? t('common.saving') : t('bal.check')}
             </button>
@@ -192,7 +192,7 @@ export function BalanceCheckInPanel({ month }: Props) {
                   setEditing(false);
                   setProblem(null);
                 }}
-                className="rounded-lg border border-gray-300 px-3 py-1.5"
+                className="rounded-xl border border-gray-300 bg-white px-3 py-1.5"
               >
                 {t('common.cancel')}
               </button>

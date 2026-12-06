@@ -25,7 +25,7 @@ interface ObligationGroupCardProps {
   children: ReactNode;
 }
 
-const small = 'rounded-lg border border-gray-300 px-2.5 py-1 text-xs disabled:opacity-50';
+const small = 'rounded-xl border border-gray-300 bg-white px-2.5 py-1 text-xs disabled:opacity-50';
 
 /** A group of obligations (Streaming: Netflix, Disney) with its lines and what they cost a month. */
 export function ObligationGroupCard({
@@ -69,11 +69,11 @@ export function ObligationGroupCard({
   return (
     <section
       aria-label={t('obl.groupAria', { name: group.name })}
-      className="mt-4 rounded-lg border"
+      className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm"
     >
       <div className="flex items-start justify-between gap-3 border-b bg-gray-50 p-3">
         <div className="min-w-0">
-          <h2 className="font-medium">{group.name}</h2>
+          <h2 className="font-display text-base font-semibold">{group.name}</h2>
           <p className="text-xs text-gray-500">
             {lines.length === 1 ? t('obl.lineOne') : t('obl.lineMany', { n: lines.length })}
             {monthly > 0 ? t('obl.everyMonth', { amount: formatMkd(monthly) }) : ''}

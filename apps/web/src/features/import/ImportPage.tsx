@@ -58,7 +58,7 @@ function LineRow({
           value={categoryId}
           disabled={skipped}
           onChange={(e) => onCategory(e.target.value)}
-          className="rounded-lg border border-gray-300 px-2 py-1"
+          className="rounded-xl border border-gray-300 bg-white px-2 py-1"
         >
           <option value="">{t('imp.chooseCategory')}</option>
           {categories.map((c) => (
@@ -182,7 +182,7 @@ export function ImportPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-xl font-semibold text-gray-900">{t('imp.title')}</h1>
+      <h1 className="mt-2 font-display text-xl font-bold text-gray-900">{t('imp.title')}</h1>
       <p className="mt-1 text-sm text-gray-600">{t('imp.intro')}</p>
 
       <form onSubmit={submit} className="mt-4 space-y-3" noValidate>
@@ -201,13 +201,13 @@ export function ImportPage() {
             inputMode="numeric"
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="mt-1 block w-32 rounded-lg border border-gray-300 px-3 py-2"
+            className="mt-1 block w-32 rounded-xl border border-gray-300 bg-white px-3 py-2"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 text-white disabled:opacity-60"
         >
           {busy && !preview ? t('imp.reading') : t('imp.preview')}
         </button>
@@ -220,7 +220,7 @@ export function ImportPage() {
       )}
 
       {done && (
-        <p role="status" className="mt-6 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+        <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
           {t('imp.saved', {
             income: done.incomeCreated,
             incomeTotal: formatMkd(done.incomeTotalMkd),
@@ -244,7 +244,7 @@ export function ImportPage() {
           </p>
 
           {preview.warnings.length > 0 && (
-            <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-medium">{t('imp.warnings')}</p>
               <ul className="mt-1 list-disc pl-5">
                 {preview.warnings.map((warning) => (
@@ -255,7 +255,7 @@ export function ImportPage() {
           )}
 
           {preview.anomalies.length > 0 && (
-            <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+            <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
               <h3 className="font-medium text-amber-900">
                 {t('imp.confirmFix', { n: unresolved })}
               </h3>
@@ -280,14 +280,14 @@ export function ImportPage() {
                         onChange={(e) =>
                           setFixes((f) => ({ ...f, [fixKey(a.lineKey, a.month)]: e.target.value }))
                         }
-                        className="w-28 rounded-lg border border-gray-300 px-2 py-1"
+                        className="w-28 rounded-xl border border-gray-300 bg-white px-2 py-1"
                       />
                       <button
                         type="button"
                         onClick={() =>
                           setFixes((f) => ({ ...f, [fixKey(a.lineKey, a.month)]: '0' }))
                         }
-                        className="rounded-lg border border-gray-300 bg-white px-2 py-1"
+                        className="rounded-xl border border-gray-300 bg-white px-2 py-1"
                       >
                         {t('imp.leaveEmpty')}
                       </button>
@@ -304,7 +304,7 @@ export function ImportPage() {
                 <h3 className="font-medium text-gray-900">
                   {side === 'income' ? t('imp.income') : t('imp.expenses')}
                 </h3>
-                <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white text-sm">
+                <ul className="mt-1 divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white text-sm">
                   {preview[side].map((line) => (
                     <LineRow
                       key={line.key}
@@ -326,7 +326,7 @@ export function ImportPage() {
             type="button"
             onClick={commit}
             disabled={busy || unresolved > 0 || missingCategory > 0}
-            className="mt-6 rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
+            className="mt-6 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 text-white disabled:opacity-50"
           >
             {busy ? t('common.saving') : t('imp.save')}
           </button>

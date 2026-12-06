@@ -82,7 +82,7 @@ export function HomePage() {
     <section className="mx-auto max-w-md p-4 md:max-w-3xl md:p-6 xl:max-w-5xl">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">NestMint</h1>
+          <h1 className="font-display text-2xl font-bold">NestMint</h1>
           <p className="mt-1 text-sm text-gray-500">{t('home.hello', { name })}</p>
         </div>
       </header>
@@ -92,7 +92,7 @@ export function HomePage() {
           type="button"
           aria-label={t('home.prevMonth')}
           onClick={() => goTo(shiftMonth(month, -1))}
-          className="rounded-lg border border-gray-300 px-3 py-1.5"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5"
         >
           ◀
         </button>
@@ -104,7 +104,7 @@ export function HomePage() {
           aria-label={t('home.nextMonth')}
           onClick={() => goTo(shiftMonth(month, 1))}
           disabled={month >= thisMonth}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-40"
         >
           ▶
         </button>
@@ -117,7 +117,7 @@ export function HomePage() {
             type="button"
             aria-pressed={currency === option}
             onClick={() => setCurrency(option)}
-            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
           >
             {option}
           </button>
@@ -135,7 +135,7 @@ export function HomePage() {
       )}
 
       {load.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('home.loadError')}</p>
           <button
             type="button"
@@ -143,7 +143,7 @@ export function HomePage() {
               setLoad({ status: 'loading' });
               setAttempt((n) => n + 1);
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -215,7 +215,7 @@ export function HomePage() {
 
       <Link
         to="/expenses/new"
-        className="mt-6 block rounded-lg bg-emerald-700 px-4 py-3 text-center font-medium text-white"
+        className="mt-6 block min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-3 text-center font-medium text-white"
       >
         {t('home.addExpense')}
       </Link>

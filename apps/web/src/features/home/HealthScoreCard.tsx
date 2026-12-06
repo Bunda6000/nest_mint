@@ -47,17 +47,23 @@ export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
   if (!data) return null;
   if (data.score === null) {
     return (
-      <section aria-label={t('hs.title')} className="mt-4 rounded-lg border p-4 text-sm">
-        <h2 className="font-medium">{t('hs.title')}</h2>
+      <section
+        aria-label={t('hs.title')}
+        className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
+      >
+        <h2 className="font-display text-base font-semibold">{t('hs.title')}</h2>
         <p className="mt-1 text-gray-600">{t('hs.addIncome')}</p>
       </section>
     );
   }
 
   return (
-    <section aria-label={t('hs.title')} className="mt-4 rounded-lg border p-4">
+    <section
+      aria-label={t('hs.title')}
+      className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
+    >
       <div className="flex items-baseline gap-3">
-        <h2 className="font-medium">{t('hs.title')}</h2>
+        <h2 className="font-display text-base font-semibold">{t('hs.title')}</h2>
         <span
           className="ml-auto text-3xl font-semibold"
           aria-label={t('hs.scoreAria', { score: data.score })}
@@ -72,7 +78,7 @@ export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
       {data.nextStep && (
         <div
           data-testid="next-step"
-          className="mt-3 flex items-center gap-3 rounded-lg bg-emerald-50 p-3 text-sm"
+          className="mt-3 flex items-center gap-3 rounded-xl bg-emerald-50 p-3 text-sm"
         >
           <div className="flex-1">
             <p className="font-medium text-emerald-900">{t('hs.next')}</p>
@@ -98,7 +104,7 @@ export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
           </div>
           <Link
             to="/goals"
-            className="rounded-lg bg-emerald-700 px-3 py-2 font-medium whitespace-nowrap text-white"
+            className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-2 font-medium whitespace-nowrap text-white"
           >
             {t('hs.openGoals')}
           </Link>

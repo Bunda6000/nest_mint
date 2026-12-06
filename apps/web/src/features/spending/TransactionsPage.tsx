@@ -91,7 +91,7 @@ export function TransactionsPage() {
           {t('exp.addTitle')}
         </Link>
       </div>
-      <h1 className="mt-3 text-2xl font-semibold">{t('exp.title')}</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.title')}</h1>
 
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
@@ -99,7 +99,7 @@ export function TransactionsPage() {
           aria-label={t('exp.prevMonth')}
           onClick={() => goTo(shiftMonth(month, -1))}
           disabled={editing}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-40"
         >
           ◀
         </button>
@@ -111,7 +111,7 @@ export function TransactionsPage() {
           aria-label={t('exp.nextMonth')}
           onClick={() => goTo(shiftMonth(month, 1))}
           disabled={editing || month >= thisMonth}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 disabled:opacity-40"
         >
           ▶
         </button>
@@ -129,7 +129,7 @@ export function TransactionsPage() {
             setList({ status: 'loading' });
             setCategoryId(event.target.value);
           }}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         >
           <option value="">{t('category.allCategories')}</option>
           {groups.map((group) => (
@@ -162,7 +162,7 @@ export function TransactionsPage() {
       </div>
 
       {problem && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -174,7 +174,7 @@ export function TransactionsPage() {
       )}
 
       {list.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('exp.loadExpensesError')}</p>
           <button
             type="button"
@@ -182,7 +182,7 @@ export function TransactionsPage() {
               setList({ status: 'loading' });
               reload();
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -209,7 +209,7 @@ export function TransactionsPage() {
               {t('exp.noneIn', { month: formatMonth(list.data.month) })}
             </p>
           ) : (
-            <ul className="mt-4 flex flex-col divide-y rounded-lg border">
+            <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
               {list.data.transactions.map((transaction) => (
                 <TransactionItem
                   key={transaction.id}

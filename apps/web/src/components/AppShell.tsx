@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-expanded={open}
           aria-controls="main-menu"
           onClick={() => setOpen((value) => !value)}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm"
         >
           {t(open ? 'nav.closeMenu' : 'nav.menu')}
         </button>
@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => void logout()}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+              className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
             >
               {t('common.logOut')}
             </button>

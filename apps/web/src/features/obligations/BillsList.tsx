@@ -19,7 +19,7 @@ interface BillsListProps {
 /** The bills of one inbox tab, in the order the server gave them. */
 export function BillsList(props: BillsListProps) {
   return (
-    <ul className="mt-3 flex flex-col divide-y rounded-lg border">
+    <ul className="mt-3 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
       {props.bills.map((bill) => (
         <BillRow
           key={bill.id}

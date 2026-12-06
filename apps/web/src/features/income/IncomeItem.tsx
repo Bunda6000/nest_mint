@@ -17,7 +17,7 @@ interface IncomeItemProps {
 }
 
 const small =
-  'rounded-lg border border-gray-300 px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
+  'rounded-xl border border-gray-300 bg-white px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
 
 /** One income in the list: view, edit in place, or delete after a confirmation. */
 export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: IncomeItemProps) {
@@ -66,7 +66,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
         <div
           role="alertdialog"
           aria-label={t('inc.deleteAsk', { label })}
-          className="mt-3 rounded-lg bg-red-50 p-3 text-sm"
+          className="mt-3 rounded-xl bg-red-50 p-3 text-sm"
         >
           <p className="text-red-800">{t('inc.deleteText')}</p>
           <div className="mt-2 flex gap-2">
@@ -80,7 +80,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
                   setMode('view');
                 });
               }}
-              className="rounded-lg bg-red-700 px-3 py-1.5 text-white disabled:opacity-50"
+              className="rounded-xl bg-red-700 px-3 py-1.5 text-white disabled:opacity-50"
             >
               {deleting ? t('exp.deleting') : t('exp.deleteYes')}
             </button>

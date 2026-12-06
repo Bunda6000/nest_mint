@@ -42,7 +42,11 @@ export function SpendPaceCard({ month, currency }: SpendPaceCardProps) {
   const spent = Math.min(pace.spentShare, 1) * 100;
   const marker = pace.monthShare * 100;
   return (
-    <div role="group" aria-label={t('home.pace')} className="mt-4 rounded-lg border p-4">
+    <div
+      role="group"
+      aria-label={t('home.pace')}
+      className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
+    >
       <p className="text-sm text-gray-500">{t('home.pace')}</p>
       <p className="text-lg font-semibold">
         {t('home.paceOf', {

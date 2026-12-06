@@ -74,10 +74,10 @@ export function IncomePage() {
       <Link to="/" className="text-sm text-emerald-700 underline">
         {t('inc.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">{t('inc.title')}</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold">{t('inc.title')}</h1>
 
       {adding ? (
-        <div className="mt-4 rounded-lg border p-4">
+        <div className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">
           <p className="mb-3 font-medium">{t('inc.addTitle')}</p>
           <IncomeForm submitLabel={t('inc.save')} onSave={add} onCancel={() => setAdding(false)} />
         </div>
@@ -86,14 +86,14 @@ export function IncomePage() {
           type="button"
           disabled={editing}
           onClick={() => setAdding(true)}
-          className="mt-4 w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+          className="mt-4 w-full min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
           {t('inc.add')}
         </button>
       )}
 
       {problem && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -105,7 +105,7 @@ export function IncomePage() {
       )}
 
       {list.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('inc.loadError')}</p>
           <button
             type="button"
@@ -113,7 +113,7 @@ export function IncomePage() {
               setList({ status: 'loading' });
               reload();
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -124,7 +124,7 @@ export function IncomePage() {
         (list.data.incomes.length === 0 ? (
           <p className="mt-6 text-sm text-gray-500">{t('inc.empty')}</p>
         ) : (
-          <ul className="mt-6 flex flex-col divide-y rounded-lg border">
+          <ul className="mt-6 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             {list.data.incomes.map((income) => (
               <IncomeItem
                 key={income.id}

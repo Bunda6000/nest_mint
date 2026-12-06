@@ -139,7 +139,7 @@ export function CategoriesPage() {
       )}
 
       {load.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('cat.loadError')}</p>
           <button
             type="button"
@@ -147,7 +147,7 @@ export function CategoriesPage() {
               setLoad({ status: 'loading' });
               setAttempt((n) => n + 1);
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -166,7 +166,7 @@ export function CategoriesPage() {
       )}
 
       {problem && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -178,7 +178,7 @@ export function CategoriesPage() {
               key={group.id}
               className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm"
             >
-              <h2 className="bg-emerald-50 px-4 py-3 font-display text-lg font-semibold text-emerald-900">
+              <h2 className="bg-emerald-50 px-4 py-3 font-display font-display text-lg font-semibold text-emerald-900">
                 {label(group.name)}
               </h2>
               <ul className="flex flex-wrap gap-2 p-4">

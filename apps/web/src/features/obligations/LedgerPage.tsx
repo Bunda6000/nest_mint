@@ -41,7 +41,7 @@ export function LedgerPage() {
       <Link to="/obligations" className="text-sm text-emerald-700 underline">
         {t('led.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">{data ? data.name : t('led.title')}</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold">{data ? data.name : t('led.title')}</h1>
       {data && (
         <p className="mt-1 text-sm text-gray-500">
           {[data.payee, data.categoryName].filter(Boolean).join(' · ')}
@@ -55,7 +55,7 @@ export function LedgerPage() {
       )}
 
       {state.status === 'error' && (
-        <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
           <p>{t('led.loadError')}</p>
           <button
             type="button"
@@ -63,7 +63,7 @@ export function LedgerPage() {
               setState({ status: 'loading' });
               setAttempt((n) => n + 1);
             }}
-            className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
+            className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
             {t('home.tryAgain')}
           </button>
@@ -91,7 +91,7 @@ export function LedgerPage() {
           {data.rows.length === 0 ? (
             <p className="mt-4 text-sm text-gray-500">{t('led.none', { year: data.year })}</p>
           ) : (
-            <ul className="mt-4 flex flex-col divide-y rounded-lg border">
+            <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
               {data.rows.map((row) => (
                 <li key={row.billId} className="flex items-start justify-between gap-4 p-3">
                   <div className="min-w-0">
@@ -114,7 +114,7 @@ export function LedgerPage() {
             </ul>
           )}
 
-          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-lg bg-gray-50 p-4 text-sm">
+          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-xl bg-gray-50 p-4 text-sm">
             <dt>{t('led.billed', { year: data.year })}</dt>
             <dd className="text-right">
               {formatMkd(data.yearTotalMkd)}{' '}

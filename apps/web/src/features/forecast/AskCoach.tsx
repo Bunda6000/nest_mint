@@ -27,8 +27,11 @@ export function AskCoach({ suggestions = [] }: { suggestions?: string[] }) {
   }
 
   return (
-    <section aria-label={t('forecast.coach.title')} className="mt-6 rounded-lg border p-4 text-sm">
-      <h2 className="font-medium">{t('forecast.coach.title')}</h2>
+    <section
+      aria-label={t('forecast.coach.title')}
+      className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
+    >
+      <h2 className="font-display text-base font-semibold">{t('forecast.coach.title')}</h2>
       {suggestions.length > 0 && (
         <div className="mt-2 flex flex-col gap-2">
           {suggestions.map((text) => (
@@ -39,7 +42,7 @@ export function AskCoach({ suggestions = [] }: { suggestions?: string[] }) {
                 setQuestion(text);
                 void send(text);
               }}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-left hover:bg-gray-50"
+              className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-left hover:bg-gray-50"
             >
               {text}
             </button>

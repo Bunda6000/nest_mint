@@ -42,10 +42,10 @@ export function LoginPage() {
 
   return (
     <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="text-2xl font-semibold">{t('auth.logIn')}</h1>
+      <h1 className="font-display text-2xl font-bold">{t('auth.logIn')}</h1>
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         {errors.form && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
             {errors.form}
           </p>
         )}
@@ -68,7 +68,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white disabled:opacity-60"
         >
           {submitting ? t('auth.loggingIn') : t('auth.logIn')}
         </button>

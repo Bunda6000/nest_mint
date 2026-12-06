@@ -93,7 +93,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           onChange={(event) => setAmountText(event.target.value)}
           aria-invalid={errors.actualAmountMkd ? true : undefined}
           aria-describedby={`${id}-hint`}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
         <p id={`${id}-hint`} className="mt-1 text-sm text-gray-500">
           {t('bills.expectedHint', { amount: formatMkd(props.expectedAmountMkd) })}
@@ -115,7 +115,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           maxLength={MAX_INVOICE_REF_LENGTH}
           onChange={(event) => setRef(event.target.value)}
           aria-invalid={errors.invoiceRef ? true : undefined}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
         {errors.invoiceRef && (
           <p role="alert" className="text-sm text-red-700">
@@ -125,7 +125,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
       </div>
 
       {problem && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {problem}
         </p>
       )}
@@ -134,7 +134,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="flex-1 min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-4 py-2 font-medium text-white disabled:opacity-50"
         >
           {saving ? t('common.saving') : t('bills.saveDetails')}
         </button>
@@ -142,7 +142,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           type="button"
           onClick={props.onCancel}
           disabled={saving}
-          className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
+          className="rounded-xl border border-gray-300 bg-white px-4 py-2 disabled:opacity-50"
         >
           {t('common.cancel')}
         </button>

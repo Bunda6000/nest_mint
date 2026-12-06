@@ -59,7 +59,7 @@ export function ForecastPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('forecast.home')}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">{t('forecast.title')}</h1>
+      <h1 className="mt-2 font-display text-2xl font-bold">{t('forecast.title')}</h1>
 
       <div role="group" aria-label={t('forecast.horizons')} className="mt-3 flex gap-2">
         {HORIZONS.map((h) => (
@@ -71,7 +71,7 @@ export function ForecastPage() {
               setLoad({ status: 'loading' });
               setMonths(h);
             }}
-            className={`rounded-lg border px-3 py-1.5 text-sm ${months === h ? 'border-emerald-700 bg-emerald-50' : 'border-gray-300'}`}
+            className={`rounded-xl border px-3 py-1.5 text-sm ${months === h ? 'border-emerald-700 bg-emerald-50' : 'border-gray-300'}`}
           >
             {t('forecast.months', { n: h })}
           </button>
@@ -85,7 +85,7 @@ export function ForecastPage() {
             type="button"
             aria-pressed={currency === option}
             onClick={() => setCurrency(option)}
-            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
           >
             {option}
           </button>
@@ -108,7 +108,7 @@ export function ForecastPage() {
 
       {data && (
         <>
-          <div className="mt-4 rounded-lg border p-4 text-sm">
+          <div className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm">
             <p>
               {t('forecast.summaryA', { months })}{' '}
               <strong>{money(data.forecast.totalNetMkd)}</strong>
