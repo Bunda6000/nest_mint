@@ -13,6 +13,7 @@ import { BalanceCheckInPanel } from './BalanceCheckInPanel';
 import { HealthScoreCard } from './HealthScoreCard';
 import { amountChangeView, formatAmount, rateChangeView } from './kpi';
 import { KpiCard } from './KpiCard';
+import { SpendPaceCard } from './SpendPaceCard';
 
 type Load =
   | { status: 'loading' }
@@ -119,6 +120,8 @@ export function HomePage() {
           </button>
         ))}
       </div>
+
+      <SpendPaceCard month={month} currency={currency} />
 
       <AttentionPanel currency={currency} onPaid={() => setAttempt((n) => n + 1)} />
 
