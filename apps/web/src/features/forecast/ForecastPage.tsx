@@ -1,15 +1,18 @@
 import type { ForecastResponse, HistoryMonthResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { formatMkd } from '../../format';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
+import { type Currency, useCurrency } from '../home/currency';
+import { formatAmount } from '../home/kpi';
 import { SavingsTrend } from '../charts/SavingsTrend';
-import { formatMonth } from '../spending/months';
+import { currentMonth, formatMonth } from '../spending/months';
 import { ScenarioPanel } from './ScenarioPanel';
 import { AskCoach } from './AskCoach';
 import { type IdeaPreset, SavingsIdeas } from './SavingsIdeas';
 
 const HORIZONS = [3, 6, 12, 24] as const;
+const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: ForecastResponse };
@@ -17,6 +20,8 @@ type Load =
 /** Phase 3: where the money goes if things stay as they are, for 3, 6, 12 or 24 months. */
 export function ForecastPage() {
   const { authedGet } = useAuth();
+  const { t } = useT();
+  const [currency, setCurrency] = useCurrency();
   const [months, setMonths] = useState<number>(12);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -33,6 +38,7 @@ export function ForecastPage() {
   }, [authedGet, months, attempt]);
 
   const data = load.status === 'ready' ? load.data : null;
+  const money = (mkd: number) => formatAmount(mkd, currency, currentMonth());
   const chartMonths: HistoryMonthResponse[] =
     data?.forecast.months.map((m) => ({
       month: m.month,
@@ -46,11 +52,11 @@ export function ForecastPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
       <Link to="/" className="text-emerald-700 underline">
-        ← Home
+        {t('forecast.home')}
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold">Forecast</h1>
+      <h1 className="mt-2 text-2xl font-semibold">{t('forecast.title')}</h1>
 
-      <div role="group" aria-label="Months to forecast" className="mt-3 flex gap-2">
+      <div role="group" aria-label={t('forecast.horizons')} className="mt-3 flex gap-2">
         {HORIZONS.map((h) => (
           <button
             key={h}
@@ -62,21 +68,35 @@ export function ForecastPage() {
             }}
             className={`rounded-lg border px-3 py-1.5 text-sm ${months === h ? 'border-emerald-700 bg-emerald-50' : 'border-gray-300'}`}
           >
-            {h} months
+            {t('forecast.months', { n: h })}
+          </button>
+        ))}
+      </div>
+
+      <div role="group" aria-label={t('home.currency')} className="mt-2 flex gap-2">
+        {CURRENCIES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={currency === option}
+            onClick={() => setCurrency(option)}
+            className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+          >
+            {option}
           </button>
         ))}
       </div>
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">
-          Calculating…
+          {t('forecast.calculating')}
         </p>
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load the forecast.{' '}
+          {t('forecast.loadError')}{' '}
           <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
+            {t('home.tryAgain')}
           </button>
         </p>
       )}
@@ -85,42 +105,53 @@ export function ForecastPage() {
         <>
           <div className="mt-4 rounded-lg border p-4 text-sm">
             <p>
-              If things stay as they are, in {months} months you will have put aside{' '}
-              <strong>{formatMkd(data.forecast.totalNetMkd)}</strong>
+              {t('forecast.summaryA', { months })}{' '}
+              <strong>{money(data.forecast.totalNetMkd)}</strong>
               {data.forecast.endBalanceMkd !== null && (
                 <>
-                  , and your account will hold{' '}
-                  <strong>{formatMkd(data.forecast.endBalanceMkd)}</strong>
+                  {t('forecast.summaryB')} <strong>{money(data.forecast.endBalanceMkd)}</strong>
                 </>
               )}
               .
             </p>
             <p className="mt-2 text-gray-600">
-              Income as entered ({formatMkd(data.forecast.totalIncomeMkd)} in total), spending at
-              your usual {formatMkd(data.usualExpensesMkd)} a month
+              {t('forecast.basisA', {
+                income: money(data.forecast.totalIncomeMkd),
+                usual: money(data.usualExpensesMkd),
+              })}
               {data.basedOnMonths.length > 0
-                ? `, the average of ${data.basedOnMonths.map((m) => formatMonth(m)).join(', ')}`
-                : ' (no past spending yet, so 0)'}
+                ? t('forecast.basisAverage', {
+                    months: data.basedOnMonths.map((m) => formatMonth(m)).join(', '),
+                  })
+                : t('forecast.basisNone')}
               .
               {data.startingBalanceMkd === null
-                ? ' Save a balance check-in on the home screen to also see your account balance.'
-                : ` The balance starts from your check-in of ${formatMonth(data.startingBalanceFrom!)}.`}
+                ? t('forecast.balanceNone')
+                : t('forecast.balanceFrom', { month: formatMonth(data.startingBalanceFrom!) })}
             </p>
           </div>
 
           <div className="mt-4">
             <SavingsTrend
               months={chartMonths}
-              currency="MKD"
+              currency={currency}
               month={chartMonths.at(-1)?.month ?? '2026-01'}
             />
           </div>
 
           <AskCoach />
 
-          <SavingsIdeas onTry={(value) => setPreset({ key: (preset?.key ?? 0) + 1, value })} />
+          <SavingsIdeas
+            currency={currency}
+            onTry={(value) => setPreset({ key: (preset?.key ?? 0) + 1, value })}
+          />
 
-          <ScenarioPanel key={preset?.key ?? 0} months={months} preset={preset?.value} />
+          <ScenarioPanel
+            key={preset?.key ?? 0}
+            months={months}
+            preset={preset?.value}
+            currency={currency}
+          />
         </>
       )}
     </section>

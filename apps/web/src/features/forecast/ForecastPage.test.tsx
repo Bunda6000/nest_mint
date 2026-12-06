@@ -35,6 +35,7 @@ const forecast: ForecastResponse = {
 };
 
 beforeEach(() => {
+  localStorage.setItem('nestmint.currency', 'MKD');
   auth.authedGet.mockImplementation(async (path: string) =>
     path.startsWith('/categories')
       ? {
@@ -73,6 +74,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  localStorage.clear();
   cleanup();
   vi.clearAllMocks();
 });

@@ -6,9 +6,12 @@ import {
 } from '@nestmint/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
-import { formatMkd } from '../../format';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { formatMonthYear } from '../goals/goalText';
+import type { Currency } from '../home/currency';
+import { formatAmount } from '../home/kpi';
+import { currentMonth } from '../spending/months';
 import type { IdeaPreset } from './SavingsIdeas';
 
 const parseInt10 = (value: string): number | null => {
@@ -23,8 +26,17 @@ interface CutRow {
 }
 
 /** NM-61: "what happens if…": change income or spending and see the future recalculated. */
-export function ScenarioPanel({ months, preset }: { months: number; preset?: IdeaPreset }) {
+export function ScenarioPanel({
+  months,
+  preset,
+  currency,
+}: {
+  months: number;
+  preset?: IdeaPreset;
+  currency: Currency;
+}) {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [incomePercent, setIncomePercent] = useState('');
   const [expenseChange, setExpenseChange] = useState('');
@@ -58,24 +70,22 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
     const body: Partial<ScenarioData> & { months: number } = { months };
     if (incomePercent.trim() !== '') {
       const value = Number(incomePercent.replace(',', '.'));
-      if (Number.isNaN(value)) return setProblem('Enter income change as a number, for example 10');
+      if (Number.isNaN(value)) return setProblem(t('forecast.errIncome'));
       body.incomeChangePercent = value;
     }
     if (expenseChange.trim() !== '') {
       const value = parseInt10(expenseChange);
-      if (value === null)
-        return setProblem('Enter the spending change in whole denars, for example -2000');
+      if (value === null) return setProblem(t('forecast.errSpending'));
       body.expenseChangeMkd = value;
     }
     const picked = cutRows.filter((row) => row.categoryId !== '');
     if (new Set(picked.map((row) => row.categoryId)).size < picked.length)
-      return setProblem('Each category can be cut only once');
+      return setProblem(t('forecast.errDuplicate'));
     if (picked.length > 0) {
       const cuts: NonNullable<ScenarioData['cuts']> = [];
       for (const row of picked) {
         const amount = parseInt10(row.amount);
-        if (amount === null || amount <= 0)
-          return setProblem('Enter how much less to spend on it, for example 1000');
+        if (amount === null || amount <= 0) return setProblem(t('forecast.errCut'));
         cuts.push({ categoryId: row.categoryId, reduceMkd: amount });
       }
       body.cuts = cuts;
@@ -88,7 +98,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
       setProblem(
         error instanceof ApiError
           ? (Object.values(error.details)[0] ?? error.message)
-          : 'Something went wrong. Please try again.',
+          : t('goals.problem'),
       );
     } finally {
       setBusy(false);
@@ -98,24 +108,24 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
   const field = 'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2';
 
   return (
-    <section aria-label="What if" className="mt-6 rounded-lg border p-4">
-      <h2 className="font-medium">What if…</h2>
+    <section aria-label={t('forecast.whatIf')} className="mt-6 rounded-lg border p-4">
+      <h2 className="font-medium">{t('forecast.whatIfTitle')}</h2>
       <form onSubmit={submit} className="mt-2 flex flex-col gap-3 text-sm">
         <label>
-          My income changes by (%)
+          {t('forecast.income')}
           <input
             inputMode="decimal"
-            placeholder="for example 10"
+            placeholder={t('forecast.incomePh')}
             value={incomePercent}
             onChange={(e) => setIncomePercent(e.target.value)}
             className={field}
           />
         </label>
         <label>
-          My spending changes by (MKD a month, negative = less)
+          {t('forecast.spending')}
           <input
             inputMode="numeric"
-            placeholder="for example -2000"
+            placeholder={t('forecast.spendingPh')}
             value={expenseChange}
             onChange={(e) => setExpenseChange(e.target.value)}
             className={field}
@@ -124,7 +134,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
         {cutRows.map((row, index) => (
           <div key={index} className="flex items-end gap-2">
             <label className="flex-1">
-              {index === 0 ? 'Spend less on' : `Spend less on (${index + 1})`}
+              {index === 0 ? t('forecast.spendLess') : t('forecast.spendLessN', { n: index + 1 })}
               <select
                 value={row.categoryId}
                 onChange={(e) => changeRow(index, { categoryId: e.target.value })}
@@ -143,7 +153,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
               </select>
             </label>
             <label className="w-32">
-              {index === 0 ? 'By (MKD a month)' : `By (${index + 1})`}
+              {index === 0 ? t('forecast.by') : t('forecast.byN', { n: index + 1 })}
               <input
                 inputMode="numeric"
                 value={row.amount}
@@ -154,7 +164,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
             {cutRows.length > 1 && (
               <button
                 type="button"
-                aria-label={`Remove cut ${index + 1}`}
+                aria-label={t('forecast.removeCut', { n: index + 1 })}
                 onClick={() => setCutRows((rows) => rows.filter((_, i) => i !== index))}
                 className="mb-2 px-2 text-gray-600"
               >
@@ -169,7 +179,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
             onClick={() => setCutRows((rows) => [...rows, { categoryId: '', amount: '' }])}
             className="self-start text-emerald-700 underline"
           >
-            + Add another category
+            {t('forecast.addCategory')}
           </button>
         )}
         <button
@@ -177,7 +187,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
           disabled={busy}
           className="self-start rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
         >
-          Calculate
+          {t('forecast.calculate')}
         </button>
       </form>
 
@@ -187,66 +197,85 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
         </p>
       )}
 
-      {result && <ScenarioResult result={result} months={months} />}
+      {result && <ScenarioResult result={result} months={months} currency={currency} />}
     </section>
   );
 }
 
-function ScenarioResult({ result, months }: { result: ScenarioResponse; months: number }) {
+function ScenarioResult({
+  result,
+  months,
+  currency,
+}: {
+  result: ScenarioResponse;
+  months: number;
+  currency: Currency;
+}) {
+  const { t } = useT();
+  const money = (mkd: number) => formatAmount(mkd, currency, currentMonth());
   const { extraPerMonthMkd, extraSavedMkd } = result;
   const same = extraPerMonthMkd === 0;
   return (
-    <div className="mt-4 text-sm" aria-label="Result">
+    <div className="mt-4 text-sm" aria-label={t('forecast.result')}>
       <p>
         {same ? (
-          'This changes nothing in the forecast.'
+          t('forecast.same')
         ) : (
           <>
             <strong>
               {extraSavedMkd > 0 ? '+' : ''}
-              {formatMkd(extraSavedMkd)}
+              {money(extraSavedMkd)}
             </strong>{' '}
-            over {months} months
+            {t('forecast.overMonths', { months })}
           </>
         )}
       </p>
       {!same && (
         <p className="mt-1 text-gray-600">
-          Calculation: {formatMkd(extraPerMonthMkd)} {extraPerMonthMkd > 0 ? 'more' : 'less'} each
-          month × {months} months = {formatMkd(extraSavedMkd)}.
+          {t(extraPerMonthMkd > 0 ? 'forecast.calcMore' : 'forecast.calcLess', {
+            amount: money(Math.abs(extraPerMonthMkd)),
+            months,
+            total: money(extraSavedMkd),
+          })}
         </p>
       )}
       <p className="mt-2">
-        Put aside after {months} months: {formatMkd(result.baseline.totalNetMkd)} →{' '}
-        <strong>{formatMkd(result.scenario.totalNetMkd)}</strong>
+        {t('forecast.putAside', { months })} {money(result.baseline.totalNetMkd)} →{' '}
+        <strong>{money(result.scenario.totalNetMkd)}</strong>
       </p>
       {result.scenario.endBalanceMkd !== null && result.baseline.endBalanceMkd !== null && (
         <p>
-          Account balance: {formatMkd(result.baseline.endBalanceMkd)} →{' '}
-          <strong>{formatMkd(result.scenario.endBalanceMkd)}</strong>
+          {t('forecast.accountBalance')} {money(result.baseline.endBalanceMkd)} →{' '}
+          <strong>{money(result.scenario.endBalanceMkd)}</strong>
         </p>
       )}
       {result.cuts.map((c) => (
         <p key={c.categoryId} className="text-gray-600">
-          {c.categoryName}: {formatMkd(c.usualMkd)} → {formatMkd(c.usualMkd - c.reduceMkd)} a month
-          ({formatMkd(c.reduceMkd * 12)} a year).
+          {t('forecast.cutLine', {
+            name: c.categoryName,
+            from: money(c.usualMkd),
+            to: money(c.usualMkd - c.reduceMkd),
+            yearly: money(c.reduceMkd * 12),
+          })}
         </p>
       ))}
 
       {result.goals.length > 0 && (
         <div className="mt-3">
-          <p className="font-medium">Your goals, if the extra goes into each of them</p>
+          <p className="font-medium">{t('forecast.goalsTitle')}</p>
           <ul className="mt-1 list-disc pl-5">
             {result.goals.map((g) => (
               <li key={g.goalId}>
                 {g.name}:{' '}
                 {g.scenarioCompletionMonth === null
-                  ? 'still no finish date'
-                  : `${g.baselineCompletionMonth ? formatMonthYear(g.baselineCompletionMonth) : 'no date'} → ${formatMonthYear(g.scenarioCompletionMonth)}`}
+                  ? t('forecast.noFinish')
+                  : `${g.baselineCompletionMonth ? formatMonthYear(g.baselineCompletionMonth) : t('forecast.noDate')} → ${formatMonthYear(g.scenarioCompletionMonth)}`}
                 {g.monthsSooner !== null && g.monthsSooner > 0 && (
                   <>
                     {' '}
-                    ({g.monthsSooner} month{g.monthsSooner === 1 ? '' : 's'} sooner)
+                    {t(g.monthsSooner === 1 ? 'forecast.soonerOne' : 'forecast.soonerMany', {
+                      n: g.monthsSooner,
+                    })}
                   </>
                 )}
               </li>
@@ -257,7 +286,7 @@ function ScenarioResult({ result, months }: { result: ScenarioResponse; months: 
 
       {result.healthBefore.score !== null && result.healthAfter.score !== null && (
         <p className="mt-3">
-          Financial health score: {result.healthBefore.score} →{' '}
+          {t('forecast.health')} {result.healthBefore.score} →{' '}
           <strong>{result.healthAfter.score}</strong>
         </p>
       )}
