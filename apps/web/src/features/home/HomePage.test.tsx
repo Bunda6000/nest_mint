@@ -96,6 +96,27 @@ const bill = (
   transactionId: null,
 });
 
+// Only November's expenses cell matters to the pace card: 100,000 planned, 40,000 spent.
+const budgetGrid = (year: string) => {
+  const empty = { plannedMkd: null, actualMkd: 0 };
+  const expenses = Array.from({ length: 12 }, (_, i) =>
+    i === 10 ? { plannedMkd: 100_000, actualMkd: 40_000 } : empty,
+  );
+  return {
+    year: Number(year),
+    months: Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`),
+    incomeMkd: Array(12).fill(0),
+    incomeTotalMkd: 0,
+    groups: [],
+    expenses,
+    expensesTotal: empty,
+    netMkd: Array(12).fill(0),
+    netTotalMkd: 0,
+    savingsRate: Array(12).fill(null),
+    savingsRateTotal: null,
+  };
+};
+
 function fakeApi(months: Summary[] = [november(), october()], bills: BillResponse[] = []) {
   const unpaid = [...bills];
   const payCalls: { id: string; body: unknown }[] = [];
@@ -163,6 +184,8 @@ function fakeApi(months: Summary[] = [november(), october()], bills: BillRespons
         }
         return reply(200, { created: 0 });
       }
+      const budget = /^\/budget\?year=(\d{4})$/.exec(path);
+      if (budget && method === 'GET') return reply(200, budgetGrid(budget[1]!));
       if (/^\/balance-check-ins\?month=/.test(path) && method === 'GET') {
         return reply(200, { month: path.slice(-7), checkIn: null, needsOpening: true });
       }
@@ -741,5 +764,25 @@ describe('navigation', () => {
     setup();
     await ready();
     expect(screen.getByRole('link', { name: 'Budget' }).getAttribute('href')).toBe('/budget');
+  });
+});
+
+describe('the spending pace', () => {
+  it('shows how fast the month is being spent against its plan', async () => {
+    setup();
+    await ready();
+    // 40,000 of 100,000 planned is 40%, with 8 of 30 days (27%) of November gone.
+    expect((await screen.findByTestId('pace-status')).dataset.status).toBe('ahead');
+    expect(
+      screen.getByRole('progressbar', { name: 'Spending pace' }).getAttribute('aria-valuenow'),
+    ).toBe('40');
+  });
+
+  it('stays away for a month with nothing planned', async () => {
+    setup();
+    await ready();
+    await screen.findByTestId('pace-status');
+    await userEvent.click(toggle('Previous month'));
+    await waitFor(() => expect(screen.queryByTestId('pace-status')).toBeNull());
   });
 });
