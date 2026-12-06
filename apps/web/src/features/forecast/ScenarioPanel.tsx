@@ -1,4 +1,9 @@
-import type { CategoriesResponse, ScenarioData, ScenarioResponse } from '@nestmint/shared';
+import {
+  FORECAST_MAX_CUTS,
+  type CategoriesResponse,
+  type ScenarioData,
+  type ScenarioResponse,
+} from '@nestmint/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
@@ -12,14 +17,22 @@ const parseInt10 = (value: string): number | null => {
   return Number(cleaned);
 };
 
+interface CutRow {
+  categoryId: string;
+  amount: string;
+}
+
 /** NM-61: "what happens if…": change income or spending and see the future recalculated. */
 export function ScenarioPanel({ months, preset }: { months: number; preset?: IdeaPreset }) {
   const { authedGet, authedSend } = useAuth();
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [incomePercent, setIncomePercent] = useState('');
   const [expenseChange, setExpenseChange] = useState('');
-  const [cutCategory, setCutCategory] = useState(preset?.categoryId ?? '');
-  const [cutAmount, setCutAmount] = useState(preset ? String(preset.amountMkd) : '');
+  const [cutRows, setCutRows] = useState<CutRow[]>([
+    { categoryId: preset?.categoryId ?? '', amount: preset ? String(preset.amountMkd) : '' },
+  ]);
+  const changeRow = (index: number, change: Partial<CutRow>) =>
+    setCutRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
   const [result, setResult] = useState<ScenarioResponse | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,11 +67,18 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
         return setProblem('Enter the spending change in whole denars, for example -2000');
       body.expenseChangeMkd = value;
     }
-    if (cutCategory !== '') {
-      const amount = parseInt10(cutAmount);
-      if (amount === null || amount <= 0)
-        return setProblem('Enter how much less to spend on it, for example 1000');
-      body.cuts = [{ categoryId: cutCategory, reduceMkd: amount }];
+    const picked = cutRows.filter((row) => row.categoryId !== '');
+    if (new Set(picked.map((row) => row.categoryId)).size < picked.length)
+      return setProblem('Each category can be cut only once');
+    if (picked.length > 0) {
+      const cuts: NonNullable<ScenarioData['cuts']> = [];
+      for (const row of picked) {
+        const amount = parseInt10(row.amount);
+        if (amount === null || amount <= 0)
+          return setProblem('Enter how much less to spend on it, for example 1000');
+        cuts.push({ categoryId: row.categoryId, reduceMkd: amount });
+      }
+      body.cuts = cuts;
     }
     setBusy(true);
     try {
@@ -101,32 +121,57 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
             className={field}
           />
         </label>
-        <div className="flex gap-2">
-          <label className="flex-1">
-            Spend less on
-            <select
-              value={cutCategory}
-              onChange={(e) => setCutCategory(e.target.value)}
-              className={field}
-            >
-              <option value="">—</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="w-32">
-            By (MKD a month)
-            <input
-              inputMode="numeric"
-              value={cutAmount}
-              onChange={(e) => setCutAmount(e.target.value)}
-              className={field}
-            />
-          </label>
-        </div>
+        {cutRows.map((row, index) => (
+          <div key={index} className="flex items-end gap-2">
+            <label className="flex-1">
+              {index === 0 ? 'Spend less on' : `Spend less on (${index + 1})`}
+              <select
+                value={row.categoryId}
+                onChange={(e) => changeRow(index, { categoryId: e.target.value })}
+                className={field}
+              >
+                <option value="">—</option>
+                {categories.map((c) => (
+                  <option
+                    key={c.id}
+                    value={c.id}
+                    disabled={cutRows.some((r, i) => i !== index && r.categoryId === c.id)}
+                  >
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="w-32">
+              {index === 0 ? 'By (MKD a month)' : `By (${index + 1})`}
+              <input
+                inputMode="numeric"
+                value={row.amount}
+                onChange={(e) => changeRow(index, { amount: e.target.value })}
+                className={field}
+              />
+            </label>
+            {cutRows.length > 1 && (
+              <button
+                type="button"
+                aria-label={`Remove cut ${index + 1}`}
+                onClick={() => setCutRows((rows) => rows.filter((_, i) => i !== index))}
+                className="mb-2 px-2 text-gray-600"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        ))}
+        {cutRows.length < FORECAST_MAX_CUTS && (
+          <button
+            type="button"
+            onClick={() => setCutRows((rows) => [...rows, { categoryId: '', amount: '' }])}
+            className="self-start text-emerald-700 underline"
+          >
+            + Add another category
+          </button>
+        )}
         <button
           type="submit"
           disabled={busy}

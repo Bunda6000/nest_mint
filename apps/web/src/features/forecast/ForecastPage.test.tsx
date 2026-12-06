@@ -43,7 +43,10 @@ beforeEach(() => {
               id: 'g',
               name: 'Food',
               archived: false,
-              categories: [{ id: 'c1', groupId: 'g', name: 'Restaurants', archived: false }],
+              categories: [
+                { id: 'c1', groupId: 'g', name: 'Restaurants', archived: false },
+                { id: 'c2', groupId: 'g', name: 'Groceries', archived: false },
+              ],
             },
           ],
         }
@@ -156,6 +159,28 @@ describe('ForecastPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Calculate' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/whole denars/);
     expect(auth.authedSend).not.toHaveBeenCalled();
+  });
+
+  it('cuts several categories at once', async () => {
+    renderPage();
+    await userEvent.selectOptions(await screen.findByLabelText('Spend less on'), 'Restaurants');
+    await userEvent.type(screen.getByLabelText('By (MKD a month)'), '3000');
+    await userEvent.click(screen.getByRole('button', { name: '+ Add another category' }));
+    await userEvent.selectOptions(screen.getByLabelText('Spend less on (2)'), 'Groceries');
+    await userEvent.type(screen.getByLabelText('By (2)'), '1000');
+    await userEvent.click(screen.getByRole('button', { name: 'Calculate' }));
+    await waitFor(() =>
+      expect(auth.authedSend).toHaveBeenCalledWith(
+        'POST',
+        '/forecast/scenario',
+        expect.objectContaining({
+          cuts: [
+            { categoryId: 'c1', reduceMkd: 3000 },
+            { categoryId: 'c2', reduceMkd: 1000 },
+          ],
+        }),
+      ),
+    );
   });
 
   it('shows ideas with their calculation and can try one in the what-if', async () => {
