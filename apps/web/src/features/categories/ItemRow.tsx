@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../../i18n/translate';
 import { NameForm } from './NameForm';
 
 interface ItemRowProps {
@@ -25,14 +26,15 @@ const small =
 /** One group or category in edit mode: rename, move, archive or restore. */
 export function ItemRow(props: ItemRowProps) {
   const { name, archived, busy } = props;
+  const { t } = useT();
   const [renaming, setRenaming] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
   if (renaming) {
     return (
       <NameForm
-        label={`New name for ${name}`}
-        submitLabel="Save"
+        label={t('cat.newNameFor', { name })}
+        submitLabel={t('cat.save')}
         initial={name}
         busy={busy}
         onSubmit={props.onRename}
@@ -49,7 +51,7 @@ export function ItemRow(props: ItemRowProps) {
         className={`${props.heading ? 'font-medium' : ''} ${archived ? 'text-gray-400 line-through' : ''} mr-auto`}
       >
         {name}
-        {archived && <span className="ml-2 text-xs no-underline">(archived)</span>}
+        {archived && <span className="ml-2 text-xs no-underline">{t('cat.archived')}</span>}
       </Name>
 
       {archived && props.canRestore && (
@@ -57,10 +59,10 @@ export function ItemRow(props: ItemRowProps) {
           type="button"
           disabled={busy}
           onClick={props.onRestore}
-          aria-label={`Restore ${name}`}
+          aria-label={t('cat.restoreName', { name })}
           className={small}
         >
-          Restore
+          {t('cat.restore')}
         </button>
       )}
 
@@ -70,16 +72,16 @@ export function ItemRow(props: ItemRowProps) {
             type="button"
             disabled={busy}
             onClick={() => setRenaming(true)}
-            aria-label={`Rename ${name}`}
+            aria-label={t('cat.renameName', { name })}
             className={small}
           >
-            Rename
+            {t('cat.rename')}
           </button>
           <button
             type="button"
             disabled={busy || !props.canMoveUp}
             onClick={() => props.onMove(-1)}
-            aria-label={`Move ${name} up`}
+            aria-label={t('cat.moveUp', { name })}
             className={small}
           >
             ▲
@@ -88,7 +90,7 @@ export function ItemRow(props: ItemRowProps) {
             type="button"
             disabled={busy || !props.canMoveDown}
             onClick={() => props.onMove(1)}
-            aria-label={`Move ${name} down`}
+            aria-label={t('cat.moveDown', { name })}
             className={small}
           >
             ▼
@@ -97,10 +99,10 @@ export function ItemRow(props: ItemRowProps) {
             type="button"
             disabled={busy}
             onClick={() => setConfirming(true)}
-            aria-label={`Archive ${name}`}
+            aria-label={t('cat.archiveName', { name })}
             className={small}
           >
-            Archive
+            {t('cat.archive')}
           </button>
         </>
       )}
@@ -108,11 +110,11 @@ export function ItemRow(props: ItemRowProps) {
       {!archived && confirming && (
         <div
           role="group"
-          aria-label={`Archive ${name}?`}
+          aria-label={t('cat.archiveAsk', { name })}
           className="flex w-full flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-2 text-sm"
         >
           <span className="mr-auto">
-            Archive “{name}”? {props.archiveNote}
+            {t('cat.archiveText', { name, note: props.archiveNote ?? '' })}
           </span>
           <button
             type="button"
@@ -121,13 +123,13 @@ export function ItemRow(props: ItemRowProps) {
               setConfirming(false);
               props.onArchive();
             }}
-            aria-label={`Confirm archive ${name}`}
+            aria-label={t('cat.confirmArchive', { name })}
             className="rounded-lg bg-amber-700 px-2 py-1 text-white disabled:opacity-50"
           >
-            Archive
+            {t('cat.archive')}
           </button>
           <button type="button" onClick={() => setConfirming(false)} className={small}>
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       )}

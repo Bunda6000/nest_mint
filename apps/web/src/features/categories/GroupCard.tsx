@@ -2,6 +2,7 @@ import type { CategoryGroupResponse } from '@nestmint/shared';
 import { useState } from 'react';
 import type { CategoryActions } from './categoryActions';
 import { CategoryRelocate } from './CategoryRelocate';
+import { useT } from '../../i18n/translate';
 import { ItemRow } from './ItemRow';
 import { NameForm } from './NameForm';
 
@@ -14,6 +15,7 @@ interface GroupCardProps {
 
 /** A group with its categories in edit mode. */
 export function GroupCard({ group, position, actions }: GroupCardProps) {
+  const { t } = useT();
   const [adding, setAdding] = useState(false);
   const active = group.categories.filter((category) => !category.archived);
   const activeCount = active.length;
@@ -30,7 +32,9 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
         busy={actions.busy}
         archiveNote={
           activeCount > 0
-            ? `Its ${activeCount} categor${activeCount === 1 ? 'y' : 'ies'} will be archived too.`
+            ? t(activeCount === 1 ? 'cat.archiveNoteOne' : 'cat.archiveNoteMany', {
+                n: String(activeCount),
+              })
             : ''
         }
         onRename={(name) => actions.rename('group', group.id, name)}
@@ -68,8 +72,8 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
         <div className="mt-3">
           {adding ? (
             <NameForm
-              label={`New category in ${group.name}`}
-              submitLabel="Add"
+              label={t('cat.newCategoryIn', { name: group.name })}
+              submitLabel={t('cat.add')}
               busy={actions.busy}
               onSubmit={(name) => actions.addCategory(group.id, name)}
               onCancel={() => setAdding(false)}
@@ -78,10 +82,10 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              aria-label={`Add category to ${group.name}`}
+              aria-label={t('cat.addCategoryTo', { name: group.name })}
               className="text-sm text-emerald-700 underline"
             >
-              + Add category
+              {t('cat.addCategory')}
             </button>
           )}
         </div>

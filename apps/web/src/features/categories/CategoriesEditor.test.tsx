@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -164,6 +165,7 @@ function fakeApi() {
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.unstubAllGlobals();
 });
 
@@ -393,5 +395,26 @@ describe('editing categories', () => {
     const patches = api.calls.filter((c) => c.method === 'PATCH');
     expect(patches).toHaveLength(2); // refused once, then accepted with the new token
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('editing categories in Macedonian', () => {
+  it('shows the buttons and the archive question in Macedonian', async () => {
+    setLanguage('mk');
+    const api = fakeApi();
+    expect(api).toBeTruthy();
+    const router = createMemoryRouter(routes, { initialEntries: ['/categories'] });
+    render(
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    );
+    const user = userEvent.setup();
+    expect(await screen.findByRole('heading', { name: 'Категории' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Уреди' }));
+    expect(screen.getByRole('button', { name: 'Преименувај Home' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '+ Додај група' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Архивирај Home' }));
+    expect(screen.getByRole('group', { name: 'Да се архивира Home?' })).toBeTruthy();
   });
 });

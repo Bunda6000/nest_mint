@@ -26,7 +26,7 @@ function swapped(ids: string[], id: string, direction: -1 | 1): string[] | null 
 
 export function CategoriesPage() {
   const { authedGet, authedSend } = useAuth();
-  const { category: label } = useT();
+  const { t, category: label } = useT();
   const [editing, setEditing] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [addingGroup, setAddingGroup] = useState(false);
@@ -58,9 +58,7 @@ export function CategoriesPage() {
       setAttempt((n) => n + 1);
       return true;
     } catch (error) {
-      setProblem(
-        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
-      );
+      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
       if (error instanceof ApiError && error.code === 'CONFLICT') setAttempt((n) => n + 1);
       return false;
     } finally {
@@ -86,9 +84,7 @@ export function CategoriesPage() {
       try {
         return await authedGet<CategoryUsageResponse>(`/categories/${categoryId}/usage`);
       } catch (error) {
-        setProblem(
-          error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
-        );
+        setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
         return null;
       }
     },
@@ -113,10 +109,10 @@ export function CategoriesPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <Link to="/" className="text-sm text-emerald-700 underline">
-        ← Back
+        {t('inc.back')}
       </Link>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Categories</h1>
+        <h1 className="text-2xl font-semibold">{t('cat.title')}</h1>
         {load.status === 'ready' && (
           <button
             type="button"
@@ -127,20 +123,20 @@ export function CategoriesPage() {
             }}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
           >
-            {editing ? 'Done' : 'Edit'}
+            {editing ? t('cat.done') : t('cat.edit')}
           </button>
         )}
       </div>
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading categories…
+          {t('cat.loading')}
         </p>
       )}
 
       {load.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load your categories.</p>
+          <p>{t('cat.loadError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -149,7 +145,7 @@ export function CategoriesPage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
@@ -161,7 +157,7 @@ export function CategoriesPage() {
             checked={showArchived}
             onChange={(event) => setShowArchived(event.target.checked)}
           />
-          Show archived
+          {t('cat.showArchived')}
         </label>
       )}
 
@@ -209,8 +205,8 @@ export function CategoriesPage() {
           <div className="mt-4">
             {addingGroup ? (
               <NameForm
-                label="New group name"
-                submitLabel="Add"
+                label={t('cat.newGroup')}
+                submitLabel={t('cat.add')}
                 busy={busy}
                 onSubmit={actions.addGroup}
                 onCancel={() => setAddingGroup(false)}
@@ -221,7 +217,7 @@ export function CategoriesPage() {
                 onClick={() => setAddingGroup(true)}
                 className="text-sm text-emerald-700 underline"
               >
-                + Add group
+                {t('cat.addGroup')}
               </button>
             )}
           </div>

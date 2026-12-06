@@ -1,5 +1,6 @@
 import { MAX_CATEGORY_NAME_LENGTH } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
+import { useT } from '../../i18n/translate';
 
 interface NameFormProps {
   /** Accessible name of the input, e.g. "New category name". */
@@ -20,6 +21,7 @@ export function NameForm({
   onSubmit,
   onCancel,
 }: NameFormProps) {
+  const { t } = useT();
   const [name, setName] = useState(initial);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -27,7 +29,7 @@ export function NameForm({
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setProblem('Enter a name');
+      setProblem(t('cat.enterName'));
       return;
     }
     setProblem(null);
@@ -57,7 +59,7 @@ export function NameForm({
           onClick={onCancel}
           className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
       {problem && (
