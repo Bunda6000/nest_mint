@@ -108,6 +108,18 @@ function fakeApi(initial: FakeBill[]) {
       });
     }
 
+    if (method === 'GET' && path.startsWith('/bills?month=')) {
+      const query = new URLSearchParams(path.split('?')[1]);
+      const asOf = query.get('asOf') ?? TODAY;
+      const month = query.get('month');
+      return reply(200, {
+        bills: data
+          .filter((b) => b.dueDate.slice(0, 7) === month)
+          .sort(byDue)
+          .map((b) => response(b, asOf)),
+      });
+    }
+
     const write = async () => {
       if (hold) {
         const gate = hold;
@@ -215,6 +227,28 @@ const typeInto = async (user: ReturnType<typeof userEvent.setup>, label: RegExp,
   await user.clear(box);
   if (text) await user.type(box, text);
 };
+
+describe('BillsPage: calendar', () => {
+  const todayNumber = Number(TODAY.slice(8));
+
+  it('marks today and shows a dot colour for a bill due today', async () => {
+    fakeApi([bill('b1', 'Electricity', 0)]);
+    renderPage();
+    await loaded();
+    const cell = await screen.findByTestId(`day-${todayNumber}`);
+    await waitFor(() => expect(cell.dataset.status).toBe('due'));
+    expect(cell.dataset.today).toBe('true');
+    expect(cell.getAttribute('aria-label')).toBe(`${todayNumber}: 1 bills, Due`);
+  });
+
+  it('shows a paid bill as paid', async () => {
+    fakeApi([{ ...bill('b1', 'Electricity', 0), paid: { on: TODAY, amount: 4_500 } }]);
+    renderPage();
+    await loaded();
+    const cell = await screen.findByTestId(`day-${todayNumber}`);
+    await waitFor(() => expect(cell.dataset.status).toBe('paid'));
+  });
+});
 
 describe('BillsPage: showing', () => {
   it("catches up first, then shows the Due tab for the phone's own day", async () => {

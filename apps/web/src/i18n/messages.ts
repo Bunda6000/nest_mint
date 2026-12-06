@@ -196,6 +196,11 @@ export const en = {
   'coach.chip.goals': 'Will I reach my goals?',
   'coach.chip.first': 'What should I do first?',
   'nav.quick': 'Quick menu',
+  'bills.calendar': 'Calendar',
+  'bills.legend.paid': 'Paid',
+  'bills.legend.due': 'Due',
+  'bills.legend.overdue': 'Late',
+  'bills.dayBills': '{day}: {count} bills, {status}',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -396,6 +401,11 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'coach.chip.goals': 'Дали ќе ги постигнам целите?',
   'coach.chip.first': 'Што да направам прво?',
   'nav.quick': 'Брзо мени',
+  'bills.calendar': 'Календар',
+  'bills.legend.paid': 'Платено',
+  'bills.legend.due': 'Доспева',
+  'bills.legend.overdue': 'Задоцнето',
+  'bills.dayBills': '{day}: {count} сметки, {status}',
 };
 
 /**

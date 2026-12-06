@@ -11,6 +11,7 @@ import { formatMkd, localDay } from '../../format';
 import { useAuth } from '../auth/AuthContext';
 import type { BillDetailsValues } from './BillDetailsForm';
 import type { PaymentValues } from './BillPayForm';
+import { BillsCalendar } from './BillsCalendar';
 import { BillsList } from './BillsList';
 import { BulkPayBar } from './BulkPayBar';
 
@@ -137,6 +138,8 @@ export function BillsPage() {
           Recurring bills
         </Link>
       </div>
+
+      <BillsCalendar today={today} refreshKey={attempt} />
 
       <div
         role="tablist"
