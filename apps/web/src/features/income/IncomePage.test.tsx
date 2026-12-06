@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -183,6 +184,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -739,5 +741,20 @@ describe('getting there', () => {
     await user.click(await screen.findByRole('link', { name: 'Income' }));
     expect(router.state.location.pathname).toBe('/income');
     await ready();
+  });
+});
+
+describe('in Macedonian', () => {
+  it('shows the heading, the list lines and the form labels in Macedonian', async () => {
+    setLanguage('mk');
+    const { user } = setup();
+    await screen.findByRole('heading', { name: 'Приходи' });
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(rowOf('Salary').textContent).toContain('Секој месец на 25-ти');
+    expect(rowOf('Salary').textContent).toContain('во тек');
+    expect(rowOf('Bonus').textContent).toContain('Еднократно');
+    await user.click(button('Додај приход'));
+    expect(screen.getByLabelText('Износ (МКД)')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Зачувај приход' })).toBeTruthy();
   });
 });

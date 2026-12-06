@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/translate';
 import { convertMkdToEur } from '../../rates';
 import {
   createIncomeSchema,
@@ -34,6 +35,7 @@ function FieldError({ message }: { message: string | undefined }) {
 
 /** The income fields, with checking. Used for adding (type can be chosen) and for editing. */
 export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFormProps) {
+  const { t } = useT();
   const today = localDay();
   const [recurrence, setRecurrence] = useState<IncomeRecurrence>(initial?.recurrence ?? 'monthly');
   const [name, setName] = useState(initial?.name ?? '');
@@ -90,7 +92,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -101,16 +103,16 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       {initial ? (
         <p className="text-sm text-gray-500">
-          {recurrence === 'monthly' ? 'Monthly salary' : 'One-off income'}
+          {recurrence === 'monthly' ? t('inc.monthlySalary') : t('inc.oneOff')}
         </p>
       ) : (
         <fieldset>
-          <legend className={label}>Type</legend>
+          <legend className={label}>{t('exp.type')}</legend>
           <div className="mt-2 flex gap-2">
             {(
               [
-                ['monthly', 'Monthly salary'],
-                ['one_off', 'One-off income'],
+                ['monthly', t('inc.monthlySalary')],
+                ['one_off', t('inc.oneOff')],
               ] as const
             ).map(([value, text]) => (
               <label
@@ -137,7 +139,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
 
       <div>
         <label htmlFor="income-name" className={label}>
-          Name
+          {t('inc.name')}
         </label>
         <input
           id="income-name"
@@ -154,7 +156,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
 
       <div>
         <label htmlFor="income-amount" className={label}>
-          Amount (MKD)
+          {t('inc.amount')}
         </label>
         <input
           id="income-amount"
@@ -182,7 +184,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="income-pay-day" className={label}>
-                Pay day (1–31)
+                {t('inc.payDay')}
               </label>
               <input
                 id="income-pay-day"
@@ -198,7 +200,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
             </div>
             <div>
               <label htmlFor="income-start" className={label}>
-                From month
+                {t('inc.fromMonth')}
               </label>
               <input
                 id="income-start"
@@ -213,7 +215,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           </div>
           <div>
             <label htmlFor="income-end" className={label}>
-              Until month (optional)
+              {t('inc.untilMonth')}
             </label>
             <input
               id="income-end"
@@ -225,8 +227,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
               className={input}
             />
             <p id="income-end-hint" className="mt-1 text-sm text-gray-500">
-              Salary changed? Set the last month here and add the new salary separately, so past
-              months stay correct.
+              {t('inc.endHint')}
             </p>
             <FieldError message={errors.endMonth} />
           </div>
@@ -234,7 +235,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
       ) : (
         <div>
           <label htmlFor="income-date" className={label}>
-            Date received
+            {t('inc.dateReceived')}
           </label>
           <input
             id="income-date"
@@ -265,7 +266,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : submitLabel}
+          {saving ? t('common.saving') : submitLabel}
         </button>
         <button
           type="button"
@@ -273,7 +274,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

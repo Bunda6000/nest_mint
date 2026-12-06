@@ -2,6 +2,7 @@ import type { CreateIncomeData, IncomeResponse, IncomesResponse } from '@nestmin
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { IncomeForm } from './IncomeForm';
 import { IncomeItem } from './IncomeItem';
@@ -10,6 +11,7 @@ type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; 
 
 export function IncomePage() {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const [list, setList] = useState<Load<IncomesResponse>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
@@ -59,9 +61,7 @@ export function IncomePage() {
     } catch (error) {
       // Already gone (for example deleted on another device): the refreshed list shows that.
       if (!(error instanceof ApiError && error.status === 404)) {
-        setProblem(
-          error instanceof ApiError ? error.message : 'Could not delete. Please try again.',
-        );
+        setProblem(error instanceof ApiError ? error.message : t('inc.deleteFailed'));
       }
     }
     reload();
@@ -72,14 +72,14 @@ export function IncomePage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <Link to="/" className="text-sm text-emerald-700 underline">
-        ← Back
+        {t('inc.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">Income</h1>
+      <h1 className="mt-3 text-2xl font-semibold">{t('inc.title')}</h1>
 
       {adding ? (
         <div className="mt-4 rounded-lg border p-4">
-          <p className="mb-3 font-medium">Add income</p>
-          <IncomeForm submitLabel="Save income" onSave={add} onCancel={() => setAdding(false)} />
+          <p className="mb-3 font-medium">{t('inc.addTitle')}</p>
+          <IncomeForm submitLabel={t('inc.save')} onSave={add} onCancel={() => setAdding(false)} />
         </div>
       ) : (
         <button
@@ -88,7 +88,7 @@ export function IncomePage() {
           onClick={() => setAdding(true)}
           className="mt-4 w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
-          Add income
+          {t('inc.add')}
         </button>
       )}
 
@@ -100,13 +100,13 @@ export function IncomePage() {
 
       {list.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
 
       {list.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load your income.</p>
+          <p>{t('inc.loadError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -115,16 +115,14 @@ export function IncomePage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
 
       {list.status === 'ready' &&
         (list.data.incomes.length === 0 ? (
-          <p className="mt-6 text-sm text-gray-500">
-            No income yet. Add your salary to get started.
-          </p>
+          <p className="mt-6 text-sm text-gray-500">{t('inc.empty')}</p>
         ) : (
           <ul className="mt-6 flex flex-col divide-y rounded-lg border">
             {list.data.incomes.map((income) => (

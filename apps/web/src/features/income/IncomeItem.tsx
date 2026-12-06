@@ -2,6 +2,7 @@ import { convertMkdToEur } from '../../rates';
 import type { CreateIncomeData, IncomeResponse } from '@nestmint/shared';
 import { useState } from 'react';
 import { formatEurCents, formatMkd, localDay } from '../../format';
+import { useT } from '../../i18n/translate';
 import { IncomeForm } from './IncomeForm';
 import { describeIncome } from './incomeText';
 
@@ -20,16 +21,17 @@ const small =
 
 /** One income in the list: view, edit in place, or delete after a confirmation. */
 export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: IncomeItemProps) {
+  const { t } = useT();
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm'>('view');
   const [deleting, setDeleting] = useState(false);
 
   if (mode === 'edit') {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Edit income</p>
+        <p className="mb-3 font-medium">{t('inc.edit')}</p>
         <IncomeForm
           initial={income}
-          submitLabel="Save changes"
+          submitLabel={t('inc.saveChanges')}
           onSave={async (values) => {
             await onEdit(values);
             setMode('view');
@@ -63,10 +65,10 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
       {mode === 'confirm' ? (
         <div
           role="alertdialog"
-          aria-label={`Delete ${label}?`}
+          aria-label={t('inc.deleteAsk', { label })}
           className="mt-3 rounded-lg bg-red-50 p-3 text-sm"
         >
-          <p className="text-red-800">Delete this income? This cannot be undone.</p>
+          <p className="text-red-800">{t('inc.deleteText')}</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -80,7 +82,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
               }}
               className="rounded-lg bg-red-700 px-3 py-1.5 text-white disabled:opacity-50"
             >
-              {deleting ? 'Deleting…' : 'Yes, delete'}
+              {deleting ? t('exp.deleting') : t('exp.deleteYes')}
             </button>
             <button
               type="button"
@@ -88,7 +90,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
               onClick={() => setMode('view')}
               className={small}
             >
-              Keep it
+              {t('exp.keep')}
             </button>
           </div>
         </div>
@@ -97,23 +99,23 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
           <button
             type="button"
             disabled={locked}
-            aria-label={`Edit ${label}`}
+            aria-label={t('inc.editName', { label })}
             onClick={() => {
               setMode('edit');
               onEditing(true);
             }}
             className={small}
           >
-            Edit
+            {t('exp.editBtn')}
           </button>
           <button
             type="button"
             disabled={locked}
-            aria-label={`Delete ${label}`}
+            aria-label={t('inc.deleteName', { label })}
             onClick={() => setMode('confirm')}
             className={small}
           >
-            Delete
+            {t('exp.deleteBtn')}
           </button>
         </div>
       )}
