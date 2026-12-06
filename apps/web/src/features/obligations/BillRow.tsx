@@ -3,6 +3,7 @@ import type { BillResponse } from '@nestmint/shared';
 import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatDay, formatEurCents, formatMkd } from '../../format';
+import { useT } from '../../i18n/translate';
 import { BillDetailsForm, type BillDetailsValues } from './BillDetailsForm';
 import { BillPayForm, type PaymentValues } from './BillPayForm';
 import { describeLate, formatDueDate } from './obligationText';
@@ -30,6 +31,7 @@ const small =
 /** One bill: what it is and costs, and what can be done with it (pay, enter details, undo). */
 export function BillRow(props: BillRowProps) {
   const { bill, today, locked } = props;
+  const { t } = useT();
   const [mode, setMode] = useState<Mode>('view');
   const [problem, setProblem] = useState<string | null>(null);
   const [undoing, setUndoing] = useState(false);
@@ -54,9 +56,7 @@ export function BillRow(props: BillRowProps) {
     try {
       await props.onUndo();
     } catch (error) {
-      setProblem(
-        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
-      );
+      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
       setUndoing(false);
     }
   }
@@ -70,21 +70,25 @@ export function BillRow(props: BillRowProps) {
             checked={props.selected}
             disabled={locked || mode !== 'view'}
             onChange={(event) => props.onSelect(event.target.checked)}
-            aria-label={`Select ${bill.obligationName}, due ${formatDueDate(bill)}`}
+            aria-label={t('bills.select', { name: bill.obligationName, date: formatDueDate(bill) })}
             className="mt-1 size-4 shrink-0"
           />
         )}
         <div className="min-w-0 flex-1">
           <p className="font-medium">{bill.obligationName}</p>
           <p className="text-xs text-gray-500">
-            {paid ? `Paid ${formatDay(bill.paidOn!)}` : `Due ${formatDueDate(bill)}`}
+            {paid
+              ? t('bills.paidOn', { date: formatDay(bill.paidOn!) })
+              : t('bills.dueOn', { date: formatDueDate(bill) })}
             {bill.payee ? ` · ${bill.payee}` : ''}
           </p>
           {late && <p className="text-xs font-medium text-red-700">{late}</p>}
-          {bill.invoiceRef && <p className="text-xs text-gray-500">Invoice {bill.invoiceRef}</p>}
+          {bill.invoiceRef && (
+            <p className="text-xs text-gray-500">{t('bills.invoice', { ref: bill.invoiceRef })}</p>
+          )}
           {!paid && bill.actualAmountMkd !== null && (
             <p className="text-xs text-gray-500">
-              Actual amount (expected {formatMkd(bill.expectedAmountMkd)})
+              {t('bills.actualNote', { amount: formatMkd(bill.expectedAmountMkd) })}
             </p>
           )}
         </div>
@@ -101,10 +105,10 @@ export function BillRow(props: BillRowProps) {
               type="button"
               disabled={locked}
               onClick={() => open('undo')}
-              aria-label={`Undo payment of ${bill.obligationName}`}
+              aria-label={t('bills.undoName', { name: bill.obligationName })}
               className={small}
             >
-              Undo payment
+              {t('bills.undo')}
             </button>
           ) : (
             <>
@@ -112,19 +116,19 @@ export function BillRow(props: BillRowProps) {
                 type="button"
                 disabled={locked}
                 onClick={() => open('details')}
-                aria-label={`Enter invoice details for ${bill.obligationName}`}
+                aria-label={t('bills.detailsName', { name: bill.obligationName })}
                 className={small}
               >
-                Invoice details
+                {t('bills.details')}
               </button>
               <button
                 type="button"
                 disabled={locked}
                 onClick={() => open('pay')}
-                aria-label={`Pay ${bill.obligationName}`}
+                aria-label={t('bills.payName', { name: bill.obligationName })}
                 className="rounded-lg bg-emerald-700 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-40"
               >
-                Pay
+                {t('bills.pay')}
               </button>
             </>
           )}
@@ -157,10 +161,7 @@ export function BillRow(props: BillRowProps) {
 
       {mode === 'undo' && (
         <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm">
-          <p>
-            Undo this payment? The expense of {formatMkd(bill.amountMkd)} is removed and the bill is
-            open again.
-          </p>
+          <p>{t('bills.undoAsk', { amount: formatMkd(bill.amountMkd) })}</p>
           {problem && (
             <p role="alert" className="mt-2 text-red-700">
               {problem}
@@ -173,7 +174,7 @@ export function BillRow(props: BillRowProps) {
               onClick={() => void undo()}
               className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white disabled:opacity-50"
             >
-              {undoing ? 'Undoing…' : 'Yes, undo payment'}
+              {undoing ? t('bills.undoing') : t('bills.undoYes')}
             </button>
             <button
               type="button"
@@ -181,7 +182,7 @@ export function BillRow(props: BillRowProps) {
               onClick={close}
               className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-50"
             >
-              Keep payment
+              {t('bills.keep')}
             </button>
           </div>
         </div>

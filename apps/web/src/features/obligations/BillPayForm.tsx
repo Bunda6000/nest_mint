@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/translate';
 import { convertMkdToEur } from '../../rates';
 import { amountMkdSchema, isoDateSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useMemo, useState } from 'react';
@@ -20,6 +21,7 @@ interface BillPayFormProps {
 
 /** Confirm a payment: the day (today) and the amount (what the bill costs), both editable. */
 export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
+  const { t } = useT();
   const id = useId();
   const [amountText, setAmountText] = useState(String(amountMkd));
   const [day, setDay] = useState(localDay());
@@ -62,7 +64,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
       setSaving(false);
     }
@@ -77,7 +79,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor={`${id}-day`} className="text-sm font-medium text-gray-700">
-            Paid on
+            {t('bills.paidOnLabel')}
           </label>
           <input
             id={`${id}-day`}
@@ -95,7 +97,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
         </div>
         <div>
           <label htmlFor={`${id}-amount`} className="text-sm font-medium text-gray-700">
-            Amount paid (MKD)
+            {t('bills.amountPaid')}
           </label>
           <input
             id={`${id}-amount`}
@@ -130,7 +132,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Mark as paid'}
+          {saving ? t('common.saving') : t('bills.markAsPaid')}
         </button>
         <button
           type="button"
@@ -138,7 +140,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

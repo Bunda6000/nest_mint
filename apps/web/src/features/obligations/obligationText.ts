@@ -1,5 +1,7 @@
 import { daysOverdue } from '@nestmint/finance-engine';
 import type { BillResponse, ObligationResponse } from '@nestmint/shared';
+import { getLanguage } from '../../i18n/language';
+import { translate } from '../../i18n/translate';
 import { ordinal } from '../income/incomeText';
 import { formatMonth } from '../spending/months';
 
@@ -16,6 +18,21 @@ export const MONTH_NAMES = [
   'Oct',
   'Nov',
   'Dec',
+] as const;
+
+const MONTH_NAMES_MK = [
+  'Јан',
+  'Фев',
+  'Мар',
+  'Апр',
+  'Мај',
+  'Јун',
+  'Јул',
+  'Авг',
+  'Сеп',
+  'Окт',
+  'Ное',
+  'Дек',
 ] as const;
 
 /** How often a bill comes: "Every month", "Every 3 months", or the chosen months in calendar order. */
@@ -35,12 +52,15 @@ export function describeObligation(obligation: ObligationResponse): string {
 /** "Nov 15" for a bill's due date ("2026-11-15"). */
 export function formatDueDate(bill: Pick<BillResponse, 'dueDate'>): string {
   const month = Number(bill.dueDate.slice(5, 7));
-  return `${MONTH_NAMES[month - 1]} ${Number(bill.dueDate.slice(8, 10))}`;
+  const names = getLanguage() === 'mk' ? MONTH_NAMES_MK : MONTH_NAMES;
+  return `${names[month - 1]} ${Number(bill.dueDate.slice(8, 10))}`;
 }
 
 /** "1 day late" or "3 days late" for an unpaid bill; empty when it is not late yet. */
 export function describeLate(dueDate: string, today: string): string {
   const days = daysOverdue(dueDate, today);
   if (days === 0) return '';
-  return days === 1 ? '1 day late' : `${days} days late`;
+  return days === 1
+    ? translate(getLanguage(), 'bills.lateOne')
+    : translate(getLanguage(), 'bills.lateMany', { n: days });
 }

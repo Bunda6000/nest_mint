@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localDay } from '../../format';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -227,6 +228,25 @@ const typeInto = async (user: ReturnType<typeof userEvent.setup>, label: RegExp,
   await user.clear(box);
   if (text) await user.type(box, text);
 };
+
+describe('BillsPage: Macedonian', () => {
+  afterEach(() => {
+    localStorage.clear();
+    resetLanguage();
+  });
+
+  it('shows the tabs, the bill and its due date in Macedonian', async () => {
+    setLanguage('mk');
+    fakeApi([bill('b1', 'Струја', 0)]);
+    renderPage();
+    await screen.findByText('Струја');
+    expect(screen.getByRole('tab', { name: /^Доспева/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Плати Струја' })).toBeTruthy();
+    expect(
+      screen.getByText(/^Доспева (Јан|Фев|Мар|Апр|Мај|Јун|Јул|Авг|Сеп|Окт|Ное|Дек) \d+/),
+    ).toBeTruthy();
+  });
+});
 
 describe('BillsPage: calendar', () => {
   const todayNumber = Number(TODAY.slice(8));

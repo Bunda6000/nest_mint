@@ -2,6 +2,7 @@ import { MAX_BULK_PAY, isoDateSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
+import { useT } from '../../i18n/translate';
 
 interface BulkPayBarProps {
   count: number;
@@ -18,6 +19,7 @@ interface BulkPayBarProps {
 /** "3 selected · 12,300 MKD": pay them all on one day, each for its own amount. */
 export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPayBarProps) {
   const id = useId();
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState(localDay());
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +45,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
     try {
       await onPay(date.data);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.',
-      );
+      setError(caught instanceof ApiError ? caught.message : t('goals.problem'));
       setSaving(false);
     }
   }
@@ -54,7 +54,8 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
     <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm">
-          <span className="font-medium">{count} selected</span> · {formatMkd(totalMkd)}
+          <span className="font-medium">{t('bills.selected', { count })}</span> ·{' '}
+          {formatMkd(totalMkd)}
         </p>
         {!open && (
           <button
@@ -63,13 +64,13 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
             onClick={() => toggle(true)}
             className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
           >
-            Mark selected as paid
+            {t('bills.markPaid')}
           </button>
         )}
       </div>
       {tooMany && (
         <p role="alert" className="mt-2 text-sm text-red-700">
-          Select at most {MAX_BULK_PAY} bills at once.
+          {t('bills.atMost', { max: MAX_BULK_PAY })}
         </p>
       )}
       {open && (
@@ -80,7 +81,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
         >
           <div>
             <label htmlFor={`${id}-day`} className="text-sm font-medium text-gray-700">
-              Paid on
+              {t('bills.paidOnLabel')}
             </label>
             <input
               id={`${id}-day`}
@@ -89,7 +90,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
               onChange={(event) => setDay(event.target.value)}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
             />
-            <p className="mt-1 text-sm text-gray-600">Each bill is paid for its own amount.</p>
+            <p className="mt-1 text-sm text-gray-600">{t('bills.ownAmount')}</p>
           </div>
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
@@ -102,7 +103,11 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
               disabled={saving}
               className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
             >
-              {saving ? 'Saving…' : `Pay ${count} ${count === 1 ? 'bill' : 'bills'}`}
+              {saving
+                ? t('common.saving')
+                : count === 1
+                  ? t('bills.payOne')
+                  : t('bills.payMany', { count })}
             </button>
             <button
               type="button"
@@ -110,7 +115,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
               onClick={() => toggle(false)}
               className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>

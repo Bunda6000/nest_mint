@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/translate';
 import { MAX_INVOICE_REF_LENGTH, updateBillSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
@@ -22,6 +23,7 @@ interface BillDetailsFormProps {
 
 /** Enter what the invoice says: the actual amount and the invoice reference, before paying. */
 export function BillDetailsForm(props: BillDetailsFormProps) {
+  const { t } = useT();
   const id = useId();
   const [amountText, setAmountText] = useState(
     props.actualAmountMkd === null ? '' : String(props.actualAmountMkd),
@@ -66,7 +68,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
       setSaving(false);
     }
@@ -80,7 +82,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
     >
       <div>
         <label htmlFor={`${id}-actual`} className="text-sm font-medium text-gray-700">
-          Actual amount (MKD)
+          {t('bills.actualAmount')}
         </label>
         <input
           id={`${id}-actual`}
@@ -94,7 +96,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
         />
         <p id={`${id}-hint`} className="mt-1 text-sm text-gray-500">
-          Expected {formatMkd(props.expectedAmountMkd)}. Leave empty to use the expected amount.
+          {t('bills.expectedHint', { amount: formatMkd(props.expectedAmountMkd) })}
         </p>
         {errors.actualAmountMkd && (
           <p role="alert" className="text-sm text-red-700">
@@ -104,7 +106,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
       </div>
       <div>
         <label htmlFor={`${id}-ref`} className="text-sm font-medium text-gray-700">
-          Invoice reference (optional)
+          {t('bills.invoiceRef')}
         </label>
         <input
           id={`${id}-ref`}
@@ -134,7 +136,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save details'}
+          {saving ? t('common.saving') : t('bills.saveDetails')}
         </button>
         <button
           type="button"
@@ -142,7 +144,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

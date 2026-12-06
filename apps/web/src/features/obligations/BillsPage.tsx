@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
+import type { MessageKey } from '../../i18n/messages';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import type { BillDetailsValues } from './BillDetailsForm';
 import type { PaymentValues } from './BillPayForm';
@@ -18,16 +20,16 @@ import { BulkPayBar } from './BulkPayBar';
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inbox: BillsInboxResponse };
 
-const TABS: ReadonlyArray<{ id: BillStatus; label: string }> = [
-  { id: 'due', label: 'Due' },
-  { id: 'overdue', label: 'Overdue' },
-  { id: 'paid', label: 'Paid' },
+const TABS: ReadonlyArray<{ id: BillStatus; label: MessageKey }> = [
+  { id: 'due', label: 'bills.tab.due' },
+  { id: 'overdue', label: 'bills.tab.overdue' },
+  { id: 'paid', label: 'bills.tab.paid' },
 ];
 
-const EMPTY: Record<BillStatus, string> = {
-  due: 'Nothing is due. Bills appear here by themselves from your recurring bills.',
-  overdue: 'Nothing is overdue.',
-  paid: 'No bills paid yet.',
+const EMPTY: Record<BillStatus, MessageKey> = {
+  due: 'bills.empty.due',
+  overdue: 'bills.empty.overdue',
+  paid: 'bills.empty.paid',
 };
 
 /**
@@ -36,6 +38,7 @@ const EMPTY: Record<BillStatus, string> = {
  */
 export function BillsPage() {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const today = localDay();
   const [tab, setTab] = useState<BillStatus>('due');
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -95,7 +98,7 @@ export function BillsPage() {
       await action();
     } catch (error) {
       if (error instanceof ApiError && (error.code === 'CONFLICT' || error.code === 'NOT_FOUND')) {
-        setNotice(`${error.message} The list is up to date now.`);
+        setNotice(`${error.message} ${t('bills.upToDate')}`);
         reload();
         return;
       }
@@ -130,12 +133,12 @@ export function BillsPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <Link to="/" className="text-sm text-emerald-700 underline">
-        ← Back
+        {t('bills.back')}
       </Link>
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Bills</h1>
+        <h1 className="text-2xl font-semibold">{t('bills.title')}</h1>
         <Link to="/obligations" className="text-sm text-emerald-700 underline">
-          Recurring bills
+          {t('bills.recurring')}
         </Link>
       </div>
 
@@ -143,7 +146,7 @@ export function BillsPage() {
 
       <div
         role="tablist"
-        aria-label="Bills"
+        aria-label={t('bills.title')}
         className="mt-4 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1"
       >
         {TABS.map(({ id, label }) => {
@@ -162,7 +165,7 @@ export function BillsPage() {
                 tab === id ? 'bg-white shadow-sm' : 'text-gray-600'
               } ${alarming ? 'text-red-700' : ''}`}
             >
-              {label}
+              {t(label)}
               {count !== undefined ? ` (${count})` : ''}
             </button>
           );
@@ -178,13 +181,13 @@ export function BillsPage() {
 
         {load.status === 'loading' && (
           <p className="mt-6 text-gray-500" role="status">
-            Loading…
+            {t('home.loading')}
           </p>
         )}
 
         {load.status === 'error' && (
           <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            <p>Could not load your bills.</p>
+            <p>{t('bills.loadError')}</p>
             <button
               type="button"
               onClick={() => {
@@ -193,13 +196,13 @@ export function BillsPage() {
               }}
               className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
             >
-              Try again
+              {t('home.tryAgain')}
             </button>
           </div>
         )}
 
         {load.status === 'ready' && bills.length === 0 && (
-          <p className="mt-6 text-sm text-gray-500">{EMPTY[tab]}</p>
+          <p className="mt-6 text-sm text-gray-500">{t(EMPTY[tab])}</p>
         )}
 
         {load.status === 'ready' && bills.length > 0 && (
@@ -219,7 +222,7 @@ export function BillsPage() {
                   }
                   className="size-4"
                 />
-                Select all
+                {t('bills.selectAll')}
               </label>
             )}
 
@@ -247,7 +250,7 @@ export function BillsPage() {
 
             {unpaidTab ? (
               <p className="mt-2 text-right text-sm text-gray-600">
-                Total:{' '}
+                {t('bills.total')}{' '}
                 <span className="font-medium">
                   {formatMkd(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
                 </span>
@@ -256,7 +259,7 @@ export function BillsPage() {
               counts &&
               counts.paid > bills.length && (
                 <p className="mt-2 text-sm text-gray-500">
-                  Showing the latest {bills.length} of {counts.paid} payments.
+                  {t('bills.showingLatest', { shown: bills.length, total: counts.paid })}
                 </p>
               )
             )}
