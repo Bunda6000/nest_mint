@@ -333,6 +333,27 @@ export const en = {
   'set.logoutAll': 'Log out everywhere',
   'set.logoutFailed': 'Could not log you out everywhere. Please try again.',
   'set.perEur': '{rate} MKD / EUR',
+  'grid.title': 'Budget',
+  'grid.intro':
+    'What came in and went out each month, by group. Payments count on the day they were made.',
+  'grid.home': 'Home',
+  'grid.prevYear': 'Previous year',
+  'grid.nextYear': 'Next year',
+  'grid.currency': 'Currency',
+  'grid.loadError': 'Could not load the budget.',
+  'grid.note':
+    'Amounts in {unit}. "plan" is what bills are expected to cost; groups without bills have no plan. Red means more was spent than planned.',
+  'grid.euros': 'euros',
+  'grid.denars': 'denars',
+  'grid.plan': 'plan {amount}',
+  'grid.overPlan': ' (over plan)',
+  'grid.caption': 'Budget {year}: income, spending by group, net and savings rate for each month',
+  'grid.group': 'Group',
+  'grid.year': 'Year',
+  'grid.income': 'Income',
+  'grid.expenses': 'Expenses',
+  'grid.net': 'Net',
+  'grid.savingsRate': 'Savings rate',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -670,6 +691,28 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'set.logoutAll': 'Одјави се насекаде',
   'set.logoutFailed': 'Не успеавме да ве одјавиме насекаде. Обидете се повторно.',
   'set.perEur': '{rate} МКД / ЕУР',
+  'grid.title': 'Буџет',
+  'grid.intro':
+    'Што влегло и излегло секој месец, по групи. Плаќањата се сметаат на денот кога се направени.',
+  'grid.home': 'Почетна',
+  'grid.prevYear': 'Претходна година',
+  'grid.nextYear': 'Следна година',
+  'grid.currency': 'Валута',
+  'grid.loadError': 'Буџетот не можеше да се вчита.',
+  'grid.note':
+    'Износи во {unit}. „план“ е колку се очекува да чинат сметките; групите без сметки немаат план. Црвено значи дека е потрошено повеќе од планираното.',
+  'grid.euros': 'евра',
+  'grid.denars': 'денари',
+  'grid.plan': 'план {amount}',
+  'grid.overPlan': ' (над планот)',
+  'grid.caption':
+    'Буџет {year}: приходи, трошоци по група, нето и стапка на штедење за секој месец',
+  'grid.group': 'Група',
+  'grid.year': 'Година',
+  'grid.income': 'Приходи',
+  'grid.expenses': 'Трошоци',
+  'grid.net': 'Нето',
+  'grid.savingsRate': 'Стапка на штедење',
 };
 
 /**

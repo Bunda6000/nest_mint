@@ -1,6 +1,7 @@
 import type { BudgetGridResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { type Currency, useCurrency } from '../home/currency';
 import { currentMonth } from '../spending/months';
@@ -15,6 +16,7 @@ const FIRST_YEAR = 2000;
 /** NM-27b: the year at a glance, groups by twelve months, planned against actual. */
 export function BudgetGridPage() {
   const { authedGet } = useAuth();
+  const { t } = useT();
   const thisYear = Number(currentMonth().slice(0, 4));
   const [year, setYear] = useState(thisYear);
   const [currency, setCurrency] = useCurrency();
@@ -40,14 +42,11 @@ export function BudgetGridPage() {
     <section className="mx-auto max-w-6xl p-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Budget</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            What came in and went out each month, by group. Payments count on the day they were
-            made.
-          </p>
+          <h1 className="text-2xl font-semibold">{t('grid.title')}</h1>
+          <p className="mt-1 text-sm text-gray-500">{t('grid.intro')}</p>
         </div>
         <Link to="/" className="text-sm text-emerald-700 underline">
-          Home
+          {t('grid.home')}
         </Link>
       </header>
 
@@ -55,7 +54,7 @@ export function BudgetGridPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Previous year"
+            aria-label={t('grid.prevYear')}
             onClick={() => goTo(year - 1)}
             disabled={year <= FIRST_YEAR}
             className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
@@ -67,7 +66,7 @@ export function BudgetGridPage() {
           </h2>
           <button
             type="button"
-            aria-label="Next year"
+            aria-label={t('grid.nextYear')}
             onClick={() => goTo(year + 1)}
             disabled={year >= thisYear}
             className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
@@ -75,7 +74,7 @@ export function BudgetGridPage() {
             ▶
           </button>
         </div>
-        <div role="group" aria-label="Currency" className="flex gap-2">
+        <div role="group" aria-label={t('grid.currency')} className="flex gap-2">
           {CURRENCIES.map((option) => (
             <button
               key={option}
@@ -92,13 +91,13 @@ export function BudgetGridPage() {
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
 
       {load.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load the budget.</p>
+          <p>{t('grid.loadError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -107,7 +106,7 @@ export function BudgetGridPage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
@@ -116,8 +115,7 @@ export function BudgetGridPage() {
         <>
           <GridTable grid={load.grid} currency={currency} />
           <p className="mt-3 text-xs text-gray-500">
-            Amounts in {currency === 'EUR' ? 'euros' : 'denars'}. "plan" is what bills are expected
-            to cost; groups without bills have no plan. Red means more was spent than planned.
+            {t('grid.note', { unit: currency === 'EUR' ? t('grid.euros') : t('grid.denars') })}
           </p>
         </>
       )}

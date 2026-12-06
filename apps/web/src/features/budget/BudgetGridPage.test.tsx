@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { mockApi, session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -54,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -203,5 +205,17 @@ describe('the budget grid page', () => {
     setup();
     await table();
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
+  });
+});
+
+describe('in Macedonian', () => {
+  it('shows the headings, the row names and the year buttons in Macedonian', async () => {
+    setLanguage('mk');
+    setup();
+    expect(await screen.findByRole('heading', { name: 'Буџет' })).toBeTruthy();
+    expect(await screen.findByRole('table', { name: /Буџет 2026/ })).toBeTruthy();
+    expect(screen.getByRole('row', { name: /^Приходи/ })).toBeTruthy();
+    expect(screen.getByRole('row', { name: /^Стапка на штедење/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Претходна година' })).toBeTruthy();
   });
 });
