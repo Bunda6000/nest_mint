@@ -786,3 +786,43 @@ describe('the spending pace', () => {
     await waitFor(() => expect(screen.queryByTestId('pace-status')).toBeNull());
   });
 });
+
+describe('the tabs under the numbers', () => {
+  const tab = (name: string) => screen.getByRole('tab', { name });
+  const panelOf = (name: string) =>
+    document.getElementById(tab(name).getAttribute('aria-controls')!)!;
+
+  it('offers Bills, Health and Trend, opening on Health', async () => {
+    setup();
+    await ready();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Bills',
+      'Health',
+      'Trend',
+    ]);
+    expect(tab('Health').getAttribute('aria-selected')).toBe('true');
+    expect(tab('Bills').getAttribute('aria-selected')).toBe('false');
+    expect(panelOf('Health').dataset.active).toBe('true');
+    expect(panelOf('Bills').dataset.active).toBe('false');
+  });
+
+  it('shows the chosen section on a phone and keeps the others for wider screens', async () => {
+    const { user } = setup(undefined, [bill('b1', 'Water', '2026-11-10')]);
+    await ready();
+    await user.click(tab('Bills'));
+    expect(tab('Bills').getAttribute('aria-selected')).toBe('true');
+    expect(panelOf('Bills').className).not.toContain('hidden');
+    expect(panelOf('Health').className).toContain('hidden md:block');
+    await user.click(tab('Trend'));
+    expect(panelOf('Trend').className).not.toContain('hidden');
+    expect(panelOf('Bills').className).toContain('hidden md:block');
+  });
+
+  it('keeps the four numbers above the tabs', async () => {
+    setup();
+    await ready();
+    const numbers = card('Income');
+    const tabs = screen.getByRole('tablist');
+    expect(numbers.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

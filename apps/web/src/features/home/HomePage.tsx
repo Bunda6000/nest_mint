@@ -11,6 +11,7 @@ import { type Currency, useCurrency } from './currency';
 import { AttentionPanel } from './AttentionPanel';
 import { BalanceCheckInPanel } from './BalanceCheckInPanel';
 import { HealthScoreCard } from './HealthScoreCard';
+import { type HomeTab, HomePanel, HomeTabBar } from './HomeTabs';
 import { amountChangeView, formatAmount, rateChangeView } from './kpi';
 import { KpiCard } from './KpiCard';
 import { SpendPaceCard } from './SpendPaceCard';
@@ -42,6 +43,8 @@ export function HomePage() {
   const [currency, setCurrency] = useCurrency();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  // Phones show one lower section at a time; health always has something to say, so it opens first.
+  const [tab, setTab] = useState<HomeTab>('health');
   const previousMonth = shiftMonth(month, -1);
 
   useEffect(() => {
@@ -123,11 +126,7 @@ export function HomePage() {
 
       <SpendPaceCard month={month} currency={currency} />
 
-      <AttentionPanel currency={currency} onPaid={() => setAttempt((n) => n + 1)} />
-
       <BalanceCheckInPanel key={month} month={month} />
-
-      <HealthScoreCard />
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
@@ -195,8 +194,23 @@ export function HomePage() {
               {t('home.nothingYet', { month: formatMonth(month) })}
             </p>
           )}
-          <ChartsSection key={`${month}-${attempt}`} month={month} currency={currency} />
         </>
+      )}
+
+      <HomeTabBar active={tab} onChange={setTab} />
+
+      <HomePanel id="bills" active={tab}>
+        <AttentionPanel currency={currency} onPaid={() => setAttempt((n) => n + 1)} />
+      </HomePanel>
+
+      <HomePanel id="health" active={tab}>
+        <HealthScoreCard />
+      </HomePanel>
+
+      {load.status === 'ready' && (
+        <HomePanel id="trend" active={tab}>
+          <ChartsSection key={`${month}-${attempt}`} month={month} currency={currency} />
+        </HomePanel>
       )}
 
       <Link
