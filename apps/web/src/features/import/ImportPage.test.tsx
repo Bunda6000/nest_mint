@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { ImportPage } from './ImportPage';
 
 const auth = vi.hoisted(() => ({ authedSend: vi.fn(), authedGet: vi.fn() }));
@@ -87,6 +88,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetLanguage();
   vi.clearAllMocks();
 });
 
@@ -156,5 +158,15 @@ describe('ImportPage', () => {
     });
     const status = await screen.findByRole('status');
     expect(within(status).getByText(/Saved 1 income entries/)).toBeTruthy();
+  });
+});
+
+describe('in Macedonian', () => {
+  it('shows the title, the form labels and the buttons in Macedonian', () => {
+    setLanguage('mk');
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'Увоз од Budget.xlsx' })).toBeTruthy();
+    expect(screen.getByText('Година на листот')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Преглед' })).toBeTruthy();
   });
 });
