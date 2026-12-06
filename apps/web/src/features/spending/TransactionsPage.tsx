@@ -73,9 +73,7 @@ export function TransactionsPage() {
     } catch (error) {
       // Already gone (for example deleted on another device): the refreshed list shows that.
       if (!(error instanceof ApiError && error.status === 404)) {
-        setProblem(
-          error instanceof ApiError ? error.message : 'Could not delete. Please try again.',
-        );
+        setProblem(error instanceof ApiError ? error.message : t('exp.deleteFailed'));
       }
     }
     reload();
@@ -87,18 +85,18 @@ export function TransactionsPage() {
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <div className="flex items-center justify-between">
         <Link to="/" className="text-sm text-emerald-700 underline">
-          ← Back
+          {t('exp.back')}
         </Link>
         <Link to="/expenses/new" className="text-sm text-emerald-700 underline">
-          Add expense
+          {t('exp.addTitle')}
         </Link>
       </div>
-      <h1 className="mt-3 text-2xl font-semibold">Expenses</h1>
+      <h1 className="mt-3 text-2xl font-semibold">{t('exp.title')}</h1>
 
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={t('exp.prevMonth')}
           onClick={() => goTo(shiftMonth(month, -1))}
           disabled={editing}
           className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
@@ -110,7 +108,7 @@ export function TransactionsPage() {
         </h2>
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={t('exp.nextMonth')}
           onClick={() => goTo(shiftMonth(month, 1))}
           disabled={editing || month >= thisMonth}
           className="rounded-lg border border-gray-300 px-3 py-1.5 disabled:opacity-40"
@@ -121,7 +119,7 @@ export function TransactionsPage() {
 
       <div className="mt-4">
         <label htmlFor="filter" className="text-sm font-medium text-gray-700">
-          Filter by category
+          {t('exp.filter')}
         </label>
         <select
           id="filter"
@@ -148,7 +146,7 @@ export function TransactionsPage() {
         </select>
         {categories.status === 'error' && (
           <p className="mt-1 text-sm text-red-700">
-            Could not load your categories.{' '}
+            {t('exp.categoriesError')}{' '}
             <button
               type="button"
               className="underline"
@@ -157,7 +155,7 @@ export function TransactionsPage() {
                 setCategoriesAttempt((n) => n + 1);
               }}
             >
-              Try again
+              {t('home.tryAgain')}
             </button>
           </p>
         )}
@@ -171,13 +169,13 @@ export function TransactionsPage() {
 
       {list.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
 
       {list.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load your expenses.</p>
+          <p>{t('exp.loadExpensesError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -186,14 +184,16 @@ export function TransactionsPage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
 
       {list.status === 'ready' && (
         <>
-          <p className="mt-6 text-sm text-gray-500">Total{categoryId ? ' (this category)' : ''}</p>
+          <p className="mt-6 text-sm text-gray-500">
+            {categoryId ? t('exp.totalCategory') : t('exp.total')}
+          </p>
           <p className="text-xl font-semibold" data-testid="month-total">
             {formatMkd(list.data.totalMkd)}{' '}
             <span className="text-sm font-normal text-gray-500">
@@ -206,7 +206,7 @@ export function TransactionsPage() {
 
           {list.data.transactions.length === 0 ? (
             <p className="mt-4 text-sm text-gray-500">
-              No expenses in {formatMonth(list.data.month)}.
+              {t('exp.noneIn', { month: formatMonth(list.data.month) })}
             </p>
           ) : (
             <ul className="mt-4 flex flex-col divide-y rounded-lg border">

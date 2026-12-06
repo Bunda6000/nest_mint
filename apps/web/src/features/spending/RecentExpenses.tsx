@@ -9,9 +9,9 @@ interface RecentExpensesProps {
 
 /** The latest expenses, newest first. The full, editable list is a later story. */
 export function RecentExpenses({ expenses }: RecentExpensesProps) {
-  const { category: label } = useT();
+  const { category: label, t } = useT();
   if (expenses.length === 0) {
-    return <p className="mt-3 text-sm text-gray-500">No expenses yet.</p>;
+    return <p className="mt-3 text-sm text-gray-500">{t('exp.none')}</p>;
   }
   return (
     <ul className="mt-3 flex flex-col divide-y rounded-lg border">

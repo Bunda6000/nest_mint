@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
@@ -162,6 +163,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
+  resetLanguage();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -186,6 +189,19 @@ const saveButton = () => screen.getByRole('button', { name: 'Save expense' });
 async function ready() {
   await screen.findByLabelText('Amount (MKD)');
 }
+
+describe('in Macedonian', () => {
+  it('shows the labels, the type chips and the default category names in Macedonian', async () => {
+    setLanguage('mk');
+    setup();
+    await screen.findByLabelText('Износ (МКД)');
+    expect(screen.getByRole('heading', { name: 'Додај трошок' })).toBeTruthy();
+    expect(screen.getByLabelText('Датум')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Подигање готовина' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Намирници' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Зачувај трошок' })).toBeTruthy();
+  });
+});
 
 describe('the form', () => {
   it("starts with the amount focused, today's date, and the categories grouped", async () => {

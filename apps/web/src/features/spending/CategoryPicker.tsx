@@ -10,10 +10,10 @@ interface CategoryPickerProps {
 
 /** One tap on a chip picks the category. Groups with nothing to pick are left out. */
 export function CategoryPicker({ groups, value, onChange, error }: CategoryPickerProps) {
-  const { category: label } = useT();
+  const { category: label, t } = useT();
   return (
     <fieldset aria-describedby={error ? 'category-error' : undefined}>
-      <legend className="text-sm font-medium text-gray-700">Category</legend>
+      <legend className="text-sm font-medium text-gray-700">{t('exp.category')}</legend>
       <div className="mt-2 flex flex-col gap-3">
         {groups
           .filter((group) => group.categories.length > 0)

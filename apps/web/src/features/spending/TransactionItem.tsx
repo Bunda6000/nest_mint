@@ -24,14 +24,14 @@ const small =
 /** One transaction in the list: view, edit in place, or delete after a confirmation. */
 export function TransactionItem(props: TransactionItemProps) {
   const { transaction: t, locked } = props;
-  const { category: label } = useT();
+  const { category: label, t: tr } = useT();
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm'>('view');
   const [deleting, setDeleting] = useState(false);
 
   if (mode === 'edit') {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Edit expense</p>
+        <p className="mb-3 font-medium">{tr('exp.edit')}</p>
         <ExpenseForm
           groups={groupsForEdit(props.groups, t.categoryId)}
           initial={{
@@ -40,7 +40,7 @@ export function TransactionItem(props: TransactionItemProps) {
             occurredOn: t.occurredOn,
             note: t.note,
           }}
-          submitLabel="Save changes"
+          submitLabel={tr('exp.saveChanges')}
           onSave={async (values) => {
             await props.onEdit(values);
             setMode('view');
@@ -64,7 +64,7 @@ export function TransactionItem(props: TransactionItemProps) {
         <div className="min-w-0">
           <p className="font-medium">{label(t.categoryName)}</p>
           {t.kind === 'cash_withdrawal' && (
-            <p className="text-xs font-medium text-emerald-700">Cash withdrawal</p>
+            <p className="text-xs font-medium text-emerald-700">{tr('exp.cashWithdrawal')}</p>
           )}
           {t.note && <p className="truncate text-sm text-gray-600">{t.note}</p>}
           <p className="text-xs text-gray-500">{formatDay(t.occurredOn)}</p>
@@ -80,10 +80,10 @@ export function TransactionItem(props: TransactionItemProps) {
       {mode === 'confirm' ? (
         <div
           role="alertdialog"
-          aria-label={`Delete ${summary}?`}
+          aria-label={tr('exp.deleteAsk', { summary })}
           className="mt-3 rounded-lg bg-red-50 p-3 text-sm"
         >
-          <p className="text-red-800">Delete this expense? This cannot be undone.</p>
+          <p className="text-red-800">{tr('exp.deleteText')}</p>
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -97,7 +97,7 @@ export function TransactionItem(props: TransactionItemProps) {
               }}
               className="rounded-lg bg-red-700 px-3 py-1.5 text-white disabled:opacity-50"
             >
-              {deleting ? 'Deleting…' : 'Yes, delete'}
+              {deleting ? tr('exp.deleting') : tr('exp.deleteYes')}
             </button>
             <button
               type="button"
@@ -105,7 +105,7 @@ export function TransactionItem(props: TransactionItemProps) {
               onClick={() => setMode('view')}
               className={small}
             >
-              Keep it
+              {tr('exp.keep')}
             </button>
           </div>
         </div>
@@ -114,23 +114,23 @@ export function TransactionItem(props: TransactionItemProps) {
           <button
             type="button"
             disabled={locked}
-            aria-label={`Edit ${summary}`}
+            aria-label={tr('exp.editName', { summary })}
             onClick={() => {
               setMode('edit');
               props.onEditing(true);
             }}
             className={small}
           >
-            Edit
+            {tr('exp.editBtn')}
           </button>
           <button
             type="button"
             disabled={locked}
-            aria-label={`Delete ${summary}`}
+            aria-label={tr('exp.deleteName', { summary })}
             onClick={() => setMode('confirm')}
             className={small}
           >
-            Delete
+            {tr('exp.deleteBtn')}
           </button>
         </div>
       )}

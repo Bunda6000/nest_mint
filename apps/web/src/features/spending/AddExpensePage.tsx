@@ -7,6 +7,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { formatMkd } from '../../format';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { ExpenseForm, type ExpenseValues } from './ExpenseForm';
 import { RecentExpenses } from './RecentExpenses';
@@ -19,6 +20,7 @@ const WITHDRAWAL_CATEGORY = 'Cash withdrawal';
 
 export function AddExpensePage() {
   const { authedGet, authedSend } = useAuth();
+  const { t, category: label } = useT();
   const [categories, setCategories] = useState<Load<CategoriesResponse>>({ status: 'loading' });
   const [recent, setRecent] = useState<Load<TransactionsResponse>>({ status: 'loading' });
   const [categoriesAttempt, setCategoriesAttempt] = useState(0);
@@ -68,23 +70,23 @@ export function AddExpensePage() {
     <section className="mx-auto max-w-md p-4 md:p-6">
       <div className="flex items-center justify-between">
         <Link to="/" className="text-sm text-emerald-700 underline">
-          ← Back
+          {t('exp.back')}
         </Link>
         <Link to="/transactions" className="text-sm text-emerald-700 underline">
-          All expenses
+          {t('exp.all')}
         </Link>
       </div>
-      <h1 className="mt-3 text-2xl font-semibold">Add expense</h1>
+      <h1 className="mt-3 text-2xl font-semibold">{t('exp.addTitle')}</h1>
 
       {categories.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading categories…
+          {t('exp.loadingCategories')}
         </p>
       )}
 
       {categories.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load your categories.</p>
+          <p>{t('exp.categoriesError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -93,7 +95,7 @@ export function AddExpensePage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
@@ -101,12 +103,12 @@ export function AddExpensePage() {
       {categories.status === 'ready' && (
         <div className="mt-6 flex flex-col gap-5">
           <fieldset>
-            <legend className="text-sm font-medium text-gray-700">Type</legend>
+            <legend className="text-sm font-medium text-gray-700">{t('exp.type')}</legend>
             <div className="mt-2 flex gap-2">
               {(
                 [
-                  ['expense', 'Expense'],
-                  ['cash_withdrawal', 'Withdraw cash'],
+                  ['expense', t('exp.typeExpense')],
+                  ['cash_withdrawal', t('exp.typeCash')],
                 ] as const
               ).map(([value, label]) => (
                 <label
@@ -126,15 +128,13 @@ export function AddExpensePage() {
               ))}
             </div>
             {kind === 'cash_withdrawal' && (
-              <p className="mt-2 text-sm text-gray-500">
-                Money taken out of the bank account. It counts as an expense.
-              </p>
+              <p className="mt-2 text-sm text-gray-500">{t('exp.cashNote')}</p>
             )}
           </fieldset>
 
           <ExpenseForm
             groups={categories.data.groups}
-            submitLabel="Save expense"
+            submitLabel={t('exp.save')}
             clearAfterSave
             preferredCategoryId={preferredCategoryId}
             onAttempt={() => setSaved(null)}
@@ -144,19 +144,22 @@ export function AddExpensePage() {
 
           {saved && (
             <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
-              Saved: {formatMkd(saved.amountMkd)} · {saved.categoryName}
+              {t('exp.saved', {
+                amount: formatMkd(saved.amountMkd),
+                category: label(saved.categoryName),
+              })}
             </p>
           )}
         </div>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">Recent expenses</h2>
+      <h2 className="mt-8 text-lg font-semibold">{t('exp.recent')}</h2>
       {recent.status === 'loading' && (
-        <p className="mt-3 text-sm text-gray-500">Loading recent expenses…</p>
+        <p className="mt-3 text-sm text-gray-500">{t('exp.loadingRecent')}</p>
       )}
       {recent.status === 'error' && (
         <p className="mt-3 text-sm text-red-700">
-          Could not load recent expenses.{' '}
+          {t('exp.recentError')}{' '}
           <button
             type="button"
             onClick={() => {
@@ -165,7 +168,7 @@ export function AddExpensePage() {
             }}
             className="underline"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </p>
       )}

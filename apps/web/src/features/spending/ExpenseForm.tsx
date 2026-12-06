@@ -8,6 +8,7 @@ import {
 import { type FormEvent, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatEurCents, localDay } from '../../format';
+import { useT } from '../../i18n/translate';
 import { parseAmount } from './amount';
 import { CategoryPicker } from './CategoryPicker';
 
@@ -47,6 +48,7 @@ interface ExpenseFormProps {
 /** The expense fields, with checking and live EUR estimate. Used for adding and for editing. */
 export function ExpenseForm(props: ExpenseFormProps) {
   const { groups, initial, preferredCategoryId } = props;
+  const { t } = useT();
   const [amountText, setAmountText] = useState(initial ? String(initial.amountMkd) : '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? preferredCategoryId ?? '');
   const [seenPreferred, setSeenPreferred] = useState(preferredCategoryId);
@@ -120,7 +122,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
           props.onCategoryUnavailable();
         }
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -131,7 +133,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-5">
       <div>
         <label htmlFor="amount" className="text-sm font-medium text-gray-700">
-          Amount (MKD)
+          {t('exp.amount')}
         </label>
         <input
           id="amount"
@@ -166,7 +168,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="day" className="text-sm font-medium text-gray-700">
-            Date
+            {t('exp.date')}
           </label>
           <input
             id="day"
@@ -184,7 +186,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
         </div>
         <div>
           <label htmlFor="note" className="text-sm font-medium text-gray-700">
-            Note (optional)
+            {t('exp.note')}
           </label>
           <input
             id="note"
@@ -214,7 +216,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : props.submitLabel}
+          {saving ? t('common.saving') : props.submitLabel}
         </button>
         {props.onCancel && (
           <button
@@ -223,7 +225,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
             disabled={saving}
             className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         )}
       </div>
