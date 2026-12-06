@@ -13,6 +13,15 @@ export interface HealthFactorResponse {
   tip: string;
 }
 
+/** The one move worth most right now (NM-62), with what it adds to the score. */
+export interface HealthNextStepResponse {
+  kind: 'emergency_fund';
+  /** Whole denars to put into savings. */
+  amountMkd: number;
+  /** Points the score gains, found by scoring again with that money saved. */
+  points: number;
+}
+
 /** The financial health score of NM-51: 0 to 100 with its parts, so the number is never a mystery. */
 export interface HealthScoreResponse {
   /** Null until there is a month with income to judge. */
@@ -22,4 +31,6 @@ export interface HealthScoreResponse {
   months: string[];
   factors: HealthFactorResponse[];
   improvements: HealthFactorResponse[];
+  /** Null when there is no score yet or no step worth suggesting. */
+  nextStep: HealthNextStepResponse | null;
 }

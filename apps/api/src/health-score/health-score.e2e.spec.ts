@@ -15,7 +15,13 @@ describe.skipIf(!process.env.DATABASE_URL)('health score', () => {
   it('has no score for a user without income', async () => {
     const user = await e2e.newUser();
     const body = (await e2e.get('/health-score', user).expect(200)).body as HealthScoreResponse;
-    expect(body).toMatchObject({ score: null, label: null, factors: [], months: [] });
+    expect(body).toMatchObject({
+      score: null,
+      label: null,
+      factors: [],
+      months: [],
+      nextStep: null,
+    });
   });
 
   it('scores a user from their own income, spending and goals', async () => {

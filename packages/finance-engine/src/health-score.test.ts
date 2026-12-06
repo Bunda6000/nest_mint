@@ -61,4 +61,38 @@ describe('healthScore', () => {
     });
     expect(r.score).toBe(0);
   });
+
+  describe('next step', () => {
+    const base = {
+      months: [month(100_000, 80_000), month(100_000, 80_000), month(100_000, 80_000)],
+      goalStatuses: [],
+    };
+
+    it('suggests a quarter of a month of spending, rounded to 100, with the points it earns', () => {
+      const r = healthScore({ ...base, savedMkd: 0 });
+      // 80,000 a month → a quarter is 20,000.
+      expect(r.nextStep?.kind).toBe('emergency_fund');
+      expect(r.nextStep?.amountMkd).toBe(20_000);
+      const after = healthScore({ ...base, savedMkd: 20_000 });
+      expect(r.nextStep?.points).toBe(after.score! - r.score!);
+      expect(r.nextStep!.points).toBeGreaterThan(0);
+    });
+
+    it('never asks for more than what is missing for full marks', () => {
+      // Three months cost 240,000; 230,000 saved leaves 10,000 to go.
+      const r = healthScore({ ...base, savedMkd: 230_000 });
+      expect(r.nextStep?.amountMkd).toBe(10_000);
+    });
+
+    it('has no step when the emergency fund is full or there is no score', () => {
+      expect(healthScore({ ...base, savedMkd: 240_000 }).nextStep).toBeNull();
+      expect(healthScore({ months: [], savedMkd: 0, goalStatuses: [] }).nextStep).toBeNull();
+    });
+
+    it('has no step when it would not move the score', () => {
+      // 238,000 of 240,000 saved: the emergency fund is at 99, the last 2,000 adds under a point.
+      const r = healthScore({ ...base, savedMkd: 238_000 });
+      expect(r.nextStep).toBeNull();
+    });
+  });
 });

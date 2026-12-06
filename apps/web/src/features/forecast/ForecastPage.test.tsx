@@ -111,8 +111,22 @@ describe('ForecastPage', () => {
           monthsSooner: 3,
         },
       ],
-      healthBefore: { score: 60, label: 'good', months: [], factors: [], improvements: [] },
-      healthAfter: { score: 66, label: 'good', months: [], factors: [], improvements: [] },
+      healthBefore: {
+        score: 60,
+        label: 'good',
+        months: [],
+        factors: [],
+        improvements: [],
+        nextStep: null,
+      },
+      healthAfter: {
+        score: 66,
+        label: 'good',
+        months: [],
+        factors: [],
+        improvements: [],
+        nextStep: null,
+      },
     };
     auth.authedSend.mockResolvedValue(scenario);
     renderPage();

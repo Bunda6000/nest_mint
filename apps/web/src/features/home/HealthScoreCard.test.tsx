@@ -23,7 +23,7 @@ const factor = (key: HealthScoreResponse['factors'][number]['key'], score: numbe
 const renderCard = () =>
   render(
     <MemoryRouter>
-      <HealthScoreCard />
+      <HealthScoreCard currency="EUR" month="2026-11" />
     </MemoryRouter>,
   );
 
@@ -36,6 +36,7 @@ describe('HealthScoreCard', () => {
       months: ['2026-10'],
       factors: [savings, factor('spending_ratio', 100)],
       improvements: [savings],
+      nextStep: null,
     } satisfies HealthScoreResponse);
     renderCard();
     expect(await screen.findByLabelText('Score 60 of 100')).toBeTruthy();
@@ -51,6 +52,7 @@ describe('HealthScoreCard', () => {
       months: [],
       factors: [],
       improvements: [],
+      nextStep: null,
     });
     renderCard();
     expect(await screen.findByText('Add your income to see your score.')).toBeTruthy();
@@ -61,5 +63,34 @@ describe('HealthScoreCard', () => {
     const { container } = renderCard();
     await Promise.resolve();
     expect(container.textContent).toBe('');
+  });
+
+  const withStep = (points: number) =>
+    ({
+      score: 60,
+      label: 'good',
+      months: ['2026-10'],
+      factors: [factor('emergency_fund', 20)],
+      improvements: [],
+      nextStep: { kind: 'emergency_fund', amountMkd: 6_150, points },
+    }) satisfies HealthScoreResponse;
+
+  it('shows the next step with the amount, the points and a way to the goals', async () => {
+    auth.authedGet.mockResolvedValue(withStep(4));
+    renderCard();
+    const step = await screen.findByTestId('next-step');
+    expect(step.textContent).toContain('Move €100.00 to your emergency fund for +4 points.');
+    expect(screen.getByRole('link', { name: 'Open goals' }).getAttribute('href')).toBe('/goals');
+  });
+
+  it('says "point" for a single point and has no card without a step', async () => {
+    auth.authedGet.mockResolvedValue(withStep(1));
+    const { unmount } = renderCard();
+    expect((await screen.findByTestId('next-step')).textContent).toContain('+1 point.');
+    unmount();
+    auth.authedGet.mockResolvedValue({ ...withStep(1), nextStep: null });
+    renderCard();
+    await screen.findByLabelText('Score 60 of 100');
+    expect(screen.queryByTestId('next-step')).toBeNull();
   });
 });

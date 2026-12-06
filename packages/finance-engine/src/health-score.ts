@@ -30,6 +30,15 @@ export interface HealthFactor {
   tip: string;
 }
 
+/** One concrete move that raises the score, with what it is worth. */
+export interface HealthNextStep {
+  kind: 'emergency_fund';
+  /** Whole denars to put into savings. */
+  amountMkd: Money;
+  /** Points the 0-100 score gains, worked out by scoring again with the money saved. */
+  points: number;
+}
+
 export interface HealthScore {
   /** 0 to 100; null when there is no month with income to judge. */
   score: number | null;
@@ -37,6 +46,8 @@ export interface HealthScore {
   factors: HealthFactor[];
   /** The factors that cost the most points, worst first (at most two). */
   improvements: HealthFactor[];
+  /** The one move worth most right now; null when there is none worth suggesting. */
+  nextStep: HealthNextStep | null;
 }
 
 const BASE_WEIGHT: Record<HealthFactorKey, number> = {
@@ -54,6 +65,11 @@ export const COMFORTABLE_SPENDING_RATIO = 0.8;
 /** Three months of expenses saved is full marks. */
 export const TARGET_EMERGENCY_MONTHS = 3;
 
+/** A step towards the emergency fund is this share of one month's spending. */
+export const NEXT_STEP_MONTH_SHARE = 0.25;
+/** Step amounts are rounded to this many denars, so they read as a figure a person would pick. */
+export const NEXT_STEP_ROUNDING_MKD = 100;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const GOAL_STATUS_VALUE: Record<string, number> = {
@@ -67,7 +83,36 @@ const GOAL_STATUS_VALUE: Record<string, number> = {
 
 type Raw = Omit<HealthFactor, 'weight'>;
 
+type Scored = Omit<HealthScore, 'nextStep'>;
+
+/**
+ * The score of NM-51 and the move worth most (NM-62). A step is a quarter of a month's spending
+ * into the emergency fund, rounded to 100 denars and never more than what is missing for full
+ * marks; its points come from scoring again with that money saved.
+ */
 export function healthScore(input: HealthInput): HealthScore {
+  const scored = scoreOf(input);
+  return { ...scored, nextStep: nextStepOf(input, scored) };
+}
+
+function nextStepOf(input: HealthInput, scored: Scored): HealthNextStep | null {
+  if (scored.score === null) return null;
+  const fund = scored.factors.find((f) => f.key === 'emergency_fund');
+  if (!fund || fund.score >= 100) return null;
+  const months = input.months.filter((m) => m.income > 0);
+  const monthlyExpenses = months.reduce((t, m) => t + m.expenses, 0) / months.length;
+  const missing = Math.ceil(TARGET_EMERGENCY_MONTHS * monthlyExpenses - input.savedMkd);
+  const quarter =
+    Math.round((monthlyExpenses * NEXT_STEP_MONTH_SHARE) / NEXT_STEP_ROUNDING_MKD) *
+    NEXT_STEP_ROUNDING_MKD;
+  const amountMkd = Math.min(Math.max(quarter, NEXT_STEP_ROUNDING_MKD), missing);
+  if (amountMkd <= 0) return null;
+  const after = scoreOf({ ...input, savedMkd: input.savedMkd + amountMkd });
+  const points = (after.score ?? scored.score) - scored.score;
+  return points > 0 ? { kind: 'emergency_fund', amountMkd, points } : null;
+}
+
+function scoreOf(input: HealthInput): Scored {
   const months = input.months.filter((m) => m.income > 0);
   if (months.length === 0) return { score: null, label: null, factors: [], improvements: [] };
 

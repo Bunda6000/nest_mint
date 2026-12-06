@@ -204,7 +204,7 @@ export function HomePage() {
       </HomePanel>
 
       <HomePanel id="health" active={tab}>
-        <HealthScoreCard />
+        <HealthScoreCard currency={currency} month={month} />
       </HomePanel>
 
       {load.status === 'ready' && (

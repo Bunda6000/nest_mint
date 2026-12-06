@@ -2,6 +2,8 @@ import type { HealthFactorKey, HealthScoreResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import type { Currency } from './currency';
+import { formatAmount } from './kpi';
 
 const FACTOR_NAME: Record<HealthFactorKey, string> = {
   savings_rate: 'Savings rate',
@@ -19,7 +21,13 @@ const LABEL: Record<NonNullable<HealthScoreResponse['label']>, string> = {
 };
 
 /** NM-51: the 0–100 score with every part and the numbers behind it. Quietly absent if it cannot load. */
-export function HealthScoreCard() {
+interface HealthScoreCardProps {
+  currency: Currency;
+  /** The month shown on Home; euro amounts use the rate on its last day, like everything else there. */
+  month: string;
+}
+
+export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
   const { authedGet } = useAuth();
   const [data, setData] = useState<HealthScoreResponse | null>(null);
 
@@ -52,6 +60,31 @@ export function HealthScoreCard() {
         </span>
         <span className="text-sm text-gray-600">/ 100 · {LABEL[data.label!]}</span>
       </div>
+
+      {data.nextStep && (
+        <div
+          data-testid="next-step"
+          className="mt-3 flex items-center gap-3 rounded-lg bg-emerald-50 p-3 text-sm"
+        >
+          <div className="flex-1">
+            <p className="font-medium text-emerald-900">Next step</p>
+            <p className="text-emerald-900">
+              Move {formatAmount(data.nextStep.amountMkd, currency, month)} to your emergency fund
+              for{' '}
+              <strong>
+                +{data.nextStep.points} {data.nextStep.points === 1 ? 'point' : 'points'}
+              </strong>
+              .
+            </p>
+          </div>
+          <Link
+            to="/goals"
+            className="rounded-lg bg-emerald-700 px-3 py-2 font-medium whitespace-nowrap text-white"
+          >
+            Open goals
+          </Link>
+        </div>
+      )}
 
       {data.improvements.length > 0 && (
         <div className="mt-2 text-sm">
