@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { formatDay, localDay } from '../../format';
 import { setRates } from '../../rates';
+import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 
 type Load =
@@ -12,6 +13,7 @@ type Load =
 /** NM-36: euro amounts are denars ÷ the rate in force on the day. Add a rate from a date onward. */
 export function SettingsPage() {
   const { authedGet, authedSend, logoutEverywhere } = useAuth();
+  const { t } = useT();
   const [loggingOut, setLoggingOut] = useState(false);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -45,7 +47,7 @@ export function SettingsPage() {
       setProblem(
         error instanceof ApiError
           ? (Object.values(error.details)[0] ?? error.message)
-          : 'Something went wrong. Please try again.',
+          : t('goals.problem'),
       );
     } finally {
       setBusy(false);
@@ -55,7 +57,7 @@ export function SettingsPage() {
   function add(event: FormEvent) {
     event.preventDefault();
     const value = Number(rate.replace(',', '.'));
-    if (rate.trim() === '' || !Number.isFinite(value)) return setProblem('Enter the rate');
+    if (rate.trim() === '' || !Number.isFinite(value)) return setProblem(t('set.enterRate'));
     void run(async () => {
       await authedSend<ExchangeRateResponse>('PUT', `/settings/rates/${day}`, { mkdPerEur: value });
       setRate('');
@@ -65,22 +67,19 @@ export function SettingsPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
       <Link to="/" className="text-emerald-700 underline">
-        ← Home
+        {t('goals.home')}
       </Link>
-      <h1 className="mt-2 text-xl font-semibold text-gray-900">Currency</h1>
-      <p className="mt-1 text-sm text-gray-600">
-        Amounts are kept in denars. Euro amounts are denars ÷ the rate in force on the day of the
-        entry, so changing a rate never rewrites the past.
-      </p>
+      <h1 className="mt-2 text-xl font-semibold text-gray-900">{t('set.title')}</h1>
+      <p className="mt-1 text-sm text-gray-600">{t('set.intro')}</p>
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load the rates.{' '}
+          {t('set.loadError')}{' '}
           <button
             type="button"
             className="underline"
@@ -89,7 +88,7 @@ export function SettingsPage() {
               setAttempt((n) => n + 1);
             }}
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </p>
       )}
@@ -98,23 +97,27 @@ export function SettingsPage() {
         <>
           <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white text-sm">
             <li className="flex justify-between p-3 text-gray-600">
-              <span>Until the first rate below</span>
-              <span className="tabular-nums">{load.data.defaultMkdPerEur} MKD / EUR</span>
+              <span>{t('set.untilFirst')}</span>
+              <span className="tabular-nums">
+                {t('set.perEur', { rate: String(load.data.defaultMkdPerEur) })}
+              </span>
             </li>
             {load.data.rates.map((entry) => (
               <li key={entry.effectiveFrom} className="flex items-center justify-between gap-2 p-3">
-                <span>From {formatDay(entry.effectiveFrom)}</span>
-                <span className="tabular-nums">{entry.mkdPerEur} MKD / EUR</span>
+                <span>{t('set.from', { day: formatDay(entry.effectiveFrom) })}</span>
+                <span className="tabular-nums">
+                  {t('set.perEur', { rate: String(entry.mkdPerEur) })}
+                </span>
                 <button
                   type="button"
                   disabled={busy}
-                  aria-label={`Delete the rate from ${formatDay(entry.effectiveFrom)}`}
+                  aria-label={t('set.deleteRate', { day: formatDay(entry.effectiveFrom) })}
                   onClick={() =>
                     void run(() => authedSend('DELETE', `/settings/rates/${entry.effectiveFrom}`))
                   }
                   className="text-red-700 underline"
                 >
-                  Delete
+                  {t('exp.deleteBtn')}
                 </button>
               </li>
             ))}
@@ -122,7 +125,7 @@ export function SettingsPage() {
 
           <form onSubmit={add} className="mt-4 space-y-3 text-sm" noValidate>
             <label className="block">
-              <span className="text-gray-700">Effective from</span>
+              <span className="text-gray-700">{t('set.effectiveFrom')}</span>
               <input
                 type="date"
                 value={day}
@@ -131,7 +134,7 @@ export function SettingsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-gray-700">Rate (MKD per EUR)</span>
+              <span className="text-gray-700">{t('set.rate')}</span>
               <input
                 inputMode="decimal"
                 value={rate}
@@ -149,17 +152,14 @@ export function SettingsPage() {
               disabled={busy}
               className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-60"
             >
-              Save rate
+              {t('set.save')}
             </button>
           </form>
         </>
       )}
 
-      <h2 className="mt-8 text-xl font-semibold text-gray-900">Security</h2>
-      <p className="mt-1 text-sm text-gray-600">
-        Lost a device or used a shared computer? This logs you out on every device, including this
-        one.
-      </p>
+      <h2 className="mt-8 text-xl font-semibold text-gray-900">{t('set.security')}</h2>
+      <p className="mt-1 text-sm text-gray-600">{t('set.securityText')}</p>
       <button
         type="button"
         disabled={loggingOut}
@@ -167,12 +167,12 @@ export function SettingsPage() {
           setLoggingOut(true);
           logoutEverywhere().catch(() => {
             setLoggingOut(false);
-            setProblem('Could not log you out everywhere. Please try again.');
+            setProblem(t('set.logoutFailed'));
           });
         }}
         className="mt-3 rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50 disabled:opacity-60"
       >
-        Log out everywhere
+        {t('set.logoutAll')}
       </button>
     </section>
   );

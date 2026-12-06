@@ -316,6 +316,23 @@ export const en = {
   'inc.describeMonthly': 'Every month on the {day} · from {from} · {until}',
   'inc.until': 'until {month}',
   'inc.ongoing': 'ongoing',
+  'set.title': 'Currency',
+  'set.intro':
+    'Amounts are kept in denars. Euro amounts are denars ÷ the rate in force on the day of the entry, so changing a rate never rewrites the past.',
+  'set.loadError': 'Could not load the rates.',
+  'set.untilFirst': 'Until the first rate below',
+  'set.from': 'From {day}',
+  'set.deleteRate': 'Delete the rate from {day}',
+  'set.effectiveFrom': 'Effective from',
+  'set.rate': 'Rate (MKD per EUR)',
+  'set.save': 'Save rate',
+  'set.enterRate': 'Enter the rate',
+  'set.security': 'Security',
+  'set.securityText':
+    'Lost a device or used a shared computer? This logs you out on every device, including this one.',
+  'set.logoutAll': 'Log out everywhere',
+  'set.logoutFailed': 'Could not log you out everywhere. Please try again.',
+  'set.perEur': '{rate} MKD / EUR',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -636,6 +653,23 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'inc.describeMonthly': 'Секој месец на {day} · од {from} · {until}',
   'inc.until': 'до {month}',
   'inc.ongoing': 'во тек',
+  'set.title': 'Валута',
+  'set.intro':
+    'Износите се чуваат во денари. Износите во евра се денарите ÷ курсот на денот на ставката, па менувањето на курсот никогаш не го препишува минатото.',
+  'set.loadError': 'Курсевите не можеа да се вчитаат.',
+  'set.untilFirst': 'До првиот курс подолу',
+  'set.from': 'Од {day}',
+  'set.deleteRate': 'Избриши го курсот од {day}',
+  'set.effectiveFrom': 'Важи од',
+  'set.rate': 'Курс (МКД за 1 ЕУР)',
+  'set.save': 'Зачувај курс',
+  'set.enterRate': 'Внесете го курсот',
+  'set.security': 'Безбедност',
+  'set.securityText':
+    'Изгубен уред или заеднички компјутер? Ова ве одјавува на сите уреди, вклучувајќи го и овој.',
+  'set.logoutAll': 'Одјави се насекаде',
+  'set.logoutFailed': 'Не успеавме да ве одјавиме насекаде. Обидете се повторно.',
+  'set.perEur': '{rate} МКД / ЕУР',
 };
 
 /**

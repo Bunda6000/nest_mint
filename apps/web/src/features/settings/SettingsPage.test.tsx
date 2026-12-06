@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetLanguage, setLanguage } from '../../i18n/language';
 import { convertMkdToEur, setRates } from '../../rates';
 import { SettingsPage } from './SettingsPage';
 
@@ -25,6 +26,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   setRates([]);
+  resetLanguage();
 });
 
 describe('SettingsPage', () => {
@@ -81,5 +83,20 @@ describe('SettingsPage', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Log out everywhere' }));
     expect(auth.logoutEverywhere).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SettingsPage in Macedonian', () => {
+  it('shows the headings, the rates and the buttons in Macedonian', async () => {
+    setLanguage('mk');
+    render(
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('61.7 МКД / ЕУР')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Валута' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Зачувај курс' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Одјави се насекаде' })).toBeTruthy();
   });
 });
