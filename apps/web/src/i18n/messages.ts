@@ -659,6 +659,8 @@ export const en = {
   'ch.cash': ' · Cash withdrawal',
   'kpi.up': 'Up ',
   'kpi.down': 'Down ',
+  'kpi.noChange': 'No change',
+  'kpi.pts': '{sign}{points} pts',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1322,6 +1324,8 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'ch.cash': ' · Подигање готовина',
   'kpi.up': 'Нагоре ',
   'kpi.down': 'Надолу ',
+  'kpi.noChange': 'Без промена',
+  'kpi.pts': '{sign}{points} п.п.',
 };
 
 /**

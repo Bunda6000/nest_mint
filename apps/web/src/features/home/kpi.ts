@@ -1,11 +1,16 @@
+import type { MessageKey } from '../../i18n/messages';
+import { translate } from '../../i18n/translate';
 import type { AmountChange } from '@nestmint/finance-engine';
 import { convertMkdToEur } from '../../rates';
 import { formatEurCents, formatMkd } from '../../format';
-import { currentLocale } from '../../i18n/language';
+import { currentLocale, getLanguage } from '../../i18n/language';
 import { lastDayOfMonth } from '../spending/months';
 import type { Currency } from './currency';
 
 export type Tone = 'good' | 'bad' | 'neutral';
+
+const tr = (key: MessageKey, params?: Record<string, string | number>) =>
+  translate(getLanguage(), key, params);
 
 /** What a change looks like on a card. */
 export interface ChangeView {
@@ -51,7 +56,7 @@ export function amountChangeView(
   currency: Currency,
   month: string,
 ): ChangeView {
-  if (change.amount === 0) return { text: 'No change', tone: 'neutral', direction: 'none' };
+  if (change.amount === 0) return { text: tr('kpi.noChange'), tone: 'neutral', direction: 'none' };
   const direction = change.amount > 0 ? 'up' : 'down';
   const amount = formatSigned(change.amount, currency, month);
   const text = change.ratio === null ? amount : `${amount} (${formatRatio(change.ratio)})`;
@@ -62,10 +67,10 @@ export function amountChangeView(
 export function rateChangeView(change: number | null): ChangeView {
   if (change === null) return { text: '—', tone: 'neutral', direction: 'none' };
   const points = Math.abs(change * 100).toFixed(1);
-  if (points === '0.0') return { text: 'No change', tone: 'neutral', direction: 'none' };
+  if (points === '0.0') return { text: tr('kpi.noChange'), tone: 'neutral', direction: 'none' };
   const direction = change > 0 ? 'up' : 'down';
   return {
-    text: `${change > 0 ? '+' : MINUS}${points} pts`,
+    text: tr('kpi.pts', { sign: change > 0 ? '+' : MINUS, points }),
     tone: direction === 'up' ? 'good' : 'bad',
     direction,
   };

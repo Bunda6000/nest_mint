@@ -1,4 +1,5 @@
 import type { ExchangeRatesResponse } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router';
 import { AppShell } from '../../components/AppShell';
@@ -12,6 +13,7 @@ import { useAuth } from './AuthContext';
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { state, authedGet } = useAuth();
+  const { t } = useT();
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const [ratesFor, setRatesFor] = useState<string | null>(null);
 
@@ -30,7 +32,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (state.status === 'loading' || (userId !== null && ratesFor !== userId)) {
     return (
       <p className="p-6 text-gray-500" role="status">
-        Loading…
+        {t('home.loading')}
       </p>
     );
   }
