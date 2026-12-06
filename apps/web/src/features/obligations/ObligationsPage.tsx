@@ -9,6 +9,7 @@ import type {
   PayOffLoanData,
   ObligationsResponse,
 } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
@@ -46,6 +47,7 @@ function updateBody(values: CreateObligationData) {
 
 export function ObligationsPage() {
   const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
   const [page, setPage] = useState<Load<PageData>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState<'bill' | 'loan' | 'installment' | null>(null);
@@ -180,23 +182,20 @@ export function ObligationsPage() {
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
       <Link to="/bills" className="text-sm text-emerald-700 underline">
-        ← Bills
+        {t('obl.back')}
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold">Recurring bills</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Add a bill, a loan or an installment plan once; each month's payment appears on the Bills
-        screen by itself.
-      </p>
+      <h1 className="mt-3 text-2xl font-semibold">{t('obl.title')}</h1>
+      <p className="mt-1 text-sm text-gray-500">{t('obl.intro')}</p>
 
       {page.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">
-          Loading…
+          {t('home.loading')}
         </p>
       )}
 
       {page.status === 'error' && (
         <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          <p>Could not load your bills.</p>
+          <p>{t('obl.loadError')}</p>
           <button
             type="button"
             onClick={() => {
@@ -205,7 +204,7 @@ export function ObligationsPage() {
             }}
             className="mt-2 rounded-lg border border-red-300 px-3 py-1.5 hover:bg-red-100"
           >
-            Try again
+            {t('home.tryAgain')}
           </button>
         </div>
       )}
@@ -214,10 +213,10 @@ export function ObligationsPage() {
         <>
           {adding === 'bill' && (
             <div className="mt-6 rounded-lg border p-4">
-              <p className="mb-3 font-medium">Add a recurring bill</p>
+              <p className="mb-3 font-medium">{t('obl.addBill')}</p>
               <ObligationForm
                 groups={groups}
-                submitLabel="Save bill"
+                submitLabel={t('obl.saveBill')}
                 onSave={add}
                 onCancel={() => setAdding(null)}
               />
@@ -225,13 +224,13 @@ export function ObligationsPage() {
           )}
           {adding === 'loan' && (
             <div className="mt-6 rounded-lg border p-4">
-              <p className="mb-3 font-medium">Add a loan</p>
+              <p className="mb-3 font-medium">{t('obl.addLoan')}</p>
               <LoanForm groups={groups} onSave={addLoan} onCancel={() => setAdding(null)} />
             </div>
           )}
           {adding === 'installment' && (
             <div className="mt-6 rounded-lg border p-4">
-              <p className="mb-3 font-medium">Add an installment plan</p>
+              <p className="mb-3 font-medium">{t('obl.addInstallment')}</p>
               <InstallmentForm
                 groups={groups}
                 onSave={addInstallment}
@@ -247,7 +246,7 @@ export function ObligationsPage() {
                 onClick={() => setAdding('bill')}
                 className="w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white disabled:opacity-50"
               >
-                Add a recurring bill
+                {t('obl.addBill')}
               </button>
               <button
                 type="button"
@@ -255,7 +254,7 @@ export function ObligationsPage() {
                 onClick={() => setAdding('loan')}
                 className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
-                Add a loan
+                {t('obl.addLoan')}
               </button>
               <button
                 type="button"
@@ -263,7 +262,7 @@ export function ObligationsPage() {
                 onClick={() => setAdding('installment')}
                 className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
-                Add an installment plan
+                {t('obl.addInstallment')}
               </button>
               <button
                 type="button"
@@ -271,16 +270,16 @@ export function ObligationsPage() {
                 onClick={() => setAddingGroup(true)}
                 className="w-full rounded-lg border border-emerald-700 px-4 py-3 font-medium text-emerald-700 disabled:opacity-50"
               >
-                Add a group (Streaming, a car…)
+                {t('obl.addGroupBtn')}
               </button>
             </div>
           )}
 
           {addingGroup && (
             <div className="mt-6 rounded-lg border p-4">
-              <p className="mb-3 font-medium">Add a group</p>
+              <p className="mb-3 font-medium">{t('obl.addGroup')}</p>
               <GroupNameForm
-                submitLabel="Save group"
+                submitLabel={t('obl.saveGroup')}
                 onSave={addGroup}
                 onCancel={() => setAddingGroup(false)}
               />
@@ -304,10 +303,7 @@ export function ObligationsPage() {
           ))}
 
           {all.length === 0 && lineGroups.length === 0 ? (
-            <p className="mt-4 text-sm text-gray-500">
-              No recurring bills yet. Add electricity, water, rent and the like, and each month's
-              bills appear here by themselves.
-            </p>
+            <p className="mt-4 text-sm text-gray-500">{t('obl.empty')}</p>
           ) : (
             standAlone.length > 0 && (
               <ul className="mt-4 flex flex-col divide-y rounded-lg border">

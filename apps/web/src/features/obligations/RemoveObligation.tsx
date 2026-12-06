@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../../i18n/translate';
 import { ApiError } from '../../api/client';
 
 interface RemoveObligationProps {
@@ -17,6 +18,7 @@ const button = 'rounded-lg border px-3 py-2 text-sm disabled:opacity-50';
  * and offers to archive instead, which keeps them in the history and the totals.
  */
 export function RemoveObligation({ name, onDelete, onArchive, onCancel }: RemoveObligationProps) {
+  const { t } = useT();
   const [paidBills, setPaidBills] = useState<number | null>(null);
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -32,19 +34,21 @@ export function RemoveObligation({ name, onDelete, onArchive, onCancel }: Remove
       if (error instanceof ApiError && error.status === 409 && count > 0 && onConflict) {
         onConflict(count);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
       setWorking(false);
     }
   }
 
   return (
-    <div role="alertdialog" aria-label={`Remove ${name}`} className="mt-2 rounded-lg bg-red-50 p-3">
+    <div
+      role="alertdialog"
+      aria-label={t('obl.removeAria', { name })}
+      className="mt-2 rounded-lg bg-red-50 p-3"
+    >
       {paidBills === null ? (
         <>
-          <p className="text-sm text-red-800">
-            Delete {name}? Its unpaid bills are removed too. This cannot be undone.
-          </p>
+          <p className="text-sm text-red-800">{t('obl.deleteAsk', { name })}</p>
           <div className="mt-3 flex gap-2">
             <button
               type="button"
@@ -52,19 +56,17 @@ export function RemoveObligation({ name, onDelete, onArchive, onCancel }: Remove
               onClick={() => void run(onDelete, setPaidBills)}
               className={`${button} border-red-600 bg-red-600 text-white`}
             >
-              {working ? 'Deleting…' : `Delete ${name}`}
+              {working ? t('obl.deleting') : t('obl.deleteNamed', { name })}
             </button>
             <button type="button" disabled={working} onClick={onCancel} className={button}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </>
       ) : (
         <>
           <p className="text-sm text-red-800">
-            {name} has {paidBills} recorded {paidBills === 1 ? 'payment' : 'payments'}, so it cannot
-            be deleted. Archive it instead: the payments stay in your history and totals, its unpaid
-            bills are removed, and no new bills are made.
+            {t(paidBills === 1 ? 'obl.paidOne' : 'obl.paidMany', { name, n: paidBills })}
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -73,10 +75,10 @@ export function RemoveObligation({ name, onDelete, onArchive, onCancel }: Remove
               onClick={() => void run(onArchive)}
               className={`${button} border-red-600 bg-red-600 text-white`}
             >
-              {working ? 'Archiving…' : `Archive ${name}`}
+              {working ? t('obl.archiving') : t('obl.archiveNamed', { name })}
             </button>
             <button type="button" disabled={working} onClick={onCancel} className={button}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </>

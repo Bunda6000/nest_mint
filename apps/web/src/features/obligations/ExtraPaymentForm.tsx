@@ -10,7 +10,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
-import { EXTRA_EFFECT_LABELS } from './loanText';
+import { extraEffectLabel } from './loanText';
 
 interface ExtraPaymentFormProps {
   loan: ObligationResponse;
@@ -136,7 +136,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
                   setErrors({});
                 }}
               />
-              {EXTRA_EFFECT_LABELS[value]}
+              {extraEffectLabel(value)}
             </label>
           ))}
         </div>

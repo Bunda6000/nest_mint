@@ -16,7 +16,7 @@ import { ApiError } from '../../api/client';
 import { formatEurCents, formatMkd, localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
-import { LOAN_TYPE_LABELS, parseRatePercent } from './loanText';
+import { loanTypeLabel, parseRatePercent } from './loanText';
 
 interface LoanFormProps {
   groups: CategoryGroupResponse[];
@@ -154,7 +154,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
                 }}
                 className="sr-only"
               />
-              {LOAN_TYPE_LABELS[value]}
+              {loanTypeLabel(value)}
             </label>
           ))}
         </div>

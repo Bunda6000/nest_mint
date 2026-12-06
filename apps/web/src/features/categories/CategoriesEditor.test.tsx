@@ -411,7 +411,7 @@ describe('editing categories in Macedonian', () => {
     );
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: 'Категории' })).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Уреди' }));
+    await user.click(await screen.findByRole('button', { name: 'Уреди' }));
     expect(screen.getByRole('button', { name: 'Преименувај Home' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '+ Додај група' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Архивирај Home' }));

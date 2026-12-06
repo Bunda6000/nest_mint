@@ -4,6 +4,7 @@ import type {
   ObligationGroupResponse,
   ObligationResponse,
 } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { type ReactNode, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
@@ -38,6 +39,7 @@ export function ObligationGroupCard({
   onDelete,
   children,
 }: ObligationGroupCardProps) {
+  const { t } = useT();
   const [mode, setMode] = useState<'view' | 'line' | 'rename'>('view');
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -60,18 +62,21 @@ export function ObligationGroupCard({
     try {
       await onDelete();
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : 'Could not delete the group.');
+      setProblem(error instanceof ApiError ? error.message : t('obl.deleteGroupFailed'));
     }
   }
 
   return (
-    <section aria-label={`Group ${group.name}`} className="mt-4 rounded-lg border">
+    <section
+      aria-label={t('obl.groupAria', { name: group.name })}
+      className="mt-4 rounded-lg border"
+    >
       <div className="flex items-start justify-between gap-3 border-b bg-gray-50 p-3">
         <div className="min-w-0">
           <h2 className="font-medium">{group.name}</h2>
           <p className="text-xs text-gray-500">
-            {lines.length === 1 ? '1 line' : `${lines.length} lines`}
-            {monthly > 0 ? ` · every month ${formatMkd(monthly)}` : ''}
+            {lines.length === 1 ? t('obl.lineOne') : t('obl.lineMany', { n: lines.length })}
+            {monthly > 0 ? t('obl.everyMonth', { amount: formatMkd(monthly) }) : ''}
           </p>
         </div>
         {mode === 'view' && (
@@ -79,30 +84,30 @@ export function ObligationGroupCard({
             <button
               type="button"
               disabled={locked}
-              aria-label={`Add a line to ${group.name}`}
+              aria-label={t('obl.addLineTo', { name: group.name })}
               onClick={() => start('line')}
               className={small}
             >
-              Add a line
+              {t('obl.addLine')}
             </button>
             <button
               type="button"
               disabled={locked}
-              aria-label={`Rename ${group.name}`}
+              aria-label={t('obl.renameName', { name: group.name })}
               onClick={() => start('rename')}
               className={small}
             >
-              Rename
+              {t('obl.rename')}
             </button>
             {lines.length === 0 && (
               <button
                 type="button"
                 disabled={locked}
-                aria-label={`Delete group ${group.name}`}
+                aria-label={t('obl.deleteGroup', { name: group.name })}
                 onClick={() => void handleDelete()}
                 className={small}
               >
-                Delete
+                {t('obl.delete')}
               </button>
             )}
           </div>
@@ -117,7 +122,7 @@ export function ObligationGroupCard({
         <div className="border-b p-3">
           <GroupNameForm
             initial={group.name}
-            submitLabel="Save name"
+            submitLabel={t('obl.saveName')}
             onSave={async (name) => {
               await onRename(name);
               stop();
@@ -128,10 +133,10 @@ export function ObligationGroupCard({
       )}
       {mode === 'line' && (
         <div className="border-b p-3">
-          <p className="mb-3 font-medium">Add a line to {group.name}</p>
+          <p className="mb-3 font-medium">{t('obl.addLineTo', { name: group.name })}</p>
           <ObligationForm
             groups={categoryGroups}
-            submitLabel="Save line"
+            submitLabel={t('obl.saveLine')}
             onSave={async (values) => {
               await onAddLine(values);
               stop();
@@ -141,7 +146,7 @@ export function ObligationGroupCard({
         </div>
       )}
       {lines.length === 0 ? (
-        <p className="p-3 text-sm text-gray-500">No lines yet. Add Netflix, fuel and the like.</p>
+        <p className="p-3 text-sm text-gray-500">{t('obl.noLines')}</p>
       ) : (
         <ul className="flex flex-col divide-y">{children}</ul>
       )}

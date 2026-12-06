@@ -1,4 +1,5 @@
 import { createObligationGroupSchema, fieldErrors, MAX_GROUP_NAME_LENGTH } from '@nestmint/shared';
+import { useT } from '../../i18n/translate';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 
@@ -12,6 +13,7 @@ interface GroupNameFormProps {
 
 /** One box for a group's name, used to add and to rename a group. */
 export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: GroupNameFormProps) {
+  const { t } = useT();
   const id = useId();
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
     if (saving) return;
     const result = createObligationGroupSchema.safeParse({ name });
     if (!result.success) {
-      setError(fieldErrors(result.error).name ?? 'Enter a name');
+      setError(fieldErrors(result.error).name ?? t('obl.enterName'));
       return;
     }
     setError(null);
@@ -31,9 +33,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
       await onSave(result.data.name);
     } catch (caught) {
       setError(
-        caught instanceof ApiError
-          ? (caught.details.name ?? caught.message)
-          : 'Something went wrong. Please try again.',
+        caught instanceof ApiError ? (caught.details.name ?? caught.message) : t('goals.problem'),
       );
     } finally {
       setSaving(false);
@@ -44,7 +44,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-3">
       <div>
         <label htmlFor={id} className="text-sm font-medium text-gray-700">
-          Group name
+          {t('obl.groupName')}
         </label>
         <input
           id={id}
@@ -68,7 +68,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : submitLabel}
+          {saving ? t('common.saving') : submitLabel}
         </button>
         <button
           type="button"
@@ -76,7 +76,7 @@ export function GroupNameForm({ initial = '', submitLabel, onSave, onCancel }: G
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

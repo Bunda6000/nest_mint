@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { useT } from '../../i18n/translate';
 import type {
   CategoryGroupResponse,
   CreateExtraPaymentData,
@@ -61,6 +62,7 @@ export function ObligationItem({
   onArchive,
   onEditing,
 }: ObligationItemProps) {
+  const { t } = useT();
   const [mode, setMode] = useState<'view' | 'edit' | 'rate' | 'extra' | 'payoff' | 'remove'>(
     'view',
   );
@@ -79,7 +81,7 @@ export function ObligationItem({
   if (mode === 'extra' && isLoan) {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Extra payment on {obligation.name}</p>
+        <p className="mb-3 font-medium">{t('itm.extraOn', { name: obligation.name })}</p>
         <ExtraPaymentForm
           loan={obligation}
           onSave={async (values) => {
@@ -95,7 +97,7 @@ export function ObligationItem({
   if (mode === 'payoff' && isLoan) {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Pay off {obligation.name}</p>
+        <p className="mb-3 font-medium">{t('itm.payOff', { name: obligation.name })}</p>
         <PayOffForm
           loan={obligation}
           onSave={async (values) => {
@@ -111,7 +113,7 @@ export function ObligationItem({
   if (editing && isLoan) {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Edit loan</p>
+        <p className="mb-3 font-medium">{t('itm.editLoan')}</p>
         <LoanForm
           groups={groups}
           initial={obligation}
@@ -128,7 +130,7 @@ export function ObligationItem({
   if (mode === 'rate' && isLoan) {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Rate change for {obligation.name}</p>
+        <p className="mb-3 font-medium">{t('itm.rateFor', { name: obligation.name })}</p>
         <RateChangeForm
           loan={obligation}
           onSave={async (values) => {
@@ -144,11 +146,11 @@ export function ObligationItem({
   if (editing) {
     return (
       <li className="p-3">
-        <p className="mb-3 font-medium">Edit bill</p>
+        <p className="mb-3 font-medium">{t('itm.editBill')}</p>
         <ObligationForm
           groups={groups}
           initial={obligation}
-          submitLabel="Save changes"
+          submitLabel={t('itm.saveChanges')}
           onSave={async (values) => {
             await onEdit(values);
             stop();
@@ -197,7 +199,7 @@ export function ObligationItem({
           )}
           {stillOwed !== null && (
             <p className="text-xs text-gray-500">
-              Still owed about {formatMkd(stillOwed)} after this month (estimate)
+              {t('itm.stillOwed', { amount: formatMkd(stillOwed) })}
             </p>
           )}
           {obligation.loan?.rateChanges.map((change) => (
@@ -215,63 +217,63 @@ export function ObligationItem({
       <div className="mt-2 flex justify-end gap-2">
         <Link
           to={`/obligations/${obligation.id}/history`}
-          aria-label={`History of ${obligation.name}`}
+          aria-label={t('itm.historyOf', { name: obligation.name })}
           className={`${small} inline-block`}
         >
-          History
+          {t('itm.history')}
         </Link>
         {isLoan && !paidOff && (
           <button
             type="button"
             disabled={locked}
-            aria-label={`Extra payment on ${obligation.name}`}
+            aria-label={t('itm.extraAria', { name: obligation.name })}
             onClick={() => start('extra')}
             className={small}
           >
-            Extra payment
+            {t('itm.extra')}
           </button>
         )}
         {isLoan && !paidOff && (
           <button
             type="button"
             disabled={locked}
-            aria-label={`Pay off ${obligation.name}`}
+            aria-label={t('itm.payOffAria', { name: obligation.name })}
             onClick={() => start('payoff')}
             className={small}
           >
-            Pay off
+            {t('itm.payOffBtn')}
           </button>
         )}
         {isLoan && !paidOff && (
           <button
             type="button"
             disabled={locked}
-            aria-label={`Rate change for ${label}`}
+            aria-label={t('itm.rateAria', { label })}
             onClick={() => start('rate')}
             className={small}
           >
-            Rate change
+            {t('itm.rateBtn')}
           </button>
         )}
         {!obligation.installment && (
           <button
             type="button"
             disabled={locked}
-            aria-label={`Edit ${label}`}
+            aria-label={t('itm.editAria', { label })}
             onClick={() => start('edit')}
             className={small}
           >
-            Edit
+            {t('itm.edit')}
           </button>
         )}
         <button
           type="button"
           disabled={locked}
-          aria-label={`Delete ${obligation.name}`}
+          aria-label={t('itm.deleteAria', { name: obligation.name })}
           onClick={() => start('remove')}
           className={small}
         >
-          Delete
+          {t('obl.delete')}
         </button>
       </div>
       {mode === 'remove' && (

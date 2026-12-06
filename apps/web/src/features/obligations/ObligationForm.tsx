@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { useT } from '../../i18n/translate';
 import {
   type CategoryGroupResponse,
   type CreateObligationData,
@@ -11,10 +12,11 @@ import {
 } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
+import type { MessageKey } from '../../i18n/messages';
 import { formatEurCents, localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
-import { MONTH_NAMES } from './obligationText';
+import { monthNames } from './obligationText';
 
 interface ObligationFormProps {
   groups: CategoryGroupResponse[];
@@ -31,10 +33,10 @@ const label = 'text-sm font-medium text-gray-700';
 const chip =
   'cursor-pointer rounded-full bg-gray-100 px-3 py-1.5 text-sm text-gray-700 has-checked:bg-emerald-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-emerald-500';
 
-const RECURRENCES: ReadonlyArray<readonly [ObligationRecurrence, string]> = [
-  ['monthly', 'Every month'],
-  ['every_n_months', 'Every few months'],
-  ['custom_months', 'Chosen months'],
+const RECURRENCES: ReadonlyArray<readonly [ObligationRecurrence, MessageKey]> = [
+  ['monthly', 'ofm.monthly'],
+  ['every_n_months', 'ofm.everyN'],
+  ['custom_months', 'ofm.custom'],
 ];
 
 function FieldError({ message }: { message: string | undefined }) {
@@ -53,6 +55,7 @@ export function ObligationForm({
   onSave,
   onCancel,
 }: ObligationFormProps) {
+  const { t } = useT();
   const today = localDay();
   const [recurrence, setRecurrence] = useState<ObligationRecurrence>(
     initial?.recurrence ?? 'monthly',
@@ -115,7 +118,7 @@ export function ObligationForm({
         setErrors(error.details);
         setProblem(error.message);
       } else {
-        setProblem('Something went wrong. Please try again.');
+        setProblem(t('goals.problem'));
       }
     } finally {
       setSaving(false);
@@ -126,13 +129,13 @@ export function ObligationForm({
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       {initial ? (
         <p className="text-sm text-gray-500">
-          {RECURRENCES.find(([value]) => value === recurrence)?.[1]}
+          {t(RECURRENCES.find(([value]) => value === recurrence)![1])}
         </p>
       ) : (
         <fieldset>
-          <legend className={label}>How often</legend>
+          <legend className={label}>{t('ofm.howOften')}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {RECURRENCES.map(([value, text]) => (
+            {RECURRENCES.map(([value, key]) => (
               <label key={value} className={chip}>
                 <input
                   type="radio"
@@ -145,7 +148,7 @@ export function ObligationForm({
                   }}
                   className="sr-only"
                 />
-                {text}
+                {t(key)}
               </label>
             ))}
           </div>
@@ -154,7 +157,7 @@ export function ObligationForm({
 
       <div>
         <label htmlFor="obligation-name" className={label}>
-          Name
+          {t('ofm.name')}
         </label>
         <input
           id="obligation-name"
@@ -171,7 +174,7 @@ export function ObligationForm({
 
       <div>
         <label htmlFor="obligation-payee" className={label}>
-          Who is paid (optional)
+          {t('ofm.payee')}
         </label>
         <input
           id="obligation-payee"
@@ -194,7 +197,7 @@ export function ObligationForm({
 
       <div>
         <label htmlFor="obligation-amount" className={label}>
-          Usual amount (MKD)
+          {t('ofm.amount')}
         </label>
         <input
           id="obligation-amount"
@@ -220,7 +223,7 @@ export function ObligationForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="obligation-due-day" className={label}>
-            Due day (1–31)
+            {t('ofm.dueDay')}
           </label>
           <input
             id="obligation-due-day"
@@ -237,7 +240,7 @@ export function ObligationForm({
         {recurrence === 'every_n_months' && (
           <div>
             <label htmlFor="obligation-every" className={label}>
-              Every how many months
+              {t('ofm.everyHowMany')}
             </label>
             <select
               id="obligation-every"
@@ -259,9 +262,9 @@ export function ObligationForm({
 
       {recurrence === 'custom_months' && (
         <fieldset>
-          <legend className={label}>Which months</legend>
+          <legend className={label}>{t('ofm.whichMonths')}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {MONTH_NAMES.map((text, index) => (
+            {monthNames().map((text, index) => (
               <label key={text} className={chip}>
                 <input
                   type="checkbox"
@@ -280,7 +283,7 @@ export function ObligationForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="obligation-start" className={label}>
-            From month
+            {t('ofm.from')}
           </label>
           <input
             id="obligation-start"
@@ -294,7 +297,7 @@ export function ObligationForm({
         </div>
         <div>
           <label htmlFor="obligation-end" className={label}>
-            Until month (optional)
+            {t('ofm.until')}
           </label>
           <input
             id="obligation-end"
@@ -325,7 +328,7 @@ export function ObligationForm({
           disabled={saving}
           className="flex-1 rounded-lg bg-emerald-700 px-4 py-3 text-base font-medium text-white disabled:opacity-50"
         >
-          {saving ? 'Saving…' : submitLabel}
+          {saving ? t('common.saving') : submitLabel}
         </button>
         <button
           type="button"
@@ -333,7 +336,7 @@ export function ObligationForm({
           disabled={saving}
           className="rounded-lg border border-gray-300 px-4 py-3 text-base disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

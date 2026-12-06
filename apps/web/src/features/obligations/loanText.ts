@@ -13,12 +13,21 @@ import type {
   RateChangeResponse,
 } from '@nestmint/shared';
 import { formatMkd } from '../../format';
+import type { MessageKey } from '../../i18n/messages';
+import { getLanguage } from '../../i18n/language';
+import { translate } from '../../i18n/translate';
 
-export const LOAN_TYPE_LABELS: Record<LoanType, string> = {
-  housing: 'Home loan',
-  consumer: 'Consumer loan',
-  other: 'Other loan',
+const tr = (key: MessageKey, params?: Record<string, string | number>) =>
+  translate(getLanguage(), key, params);
+
+const LOAN_TYPE_KEYS: Record<LoanType, MessageKey> = {
+  housing: 'loan.housing',
+  consumer: 'loan.consumer',
+  other: 'loan.other',
 };
+
+/** A loan type's name in the language in use. */
+export const loanTypeLabel = (type: LoanType): string => tr(LOAN_TYPE_KEYS[type]);
 
 export type ParsedRate =
   | { status: 'empty' }
@@ -36,11 +45,11 @@ export function parseRatePercent(text: string): ParsedRate {
   const match = /^(\d{1,3})(?:\.(\d{0,2}))?$/.exec(cleaned);
   if (!match) {
     return /^\d+\.\d{3,}$/.test(cleaned)
-      ? { status: 'invalid', message: 'Use at most two decimals, for example 4.5' }
-      : { status: 'invalid', message: 'Enter a rate in percent, for example 4.5' };
+      ? { status: 'invalid', message: tr('loan.rateTwoDecimals') }
+      : { status: 'invalid', message: tr('loan.rateEnter') };
   }
   const basisPoints = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-  if (basisPoints > 10_000) return { status: 'invalid', message: 'Rate must be at most 100' };
+  if (basisPoints > 10_000) return { status: 'invalid', message: tr('loan.rateMax') };
   return { status: 'ok', basisPoints };
 }
 
@@ -51,7 +60,11 @@ export function formatRateBp(basisPoints: number): string {
 
 /** The line under a loan's name: its type, what was borrowed and at what rate. */
 export function describeLoan(loan: LoanDetails): string {
-  return `${LOAN_TYPE_LABELS[loan.loanType]} · ${formatMkd(loan.principalMkd)} borrowed · ${formatRateBp(loan.annualRateBp)} a year`;
+  return tr('loan.describe', {
+    type: loanTypeLabel(loan.loanType),
+    principal: formatMkd(loan.principalMkd),
+    rate: formatRateBp(loan.annualRateBp),
+  });
 }
 
 /** The loan's rate and payment in force in a month: the latest rate change that has started. */
@@ -69,7 +82,11 @@ export function currentLoanTerms(
 
 /** "From 2026-10: 7 %, 16,000 MKD a month". */
 export function describeRateChange(change: RateChangeResponse): string {
-  return `From ${change.effectiveMonth}: ${formatRateBp(change.annualRateBp)}, ${formatMkd(change.monthlyPaymentMkd)} a month`;
+  return tr('loan.rateChange', {
+    month: change.effectiveMonth,
+    rate: formatRateBp(change.annualRateBp),
+    payment: formatMkd(change.monthlyPaymentMkd),
+  });
 }
 
 /** The loan as the finance engine wants it; `null` for a bill. */
@@ -113,12 +130,16 @@ export function estimateStillOwed(
 /** "Extra 20,000 MKD on 2026-05-10" / "Paid off on 2026-11-05 with 20,000 MKD". */
 export function describeExtraPayment(payment: ExtraPaymentResponse): string {
   return payment.kind === 'payoff'
-    ? `Paid off on ${payment.paidOn} with ${formatMkd(payment.amountMkd)}`
-    : `Extra ${formatMkd(payment.amountMkd)} on ${payment.paidOn}`;
+    ? tr('loan.payoffOn', { day: payment.paidOn, amount: formatMkd(payment.amountMkd) })
+    : tr('loan.extraOn', { amount: formatMkd(payment.amountMkd), day: payment.paidOn });
 }
 
-export const EXTRA_EFFECT_LABELS: Record<ExtraPaymentEffect, string> = {
-  shorten: 'Keep the payment, end the loan earlier',
-  lower_payment: 'Lower the payment, keep the end date',
-  none: 'No change to the bills',
+const EXTRA_EFFECT_KEYS: Record<ExtraPaymentEffect, MessageKey> = {
+  shorten: 'loan.effectShorten',
+  lower_payment: 'loan.effectLower',
+  none: 'loan.effectNone',
 };
+
+/** What an extra payment does, in the language in use. */
+export const extraEffectLabel = (effect: ExtraPaymentEffect): string =>
+  tr(EXTRA_EFFECT_KEYS[effect]);

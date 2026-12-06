@@ -1,19 +1,36 @@
 import { installmentEndMonth, installmentPlan, MAX_INSTALLMENTS } from '@nestmint/finance-engine';
 import type { InstallmentDetails } from '@nestmint/shared';
 import { formatMkd } from '../../format';
+import { getLanguage } from '../../i18n/language';
+import type { MessageKey } from '../../i18n/messages';
+import { translate } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 
 /** "Contract 153,750 MKD · 50 installments, first 5,500 MKD". */
+const tr = (key: MessageKey, params?: Record<string, string | number>) =>
+  translate(getLanguage(), key, params);
+
 export function describeInstallmentPlan(plan: InstallmentDetails): string {
-  return `Contract ${formatMkd(plan.contractTotalMkd)} · ${plan.installmentCount} installments, first ${formatMkd(plan.firstInstallmentMkd)}`;
+  return tr('inst.plan', {
+    total: formatMkd(plan.contractTotalMkd),
+    count: plan.installmentCount,
+    first: formatMkd(plan.firstInstallmentMkd),
+  });
 }
 
 /** "Paid 28 of 50 · 65,225 MKD left · 22 installments left", or "Fully paid". */
 export function describeInstallmentProgress(plan: InstallmentDetails): string {
-  if (plan.installmentsLeft === 0 && plan.remainingMkd === 0) return 'Fully paid';
+  if (plan.installmentsLeft === 0 && plan.remainingMkd === 0) return tr('inst.fullyPaid');
   const left =
-    plan.installmentsLeft === 1 ? '1 installment' : `${plan.installmentsLeft} installments`;
-  return `Paid ${plan.paidCount} of ${plan.installmentCount} · ${formatMkd(plan.remainingMkd)} left · ${left} left`;
+    plan.installmentsLeft === 1
+      ? tr('inst.oneLeft')
+      : tr('inst.manyLeft', { n: plan.installmentsLeft });
+  return tr('inst.progress', {
+    paid: plan.paidCount,
+    count: plan.installmentCount,
+    remaining: formatMkd(plan.remainingMkd),
+    left,
+  });
 }
 
 /**
@@ -33,10 +50,16 @@ export function previewInstallmentPlan(
     const count = plan.amounts.length;
     const last = plan.amounts[count - 1]!;
     const lastText =
-      count > 1 && last !== regularInstallmentMkd ? `, the last one ${formatMkd(last)}` : '';
-    return `${count} installments${lastText}, until ${formatMonth(installmentEndMonth(plan, startMonth))}`;
+      count > 1 && last !== regularInstallmentMkd
+        ? tr('inst.lastOne', { amount: formatMkd(last) })
+        : '';
+    return tr('inst.preview', {
+      count,
+      last: lastText,
+      month: formatMonth(installmentEndMonth(plan, startMonth)),
+    });
   } catch (error) {
-    if (error instanceof RangeError) return `Too many installments (at most ${MAX_INSTALLMENTS})`;
+    if (error instanceof RangeError) return tr('inst.tooMany', { max: MAX_INSTALLMENTS });
     throw error;
   }
 }

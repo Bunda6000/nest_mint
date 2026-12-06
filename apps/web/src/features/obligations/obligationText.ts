@@ -5,7 +5,7 @@ import { translate } from '../../i18n/translate';
 import { ordinal } from '../income/incomeText';
 import { formatMonth } from '../spending/months';
 
-export const MONTH_NAMES = [
+export const MONTH_NAMES_EN = [
   'Jan',
   'Feb',
   'Mar',
@@ -20,7 +20,7 @@ export const MONTH_NAMES = [
   'Dec',
 ] as const;
 
-const MONTH_NAMES_MK = [
+export const MONTH_NAMES_MK = [
   'Јан',
   'Фев',
   'Мар',
@@ -35,24 +35,39 @@ const MONTH_NAMES_MK = [
   'Дек',
 ] as const;
 
+/** The short month names in the language in use. */
+export const monthNames = () => (getLanguage() === 'mk' ? MONTH_NAMES_MK : MONTH_NAMES_EN);
+export const MONTH_NAMES = MONTH_NAMES_EN;
+
 /** How often a bill comes: "Every month", "Every 3 months", or the chosen months in calendar order. */
 export function describeWhen(obligation: ObligationResponse): string {
-  if (obligation.recurrence === 'monthly') return 'Every month';
-  if (obligation.recurrence === 'every_n_months') return `Every ${obligation.everyNMonths} months`;
+  const language = getLanguage();
+  if (obligation.recurrence === 'monthly') return translate(language, 'obt.everyMonth');
+  if (obligation.recurrence === 'every_n_months') {
+    return translate(language, 'obt.everyN', { n: obligation.everyNMonths ?? 0 });
+  }
   const months = [...(obligation.months ?? [])].sort((a, b) => a - b);
-  return months.map((m) => MONTH_NAMES[m - 1]).join(', ');
+  return months.map((m) => monthNames()[m - 1]).join(', ');
 }
 
 /** The line under an obligation's name: when it is due and for how long. */
 export function describeObligation(obligation: ObligationResponse): string {
-  const until = obligation.endMonth ? `until ${formatMonth(obligation.endMonth)}` : 'ongoing';
-  return `${describeWhen(obligation)} · due on the ${ordinal(obligation.dueDay)} · from ${formatMonth(obligation.startMonth)} · ${until}`;
+  const language = getLanguage();
+  const until = obligation.endMonth
+    ? translate(language, 'obt.until', { month: formatMonth(obligation.endMonth) })
+    : translate(language, 'obt.ongoing');
+  return translate(language, 'obt.line', {
+    when: describeWhen(obligation),
+    day: ordinal(obligation.dueDay),
+    from: formatMonth(obligation.startMonth),
+    until,
+  });
 }
 
 /** "Nov 15" for a bill's due date ("2026-11-15"). */
 export function formatDueDate(bill: Pick<BillResponse, 'dueDate'>): string {
   const month = Number(bill.dueDate.slice(5, 7));
-  const names = getLanguage() === 'mk' ? MONTH_NAMES_MK : MONTH_NAMES;
+  const names = monthNames();
   return `${names[month - 1]} ${Number(bill.dueDate.slice(8, 10))}`;
 }
 
