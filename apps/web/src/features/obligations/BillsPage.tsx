@@ -5,7 +5,7 @@ import {
   MAX_BULK_PAY,
 } from '@nestmint/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
 import type { MessageKey } from '../../i18n/messages';
@@ -22,6 +22,14 @@ import { AddMenu } from './AddMenu';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inbox: BillsInboxResponse };
+
+/** 1st, 2nd, 3rd, 4th … in English; "7-ти" in Macedonian. */
+function dayWord(n: number, language: string): string {
+  if (language === 'mk') return `${n}-ти`;
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+}
 
 type Section = BillStatus | 'expenses' | 'recurring';
 
@@ -47,7 +55,7 @@ const EMPTY: Record<BillStatus, MessageKey> = {
  */
 export function BillsPage() {
   const { authedGet, authedSend } = useAuth();
-  const { t } = useT();
+  const { t, language } = useT();
   const today = localDay();
   const [params, setParams] = useSearchParams();
   const asked = params.get('tab');
@@ -150,154 +158,171 @@ export function BillsPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
-      <Link to="/" className="text-sm text-emerald-700 underline">
-        {t('bills.back')}
-      </Link>
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
+    <section className="mx-auto max-w-md p-6 md:max-w-3xl lg:max-w-6xl">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {new Intl.DateTimeFormat(language === 'mk' ? 'mk' : 'en', {
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(`${today}T00:00:00Z`))}
+            {' · '}
+            {t('bills.todayIs', { day: dayWord(Number(today.slice(8)), language) })}
+          </p>
+        </div>
         <AddMenu />
       </div>
 
-      {!listed && <BillsCalendar today={today} refreshKey={attempt} />}
+      <div className={listed ? '' : 'lg:grid lg:grid-cols-[5fr_6fr] lg:items-start lg:gap-6'}>
+        {!listed && <BillsCalendar today={today} refreshKey={attempt} />}
 
-      <div
-        role="tablist"
-        aria-label={t('bills.title')}
-        className="mt-4 grid grid-cols-5 gap-1 rounded-xl bg-gray-100 p-1"
-      >
-        {TABS.map(({ id, label }) => {
-          const count = id === 'expenses' || id === 'recurring' ? undefined : counts?.[id];
-          const alarming = id === 'overdue' && (count ?? 0) > 0;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`bills-tab-${id}`}
-              aria-selected={section === id}
-              aria-controls="bills-panel"
-              onClick={() => chooseTab(id)}
-              className={`rounded-lg px-1 py-2 text-xs font-medium sm:text-sm ${
-                section === id ? 'bg-white shadow-sm' : 'text-gray-600'
-              } ${alarming ? 'text-red-700' : ''}`}
-            >
-              {t(label)}
-              {count !== undefined ? ` (${count})` : ''}
-            </button>
-          );
-        })}
-      </div>
-
-      {section === 'expenses' && (
-        <div id="bills-panel" role="tabpanel" aria-labelledby="bills-tab-expenses" className="mt-2">
-          <TransactionsPage embedded />
-        </div>
-      )}
-      {section === 'recurring' && (
-        <div id="bills-panel" role="tabpanel" aria-labelledby="bills-tab-recurring">
-          <ObligationsPage embedded />
-        </div>
-      )}
-
-      <div
-        id={listed ? 'bills-inbox' : 'bills-panel'}
-        role="tabpanel"
-        aria-labelledby={`bills-tab-${tab}`}
-        hidden={listed}
-      >
-        {notice && (
-          <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            {notice}
-          </p>
-        )}
-
-        {load.status === 'loading' && (
-          <p className="mt-6 text-gray-500" role="status">
-            {t('home.loading')}
-          </p>
-        )}
-
-        {load.status === 'error' && (
-          <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-            <p>{t('bills.loadError')}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setLoad({ status: 'loading' });
-                reload();
-              }}
-              className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
-            >
-              {t('home.tryAgain')}
-            </button>
+        <div>
+          <div
+            role="tablist"
+            aria-label={t('bills.title')}
+            className="mt-4 grid grid-cols-5 gap-1 rounded-xl bg-gray-100 p-1"
+          >
+            {TABS.map(({ id, label }) => {
+              const count = id === 'expenses' || id === 'recurring' ? undefined : counts?.[id];
+              const alarming = id === 'overdue' && (count ?? 0) > 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`bills-tab-${id}`}
+                  aria-selected={section === id}
+                  aria-controls="bills-panel"
+                  onClick={() => chooseTab(id)}
+                  className={`rounded-lg px-1 py-2 text-xs font-medium sm:text-sm ${
+                    section === id ? 'bg-white shadow-sm' : 'text-gray-600'
+                  } ${alarming ? 'text-red-700' : ''}`}
+                >
+                  {t(label)}
+                  {count !== undefined ? ` (${count})` : ''}
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {load.status === 'ready' && bills.length === 0 && (
-          <p className="mt-6 text-sm text-gray-500">{t(EMPTY[tab])}</p>
-        )}
+          {section === 'expenses' && (
+            <div
+              id="bills-panel"
+              role="tabpanel"
+              aria-labelledby="bills-tab-expenses"
+              className="mt-2"
+            >
+              <TransactionsPage embedded />
+            </div>
+          )}
+          {section === 'recurring' && (
+            <div id="bills-panel" role="tabpanel" aria-labelledby="bills-tab-recurring">
+              <ObligationsPage embedded />
+            </div>
+          )}
 
-        {load.status === 'ready' && bills.length > 0 && (
-          <>
-            {unpaidTab && bills.length > 1 && (
-              <label className="mt-4 flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={allChosen}
-                  disabled={rowOpen || bulkOpen}
-                  onChange={(event) =>
-                    setSelected(
-                      event.target.checked
-                        ? new Set(bills.slice(0, MAX_BULK_PAY).map((bill) => bill.id))
-                        : new Set(),
-                    )
-                  }
-                  className="size-4"
-                />
-                {t('bills.selectAll')}
-              </label>
-            )}
-
-            {unpaidTab && chosen.length > 0 && (
-              <BulkPayBar
-                count={chosen.length}
-                totalMkd={chosenTotal}
-                disabled={rowOpen}
-                onPay={payMany}
-                onOpen={setBulkOpen}
-              />
-            )}
-
-            <BillsList
-              bills={bills}
-              today={today}
-              selected={selected}
-              locked={rowOpen || bulkOpen}
-              onSelect={select}
-              onOpen={setRowOpen}
-              onPay={pay}
-              onSaveDetails={saveDetails}
-              onUndo={undo}
-            />
-
-            {unpaidTab ? (
-              <p className="mt-2 text-right text-sm text-gray-600">
-                {t('bills.total')}{' '}
-                <span className="font-medium">
-                  {formatMkd(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
-                </span>
+          <div
+            id={listed ? 'bills-inbox' : 'bills-panel'}
+            role="tabpanel"
+            aria-labelledby={`bills-tab-${tab}`}
+            hidden={listed}
+          >
+            {notice && (
+              <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                {notice}
               </p>
-            ) : (
-              counts &&
-              counts.paid > bills.length && (
-                <p className="mt-2 text-sm text-gray-500">
-                  {t('bills.showingLatest', { shown: bills.length, total: counts.paid })}
-                </p>
-              )
             )}
-          </>
-        )}
+
+            {load.status === 'loading' && (
+              <p className="mt-6 text-gray-500" role="status">
+                {t('home.loading')}
+              </p>
+            )}
+
+            {load.status === 'error' && (
+              <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                <p>{t('bills.loadError')}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoad({ status: 'loading' });
+                    reload();
+                  }}
+                  className="mt-2 rounded-xl border border-red-300 px-3 py-1.5 hover:bg-red-100"
+                >
+                  {t('home.tryAgain')}
+                </button>
+              </div>
+            )}
+
+            {load.status === 'ready' && bills.length === 0 && (
+              <p className="mt-6 text-sm text-gray-500">{t(EMPTY[tab])}</p>
+            )}
+
+            {load.status === 'ready' && bills.length > 0 && (
+              <>
+                {unpaidTab && bills.length > 1 && (
+                  <label className="mt-4 flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={allChosen}
+                      disabled={rowOpen || bulkOpen}
+                      onChange={(event) =>
+                        setSelected(
+                          event.target.checked
+                            ? new Set(bills.slice(0, MAX_BULK_PAY).map((bill) => bill.id))
+                            : new Set(),
+                        )
+                      }
+                      className="size-4"
+                    />
+                    {t('bills.selectAll')}
+                  </label>
+                )}
+
+                {unpaidTab && chosen.length > 0 && (
+                  <BulkPayBar
+                    count={chosen.length}
+                    totalMkd={chosenTotal}
+                    disabled={rowOpen}
+                    onPay={payMany}
+                    onOpen={setBulkOpen}
+                  />
+                )}
+
+                <BillsList
+                  bills={bills}
+                  today={today}
+                  selected={selected}
+                  locked={rowOpen || bulkOpen}
+                  onSelect={select}
+                  onOpen={setRowOpen}
+                  onPay={pay}
+                  onSaveDetails={saveDetails}
+                  onUndo={undo}
+                />
+
+                {unpaidTab ? (
+                  <p className="mt-2 text-right text-sm text-gray-600">
+                    {t('bills.total')}{' '}
+                    <span className="font-medium">
+                      {formatMkd(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
+                    </span>
+                  </p>
+                ) : (
+                  counts &&
+                  counts.paid > bills.length && (
+                    <p className="mt-2 text-sm text-gray-500">
+                      {t('bills.showingLatest', { shown: bills.length, total: counts.paid })}
+                    </p>
+                  )
+                )}
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

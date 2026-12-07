@@ -3,6 +3,7 @@ import type { BillResponse } from '@nestmint/shared';
 import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { formatDay, formatEurCents, formatMkd } from '../../format';
+import { currentLocale } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
 import { BillDetailsForm, type BillDetailsValues } from './BillDetailsForm';
 import { BillPayForm, type PaymentValues } from './BillPayForm';
@@ -74,15 +75,30 @@ export function BillRow(props: BillRowProps) {
             className="mt-1 size-4 shrink-0"
           />
         )}
+        <div
+          aria-hidden="true"
+          className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-gray-100 leading-none"
+        >
+          <span className="text-base font-semibold">{Number(bill.dueDate.slice(8))}</span>
+          <span className="mt-0.5 text-[10px] uppercase text-gray-500">
+            {new Intl.DateTimeFormat(currentLocale(), { month: 'short', timeZone: 'UTC' }).format(
+              new Date(`${bill.dueDate}T00:00:00Z`),
+            )}
+          </span>
+        </div>
         <div className="min-w-0 flex-1">
           <p className="font-medium">{bill.obligationName}</p>
           <p className="text-xs text-gray-500">
             {paid
               ? t('bills.paidOn', { date: formatDay(bill.paidOn!) })
               : t('bills.dueOn', { date: formatDueDate(bill) })}
-            {bill.payee ? ` · ${bill.payee}` : ''}
+            {` · ${bill.payee ?? bill.categoryName}`}
           </p>
-          {late && <p className="text-xs font-medium text-red-700">{late}</p>}
+          {late && (
+            <p className="mt-0.5 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+              {late}
+            </p>
+          )}
           {bill.invoiceRef && (
             <p className="text-xs text-gray-500">{t('bills.invoice', { ref: bill.invoiceRef })}</p>
           )}
@@ -126,7 +142,7 @@ export function BillRow(props: BillRowProps) {
                 disabled={locked}
                 onClick={() => open('pay')}
                 aria-label={t('bills.payName', { name: bill.obligationName })}
-                className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-40"
+                className="min-h-11 rounded-xl border border-emerald-700 bg-white px-4 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-40"
               >
                 {t('bills.pay')}
               </button>
