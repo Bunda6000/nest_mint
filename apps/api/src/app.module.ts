@@ -22,6 +22,7 @@ import { ObligationLedgerModule } from './obligation-ledger/obligation-ledger.mo
 import { ObligationRemovalModule } from './obligation-removal/obligation-removal.module.js';
 import { ObligationsModule } from './obligations/obligations.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SmartImportModule } from './smart-import/smart-import.module.js';
 import { SummaryModule } from './summary/summary.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 
@@ -49,6 +50,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     LoansModule,
     ObligationRemovalModule,
     BudgetModule,
+    SmartImportModule,
   ],
   providers: [Clock, { provide: APP_GUARD, useClass: RequestRateLimitGuard }],
 })

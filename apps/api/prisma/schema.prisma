@@ -39,6 +39,7 @@ model User {
   bills             Bill[]
   loanExtraPayments LoanExtraPayment[]
   loanRateChanges   LoanRateChange[]
+  merchantRules     MerchantRule[]
 
   @@map("users")
 }
@@ -433,4 +434,24 @@ model GoalContribution {
   @@index([userId])
   @@index([goalId])
   @@map("goal_contributions")
+}
+
+/// What the app learned about a merchant from the user's answers while scanning a bill or importing bank
+/// transactions. `key` is the merchant name normalised by the client (lower case, no long numbers).
+model MerchantRule {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  key        String
+  /// 'expense' or 'income'.
+  type       String
+  /// Expense rules only. Not a foreign key: an archived or merged category just stops being suggested.
+  categoryId String?  @map("category_id") @db.Uuid
+  hits       Int      @default(1)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@map("merchant_rules")
 }

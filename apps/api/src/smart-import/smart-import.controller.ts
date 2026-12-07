@@ -1,0 +1,29 @@
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  type CommitImportData,
+  type CommitImportResponse,
+  commitImportSchema,
+  type MerchantRulesResponse,
+} from '@nestmint/shared';
+import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { SmartImportService } from './smart-import.service.js';
+
+/** Scanning a bill and importing bank transactions both finish here. Files are read on the device. */
+@Controller('smart-import')
+export class SmartImportController {
+  constructor(private readonly smartImport: SmartImportService) {}
+
+  @Get('rules')
+  rules(@CurrentUser() user: AuthenticatedUser): Promise<MerchantRulesResponse> {
+    return this.smartImport.rules(user.id);
+  }
+
+  @Post('commit')
+  commit(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe<CommitImportData>(commitImportSchema)) body: CommitImportData,
+  ): Promise<CommitImportResponse> {
+    return this.smartImport.commit(user.id, body);
+  }
+}

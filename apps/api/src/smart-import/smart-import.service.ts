@@ -1,0 +1,200 @@
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
+import {
+  type CommitImportData,
+  type CommitImportResponse,
+  ErrorCode,
+  type MerchantRulesResponse,
+} from '@nestmint/shared';
+import { ApiException } from '../common/api.exception.js';
+import { Clock } from '../common/clock.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+const day = (value: Date) => value.toISOString().slice(0, 10);
+
+/**
+ * Entries that already exist are matched one for one: two coffees on the same day for the same
+ * price are two entries, so importing the statement again adds nothing, but importing a statement
+ * with one more coffee adds exactly that one.
+ */
+export function takeUnseen<T>(items: readonly T[], keyOf: (item: T) => string, existing: string[]) {
+  const seen = new Map<string, number>();
+  for (const key of existing) seen.set(key, (seen.get(key) ?? 0) + 1);
+  const fresh: T[] = [];
+  for (const item of items) {
+    const key = keyOf(item);
+    const left = seen.get(key) ?? 0;
+    if (left > 0) seen.set(key, left - 1);
+    else fresh.push(item);
+  }
+  return fresh;
+}
+
+/** The merchant text the client sends is trimmed and lower-cased again here; never trust the client. */
+export const normaliseKey = (key: string) => key.trim().toLowerCase().replace(/\s+/g, ' ');
+
+@Injectable()
+export class SmartImportService {
+  private readonly logger = new Logger(SmartImportService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {}
+
+  async rules(userId: string): Promise<MerchantRulesResponse> {
+    const [rules, categories] = await Promise.all([
+      this.prisma.merchantRule.findMany({ where: { userId }, orderBy: { hits: 'desc' } }),
+      this.prisma.category.findMany({
+        where: { userId, archivedAt: null },
+        select: { id: true },
+      }),
+    ]);
+    const usable = new Set(categories.map((c) => c.id));
+    return {
+      rules: rules
+        .filter((r) => r.type === 'income' || (r.categoryId && usable.has(r.categoryId)))
+        .map((r) => ({
+          key: r.key,
+          type: r.type as 'expense' | 'income',
+          categoryId: r.categoryId,
+          hits: r.hits,
+        })),
+    };
+  }
+
+  /**
+   * Saves everything the user confirmed in one go: expenses, income and what was learned. Nothing
+   * from the scanned or uploaded file itself reaches the server, only these confirmed entries.
+   */
+  async commit(userId: string, input: CommitImportData): Promise<CommitImportResponse> {
+    const wanted = new Set([
+      ...input.expenses.map((e) => e.categoryId),
+      ...input.rules.flatMap((r) => (r.type === 'expense' && r.categoryId ? [r.categoryId] : [])),
+    ]);
+    if (wanted.size > 0) {
+      const found = await this.prisma.category.findMany({
+        where: { userId, id: { in: [...wanted] }, archivedAt: null },
+        select: { id: true },
+      });
+      if (found.length !== wanted.size) {
+        throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.ValidationFailed,
+          'Some fields are invalid.',
+          { categoryId: 'Choose a category' },
+        );
+      }
+    }
+    for (const rule of input.rules) {
+      const needsCategory = rule.type === 'expense';
+      if (needsCategory !== Boolean(rule.categoryId)) {
+        throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.ValidationFailed,
+          'Some fields are invalid.',
+          { rules: 'An expense rule needs a category and an income rule must not have one' },
+        );
+      }
+    }
+
+    const today = day(this.clock.now());
+    const inFuture = (date: string) => date > today;
+    const expenses = input.expenses.filter((e) => !inFuture(e.occurredOn));
+    const incomes = input.incomes.filter((i) => !inFuture(i.receivedOn));
+    let skipped = input.expenses.length - expenses.length + (input.incomes.length - incomes.length);
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      let expensesAdded = 0;
+      let incomesAdded = 0;
+
+      if (expenses.length > 0) {
+        const dates = expenses.map((e) => e.occurredOn).sort();
+        const existing = await tx.transaction.findMany({
+          where: {
+            userId,
+            occurredOn: {
+              gte: new Date(`${dates[0]}T00:00:00Z`),
+              lte: new Date(`${dates[dates.length - 1]}T00:00:00Z`),
+            },
+          },
+          select: { occurredOn: true, amountMkd: true, note: true },
+        });
+        const key = (d: string, amount: number, note: string | null | undefined) =>
+          `${d}|${amount}|${note ?? ''}`;
+        const fresh = takeUnseen(
+          expenses,
+          (e) => key(e.occurredOn, e.amountMkd, e.note || null),
+          existing.map((e) => key(day(e.occurredOn), e.amountMkd, e.note)),
+        );
+        skipped += expenses.length - fresh.length;
+        if (fresh.length > 0) {
+          await tx.transaction.createMany({
+            data: fresh.map((e) => ({
+              userId,
+              categoryId: e.categoryId,
+              kind: e.kind ?? 'expense',
+              amountMkd: e.amountMkd,
+              occurredOn: new Date(`${e.occurredOn}T00:00:00Z`),
+              note: e.note ? e.note : null,
+            })),
+          });
+        }
+        expensesAdded = fresh.length;
+      }
+
+      if (incomes.length > 0) {
+        const dates = incomes.map((i) => i.receivedOn).sort();
+        const existing = await tx.income.findMany({
+          where: {
+            userId,
+            recurrence: 'one_off',
+            receivedOn: {
+              gte: new Date(`${dates[0]}T00:00:00Z`),
+              lte: new Date(`${dates[dates.length - 1]}T00:00:00Z`),
+            },
+          },
+          select: { receivedOn: true, amountMkd: true, name: true },
+        });
+        const key = (d: string, amount: number, name: string) => `${d}|${amount}|${name}`;
+        const fresh = takeUnseen(
+          incomes,
+          (i) => key(i.receivedOn, i.amountMkd, i.name),
+          existing.map((i) => key(day(i.receivedOn!), i.amountMkd, i.name)),
+        );
+        skipped += incomes.length - fresh.length;
+        if (fresh.length > 0) {
+          await tx.income.createMany({
+            data: fresh.map((i) => ({
+              userId,
+              name: i.name,
+              amountMkd: i.amountMkd,
+              recurrence: 'one_off' as const,
+              receivedOn: new Date(`${i.receivedOn}T00:00:00Z`),
+            })),
+          });
+        }
+        incomesAdded = fresh.length;
+      }
+
+      const latest = new Map(input.rules.map((r) => [normaliseKey(r.key), r]));
+      for (const [key, rule] of latest) {
+        if (key.length < 2) continue;
+        await tx.merchantRule.upsert({
+          where: { userId_key: { userId, key } },
+          create: { userId, key, type: rule.type, categoryId: rule.categoryId ?? null },
+          update: {
+            type: rule.type,
+            categoryId: rule.categoryId ?? null,
+            hits: { increment: 1 },
+          },
+        });
+      }
+      return { expensesAdded, incomesAdded, rulesSaved: latest.size };
+    });
+
+    this.logger.log(
+      `import saved: ${result.expensesAdded} expenses, ${result.incomesAdded} incomes, ${result.rulesSaved} rules`,
+    );
+    return { ...result, skipped };
+  }
+}
