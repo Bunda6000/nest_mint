@@ -675,7 +675,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
       error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' },
     });
     await user.click(screen.getByRole('button', { name: 'Save details' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('The server had a problem');
+    expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong');
     expect((screen.getByLabelText(/Actual amount/) as HTMLInputElement).value).toBe('5000');
   });
 });
@@ -918,7 +918,7 @@ describe('BillsPage: undoing a payment', () => {
       error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' },
     });
     await user.click(screen.getByRole('button', { name: 'Yes, undo payment' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong');
+    expect((await screen.findByRole('alert')).textContent).toContain('The server had a problem');
     expect(screen.getByRole('button', { name: 'Yes, undo payment' })).toBeTruthy();
     expect(screen.getByText('Electricity')).toBeTruthy();
   });
