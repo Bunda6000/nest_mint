@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/translate';
+import { errorKey } from '../../api/errorMessage';
 import { convertMkdToEur } from '../../rates';
 import {
   createIncomeSchema,
@@ -90,7 +91,8 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.details);
-        setProblem(error.message);
+        const key = errorKey(error);
+        setProblem(key ? t(key) : error.message);
       } else {
         setProblem(t('goals.problem'));
       }

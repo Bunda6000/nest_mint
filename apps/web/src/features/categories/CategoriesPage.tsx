@@ -1,4 +1,5 @@
 import type { CategoriesResponse, CategoryUsageResponse } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -58,7 +59,7 @@ export function CategoriesPage() {
       setAttempt((n) => n + 1);
       return true;
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
       if (error instanceof ApiError && error.code === 'CONFLICT') setAttempt((n) => n + 1);
       return false;
     } finally {
@@ -84,7 +85,7 @@ export function CategoriesPage() {
       try {
         return await authedGet<CategoryUsageResponse>(`/categories/${categoryId}/usage`);
       } catch (error) {
-        setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+        setProblem(errorText(error, t, 'goals.problem'));
         return null;
       }
     },

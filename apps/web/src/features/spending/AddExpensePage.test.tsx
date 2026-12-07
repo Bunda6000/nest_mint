@@ -469,10 +469,14 @@ describe('when the server says no', () => {
     });
     await user.click(saveButton());
 
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(
+      await screen.findByText('The server had a problem. Please try again in a moment.'),
+    ).toBeTruthy();
     await user.click(saveButton());
     await screen.findByRole('status');
-    expect(screen.queryByText('Something went wrong. Please try again.')).toBeNull();
+    expect(
+      screen.queryByText('The server had a problem. Please try again in a moment.'),
+    ).toBeNull();
   });
 });
 

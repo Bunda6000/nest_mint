@@ -1,6 +1,6 @@
 import { MAX_BULK_PAY, isoDateSchema } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { type FormEvent, useId, useState } from 'react';
-import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 
@@ -45,7 +45,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
     try {
       await onPay(date.data);
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : t('goals.problem'));
+      setError(errorText(caught, t, 'goals.problem'));
       setSaving(false);
     }
   }

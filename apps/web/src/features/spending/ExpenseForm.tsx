@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { errorKey } from '../../api/errorMessage';
 import {
   type CategoryGroupResponse,
   createExpenseSchema,
@@ -115,7 +116,8 @@ export function ExpenseForm(props: ExpenseFormProps) {
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.details);
-        setProblem(error.message);
+        const key = errorKey(error);
+        setProblem(key ? t(key) : error.message);
         // The category may have been archived or removed on another device: show the current list.
         if (error.code === 'CONFLICT' || error.code === 'NOT_FOUND') {
           setCategoryId('');

@@ -4,9 +4,9 @@ import type {
   ObligationGroupResponse,
   ObligationResponse,
 } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { type ReactNode, useState } from 'react';
-import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
 import { GroupNameForm } from './GroupNameForm';
 import { ObligationForm } from './ObligationForm';
@@ -62,7 +62,7 @@ export function ObligationGroupCard({
     try {
       await onDelete();
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('obl.deleteGroupFailed'));
+      setProblem(errorText(error, t, 'obl.deleteGroupFailed'));
     }
   }
 

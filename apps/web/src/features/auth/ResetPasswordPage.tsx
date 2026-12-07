@@ -1,7 +1,8 @@
 import { fieldErrors, passwordResetConfirmSchema } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { type FormEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { apiPost, ApiError } from '../../api/client';
+import { apiPost } from '../../api/client';
 import { TextField } from '../../components/TextField';
 import { useT } from '../../i18n/translate';
 
@@ -24,7 +25,7 @@ export function ResetPasswordPage() {
       setDone(true);
     } catch (e) {
       setErrors({
-        form: e instanceof ApiError ? e.message : t('auth.somethingWrong'),
+        form: errorText(e, t, 'auth.somethingWrong'),
       });
     }
   }

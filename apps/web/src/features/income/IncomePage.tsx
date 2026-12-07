@@ -1,4 +1,5 @@
 import type { CreateIncomeData, IncomeResponse, IncomesResponse } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -61,7 +62,7 @@ export function IncomePage() {
     } catch (error) {
       // Already gone (for example deleted on another device): the refreshed list shows that.
       if (!(error instanceof ApiError && error.status === 404)) {
-        setProblem(error instanceof ApiError ? error.message : t('inc.deleteFailed'));
+        setProblem(errorText(error, t, 'inc.deleteFailed'));
       }
     }
     reload();

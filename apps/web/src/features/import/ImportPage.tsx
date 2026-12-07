@@ -4,9 +4,9 @@ import type {
   CategoriesResponse,
   ImportLineResponse,
 } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
@@ -128,7 +128,7 @@ export function ImportPage() {
       setFixes({});
       setPreview(result);
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
     } finally {
       setBusy(false);
     }
@@ -171,7 +171,7 @@ export function ImportPage() {
       setDone(await authedSend<BudgetImportCommitResponse>('POST', '/imports/budget/commit', form));
       setPreview(null);
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
     } finally {
       setBusy(false);
     }

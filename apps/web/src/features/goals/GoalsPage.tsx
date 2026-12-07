@@ -1,4 +1,5 @@
 import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
+import { errorKey } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -47,7 +48,9 @@ export function GoalsPage() {
     } catch (error) {
       setProblem(
         error instanceof ApiError
-          ? (Object.values(error.details)[0] ?? error.message)
+          ? errorKey(error)
+            ? t(errorKey(error)!)
+            : (Object.values(error.details)[0] ?? error.message)
           : t('goals.problem'),
       );
       return false;

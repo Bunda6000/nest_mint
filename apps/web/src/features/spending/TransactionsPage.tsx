@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { errorText } from '../../api/errorMessage';
 import type { CategoriesResponse, MonthTransactionsResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -73,7 +74,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
     } catch (error) {
       // Already gone (for example deleted on another device): the refreshed list shows that.
       if (!(error instanceof ApiError && error.status === 404)) {
-        setProblem(error instanceof ApiError ? error.message : t('exp.deleteFailed'));
+        setProblem(errorText(error, t, 'exp.deleteFailed'));
       }
     }
     reload();

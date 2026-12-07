@@ -1,7 +1,7 @@
 import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ApiError } from '../../api/client';
 import { formatMkd } from '../../format';
 import { useAuth } from '../auth/AuthContext';
 import { parseAmount } from '../spending/amount';
@@ -100,7 +100,7 @@ export function BalanceCheckInPanel({ month }: Props) {
       setLoad({ status: 'ready', data: { month, checkIn: saved, needsOpening: false } });
       setEditing(false);
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
     } finally {
       setSaving(false);
     }

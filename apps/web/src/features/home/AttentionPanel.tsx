@@ -1,8 +1,8 @@
 import type { BillResponse, BillsInboxResponse } from '@nestmint/shared';
+import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
 import { useAuth } from '../auth/AuthContext';
 import { describeLate, formatDueDate } from '../obligations/obligationText';
@@ -60,7 +60,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
       setAttempt((n) => n + 1);
       onPaid();
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
     } finally {
       setPaying(null);
     }

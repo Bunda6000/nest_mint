@@ -1,7 +1,7 @@
 import { convertMkdToEur } from '../../rates';
+import { errorText } from '../../api/errorMessage';
 import type { BillResponse } from '@nestmint/shared';
 import { useState } from 'react';
-import { ApiError } from '../../api/client';
 import { formatDay, formatEurCents, formatMkd } from '../../format';
 import { currentLocale } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
@@ -57,7 +57,7 @@ export function BillRow(props: BillRowProps) {
     try {
       await props.onUndo();
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.message : t('goals.problem'));
+      setProblem(errorText(error, t, 'goals.problem'));
       setUndoing(false);
     }
   }

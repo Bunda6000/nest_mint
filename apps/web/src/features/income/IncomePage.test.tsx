@@ -486,7 +486,9 @@ describe('when saving does not work', () => {
       message: 'Something went wrong. Please try again.',
     });
     await user.click(button('Save income'));
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(
+      await screen.findByText('The server had a problem. Please try again in a moment.'),
+    ).toBeTruthy();
 
     await user.click(button('Save income'));
     await waitFor(() => expect(items()).toHaveLength(1));
@@ -729,7 +731,9 @@ describe('deleting', () => {
       within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Yes, delete' }),
     );
 
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(
+      await screen.findByText('The server had a problem. Please try again in a moment.'),
+    ).toBeTruthy();
     expect(items()).toHaveLength(3);
     expect(api.data.map((i) => i.id)).toContain('i1');
   });

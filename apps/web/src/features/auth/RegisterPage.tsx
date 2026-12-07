@@ -4,6 +4,7 @@ import {
   registerSchema,
   type UserResponse,
 } from '@nestmint/shared';
+import { errorKey } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
@@ -37,7 +38,7 @@ export function RegisterPage() {
     } catch (error) {
       setErrors(
         error instanceof ApiError
-          ? { form: error.message, ...error.details }
+          ? { form: errorKey(error) ? t(errorKey(error)!) : error.message, ...error.details }
           : { form: t('auth.somethingWrong') },
       );
     } finally {

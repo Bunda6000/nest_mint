@@ -634,7 +634,9 @@ describe('deleting', () => {
       within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Yes, delete' }),
     );
 
-    expect(await screen.findByText('Something went wrong. Please try again.')).toBeTruthy();
+    expect(
+      await screen.findByText('The server had a problem. Please try again in a moment.'),
+    ).toBeTruthy();
     expect(items()).toHaveLength(4);
     expect(api.data.map((t) => t.id)).toContain('t1');
   });

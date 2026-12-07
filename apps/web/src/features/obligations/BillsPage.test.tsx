@@ -675,7 +675,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
       error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' },
     });
     await user.click(screen.getByRole('button', { name: 'Save details' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong');
+    expect((await screen.findByRole('alert')).textContent).toContain('The server had a problem');
     expect((screen.getByLabelText(/Actual amount/) as HTMLInputElement).value).toBe('5000');
   });
 });
