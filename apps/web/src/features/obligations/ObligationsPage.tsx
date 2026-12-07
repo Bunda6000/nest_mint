@@ -45,7 +45,7 @@ function updateBody(values: CreateObligationData) {
   return common;
 }
 
-export function ObligationsPage() {
+export function ObligationsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { authedGet, authedSend } = useAuth();
   const { t } = useT();
   const [page, setPage] = useState<Load<PageData>>({ status: 'loading' });
@@ -180,12 +180,16 @@ export function ObligationsPage() {
   );
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
-      <Link to="/bills" className="text-sm text-emerald-700 underline">
-        {t('obl.back')}
-      </Link>
-      <h1 className="mt-3 font-display text-2xl font-bold">{t('obl.title')}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t('obl.intro')}</p>
+    <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-6'}>
+      {!embedded && (
+        <>
+          <Link to="/bills?tab=due" className="text-sm text-emerald-700 underline">
+            {t('obl.back')}
+          </Link>
+          <h1 className="mt-3 font-display text-2xl font-bold">{t('obl.title')}</h1>
+        </>
+      )}
+      <p className={`${embedded ? 'mt-4' : 'mt-1'} text-sm text-gray-500`}>{t('obl.intro')}</p>
 
       {page.status === 'loading' && (
         <p className="mt-6 text-gray-500" role="status">

@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { LoginPage } from './features/auth/LoginPage';
@@ -15,9 +15,9 @@ import { SettingsPage } from './features/settings/SettingsPage';
 import { IncomePage } from './features/income/IncomePage';
 import { BillsPage } from './features/obligations/BillsPage';
 import { LedgerPage } from './features/obligations/LedgerPage';
-import { ObligationsPage } from './features/obligations/ObligationsPage';
 import { AddExpensePage } from './features/spending/AddExpensePage';
-import { TransactionsPage } from './features/spending/TransactionsPage';
+import { ScanBillPage } from './features/smartimport/ScanBillPage';
+import { BankImportPage } from './features/smartimport/BankImportPage';
 
 export const routes: RouteObject[] = [
   {
@@ -96,7 +96,7 @@ export const routes: RouteObject[] = [
     path: '/transactions',
     element: (
       <RequireAuth>
-        <TransactionsPage />
+        <Navigate to="/bills?tab=expenses" replace />
       </RequireAuth>
     ),
   },
@@ -120,7 +120,23 @@ export const routes: RouteObject[] = [
     path: '/obligations',
     element: (
       <RequireAuth>
-        <ObligationsPage />
+        <Navigate to="/bills?tab=recurring" replace />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/bills/scan',
+    element: (
+      <RequireAuth>
+        <ScanBillPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/bills/import',
+    element: (
+      <RequireAuth>
+        <BankImportPage />
       </RequireAuth>
     ),
   },

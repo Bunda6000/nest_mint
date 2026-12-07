@@ -69,11 +69,8 @@ export function AddExpensePage() {
   return (
     <section className="mx-auto max-w-md p-4 md:p-6">
       <div className="flex items-center justify-between">
-        <Link to="/" className="text-sm text-emerald-700 underline">
-          {t('exp.back')}
-        </Link>
-        <Link to="/transactions" className="text-sm text-emerald-700 underline">
-          {t('exp.all')}
+        <Link to="/bills?tab=expenses" className="text-sm text-emerald-700 underline">
+          {t('exp.backBills')}
         </Link>
       </div>
       <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.addTitle')}</h1>

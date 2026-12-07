@@ -369,7 +369,9 @@ describe('ObligationsPage: showing', () => {
       screen.getByText(/Every month · due on the 15th · from January 2026 · ongoing/),
     ).toBeTruthy();
     expect(api.paths().filter((p) => p.includes('/bills'))).toEqual([]);
-    expect(screen.getByRole('link', { name: '← Bills' }).getAttribute('href')).toBe('/bills');
+    expect(screen.getByRole('tab', { name: 'Recurring' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
   });
 
   it('shows friendly empty states', async () => {
@@ -1307,7 +1309,7 @@ describe('ObligationsPage in Macedonian', () => {
     fakeApi();
     renderPage();
     const user = userEvent.setup();
-    expect(await screen.findByRole('heading', { name: 'Повторливи сметки' })).toBeTruthy();
+    expect(await screen.findByRole('tab', { name: 'Повторливи' })).toBeTruthy();
     expect(await screen.findByText(/Секој месец · рок на 15-ти · од/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Додај повторлива сметка' }));
     expect(screen.getByLabelText('Име')).toBeTruthy();

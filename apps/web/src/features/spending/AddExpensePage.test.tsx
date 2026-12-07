@@ -658,8 +658,8 @@ describe('getting to all expenses', () => {
   it('links from the Add expense screen to the full list', async () => {
     const { user, router } = setup();
     await ready();
-    await user.click(screen.getByRole('link', { name: 'All expenses' }));
-    expect(router.state.location.pathname).toBe('/transactions');
+    await user.click(screen.getByRole('link', { name: '← Bills' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=expenses'));
     expect(await screen.findByRole('heading', { name: 'November 2026' })).toBeTruthy();
   });
 });

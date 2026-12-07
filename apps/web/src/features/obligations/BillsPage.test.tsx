@@ -376,8 +376,8 @@ describe('BillsPage: showing', () => {
     await user.click((await screen.findAllByRole('link', { name: 'Bills' }))[0]!);
     await waitFor(() => expect(router.state.location.pathname).toBe('/bills'));
     await loaded();
-    await user.click(screen.getByRole('link', { name: 'Recurring bills' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/obligations'));
+    await user.click(screen.getByRole('tab', { name: 'Recurring' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?tab=recurring'));
   });
 });
 

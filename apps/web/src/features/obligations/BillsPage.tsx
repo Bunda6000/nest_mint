@@ -5,7 +5,7 @@ import {
   MAX_BULK_PAY,
 } from '@nestmint/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
 import type { MessageKey } from '../../i18n/messages';
@@ -16,15 +16,24 @@ import type { PaymentValues } from './BillPayForm';
 import { BillsCalendar } from './BillsCalendar';
 import { BillsList } from './BillsList';
 import { BulkPayBar } from './BulkPayBar';
+import { ObligationsPage } from './ObligationsPage';
+import { TransactionsPage } from '../spending/TransactionsPage';
+import { AddMenu } from './AddMenu';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inbox: BillsInboxResponse };
 
-const TABS: ReadonlyArray<{ id: BillStatus; label: MessageKey }> = [
+type Section = BillStatus | 'expenses' | 'recurring';
+
+const TABS: ReadonlyArray<{ id: Section; label: MessageKey }> = [
   { id: 'due', label: 'bills.tab.due' },
   { id: 'overdue', label: 'bills.tab.overdue' },
   { id: 'paid', label: 'bills.tab.paid' },
+  { id: 'expenses', label: 'bills.tab.expenses' },
+  { id: 'recurring', label: 'bills.tab.recurring' },
 ];
+
+const SECTIONS: readonly Section[] = ['due', 'overdue', 'paid', 'expenses', 'recurring'];
 
 const EMPTY: Record<BillStatus, MessageKey> = {
   due: 'bills.empty.due',
@@ -40,7 +49,13 @@ export function BillsPage() {
   const { authedGet, authedSend } = useAuth();
   const { t } = useT();
   const today = localDay();
-  const [tab, setTab] = useState<BillStatus>('due');
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('tab');
+  const section: Section = SECTIONS.find((id) => id === asked) ?? 'due';
+  const listed = section === 'expenses' || section === 'recurring';
+  // The inbox keeps showing its last list while expenses or recurring bills are open.
+  const [lastStatus, setLastStatus] = useState<BillStatus>('due');
+  const tab: BillStatus = listed ? lastStatus : section;
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [counts, setCounts] = useState<Record<BillStatus, number> | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -51,6 +66,7 @@ export function BillsPage() {
   const caughtUp = useRef(false);
 
   useEffect(() => {
+    if (listed) return;
     let active = true;
     (async () => {
       if (!caughtUp.current) {
@@ -68,7 +84,7 @@ export function BillsPage() {
     return () => {
       active = false;
     };
-  }, [authedGet, authedSend, tab, today, attempt]);
+  }, [authedGet, authedSend, tab, today, attempt, listed]);
 
   /** Shows the current list again after a change; whatever was open is closed. */
   const reload = useCallback(() => {
@@ -78,14 +94,17 @@ export function BillsPage() {
     setAttempt((n) => n + 1);
   }, []);
 
-  function chooseTab(next: BillStatus) {
-    if (next === tab) return;
+  function chooseTab(next: Section) {
+    if (next === section) return;
     setNotice(null);
     setSelected(new Set());
     setRowOpen(false);
     setBulkOpen(false);
-    setLoad({ status: 'loading' });
-    setTab(next);
+    if (next !== 'expenses' && next !== 'recurring') {
+      setLastStatus(next);
+      if (next !== tab) setLoad({ status: 'loading' });
+    }
+    setParams({ tab: next }, { replace: true });
   }
 
   /**
@@ -137,20 +156,18 @@ export function BillsPage() {
       </Link>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
-        <Link to="/obligations" className="text-sm text-emerald-700 underline">
-          {t('bills.recurring')}
-        </Link>
+        <AddMenu />
       </div>
 
-      <BillsCalendar today={today} refreshKey={attempt} />
+      {!listed && <BillsCalendar today={today} refreshKey={attempt} />}
 
       <div
         role="tablist"
         aria-label={t('bills.title')}
-        className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1"
+        className="mt-4 grid grid-cols-5 gap-1 rounded-xl bg-gray-100 p-1"
       >
         {TABS.map(({ id, label }) => {
-          const count = counts?.[id];
+          const count = id === 'expenses' || id === 'recurring' ? undefined : counts?.[id];
           const alarming = id === 'overdue' && (count ?? 0) > 0;
           return (
             <button
@@ -158,11 +175,11 @@ export function BillsPage() {
               type="button"
               role="tab"
               id={`bills-tab-${id}`}
-              aria-selected={tab === id}
+              aria-selected={section === id}
               aria-controls="bills-panel"
               onClick={() => chooseTab(id)}
-              className={`rounded-md px-2 py-2 text-sm font-medium ${
-                tab === id ? 'bg-white shadow-sm' : 'text-gray-600'
+              className={`rounded-lg px-1 py-2 text-xs font-medium sm:text-sm ${
+                section === id ? 'bg-white shadow-sm' : 'text-gray-600'
               } ${alarming ? 'text-red-700' : ''}`}
             >
               {t(label)}
@@ -172,7 +189,23 @@ export function BillsPage() {
         })}
       </div>
 
-      <div id="bills-panel" role="tabpanel" aria-labelledby={`bills-tab-${tab}`}>
+      {section === 'expenses' && (
+        <div id="bills-panel" role="tabpanel" aria-labelledby="bills-tab-expenses" className="mt-2">
+          <TransactionsPage embedded />
+        </div>
+      )}
+      {section === 'recurring' && (
+        <div id="bills-panel" role="tabpanel" aria-labelledby="bills-tab-recurring">
+          <ObligationsPage embedded />
+        </div>
+      )}
+
+      <div
+        id={listed ? 'bills-inbox' : 'bills-panel'}
+        role="tabpanel"
+        aria-labelledby={`bills-tab-${tab}`}
+        hidden={listed}
+      >
         {notice && (
           <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             {notice}

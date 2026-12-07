@@ -15,7 +15,6 @@ interface NavItem {
 
 const LINKS: NavItem[] = [
   { to: '/', label: 'nav.home', icon: 'home', end: true },
-  { to: '/transactions', label: 'nav.expenses', icon: 'expenses' },
   { to: '/income', label: 'nav.income', icon: 'income' },
   { to: '/bills', label: 'nav.bills', icon: 'bills' },
   { to: '/budget', label: 'nav.budget', icon: 'budget' },

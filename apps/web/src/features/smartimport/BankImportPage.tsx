@@ -1,0 +1,427 @@
+import { DEFAULT_MKD_PER_EUR } from '@nestmint/finance-engine';
+import type { CommitImportResponse } from '@nestmint/shared';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import { formatDay, formatMkd, localDay } from '../../format';
+import { useT } from '../../i18n/translate';
+import { useAuth } from '../auth/AuthContext';
+import { type BankRow, detectColumns, hasNoSigns, readBankRows } from './bankStatement';
+import { CategorySelect } from './CategorySelect';
+import { parseCsv } from './csv';
+import { looksLikeCashWithdrawal } from './merchant';
+import { useSmartData } from './useSmartData';
+
+const primary =
+  'min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50';
+const field = 'mt-1 rounded-xl border border-gray-300 bg-white px-3 py-2';
+const CHUNK = 400;
+
+/** One question: every line of one merchant (and direction) gets the same answer. */
+interface Group {
+  id: string;
+  key: string;
+  type: 'expense' | 'income';
+  label: string;
+  rows: BankRow[];
+}
+
+const INCOME = 'income';
+const SKIP = 'skip';
+
+async function readRows(file: File): Promise<string[][]> {
+  if (/\.xlsx$/i.test(file.name)) {
+    const { default: readXlsxFile } = await import('read-excel-file/browser');
+    const sheets = await readXlsxFile(file);
+    return (sheets[0]?.data ?? []).map((row) =>
+      row.map((cell) =>
+        cell instanceof Date ? cell.toISOString().slice(0, 10) : cell == null ? '' : String(cell),
+      ),
+    );
+  }
+  return parseCsv(await file.text());
+}
+
+export function BankImportPage() {
+  const { authedSend } = useAuth();
+  const { t } = useT();
+  const data = useSmartData();
+  const [rows, setRows] = useState<BankRow[] | null>(null);
+  const [needsSign, setNeedsSign] = useState(false);
+  const [positiveIsSpending, setPositiveIsSpending] = useState(true);
+  const [raw, setRaw] = useState<{
+    rows: string[][];
+    map: NonNullable<ReturnType<typeof detectColumns>>;
+  } | null>(null);
+  const [currency, setCurrency] = useState<'MKD' | 'EUR'>('MKD');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<CommitImportResponse | null>(null);
+  const today = localDay();
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    setResult(null);
+    try {
+      const table = await readRows(file);
+      const map = detectColumns(table);
+      if (!map) return setError(t('bank.errColumns'));
+      const parsed = readBankRows(table, map);
+      if (parsed.length === 0) return setError(t('bank.errEmpty'));
+      const unsigned = hasNoSigns(parsed);
+      setRaw({ rows: table, map });
+      setNeedsSign(unsigned);
+      setPositiveIsSpending(true);
+      setRows(unsigned ? readBankRows(table, map, true) : parsed);
+      const days = parsed.map((r) => r.date).sort();
+      setFrom(days[0]!);
+      setTo(days[days.length - 1]! > today ? today : days[days.length - 1]!);
+      setAnswers({});
+    } catch {
+      setError(t('bank.errRead'));
+    }
+  }
+
+  function chooseSign(spending: boolean) {
+    setPositiveIsSpending(spending);
+    if (raw) setRows(readBankRows(raw.rows, raw.map, spending));
+    setAnswers({});
+  }
+
+  const inPeriod = useMemo(
+    () => (rows ?? []).filter((r) => r.date >= from && r.date <= to),
+    [rows, from, to],
+  );
+
+  const groups = useMemo<Group[]>(() => {
+    const byId = new Map<string, Group>();
+    for (const row of inPeriod) {
+      const type = row.amount < 0 ? 'expense' : 'income';
+      const key = row.key || row.description.toLowerCase().slice(0, 40);
+      const id = `${type}:${key}`;
+      const group = byId.get(id) ?? {
+        id,
+        key,
+        type,
+        label: row.description.slice(0, 60),
+        rows: [],
+      };
+      group.rows.push(row);
+      byId.set(id, group);
+    }
+    return [...byId.values()].sort((a, b) => b.rows.length - a.rows.length);
+  }, [inPeriod]);
+
+  /** What the app already knows for a group, else the obvious default (money in is income). */
+  const learned = (group: Group): string => {
+    if (data.status !== 'ready') return '';
+    const rule = data.rules.get(group.key);
+    if (rule && rule.type === group.type)
+      return rule.type === 'income' ? INCOME : (rule.categoryId ?? '');
+    return group.type === 'income' ? INCOME : '';
+  };
+  const answerOf = (group: Group) => answers[group.id] ?? learned(group);
+  const known = (group: Group) => answers[group.id] === undefined && learned(group) !== '';
+  const open = groups.filter((g) => answerOf(g) === '');
+
+  const rate = currency === 'EUR' ? DEFAULT_MKD_PER_EUR : 1;
+  const toMkd = (amount: number) => Math.max(1, Math.round(Math.abs(amount) * rate));
+
+  async function save() {
+    if (data.status !== 'ready' || open.length > 0) return;
+    setSaving(true);
+    setError(null);
+    const expenses: object[] = [];
+    const incomes: object[] = [];
+    const rules: object[] = [];
+    for (const group of groups) {
+      const answer = answerOf(group);
+      if (answer === SKIP) continue;
+      if (answer === INCOME) {
+        for (const r of group.rows) {
+          incomes.push({
+            name: r.description.slice(0, 60) || group.label,
+            amountMkd: toMkd(r.amount),
+            receivedOn: r.date,
+          });
+        }
+        if (remember && group.key.length >= 2) rules.push({ key: group.key, type: 'income' });
+      } else {
+        for (const r of group.rows) {
+          expenses.push({
+            categoryId: answer,
+            amountMkd: toMkd(r.amount),
+            occurredOn: r.date,
+            note: r.description.slice(0, 200),
+            ...(looksLikeCashWithdrawal(r.description) ? { kind: 'cash_withdrawal' } : {}),
+          });
+        }
+        if (remember && group.key.length >= 2)
+          rules.push({ key: group.key, type: 'expense', categoryId: answer });
+      }
+    }
+    const total: CommitImportResponse = {
+      expensesAdded: 0,
+      incomesAdded: 0,
+      skipped: 0,
+      rulesSaved: 0,
+    };
+    try {
+      let first = true;
+      for (let i = 0; first || i < Math.max(expenses.length, incomes.length); i += CHUNK) {
+        const part = await authedSend<CommitImportResponse>('POST', '/smart-import/commit', {
+          expenses: expenses.slice(i, i + CHUNK),
+          incomes: incomes.slice(i, i + CHUNK),
+          rules: first ? rules.slice(0, 1000) : [],
+        });
+        total.expensesAdded += part.expensesAdded;
+        total.incomesAdded += part.incomesAdded;
+        total.skipped += part.skipped;
+        total.rulesSaved += part.rulesSaved;
+        first = false;
+      }
+      // The file's contents are dropped from memory now.
+      setRows(null);
+      setRaw(null);
+      setAnswers({});
+      setResult(total);
+    } catch {
+      setError(t('bank.errSave'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const spendingTotal = inPeriod.filter((r) => r.amount < 0).reduce((s, r) => s - r.amount, 0);
+  const incomeTotal = inPeriod.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+
+  return (
+    <section className="mx-auto max-w-md p-4 md:max-w-3xl md:p-6">
+      <Link to="/bills?tab=expenses" className="text-sm text-emerald-700 underline">
+        {t('exp.backBills')}
+      </Link>
+      <h1 className="mt-3 font-display text-2xl font-bold">{t('bank.title')}</h1>
+      <p className="mt-1 text-sm text-gray-500">{t('bank.privacy')}</p>
+
+      {data.status === 'loading' && (
+        <p className="mt-6 text-gray-500" role="status">
+          {t('home.loading')}
+        </p>
+      )}
+      {data.status === 'error' && (
+        <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          {t('scan.errLoad')}
+        </p>
+      )}
+
+      {result && (
+        <div
+          role="status"
+          className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900"
+        >
+          <p className="font-medium">
+            {t('bank.done', { expenses: result.expensesAdded, incomes: result.incomesAdded })}
+          </p>
+          {result.skipped > 0 && (
+            <p className="mt-1">{t('bank.doneSkipped', { n: result.skipped })}</p>
+          )}
+          <p className="mt-1">{t('bank.doneDiscarded')}</p>
+          <Link
+            to="/bills?tab=expenses"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 text-white"
+          >
+            {t('scan.toBills')}
+          </Link>
+        </div>
+      )}
+
+      {data.status === 'ready' && !result && !rows && (
+        <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <label htmlFor="bank-file" className="text-sm font-medium text-gray-700">
+            {t('bank.choose')}
+          </label>
+          <input
+            id="bank-file"
+            type="file"
+            accept=".csv,.tsv,.txt,.xlsx,text/csv"
+            onChange={(event) => void onFile(event.target.files?.[0])}
+            className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-emerald-700 file:px-4 file:text-white"
+          />
+          <p className="mt-3 text-xs text-gray-500">{t('bank.hint')}</p>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      {data.status === 'ready' && rows && !result && (
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-gray-800">{t('bank.period')}</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="bank-from" className="block text-sm text-gray-700">
+                  {t('bank.from')}
+                </label>
+                <input
+                  id="bank-from"
+                  type="date"
+                  max={today}
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                  className={`${field} w-full`}
+                />
+              </div>
+              <div>
+                <label htmlFor="bank-to" className="block text-sm text-gray-700">
+                  {t('bank.to')}
+                </label>
+                <input
+                  id="bank-to"
+                  type="date"
+                  max={today}
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  className={`${field} w-full`}
+                />
+              </div>
+            </div>
+
+            <label htmlFor="bank-currency" className="mt-3 block text-sm text-gray-700">
+              {t('bank.currency')}
+            </label>
+            <select
+              id="bank-currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as 'MKD' | 'EUR')}
+              className={field}
+            >
+              <option value="MKD">MKD</option>
+              <option value="EUR">EUR</option>
+            </select>
+
+            {needsSign && (
+              <fieldset className="mt-3">
+                <legend className="text-sm text-gray-700">{t('bank.unsigned')}</legend>
+                <label className="mt-1 flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="sign"
+                    checked={positiveIsSpending}
+                    onChange={() => chooseSign(true)}
+                  />
+                  {t('bank.unsignedSpending')}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="sign"
+                    checked={!positiveIsSpending}
+                    onChange={() => chooseSign(false)}
+                  />
+                  {t('bank.unsignedIncome')}
+                </label>
+              </fieldset>
+            )}
+
+            <p className="mt-3 text-sm text-gray-600">
+              {t('bank.summary', {
+                count: inPeriod.length,
+                spending: formatMkd(Math.round(spendingTotal * rate)),
+                income: formatMkd(Math.round(incomeTotal * rate)),
+              })}
+            </p>
+          </div>
+
+          {groups.length === 0 && <p className="text-sm text-gray-500">{t('bank.nothing')}</p>}
+
+          {groups.length > 0 && (
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-gray-800">
+                {open.length > 0 ? t('bank.questions', { n: open.length }) : t('bank.allAnswered')}
+              </p>
+              <ul className="mt-3 divide-y divide-gray-100">
+                {groups.map((group) => {
+                  const total = group.rows.reduce((s, r) => s + Math.abs(r.amount), 0);
+                  const first = group.rows[0]!;
+                  return (
+                    <li key={group.id} className="py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="min-w-0 truncate text-sm font-medium" title={group.label}>
+                          {group.label}
+                        </p>
+                        <p className="shrink-0 text-sm tabular-nums">
+                          {group.type === 'income' ? '+' : '−'}
+                          {formatMkd(Math.round(total * rate))}
+                        </p>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        {t('bank.lines', { n: group.rows.length })} · {formatDay(first.date)}
+                        {known(group) ? ` · ${t('scan.remembered')}` : ''}
+                      </p>
+                      <label htmlFor={`g-${group.id}`} className="sr-only">
+                        {t('bank.whatIs', { name: group.label })}
+                      </label>
+                      <div className="mt-2">
+                        <CategorySelect
+                          id={`g-${group.id}`}
+                          groups={data.groups}
+                          value={answerOf(group)}
+                          onChange={(value) => setAnswers((a) => ({ ...a, [group.id]: value }))}
+                          extra={[
+                            ...(group.type === 'income'
+                              ? [{ value: INCOME, label: t('bank.asIncome') }]
+                              : []),
+                            { value: SKIP, label: t('bank.skip') },
+                          ]}
+                          placeholder={t('bank.choose1')}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <label className="mt-4 flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                {t('bank.remember')}
+              </label>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  disabled={saving || open.length > 0}
+                  onClick={() => void save()}
+                  className={primary}
+                >
+                  {saving ? t('scan.saving') : t('bank.save')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRows(null);
+                    setRaw(null);
+                  }}
+                  className="min-h-11 rounded-xl border border-gray-300 bg-white px-4 text-sm"
+                >
+                  {t('scan.cancel')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -38,7 +38,7 @@ export function LedgerPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
-      <Link to="/obligations" className="text-sm text-emerald-700 underline">
+      <Link to="/bills?tab=recurring" className="text-sm text-emerald-700 underline">
         {t('led.back')}
       </Link>
       <h1 className="mt-3 font-display text-2xl font-bold">{data ? data.name : t('led.title')}</h1>

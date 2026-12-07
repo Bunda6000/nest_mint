@@ -645,7 +645,6 @@ describe('the rest of the page', () => {
       (screen.getByRole('link', { name: 'Add expense' }) as HTMLAnchorElement).getAttribute('href'),
     ).toBe('/expenses/new');
     for (const [name, href] of [
-      ['Expenses', '/transactions'],
       ['Income', '/income'],
       ['Categories', '/categories'],
     ]) {

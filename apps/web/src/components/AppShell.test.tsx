@@ -28,7 +28,7 @@ describe('AppShell', () => {
   it('shows every screen in the main menu and marks the current one', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Main menu' });
-    expect(nav.querySelectorAll('a')).toHaveLength(11);
+    expect(nav.querySelectorAll('a')).toHaveLength(10);
     expect(within(nav).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
       'page',
     );
@@ -44,7 +44,7 @@ describe('AppShell', () => {
     }
     const menu = container.querySelector('#main-menu')!;
     const menuLinks = menu.querySelectorAll('nav a');
-    expect(menuLinks).toHaveLength(11);
+    expect(menuLinks).toHaveLength(10);
     for (const link of menuLinks) expect(link.querySelector('svg path')).toBeTruthy();
   });
 

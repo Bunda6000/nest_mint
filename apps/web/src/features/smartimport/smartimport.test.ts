@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { detectColumns, hasNoSigns, parseAmount, parseDate, readBankRows } from './bankStatement';
+import { readBillText } from './billText';
+import { parseCsv } from './csv';
+import { looksLikeCashWithdrawal, merchantKey } from './merchant';
+
+describe('merchantKey', () => {
+  it('turns different bank lines of one shop into the same key', () => {
+    expect(merchantKey('POS 4412 TINEX MARKET 12 SKOPJE')).toBe('tinex market');
+    expect(merchantKey('Tinex Market 7')).toBe('tinex market');
+  });
+  it('works for Cyrillic', () => {
+    expect(merchantKey('Плаќање Рамстор 123')).toBe('рамстор');
+  });
+  it('is empty when nothing is left', () => {
+    expect(merchantKey('123 456')).toBe('');
+  });
+  it('recognises cash withdrawals', () => {
+    expect(looksLikeCashWithdrawal('ATM NLB SKOPJE')).toBe(true);
+    expect(looksLikeCashWithdrawal('Банкомат Комерцијална')).toBe(true);
+    expect(looksLikeCashWithdrawal('Tinex')).toBe(false);
+  });
+});
+
+describe('parseAmount', () => {
+  it.each([
+    ['1.234,56', 1234.56],
+    ['1,234.56', 1234.56],
+    ['-500', -500],
+    ['(500,00)', -500],
+    ['500-', -500],
+    ['2.500', 2500],
+    ['12,5', 12.5],
+    ['1 250,00 МКД', 1250],
+    ['€ 7.32', 7.32],
+  ])('%s', (text, value) => expect(parseAmount(text)).toBe(value));
+  it('is null for text', () => expect(parseAmount('abc')).toBeNull());
+});
+
+describe('parseDate', () => {
+  it.each([
+    ['05.11.2026', '2026-11-05'],
+    ['5/11/26', '2026-11-05'],
+    ['2026-11-05 14:33', '2026-11-05'],
+    ['05-11-2026', '2026-11-05'],
+  ])('%s', (text, day) => expect(parseDate(text)).toBe(day));
+  it('refuses impossible days', () => expect(parseDate('31.02.2026')).toBeNull());
+});
+
+describe('parseCsv', () => {
+  it('finds a semicolon and handles quotes', () => {
+    expect(parseCsv('a;b\n"x;y";2\n')).toEqual([
+      ['a', 'b'],
+      ['x;y', '2'],
+    ]);
+  });
+  it('handles commas and a byte order mark', () => {
+    expect(parseCsv('﻿a,b\n1,2')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ]);
+  });
+});
+
+describe('bank statements', () => {
+  const withHeader = parseCsv(
+    'Датум;Опис;Дебит;Кредит\n05.11.2026;POS TINEX MARKET 12;1.200,00;\n06.11.2026;Плата Acme;;60.000,00\n',
+  );
+
+  it('finds columns by their header, debit and credit separate', () => {
+    expect(detectColumns(withHeader)).toMatchObject({
+      firstRow: 1,
+      date: 0,
+      description: 1,
+      debit: 2,
+      credit: 3,
+    });
+  });
+
+  it('turns debit into spending and credit into income', () => {
+    const rows = readBankRows(withHeader, detectColumns(withHeader)!);
+    expect(rows.map((r) => [r.date, r.amount, r.key])).toEqual([
+      ['2026-11-05', -1200, 'tinex market'],
+      ['2026-11-06', 60000, 'плата acme'],
+    ]);
+  });
+
+  it('reads one signed amount column', () => {
+    const rows = parseCsv('Date,Description,Amount\n2026-11-05,Coffee,-3.50\n2026-11-06,Refund,10');
+    const read = readBankRows(rows, detectColumns(rows)!);
+    expect(read.map((r) => r.amount)).toEqual([-3.5, 10]);
+  });
+
+  it('guesses columns when there is no header', () => {
+    const rows = parseCsv(
+      '05.11.2026;Tinex market;-1200\n06.11.2026;Plata;60000\n07.11.2026;Cafe;-150',
+    );
+    expect(detectColumns(rows)).toMatchObject({ firstRow: 0, date: 0, amount: 2, description: 1 });
+  });
+
+  it('flips unsigned amounts when told they are spending', () => {
+    const rows = parseCsv('Date,Description,Amount\n2026-11-05,Coffee,100');
+    const map = detectColumns(rows)!;
+    expect(hasNoSigns(readBankRows(rows, map))).toBe(true);
+    expect(readBankRows(rows, map, true)[0]!.amount).toBe(-100);
+  });
+});
+
+describe('readBillText', () => {
+  const text = [
+    'ТИНЕКС МАРКЕТ ДООЕЛ',
+    'Скопје',
+    'Леб 2 x 30,00 60,00',
+    'Млеко 85,00',
+    'ДДВ 18% 22,10',
+    'ВКУПНО 1.245,00',
+    'Датум: 05.11.2026 14:33',
+  ].join('\n');
+
+  it('reads merchant, total and date', () => {
+    expect(readBillText(text)).toEqual({
+      merchant: 'ТИНЕКС МАРКЕТ ДООЕЛ',
+      amount: 1245,
+      currency: 'MKD',
+      date: '2026-11-05',
+    });
+  });
+
+  it('notices euros', () => {
+    expect(readBillText('Cafe Roma\nTotal € 7,50\n2026-11-05').currency).toBe('EUR');
+  });
+
+  it('falls back to the largest amount', () => {
+    expect(readBillText('Shop\n12,00\n45,50\n8,00').amount).toBe(45.5);
+  });
+});

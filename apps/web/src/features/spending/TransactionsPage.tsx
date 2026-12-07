@@ -12,7 +12,7 @@ import { useT } from '../../i18n/translate';
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
 
-export function TransactionsPage() {
+export function TransactionsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { authedGet, authedSend } = useAuth();
   const { category: label, t } = useT();
   const thisMonth = currentMonth();
@@ -82,16 +82,20 @@ export function TransactionsPage() {
   const groups = categories.status === 'ready' ? categories.data.groups : [];
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
-      <div className="flex items-center justify-between">
-        <Link to="/" className="text-sm text-emerald-700 underline">
-          {t('exp.back')}
-        </Link>
-        <Link to="/expenses/new" className="text-sm text-emerald-700 underline">
-          {t('exp.addTitle')}
-        </Link>
-      </div>
-      <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.title')}</h1>
+    <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-6'}>
+      {!embedded && (
+        <>
+          <div className="flex items-center justify-between">
+            <Link to="/" className="text-sm text-emerald-700 underline">
+              {t('exp.back')}
+            </Link>
+            <Link to="/expenses/new" className="text-sm text-emerald-700 underline">
+              {t('exp.addTitle')}
+            </Link>
+          </div>
+          <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.title')}</h1>
+        </>
+      )}
 
       <div className="mt-4 flex items-center justify-between gap-2">
         <button
