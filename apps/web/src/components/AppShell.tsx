@@ -5,6 +5,7 @@ import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
 import { OfflineBanner } from './OfflineBanner';
+import { Toaster } from './Toaster';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
 
 interface NavItem {
@@ -115,6 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="pb-20 lg:pb-0 lg:pl-60">{children}</main>
+      <Toaster />
 
       <nav
         aria-label={t('nav.quick')}

@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import type { CategoriesResponse, MonthTransactionsResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
@@ -151,7 +152,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
         </select>
         {categories.status === 'error' && (
           <p className="mt-1 text-sm text-red-700">
-            {t('exp.categoriesError')}{' '}
+            <LoadErrorText message="exp.categoriesError" />{' '}
             <button
               type="button"
               className="underline"
@@ -180,7 +181,9 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
 
       {list.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('exp.loadExpensesError')}</p>
+          <p>
+            <LoadErrorText message="exp.loadExpensesError" />
+          </p>
           <button
             type="button"
             onClick={() => {

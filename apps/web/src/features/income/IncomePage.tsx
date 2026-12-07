@@ -1,4 +1,5 @@
 import type { CreateIncomeData, IncomeResponse, IncomesResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -107,7 +108,9 @@ export function IncomePage() {
 
       {list.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('inc.loadError')}</p>
+          <p>
+            <LoadErrorText message="inc.loadError" />
+          </p>
           <button
             type="button"
             onClick={() => {

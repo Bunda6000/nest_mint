@@ -109,3 +109,33 @@ describe('session expiry', () => {
     expect(screen.queryByText(/session expired/i)).toBeNull();
   });
 });
+
+describe('confirmation toast', () => {
+  it('confirms a successful change, but not a silent one', async () => {
+    const { announceMutation } = await import('../api/mutated');
+    const { Toaster } = await import('./Toaster');
+    render(<Toaster />);
+    expect(screen.queryByTestId('toast')).toBeNull();
+    act(() => announceMutation('POST', '/bills/sync'));
+    expect(screen.queryByTestId('toast')).toBeNull();
+    act(() => announceMutation('DELETE', '/transactions/1'));
+    expect(screen.getByTestId('toast').textContent).toBe('Deleted');
+    act(() => announceMutation('POST', '/bills/1/pay'));
+    expect(screen.getByTestId('toast').textContent).toBe('Marked as paid');
+    act(() => announceMutation('PATCH', '/goals/1'));
+    expect(screen.getByTestId('toast').textContent).toBe('Saved');
+  });
+});
+
+describe('load error while offline', () => {
+  it('says there is no connection instead of the page text', async () => {
+    const { LoadErrorText } = await import('./LoadErrorText');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(
+      <p>
+        <LoadErrorText message="home.loadError" />
+      </p>,
+    );
+    expect(screen.getByText(/Cannot reach the server/)).toBeTruthy();
+  });
+});

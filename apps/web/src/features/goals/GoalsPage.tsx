@@ -1,4 +1,5 @@
 import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorKey } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -103,7 +104,7 @@ export function GoalsPage() {
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {t('goals.loadError')}{' '}
+          <LoadErrorText message="goals.loadError" />{' '}
           <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
             {t('home.tryAgain')}
           </button>

@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { ApiError, apiGet, apiPost, apiSend } from '../../api/client';
+import { announceMutation } from '../../api/mutated';
 
 type AuthState =
   | { status: 'loading' }
@@ -120,8 +121,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const authedSend = useCallback(
-    <T,>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> =>
-      authed((token) => apiSend<T>(method, path, body, token)),
+    async <T,>(
+      method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+      path: string,
+      body?: unknown,
+    ): Promise<T> => {
+      const result = await authed((token) => apiSend<T>(method, path, body, token));
+      announceMutation(method, path);
+      return result;
+    },
     [authed],
   );
 

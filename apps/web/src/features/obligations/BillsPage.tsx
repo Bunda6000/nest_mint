@@ -5,6 +5,7 @@ import {
   type BillStatus,
   MAX_BULK_PAY,
 } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -326,7 +327,9 @@ export function BillsPage() {
 
             {load.status === 'error' && (
               <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                <p>{t('bills.loadError')}</p>
+                <p>
+                  <LoadErrorText message="bills.loadError" />
+                </p>
                 <button
                   type="button"
                   onClick={() => {

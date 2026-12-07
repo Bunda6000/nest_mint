@@ -1,4 +1,5 @@
 import type { BillResponse, BillsInboxResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
@@ -71,7 +72,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
   if (load.status === 'error') {
     return (
       <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
-        {t('att.loadError')}{' '}
+        <LoadErrorText message="att.loadError" />{' '}
         <button
           type="button"
           onClick={() => {

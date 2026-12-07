@@ -2,6 +2,7 @@ import { useT } from '../../i18n/translate';
 import { MAX_INVOICE_REF_LENGTH, updateBillSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
+import { errorKey } from '../../api/errorMessage';
 import { formatMkd } from '../../format';
 import { parseAmount } from '../spending/amount';
 
@@ -66,7 +67,8 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.details);
-        setProblem(error.message);
+        const key = errorKey(error);
+        setProblem(key ? t(key) : error.message);
       } else {
         setProblem(t('goals.problem'));
       }

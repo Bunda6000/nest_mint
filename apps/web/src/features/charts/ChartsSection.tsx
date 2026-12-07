@@ -1,4 +1,5 @@
 import type { HistoryResponse, MonthBreakdownResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
@@ -58,7 +59,9 @@ export function ChartsSection({ month, currency }: Props) {
   if (load.status === 'error') {
     return (
       <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-        <p>{t('ch.loadError')}</p>
+        <p>
+          <LoadErrorText message="ch.loadError" />
+        </p>
         <button
           type="button"
           onClick={() => {

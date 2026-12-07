@@ -4,6 +4,7 @@ import {
   type TransactionResponse,
   type TransactionsResponse,
 } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { formatMkd } from '../../format';
@@ -83,7 +84,9 @@ export function AddExpensePage() {
 
       {categories.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('exp.categoriesError')}</p>
+          <p>
+            <LoadErrorText message="exp.categoriesError" />
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -156,7 +159,7 @@ export function AddExpensePage() {
       )}
       {recent.status === 'error' && (
         <p className="mt-3 text-sm text-red-700">
-          {t('exp.recentError')}{' '}
+          <LoadErrorText message="exp.recentError" />{' '}
           <button
             type="button"
             onClick={() => {

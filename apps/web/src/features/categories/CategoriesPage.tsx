@@ -1,4 +1,5 @@
 import type { CategoriesResponse, CategoryUsageResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -141,7 +142,9 @@ export function CategoriesPage() {
 
       {load.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('cat.loadError')}</p>
+          <p>
+            <LoadErrorText message="cat.loadError" />
+          </p>
           <button
             type="button"
             onClick={() => {

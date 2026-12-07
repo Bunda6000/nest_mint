@@ -1,4 +1,5 @@
 import type { SavingsIdeaResponse, SavingsIdeasResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useT } from '../../i18n/translate';
@@ -87,7 +88,7 @@ export function CoachPage() {
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {t('coach.loadError')}{' '}
+          <LoadErrorText message="coach.loadError" />{' '}
           <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
             {t('home.tryAgain')}
           </button>

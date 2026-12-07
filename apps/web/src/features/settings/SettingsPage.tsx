@@ -1,4 +1,5 @@
 import type { ExchangeRateResponse, ExchangeRatesResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
@@ -79,7 +80,7 @@ export function SettingsPage() {
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {t('set.loadError')}{' '}
+          <LoadErrorText message="set.loadError" />{' '}
           <button
             type="button"
             className="underline"

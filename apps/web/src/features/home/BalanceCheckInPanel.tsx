@@ -1,4 +1,5 @@
 import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -54,7 +55,7 @@ export function BalanceCheckInPanel({ month }: Props) {
   if (load.status === 'error') {
     return (
       <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
-        {t('bal.loadError')}{' '}
+        <LoadErrorText message="bal.loadError" />{' '}
         <button
           type="button"
           onClick={() => {

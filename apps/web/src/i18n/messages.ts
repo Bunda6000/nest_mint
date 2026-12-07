@@ -4,6 +4,9 @@
  * `{name}`-style placeholders are filled from the values passed to `t`.
  */
 export const en = {
+  'toast.saved': 'Saved',
+  'toast.deleted': 'Deleted',
+  'toast.paid': 'Marked as paid',
   'state.offline': 'You are offline. Changes cannot be saved until your connection is back.',
   'state.slow': 'This is taking longer than usual. Still trying…',
   'state.crashTitle': 'Something went wrong',
@@ -755,6 +758,9 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 export const mk: Partial<Record<MessageKey, string>> = {
+  'toast.saved': 'Зачувано',
+  'toast.deleted': 'Избришано',
+  'toast.paid': 'Означено како платено',
   'state.offline': 'Немате интернет. Промените не можат да се зачуваат додека не се врати врската.',
   'state.slow': 'Трае подолго од вообичаеното. Сè уште се обидуваме…',
   'state.crashTitle': 'Нешто тргна наопаку',

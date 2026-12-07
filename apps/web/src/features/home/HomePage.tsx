@@ -1,4 +1,5 @@
 import { compareMonths, type MonthlySummary } from '@nestmint/finance-engine';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import type { MonthSummaryResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -136,7 +137,9 @@ export function HomePage() {
 
       {load.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('home.loadError')}</p>
+          <p>
+            <LoadErrorText message="home.loadError" />
+          </p>
           <button
             type="button"
             onClick={() => {

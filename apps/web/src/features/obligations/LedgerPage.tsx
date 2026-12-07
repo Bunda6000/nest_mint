@@ -1,4 +1,5 @@
 import { convertMkdToEur } from '../../rates';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useT } from '../../i18n/translate';
 import type { LedgerResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
@@ -56,7 +57,9 @@ export function LedgerPage() {
 
       {state.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('led.loadError')}</p>
+          <p>
+            <LoadErrorText message="led.loadError" />
+          </p>
           <button
             type="button"
             onClick={() => {

@@ -1,4 +1,5 @@
 import type { ForecastResponse, HistoryMonthResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useT } from '../../i18n/translate';
@@ -99,7 +100,7 @@ export function ForecastPage() {
       )}
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {t('forecast.loadError')}{' '}
+          <LoadErrorText message="forecast.loadError" />{' '}
           <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
             {t('home.tryAgain')}
           </button>

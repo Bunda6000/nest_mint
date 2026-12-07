@@ -1,4 +1,5 @@
 import type { BudgetGridResponse } from '@nestmint/shared';
+import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useT } from '../../i18n/translate';
@@ -97,7 +98,9 @@ export function BudgetGridPage() {
 
       {load.status === 'error' && (
         <div role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <p>{t('grid.loadError')}</p>
+          <p>
+            <LoadErrorText message="grid.loadError" />
+          </p>
           <button
             type="button"
             onClick={() => {
