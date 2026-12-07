@@ -1,8 +1,8 @@
 import type { ExchangeRatesResponse } from '@nestmint/shared';
-import { useT } from '../../i18n/translate';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { AppShell } from '../../components/AppShell';
+import { LoadingStatus } from '../../components/LoadingStatus';
 import { DailyQuote } from '../quotes/DailyQuote';
 import { setRates } from '../../rates';
 import { useAuth } from './AuthContext';
@@ -14,7 +14,7 @@ import { useAuth } from './AuthContext';
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { state, authedGet } = useAuth();
-  const { t } = useT();
+  const location = useLocation();
   const userId = state.status === 'authenticated' ? state.user.id : null;
   const [ratesFor, setRatesFor] = useState<string | null>(null);
 
@@ -31,13 +31,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, [authedGet, userId]);
 
   if (state.status === 'loading' || (userId !== null && ratesFor !== userId)) {
-    return (
-      <p className="p-6 text-gray-500" role="status">
-        {t('home.loading')}
-      </p>
-    );
+    return <LoadingStatus />;
   }
-  if (state.status === 'anonymous') return <Navigate to="/login" replace />;
+  // Remember where the user was, so logging in again (e.g. after the session expired) returns there.
+  if (state.status === 'anonymous') {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
   return (
     <AppShell>
       {children}

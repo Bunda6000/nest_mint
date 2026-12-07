@@ -4,6 +4,20 @@
  * `{name}`-style placeholders are filled from the values passed to `t`.
  */
 export const en = {
+  'state.offline': 'You are offline. Changes cannot be saved until your connection is back.',
+  'state.slow': 'This is taking longer than usual. Still trying…',
+  'state.crashTitle': 'Something went wrong',
+  'state.crashBody': 'This screen hit an unexpected problem. Your data is safe.',
+  'state.reload': 'Reload',
+  'state.goHome': 'Go to Home',
+  'state.notFoundTitle': 'Page not found',
+  'state.notFoundBody': 'This page does not exist or was moved.',
+  'state.sessionExpired': 'Your session expired. Please log in again to continue.',
+  'error.network': 'Cannot reach the server. Check your connection and try again.',
+  'error.timeout': 'The server took too long to answer. Please try again.',
+  'error.forbidden': 'You do not have permission to do this.',
+  'error.rateLimited': 'Too many attempts. Please wait a moment and try again.',
+  'error.server': 'The server had a problem. Please try again in a moment.',
   'common.logOut': 'Log out',
   'common.language': 'Language',
   'home.hello': 'Hello, {name}.',
@@ -741,6 +755,20 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 export const mk: Partial<Record<MessageKey, string>> = {
+  'state.offline': 'Немате интернет. Промените не можат да се зачуваат додека не се врати врската.',
+  'state.slow': 'Трае подолго од вообичаеното. Сè уште се обидуваме…',
+  'state.crashTitle': 'Нешто тргна наопаку',
+  'state.crashBody': 'Овој екран наиде на неочекуван проблем. Вашите податоци се безбедни.',
+  'state.reload': 'Вчитај повторно',
+  'state.goHome': 'Оди на почетна',
+  'state.notFoundTitle': 'Страницата не е пронајдена',
+  'state.notFoundBody': 'Оваа страница не постои или е преместена.',
+  'state.sessionExpired': 'Вашата сесија истече. Најавете се повторно за да продолжите.',
+  'error.network': 'Не може да се допре серверот. Проверете ја врската и обидете се повторно.',
+  'error.timeout': 'Серверот одговара премногу долго. Обидете се повторно.',
+  'error.forbidden': 'Немате дозвола за ова.',
+  'error.rateLimited': 'Премногу обиди. Почекајте малку и обидете се повторно.',
+  'error.server': 'Серверот има проблем. Обидете се повторно за малку.',
   'common.logOut': 'Одјавете се',
   'common.language': 'Јазик',
   'home.hello': 'Здраво, {name}.',

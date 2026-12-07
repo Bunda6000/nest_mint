@@ -21,6 +21,10 @@ interface RequestOptions {
   token?: string;
 }
 
+const TIMEOUT_MS = 20_000;
+/** File uploads (spreadsheets, scans) are given longer on slow connections. */
+const UPLOAD_TIMEOUT_MS = 90_000;
+
 export type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 async function request<T>(method: ApiMethod, path: string, options: RequestOptions): Promise<T> {
@@ -30,11 +34,16 @@ async function request<T>(method: ApiMethod, path: string, options: RequestOptio
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
+  // A hung connection must end in an error the user can retry, not an endless spinner.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), isForm ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
+
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
+      signal: controller.signal,
       // Sends the HttpOnly refresh cookie to the auth endpoints.
       credentials: 'include',
       ...(options.body !== undefined
@@ -42,7 +51,12 @@ async function request<T>(method: ApiMethod, path: string, options: RequestOptio
         : {}),
     });
   } catch {
+    if (controller.signal.aborted) {
+      throw new ApiError(0, 'TIMEOUT', 'The server took too long to answer. Please try again.');
+    }
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your connection.');
+  } finally {
+    clearTimeout(timer);
   }
 
   const data: unknown = await response.json().catch(() => null);

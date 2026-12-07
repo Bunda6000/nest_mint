@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
+import { OfflineBanner } from './OfflineBanner';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
 
 interface NavItem {
@@ -57,6 +58,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <div className="lg:pl-60">
+        <OfflineBanner />
+      </div>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-3 lg:hidden">
         <span className="flex items-center gap-2">
           <Logo />

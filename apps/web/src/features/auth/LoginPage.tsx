@@ -1,7 +1,7 @@
 import { fieldErrors, loginSchema } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
-import { Link, Navigate } from 'react-router';
-import { ApiError } from '../../api/client';
+import { Link, Navigate, useLocation } from 'react-router';
+import { errorText } from '../../api/errorMessage';
 import { TextField } from '../../components/TextField';
 import { useT } from '../../i18n/translate';
 import { useAuth } from './AuthContext';
@@ -11,11 +11,15 @@ type Errors = Record<string, string>;
 export function LoginPage() {
   const { state, login } = useAuth();
   const { t } = useT();
+  const location = useLocation();
+  const from = (location.state as { from?: unknown } | null)?.from;
+  // Only paths inside the app, never an address someone put into the link.
+  const returnTo = typeof from === 'string' && /^\/(?!\/)/.test(from) ? from : '/';
   const [values, setValues] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  if (state.status === 'authenticated') return <Navigate to="/" replace />;
+  if (state.status === 'authenticated') return <Navigate to={returnTo} replace />;
 
   const update = (field: keyof typeof values) => (event: { target: { value: string } }) =>
     setValues((current) => ({ ...current, [field]: event.target.value }));
@@ -34,7 +38,7 @@ export function LoginPage() {
       await login(parsed.data);
     } catch (error) {
       setErrors({
-        form: error instanceof ApiError ? error.message : t('auth.somethingWrong'),
+        form: errorText(error, t, 'auth.somethingWrong'),
       });
       setSubmitting(false);
     }
@@ -44,6 +48,11 @@ export function LoginPage() {
     <section className="mx-auto max-w-sm p-6 md:mt-20">
       <h1 className="font-display text-2xl font-bold">{t('auth.logIn')}</h1>
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        {state.status === 'anonymous' && state.expired && !errors.form && (
+          <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            {t('state.sessionExpired')}
+          </p>
+        )}
         {errors.form && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
             {errors.form}

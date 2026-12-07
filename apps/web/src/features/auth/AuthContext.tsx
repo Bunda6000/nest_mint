@@ -12,7 +12,8 @@ import { ApiError, apiGet, apiPost, apiSend } from '../../api/client';
 
 type AuthState =
   | { status: 'loading' }
-  | { status: 'anonymous' }
+  /** `expired`: the user was logged in and the server ended their session (not a normal logout). */
+  | { status: 'anonymous'; expired?: boolean }
   | { status: 'authenticated'; user: UserResponse; accessToken: string };
 
 interface AuthContextValue {
@@ -46,7 +47,9 @@ let pendingRefresh: Promise<SessionResponse | null> | null = null;
 function restoreSession(): Promise<SessionResponse | null> {
   pendingRefresh ??= apiPost<SessionResponse>('/auth/refresh')
     .catch((error: unknown) => {
-      if (error instanceof ApiError) return null;
+      // Only a refusal (no or invalid cookie) means "no session". A dropped connection or a server
+      // fault says nothing about the session, so it must not log anyone out.
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500) return null;
       throw error;
     })
     .finally(() => {
@@ -98,9 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return await call(accessToken);
       } catch (error) {
         if (!(error instanceof ApiError) || error.status !== 401) throw error;
-        const renewed = await restoreSession().catch(() => null);
+        // Offline or server down: this throws, the session is kept and the caller shows the problem.
+        const renewed = await restoreSession();
         if (!renewed) {
-          setState({ status: 'anonymous' });
+          setState({ status: 'anonymous', expired: true });
           throw error;
         }
         setState(toAuthenticated(renewed));

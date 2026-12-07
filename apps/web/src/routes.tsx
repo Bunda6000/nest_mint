@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { NotFoundPage, RouteError } from './components/RouteError';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { LoginPage } from './features/auth/LoginPage';
@@ -19,7 +20,7 @@ import { AddExpensePage } from './features/spending/AddExpensePage';
 import { ScanBillPage } from './features/smartimport/ScanBillPage';
 import { BankImportPage } from './features/smartimport/BankImportPage';
 
-export const routes: RouteObject[] = [
+const appRoutes: RouteObject[] = [
   {
     path: '/',
     element: (
@@ -152,4 +153,12 @@ export const routes: RouteObject[] = [
   { path: '/register', element: <RegisterPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
+];
+
+/** A crash in any page shows RouteError, and an unknown address shows the not-found page. */
+export const routes: RouteObject[] = [
+  {
+    errorElement: <RouteError />,
+    children: [...appRoutes, { path: '*', element: <NotFoundPage /> }],
+  },
 ];
