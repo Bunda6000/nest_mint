@@ -1,7 +1,5 @@
-import type { BillResponse, BillStatus, BillsResponse } from '@nestmint/shared';
-import { useEffect, useState } from 'react';
+import type { BillResponse, BillStatus } from '@nestmint/shared';
 import { useT } from '../../i18n/translate';
-import { useAuth } from '../auth/AuthContext';
 import { formatMonth } from '../spending/months';
 import { calendarCells } from './calendar';
 
@@ -12,21 +10,16 @@ const DOT: Record<BillStatus, string> = {
 };
 
 /** The month at a glance: each day with bills shows a dot (paid, due or overdue). */
-export function BillsCalendar({ today, refreshKey }: { today: string; refreshKey: number }) {
-  const { authedGet } = useAuth();
+export function BillsCalendar({
+  today,
+  month,
+  bills,
+}: {
+  today: string;
+  month: string;
+  bills: BillResponse[];
+}) {
   const { t, language } = useT();
-  const month = today.slice(0, 7);
-  const [bills, setBills] = useState<BillResponse[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    authedGet<BillsResponse>(`/bills?month=${month}&asOf=${today}`)
-      .then((data) => active && setBills(data.bills))
-      .catch(() => undefined); // the calendar is a bonus view: the list below still works
-    return () => {
-      active = false;
-    };
-  }, [authedGet, month, today, refreshKey]);
 
   const cells = calendarCells(month, bills, today);
   const weekdays = Array.from({ length: 7 }, (_, i) =>

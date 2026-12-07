@@ -285,10 +285,14 @@ describe('BillsPage: showing', () => {
 
   it('shows the three tabs with their counts', async () => {
     fakeApi([
-      bill('b1', 'Electricity', 5),
-      bill('b2', 'Water', 9),
+      bill('b1', 'Electricity', 0),
+      bill('b2', 'Water', 0),
       bill('b3', 'Rent', -3),
-      { ...bill('b4', 'Internet', -10), paid: { on: day(-9), amount: 900 } },
+      {
+        ...bill('b4', 'Internet', 0),
+        dueDate: `${TODAY.slice(0, 8)}01`,
+        paid: { on: TODAY, amount: 900 },
+      },
     ]);
     renderPage();
     await loaded();
@@ -919,16 +923,20 @@ describe('BillsPage: undoing a payment', () => {
     expect(screen.getByText('Electricity')).toBeTruthy();
   });
 
-  it('says how many payments are shown when there are more than the list holds', async () => {
-    fakeApi(
-      Array.from({ length: 52 }, (_, i) => ({
-        ...bill(`b${i}`, `Bill ${i}`, -40, 100),
-        paid: { on: day(-(i % 30) - 1), amount: 100 },
-      })),
-    );
+  it('shows Due and Paid for the chosen month only', async () => {
+    fakeApi([
+      bill('b1', 'Electricity', 0),
+      {
+        ...bill('b2', 'Old water', 0),
+        dueDate: '2020-01-10',
+        paid: { on: '2020-01-10', amount: 100 },
+      },
+    ]);
     renderPage();
     await loaded();
-    await openTab(userEvent.setup(), /^Paid/);
-    expect(screen.getByText('Showing the latest 50 of 52 payments.')).toBeTruthy();
+    const user = userEvent.setup();
+    await openTab(user, /^Paid/);
+    expect(screen.queryByText('Old water')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
   });
 });

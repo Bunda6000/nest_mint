@@ -1,6 +1,7 @@
 import {
   type BillResponse,
   type BillsInboxResponse,
+  type BillsResponse,
   type BillStatus,
   MAX_BULK_PAY,
 } from '@nestmint/shared';
@@ -8,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { formatMkd, localDay } from '../../format';
+import { formatMonth, shiftMonth } from '../spending/months';
 import type { MessageKey } from '../../i18n/messages';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
@@ -64,6 +66,10 @@ export function BillsPage() {
   // The inbox keeps showing its last list while expenses or recurring bills are open.
   const [lastStatus, setLastStatus] = useState<BillStatus>('due');
   const tab: BillStatus = listed ? lastStatus : section;
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month') ?? '')
+    ? params.get('month')!
+    : today.slice(0, 7);
+  const [monthBills, setMonthBills] = useState<BillResponse[] | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [counts, setCounts] = useState<Record<BillStatus, number> | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -81,18 +87,30 @@ export function BillsPage() {
         await authedSend('POST', '/bills/sync', {});
         caughtUp.current = true;
       }
-      return authedGet<BillsInboxResponse>(`/bills/inbox?tab=${tab}&asOf=${today}`);
+      // Overdue bills are late whatever month they belong to; Due and Paid are for the chosen month.
+      const [inbox, inMonth] = await Promise.all([
+        authedGet<BillsInboxResponse>(
+          `/bills/inbox?tab=${tab === 'overdue' ? 'overdue' : 'due'}&asOf=${today}`,
+        ),
+        authedGet<BillsResponse>(`/bills?month=${month}&asOf=${today}`),
+      ]);
+      return { inbox, inMonth };
     })()
-      .then((inbox) => {
+      .then(({ inbox, inMonth }) => {
         if (!active) return;
         setLoad({ status: 'ready', inbox });
-        setCounts(inbox.counts);
+        setMonthBills(inMonth.bills);
+        setCounts({
+          due: inMonth.bills.filter((b) => b.status === 'due').length,
+          overdue: inbox.counts.overdue,
+          paid: inMonth.bills.filter((b) => b.status === 'paid').length,
+        });
       })
       .catch(() => active && setLoad({ status: 'error' }));
     return () => {
       active = false;
     };
-  }, [authedGet, authedSend, tab, today, attempt, listed]);
+  }, [authedGet, authedSend, tab, month, today, attempt, listed]);
 
   /** Shows the current list again after a change; whatever was open is closed. */
   const reload = useCallback(() => {
@@ -101,6 +119,13 @@ export function BillsPage() {
     setBulkOpen(false);
     setAttempt((n) => n + 1);
   }, []);
+
+  function goToMonth(next: string) {
+    setNotice(null);
+    setSelected(new Set());
+    setLoad({ status: 'loading' });
+    setParams({ tab: section, month: next }, { replace: true });
+  }
 
   function chooseTab(next: Section) {
     if (next === section) return;
@@ -112,7 +137,9 @@ export function BillsPage() {
       setLastStatus(next);
       if (next !== tab) setLoad({ status: 'loading' });
     }
-    setParams({ tab: next }, { replace: true });
+    setParams(next === 'expenses' || next === 'recurring' ? { tab: next } : { tab: next, month }, {
+      replace: true,
+    });
   }
 
   /**
@@ -142,7 +169,20 @@ export function BillsPage() {
   const payMany = (paidOn: string) =>
     change(() => authedSend('POST', '/bills/pay', { billIds: [...selected], paidOn }));
 
-  const bills: BillResponse[] = load.status === 'ready' ? load.inbox.bills : [];
+  const bills: BillResponse[] =
+    load.status !== 'ready' || !monthBills
+      ? []
+      : tab === 'overdue'
+        ? load.inbox.bills
+        : monthBills
+            .filter((bill) => bill.status === tab)
+            .sort((a, b) =>
+              tab === 'paid'
+                ? (b.paidOn ?? '').localeCompare(a.paidOn ?? '')
+                : a.dueDate.localeCompare(b.dueDate),
+            );
+  const sumOf = (status: BillStatus) =>
+    (monthBills ?? []).filter((b) => b.status === status).reduce((s, b) => s + b.amountMkd, 0);
   const unpaidTab = tab !== 'paid';
   const chosen = bills.filter((bill) => selected.has(bill.id));
   const chosenTotal = chosen.reduce((sum, bill) => sum + bill.amountMkd, 0);
@@ -175,8 +215,51 @@ export function BillsPage() {
         <AddMenu />
       </div>
 
+      {!listed && (
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-2 py-1 shadow-sm">
+          <button
+            type="button"
+            aria-label={t('home.prevMonth')}
+            onClick={() => goToMonth(shiftMonth(month, -1))}
+            className="min-h-11 min-w-11 rounded-xl text-lg hover:bg-gray-50"
+          >
+            ‹
+          </button>
+          <p className="font-display font-semibold">{formatMonth(month)}</p>
+          <button
+            type="button"
+            aria-label={t('home.nextMonth')}
+            onClick={() => goToMonth(shiftMonth(month, 1))}
+            className="min-h-11 min-w-11 rounded-xl text-lg hover:bg-gray-50"
+          >
+            ›
+          </button>
+        </div>
+      )}
+
+      {!listed && tab !== 'overdue' && load.status === 'ready' && (
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          {(
+            [
+              ['due', 'bills.metric.toPay'],
+              ['paid', 'bills.metric.paid'],
+            ] as const
+          ).map(([status, label]) => (
+            <div key={status} className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+              <dt className="text-xs uppercase tracking-wide text-gray-500">{t(label)}</dt>
+              <dd className="mt-1 font-display text-lg font-semibold">
+                {formatMkd(sumOf(status))}
+              </dd>
+              <dd className="text-xs text-gray-500">
+                {t('bills.metric.bills', { n: counts?.[status] ?? 0 })}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
       <div className={listed ? '' : 'lg:grid lg:grid-cols-[5fr_6fr] lg:items-start lg:gap-6'}>
-        {!listed && <BillsCalendar today={today} refreshKey={attempt} />}
+        {!listed && <BillsCalendar today={today} month={month} bills={monthBills ?? []} />}
 
         <div>
           <div
@@ -311,14 +394,7 @@ export function BillsPage() {
                       {formatMkd(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
                     </span>
                   </p>
-                ) : (
-                  counts &&
-                  counts.paid > bills.length && (
-                    <p className="mt-2 text-sm text-gray-500">
-                      {t('bills.showingLatest', { shown: bills.length, total: counts.paid })}
-                    </p>
-                  )
-                )}
+                ) : null}
               </>
             )}
           </div>
