@@ -18,6 +18,8 @@ interface ItemRowProps {
   onMove: (direction: -1 | 1) => void;
   onArchive: () => void;
   onRestore: () => void;
+  /** A drag handle, shown before the name. */
+  handle?: ReactNode;
   /** Extra buttons next to Rename (move to group, merge). */
   children?: ReactNode;
 }
@@ -58,6 +60,7 @@ export function ItemRow(props: ItemRowProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2">
+        {!archived && props.handle}
         <Name
           className={`mr-auto min-w-0 break-words ${
             props.heading ? 'font-display text-lg font-semibold text-emerald-900' : 'font-medium'

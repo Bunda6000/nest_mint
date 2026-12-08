@@ -50,6 +50,27 @@ describe('CategoriesPage', () => {
     expect(within(food).getByText('Groceries')).toBeTruthy();
   });
 
+  it('folds a group to its title and opens it again', async () => {
+    mockApi({
+      'POST /auth/refresh': { status: 200, body: session },
+      'GET /categories': { status: 200, body: categories },
+    });
+    renderCategories();
+    await screen.findByRole('heading', { name: 'Banks' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse Banks' }));
+    expect(screen.queryByText('Mortgage')).toBeNull();
+    expect(screen.getByText('Groceries')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Banks' }));
+    expect(screen.getByText('Mortgage')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(screen.queryByText('Groceries')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByText('Groceries')).toBeTruthy();
+  });
+
   it('sends the access token with the request', async () => {
     const api = mockApi({
       'POST /auth/refresh': { status: 200, body: session },

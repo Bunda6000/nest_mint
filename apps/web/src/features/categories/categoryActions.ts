@@ -15,6 +15,9 @@ export interface CategoryActions {
   merge: (sourceId: string, targetId: string) => Promise<boolean>;
   moveGroup: (id: string, direction: -1 | 1) => Promise<boolean>;
   moveCategory: (groupId: string, id: string, direction: -1 | 1) => Promise<boolean>;
+  /** Saves a whole new order after a drag: the active groups' ids, or a group's active category ids. */
+  reorderGroups: (ids: string[]) => Promise<boolean>;
+  reorderCategories: (groupId: string, ids: string[]) => Promise<boolean>;
 }
 
 export type ItemKind = 'group' | 'category';
