@@ -8,12 +8,14 @@ export interface RefreshTokenRecord {
   expiresAt: Date;
   revokedAt: Date | null;
   revokeReason: RevokeReason | null;
+  createdAt: Date;
 }
 
 export interface NewRefreshToken {
   userId: string;
   tokenHash: string;
   expiresAt: Date;
+  createdAt: Date;
 }
 
 export interface RefreshTokensRepository {

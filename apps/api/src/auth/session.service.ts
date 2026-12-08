@@ -19,6 +19,13 @@ import {
  */
 export const ROTATION_GRACE_MS = 10_000;
 
+/**
+ * A refresh token younger than this is kept as it is when it is used. Rotating on every use meant
+ * that a phone app closed before it received the new token came back with a spent one and was
+ * logged out. The token is replaced (and the 30 days start again) once a day.
+ */
+export const ROTATE_AFTER_MS = 24 * 60 * 60 * 1000;
+
 export const STALE_TOKEN_DAYS = 30;
 
 export interface IssuedSession {
@@ -65,6 +72,19 @@ export class SessionService {
       }
     } else {
       if (record.expiresAt <= now) throw unauthorized();
+      if (now.getTime() - record.createdAt.getTime() < ROTATE_AFTER_MS) {
+        const user = await this.users.findById(record.userId);
+        if (!user) throw unauthorized();
+        return {
+          session: {
+            accessToken: await this.accessTokens.sign(user.id),
+            expiresIn: this.config.accessTtlSeconds,
+            user: toUserResponse(user),
+          },
+          refreshToken: rawToken,
+          refreshExpiresAt: record.expiresAt,
+        };
+      }
       await this.tokens.revoke(record.id, 'rotated', now);
     }
 
@@ -101,6 +121,7 @@ export class SessionService {
       userId: user.id,
       tokenHash: hashToken(refreshToken),
       expiresAt: refreshExpiresAt,
+      createdAt: this.clock.now(),
     });
     return {
       session: {

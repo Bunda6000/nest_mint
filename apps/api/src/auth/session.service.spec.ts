@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeClock, InMemoryRefreshTokens, InMemoryUsers } from '../testing/fakes.js';
 import { AccessTokenService } from './access-token.service.js';
 import { loadAuthConfig } from './auth.config.js';
-import { ROTATION_GRACE_MS, SessionService } from './session.service.js';
+import { ROTATE_AFTER_MS, ROTATION_GRACE_MS, SessionService } from './session.service.js';
 
 const config = loadAuthConfig({ JWT_SECRET: 'x'.repeat(40) });
 
@@ -42,8 +42,22 @@ describe('SessionService', () => {
     expect(JSON.stringify(tokens.rows)).not.toContain(issued.refreshToken);
   });
 
-  it('refresh rotates the token: the old one is revoked and a new one issued', async () => {
+  it('a young refresh token is kept, so an app closed before it got a new one stays logged in', async () => {
     const first = await service.start(user());
+    clock.advance(60 * 60 * 1000);
+    const second = await service.refresh(first.refreshToken);
+    clock.advance(5 * 60 * 60 * 1000);
+    const third = await service.refresh(first.refreshToken);
+
+    expect(second.refreshToken).toBe(first.refreshToken);
+    expect(third.session.accessToken).toBeTruthy();
+    expect(tokens.rows).toHaveLength(1);
+    expect(tokens.active('id-1')).toBe(1);
+  });
+
+  it('refresh rotates the token once a day: the old one is revoked and a new one issued', async () => {
+    const first = await service.start(user());
+    clock.advance(ROTATE_AFTER_MS + 1000);
     const second = await service.refresh(first.refreshToken);
 
     expect(second.refreshToken).not.toBe(first.refreshToken);
@@ -69,6 +83,7 @@ describe('SessionService', () => {
 
   it('a rotated token used again right away is a concurrent request, not theft', async () => {
     const first = await service.start(user());
+    clock.advance(ROTATE_AFTER_MS + 1000);
     await service.refresh(first.refreshToken);
     clock.advance(ROTATION_GRACE_MS - 1000);
 
@@ -79,6 +94,7 @@ describe('SessionService', () => {
 
   it('a rotated token used again after the grace window revokes every session', async () => {
     const first = await service.start(user());
+    clock.advance(ROTATE_AFTER_MS + 1000);
     const second = await service.refresh(first.refreshToken);
     clock.advance(ROTATION_GRACE_MS + 1000);
 
