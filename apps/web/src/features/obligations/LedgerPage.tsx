@@ -1,8 +1,9 @@
 import { LoadErrorText } from '../../components/LoadErrorText';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import type { LedgerResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { formatDay } from '../../format';
 import { formatMoney } from '../../money';
@@ -35,12 +36,11 @@ export function LedgerPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4 md:p-6">
-      <Link to="/bills?tab=recurring" className="text-sm text-emerald-700 underline">
-        {t('led.back')}
-      </Link>
-      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">
-        {data ? data.name : t('led.title')}
-      </h1>
+      <PageHeader
+        backTo="/bills?tab=recurring"
+        backLabel={t('led.back')}
+        title={data ? data.name : t('led.title')}
+      />
       {data && (
         <p className="mt-1 text-sm text-gray-600">
           {[data.payee, data.categoryName].filter(Boolean).join(' · ')}

@@ -2,8 +2,8 @@ import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorKey } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { formatMoney } from '../../money';
@@ -60,10 +60,7 @@ export function GoalsPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
-      <Link to="/" className="text-emerald-700 underline">
-        {t('goals.home')}
-      </Link>
-      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl">{t('goals.title')}</h1>
+      <PageHeader backTo="/" backLabel={t('goals.home')} title={t('goals.title')} />
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
           {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {
@@ -82,7 +79,11 @@ export function GoalsPage() {
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
           <LoadErrorText message="goals.loadError" />{' '}
-          <button type="button" className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50" onClick={() => setAttempt((n) => n + 1)}>
+          <button
+            type="button"
+            className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
             {t('home.tryAgain')}
           </button>
         </p>

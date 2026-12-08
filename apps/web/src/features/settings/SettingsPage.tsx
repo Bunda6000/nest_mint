@@ -1,8 +1,8 @@
 import { CURRENCY_CODES, type CurrencyCode } from '@nestmint/shared';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import type { MessageKey } from '../../i18n/messages';
 import { currentLocale } from '../../i18n/language';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { getCurrency } from '../../money';
 import { type ThemePreference, useThemePreference } from '../../theme';
@@ -51,10 +51,7 @@ export function SettingsPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
-      <Link to="/" className="text-emerald-700 underline">
-        {t('goals.home')}
-      </Link>
-      <h1 className="mt-2 font-display text-xl font-bold text-gray-900">{t('set.title')}</h1>
+      <PageHeader backTo="/" backLabel={t('goals.home')} title={t('set.title')} />
       <p className="mt-1 text-sm text-gray-600">{t('set.intro')}</p>
 
       <label className="mt-4 block text-sm">

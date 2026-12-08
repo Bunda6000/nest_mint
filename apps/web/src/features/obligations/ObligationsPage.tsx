@@ -10,9 +10,9 @@ import type {
   ObligationsResponse,
 } from '@nestmint/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { GroupNameForm } from './GroupNameForm';
 import { InstallmentForm } from './InstallmentForm';
@@ -184,10 +184,7 @@ export function ObligationsPage({ embedded = false }: { embedded?: boolean } = {
     <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-4 md:p-6'}>
       {!embedded && (
         <>
-          <Link to="/bills?tab=due" className="text-sm text-emerald-700 underline">
-            {t('obl.back')}
-          </Link>
-          <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('obl.title')}</h1>
+          <PageHeader backTo="/bills?tab=due" backLabel={t('obl.back')} title={t('obl.title')} />
         </>
       )}
       <p className={`${embedded ? 'mt-4' : 'mt-1'} text-sm text-gray-600`}>{t('obl.intro')}</p>

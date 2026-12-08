@@ -84,7 +84,11 @@ export function ForecastPage() {
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
           <LoadErrorText message="forecast.loadError" />{' '}
-          <button type="button" className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50" onClick={() => setAttempt((n) => n + 1)}>
+          <button
+            type="button"
+            className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
             {t('home.tryAgain')}
           </button>
         </p>

@@ -10,6 +10,7 @@ import type { ExpenseValues } from './ExpenseForm';
 import { currentMonth, formatMonth, shiftMonth } from './months';
 import { useUndoable } from '../../components/useUndoable';
 import { TransactionItem } from './TransactionItem';
+import { headerButton, PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
@@ -89,15 +90,32 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
     <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-4 md:p-6'}>
       {!embedded && (
         <>
-          <div className="flex items-center justify-between">
-            <Link to="/" className="text-sm text-emerald-700 underline">
-              {t('exp.back')}
-            </Link>
-            <Link to="/expenses/new" className="text-sm text-emerald-700 underline">
-              {t('exp.addTitle')}
-            </Link>
-          </div>
-          <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('exp.title')}</h1>
+          <PageHeader
+            backTo="/"
+            backLabel={t('exp.back')}
+            title={t('exp.title')}
+            actions={
+              <Link
+                to="/expenses/new"
+                aria-label={t('exp.addTitle')}
+                title={t('exp.addTitle')}
+                className={headerButton}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </Link>
+            }
+          />
         </>
       )}
 

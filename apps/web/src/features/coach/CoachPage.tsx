@@ -3,7 +3,8 @@ import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 import { UndoToast } from '../../components/useUndoable';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { AskCoach } from '../forecast/AskCoach';
@@ -74,10 +75,7 @@ export function CoachPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
-      <Link to="/" className="text-emerald-700 underline">
-        {t('goals.home')}
-      </Link>
-      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl">{t('coach.title')}</h1>
+      <PageHeader backTo="/" backLabel={t('goals.home')} title={t('coach.title')} />
       <p className="text-sm text-gray-600">{t('coach.subtitle')}</p>
 
       {load.status === 'loading' && (
@@ -88,7 +86,11 @@ export function CoachPage() {
       {load.status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
           <LoadErrorText message="coach.loadError" />{' '}
-          <button type="button" className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50" onClick={() => setAttempt((n) => n + 1)}>
+          <button
+            type="button"
+            className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
             {t('home.tryAgain')}
           </button>
         </p>

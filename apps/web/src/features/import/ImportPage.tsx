@@ -6,8 +6,8 @@ import type {
 } from '@nestmint/shared';
 import { errorText } from '../../api/errorMessage';
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
 import { formatMoney } from '../../money';
+import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { parseAmount } from '../spending/amount';
@@ -179,10 +179,7 @@ export function ImportPage() {
 
   return (
     <section className="mx-auto max-w-2xl p-4">
-      <Link to="/" className="text-emerald-700 underline">
-        {t('goals.home')}
-      </Link>
-      <h1 className="mt-2 font-display text-xl font-bold text-gray-900">{t('imp.title')}</h1>
+      <PageHeader backTo="/" backLabel={t('goals.home')} title={t('imp.title')} />
       <p className="mt-1 text-sm text-gray-600">{t('imp.intro')}</p>
 
       <form onSubmit={submit} className="mt-4 space-y-3" noValidate>

@@ -17,13 +17,13 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../auth/AuthContext';
 import type { CategoryActions, ItemKind } from './categoryActions';
 import { GroupCard } from './GroupCard';
 import { NameForm } from './NameForm';
 import { SortableItem } from './Sortable';
+import { headerButton, PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 
 type Load =
@@ -40,9 +40,6 @@ const icon = {
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
 };
-const headerButton =
-  'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100';
-
 const itemPath = (kind: ItemKind, id: string) =>
   kind === 'group' ? `/categories/groups/${id}` : `/categories/${id}`;
 
@@ -210,51 +207,48 @@ export function CategoriesPage() {
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4 md:p-6">
-      <div className="sticky top-0 z-10 -mx-4 flex items-center gap-1 bg-gray-50/95 px-2 py-1 backdrop-blur md:static md:mx-0 md:px-0">
-        <Link
-          to="/"
-          aria-label={t('inc.back')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100"
-        >
-          <svg {...icon}>
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </Link>
-        <h1 className="mr-auto font-display text-xl font-bold sm:text-2xl">{t('cat.title')}</h1>
-        {load.status === 'ready' && groups.length > 1 && (
-          <button
-            type="button"
-            aria-label={t(allCollapsed ? 'cat.expandAll' : 'cat.collapseAll')}
-            title={t(allCollapsed ? 'cat.expandAll' : 'cat.collapseAll')}
-            onClick={() => setCollapsed(allCollapsed ? [] : groups.map((g) => g.id))}
-            className={headerButton}
-          >
-            <svg {...icon}>
-              {allCollapsed ? (
-                <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />
-              ) : (
-                <path d="M7 20l5-5 5 5M7 4l5 5 5-5" />
-              )}
-            </svg>
-          </button>
-        )}
-        {load.status === 'ready' && (
-          <button
-            type="button"
-            aria-label={t('cat.showArchived')}
-            title={t('cat.showArchived')}
-            aria-pressed={showArchived}
-            onClick={() => setShowArchived((value) => !value)}
-            className={`${headerButton} ${showArchived ? 'bg-emerald-50 text-emerald-700' : ''}`}
-          >
-            <svg {...icon}>
-              <rect x="3" y="4" width="18" height="4" rx="1" />
-              <path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8" />
-              <path d="M10 12h4" />
-            </svg>
-          </button>
-        )}
-      </div>
+      <PageHeader
+        backTo="/"
+        backLabel={t('inc.back')}
+        title={t('cat.title')}
+        actions={
+          <>
+            {load.status === 'ready' && groups.length > 1 && (
+              <button
+                type="button"
+                aria-label={t(allCollapsed ? 'cat.expandAll' : 'cat.collapseAll')}
+                title={t(allCollapsed ? 'cat.expandAll' : 'cat.collapseAll')}
+                onClick={() => setCollapsed(allCollapsed ? [] : groups.map((g) => g.id))}
+                className={headerButton}
+              >
+                <svg {...icon}>
+                  {allCollapsed ? (
+                    <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />
+                  ) : (
+                    <path d="M7 20l5-5 5 5M7 4l5 5 5-5" />
+                  )}
+                </svg>
+              </button>
+            )}
+            {load.status === 'ready' && (
+              <button
+                type="button"
+                aria-label={t('cat.showArchived')}
+                title={t('cat.showArchived')}
+                aria-pressed={showArchived}
+                onClick={() => setShowArchived((value) => !value)}
+                className={`${headerButton} ${showArchived ? 'bg-emerald-50 text-emerald-700' : ''}`}
+              >
+                <svg {...icon}>
+                  <rect x="3" y="4" width="18" height="4" rx="1" />
+                  <path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8" />
+                  <path d="M10 12h4" />
+                </svg>
+              </button>
+            )}
+          </>
+        }
+      />
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-600" role="status">
