@@ -74,6 +74,46 @@ export function parseDay(raw: string): string | null {
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+const monthNumber = (word: string): number => MONTHS.indexOf(word.slice(0, 3).toLowerCase()) + 1;
+
+const realDay = (y: number, mo: number, d: number): string | null => {
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (
+    mo < 1 ||
+    date.getUTCFullYear() !== y ||
+    date.getUTCMonth() !== mo - 1 ||
+    date.getUTCDate() !== d
+  ) {
+    return null;
+  }
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+
+const MONTH_WORD =
+  '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+
+/**
+ * A day written in words or numbers: "21 December 2026", "Dec 21st, 2026", "2026-12-21",
+ * "21/12/2026". Numeric days are read day first, the way the Macedonian emails write them.
+ */
+export function parseDayText(raw: string): string | null {
+  const text = raw.trim().replace(/(\d)(st|nd|rd|th)\b/gi, '$1');
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (iso) return realDay(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  const dayFirst = new RegExp(`^(\\d{1,2}) ${MONTH_WORD}\\.?,? (\\d{4})$`, 'i').exec(text);
+  if (dayFirst) return realDay(Number(dayFirst[3]), monthNumber(dayFirst[2]!), Number(dayFirst[1]));
+  const monthFirst = new RegExp(`^${MONTH_WORD}\\.? (\\d{1,2}),? (\\d{4})$`, 'i').exec(text);
+  if (monthFirst) {
+    return realDay(Number(monthFirst[3]), monthNumber(monthFirst[1]!), Number(monthFirst[2]));
+  }
+  return parseDay(text);
+}
+
+/** Any of the ways a day is written in a bill, for use inside a larger pattern. */
+const DAY_TEXT = `(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[./]\\d{1,2}[./]\\d{4}|\\d{1,2}(?:st|nd|rd|th)? ${MONTH_WORD}\\.?,? \\d{4}|${MONTH_WORD}\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})`;
+
 function period(raw: string): string | null {
   const m = /^(\d{1,2})[-/](\d{4})$/.exec(raw);
   if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) return null;
@@ -93,9 +133,12 @@ const EMPTY: ReadEmail = {
 };
 
 const PAYMENT_WORDS =
-  /потврда за (извршена )?(уплата|плаќање)|успешно плаќање|плаќањето е успешно|платено|payment (confirmation|received)|paid/i;
+  /потврда за (извршена )?(уплата|плаќање)|успешно плаќање|плаќањето е успешно|платено|payment (confirmation|confirmed|received|successful|processed|receipt)|(thank you for|thanks for) your payment|we(?:'ve| have) received your payment|receipt for your payment|\bpaid\b/i;
 const INVOICE_WORDS =
-  /достава на сметка|електронска сметка|е-сметка|сметка за месец|фактура|invoice|bill\b/i;
+  /достава на сметка|електронска сметка|е-сметка|сметка за месец|фактура|\binvoice\b|\bbill\b|\bstatement\b|amount due|payment due/i;
+/** Wording that only an unpaid bill uses; beats a stray "paid" in the body. */
+const DUE_WORDS =
+  /amount due|balance due|total due|payment due|due (?:date|on|by)|please pay|pay by/i;
 
 function senderOf(from: string): EmailSender {
   const f = from.toLowerCase();
@@ -108,6 +151,8 @@ function kindOf(subject: string, body: string): EmailKind {
   // The subject decides first: "Потврда за плаќање" is a payment even though the body says "сметка".
   if (PAYMENT_WORDS.test(subject)) return 'payment';
   if (INVOICE_WORDS.test(subject)) return 'invoice';
+  if (DUE_WORDS.test(body) && !/(thank you for|thanks for) your payment/i.test(body))
+    return 'invoice';
   if (PAYMENT_WORDS.test(body)) return 'payment';
   if (INVOICE_WORDS.test(body)) return 'invoice';
   return 'unknown';
@@ -175,22 +220,74 @@ function readTelekom(kind: EmailKind, body: string): Partial<ReadEmail> {
   return {};
 }
 
+const CURRENCY = '(?:[£$€]|eur|usd|gbp|chf|mkd|ден\\.?|денари)';
+/** Labels that are clearly about what to pay, so the amount may be written bare. */
+const STRONG_AMOUNT_LABELS = [
+  'total amount due',
+  'amount due',
+  'balance due',
+  'total due',
+  'amount to pay',
+  'total to pay',
+  'please pay',
+  'вкупно за плаќање',
+  'за плаќање',
+  'вкупен износ',
+  'износ',
+];
+/** Labels used for many other numbers, so only an amount with a currency next to it counts. */
+const WEAK_AMOUNT_LABELS = [
+  'total amount',
+  'bill total',
+  'total',
+  'amount',
+  'you paid',
+  'payment of',
+];
+
+const AMOUNT = '(\\d[\\d.,]*\\d|\\d)';
+
+function findAmount(body: string): number | null {
+  for (const label of STRONG_AMOUNT_LABELS) {
+    const m = new RegExp(`${label}[: ]+(?:е |од |of |is )?${CURRENCY}? ?${AMOUNT}`, 'i').exec(body);
+    const value = m ? parseMoney(m[1]!) : null;
+    if (value) return value;
+  }
+  for (const label of WEAK_AMOUNT_LABELS) {
+    const m = new RegExp(
+      `${label}[: ]+(?:of |is )?(?:${CURRENCY} ?${AMOUNT}|${AMOUNT} ?${CURRENCY})`,
+      'i',
+    ).exec(body);
+    const value = m ? parseMoney((m[1] ?? m[2])!) : null;
+    if (value) return value;
+  }
+  return null;
+}
+
 /** Any other sender: only what the words say, so it is shown as a guess for the person to check. */
 function readGeneric(kind: EmailKind, body: string): Partial<ReadEmail> {
-  const amount =
-    /(?:вкупно за плаќање|за плаќање|износ|вкупен износ|amount due|total due|total|amount)[: ]+(?:е |од )?([\d][\d.,]*)(?= ?(?:ден|mkd|eur|€|денари|$|\.? ))/i.exec(
+  const due = new RegExp(
+    `(?:рок (?:на|за) плаќање|payment due(?: date)?|due(?: date| on| by)?|pay by|pay before)[: ]+(?:on |by )?${DAY_TEXT}`,
+    'i',
+  ).exec(body);
+  const paidOn = new RegExp(
+    `(?:paid on|payment date|received on|date paid|processed on|извршено на)[: ]+${DAY_TEXT}`,
+    'i',
+  ).exec(body);
+  const number =
+    /(?:број на (?:сметка|фактура)|invoice (?:no|number|id)\.?|invoice #|bill number|statement number)[: #]*([A-Za-z0-9][\w-]{3,})/i.exec(
       body,
     );
-  const due = /(?:рок (?:на|за) плаќање|due(?: date)?)[: ]+(\d{1,2}[./]\d{1,2}[./]\d{4})/i.exec(
-    body,
-  );
-  const number = /(?:број на (?:сметка|фактура)|invoice (?:no|number)\.?)[: #]+(\w[\w-]{3,})/i.exec(
-    body,
-  );
+  const customer =
+    /(?:account (?:number|no\.?)|customer (?:number|no\.?|id)|subscriber number|код на претплатник)[: #]*([A-Za-z0-9][\w.-]{3,})/i.exec(
+      body,
+    );
   return {
-    amountMinor: amount ? parseMoney(amount[1]!) : null,
-    dueDate: kind === 'invoice' && due ? parseDay(due[1]!) : null,
+    amountMinor: findAmount(body),
+    dueDate: kind === 'invoice' && due ? parseDayText(due[1]!) : null,
+    paidOn: kind === 'payment' && paidOn ? parseDayText(paidOn[1]!) : null,
     reference: kind === 'invoice' ? (number?.[1] ?? null) : null,
+    customerRef: customer?.[1] ?? null,
   };
 }
 
@@ -209,6 +306,10 @@ export function readEmail(input: EmailInput): ReadEmail {
     ...found,
     kind,
     sender,
-    hasInterest: kind === 'invoice' && /камата/i.test(body),
+    hasInterest:
+      kind === 'invoice' &&
+      /камата|late (?:payment )?(?:fee|charge)|interest (?:charge|added|applied)|overdue (?:fee|charge)/i.test(
+        body,
+      ),
   };
 }

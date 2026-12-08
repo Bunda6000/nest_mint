@@ -178,3 +178,73 @@ describe('readEmail: other senders', () => {
     });
   });
 });
+
+describe('English bills from other senders', () => {
+  const read = (subject: string, text: string, from = 'billing@power.example.com') =>
+    readEmail({ from, subject, text });
+
+  it('reads a utility invoice with a currency symbol and a written date', () => {
+    const r = read(
+      'Your December bill is ready',
+      `Hi there,
+Your latest bill is ready.
+Invoice number: INV-2026-0042
+Account number: 12345678
+Amount due: £1,234.56
+Payment due: 21 December 2026
+Late payment charges may apply.`,
+    );
+    expect(r).toMatchObject({
+      kind: 'invoice',
+      sender: 'generic',
+      amountMinor: 123_456,
+      dueDate: '2026-12-21',
+      reference: 'INV-2026-0042',
+      customerRef: '12345678',
+      hasInterest: true,
+    });
+  });
+
+  it('reads a month-first date and a bare euro amount', () => {
+    const r = read(
+      'Invoice 9981',
+      'Total due: 89.90 EUR. Due date: December 5th, 2026. Invoice no. 9981',
+    );
+    expect(r).toMatchObject({ kind: 'invoice', amountMinor: 8_990, dueDate: '2026-12-05' });
+  });
+
+  it('reads an ISO date and a dollar amount', () => {
+    const r = read('Statement', 'Balance due $42.10 pay by 2026-12-30');
+    expect(r).toMatchObject({ kind: 'invoice', amountMinor: 4_210, dueDate: '2026-12-30' });
+  });
+
+  it('does not take an unrelated "total" without a currency as the amount', () => {
+    const r = read('Your bill', 'Total usage this month: 245 kWh. Amount due: 61.30 USD');
+    expect(r.amountMinor).toBe(6_130);
+    const none = read('Your bill', 'Total usage this month: 245 kWh.');
+    expect(none.amountMinor).toBeNull();
+  });
+
+  it('reads a payment confirmation and the day it was paid', () => {
+    const r = read(
+      'Payment received - thank you',
+      'We have received your payment of £61.30 on 3 December 2026. Paid on: 3 December 2026.',
+    );
+    expect(r).toMatchObject({ kind: 'payment', amountMinor: 6_130, paidOn: '2026-12-03' });
+  });
+
+  it('is not fooled by "unpaid" or "if already paid" in an invoice', () => {
+    const r = read(
+      'Invoice 77',
+      'Amount due: €20.00. Due date: 15/12/2026. If you have already paid, please ignore this email.',
+    );
+    expect(r).toMatchObject({ kind: 'invoice', amountMinor: 2_000, dueDate: '2026-12-15' });
+  });
+
+  it('gives nothing for mail that is not a bill', () => {
+    expect(read('Lunch tomorrow?', 'Are you free at 1pm?')).toMatchObject({
+      kind: 'unknown',
+      amountMinor: null,
+    });
+  });
+});
