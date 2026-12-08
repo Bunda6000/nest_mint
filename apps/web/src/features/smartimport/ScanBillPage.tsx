@@ -40,6 +40,8 @@ export function ScanBillPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const previewRef = useRef<string | null>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
 
   // The photo is dropped from memory as soon as it is not needed.
   const discard = () => {
@@ -132,17 +134,53 @@ export function ScanBillPage() {
 
       {data.status === 'ready' && step.name === 'pick' && (
         <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <label htmlFor="bill-photo" className="text-sm font-medium text-gray-700">
-            {t('scan.choose')}
-          </label>
+          <p className="text-sm font-medium text-gray-700">{t('scan.choose')}</p>
           <input
-            id="bill-photo"
+            ref={cameraInput}
             type="file"
             accept="image/*"
             capture="environment"
+            hidden
+            data-testid="bill-camera"
             onChange={(event) => void onFile(event.target.files?.[0])}
-            className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-emerald-700 file:px-4 file:text-white"
           />
+          <input
+            ref={galleryInput}
+            type="file"
+            accept="image/*"
+            hidden
+            data-testid="bill-gallery"
+            onChange={(event) => void onFile(event.target.files?.[0])}
+          />
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => cameraInput.current?.click()}
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 font-medium text-white hover:bg-emerald-800"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z" />
+              </svg>
+              {t('scan.takePhoto')}
+            </button>
+            <button
+              type="button"
+              onClick={() => galleryInput.current?.click()}
+              className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-emerald-700 bg-white px-4 font-medium text-emerald-700 hover:bg-emerald-50"
+            >
+              {t('scan.fromGallery')}
+            </button>
+          </div>
           <p className="mt-3 text-xs text-gray-500">{t('scan.hint')}</p>
         </div>
       )}

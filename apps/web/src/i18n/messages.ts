@@ -265,7 +265,9 @@ export const en = {
   'scan.title': 'Scan a bill',
   'scan.privacy':
     'The photo is read on your device and is never uploaded or stored. Only the expense you confirm is saved.',
-  'scan.choose': 'Take a photo or choose a picture of the bill',
+  'scan.choose': 'Scan your bill',
+  'scan.takePhoto': 'Take a photo',
+  'scan.fromGallery': 'Choose from gallery',
   'scan.hint':
     'Straight, well lit and the whole bill in view reads best. You can fix anything it gets wrong.',
   'scan.reading': 'Reading the bill…',
@@ -1049,7 +1051,9 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'scan.title': 'Скенирај сметка',
   'scan.privacy':
     'Сликата се чита на вашиот уред и никогаш не се праќа или чува. Се зачувува само трошокот што ќе го потврдите.',
-  'scan.choose': 'Фотографирајте или изберете слика од сметката',
+  'scan.choose': 'Скенирајте ја сметката',
+  'scan.takePhoto': 'Фотографирај',
+  'scan.fromGallery': 'Избери од галерија',
   'scan.hint':
     'Најдобро се чита права, добро осветлена слика на целата сметка. Можете да поправите што ќе погреши.',
   'scan.reading': 'Ја читам сметката…',
