@@ -45,7 +45,6 @@ function swapped(ids: string[], id: string, direction: -1 | 1): string[] | null 
 export function CategoriesPage() {
   const { authedGet, authedSend } = useAuth();
   const { t, category: label } = useT();
-  const [editing, setEditing] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [addingGroup, setAddingGroup] = useState(false);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -66,7 +65,7 @@ export function CategoriesPage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const includeArchived = editing && showArchived;
+  const includeArchived = showArchived;
 
   useEffect(() => {
     let active = true;
@@ -202,23 +201,6 @@ export function CategoriesPage() {
       </Link>
       <div className="sticky top-0 z-10 -mx-4 mt-1 flex items-center justify-between gap-4 bg-gray-50/95 px-4 py-2 backdrop-blur md:static md:mx-0 md:px-0">
         <h1 className="font-display text-xl font-bold sm:text-2xl">{t('cat.title')}</h1>
-        {load.status === 'ready' && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditing((value) => !value);
-              setProblem(null);
-              setAddingGroup(false);
-            }}
-            className={`min-h-10 rounded-xl px-4 text-sm font-medium ${
-              editing
-                ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                : 'border border-gray-300 bg-white hover:bg-gray-50'
-            }`}
-          >
-            {editing ? t('cat.done') : t('cat.edit')}
-          </button>
-        )}
       </div>
 
       {load.status === 'ready' && groups.length > 1 && (
@@ -255,7 +237,7 @@ export function CategoriesPage() {
         </div>
       )}
 
-      {load.status === 'ready' && editing && (
+      {load.status === 'ready' && (
         <label className="mt-4 flex items-center gap-2 text-sm text-gray-700 accent-emerald-700">
           <input
             type="checkbox"
@@ -272,63 +254,7 @@ export function CategoriesPage() {
         </p>
       )}
 
-      {load.status === 'ready' && !editing && (
-        <ul className="mt-6 flex flex-col gap-4">
-          {groups.map((group) => (
-            <li
-              key={group.id}
-              className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm"
-            >
-              <div className="relative bg-emerald-50">
-                <h2 className="flex min-h-12 items-center pl-10 pr-12 font-display text-lg font-semibold text-emerald-900">
-                  {label(group.name)}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => toggle(group.id)}
-                  aria-expanded={!collapsed.includes(group.id)}
-                  aria-label={t(collapsed.includes(group.id) ? 'cat.expand' : 'cat.collapse', {
-                    name: label(group.name),
-                  })}
-                  className="absolute inset-0 flex items-center px-4 text-emerald-900"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className={collapsed.includes(group.id) ? '-rotate-90' : ''}
-                  >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </button>
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-600">
-                  {group.categories.length}
-                </span>
-              </div>
-              {!collapsed.includes(group.id) && (
-                <ul className="flex flex-wrap gap-2 p-4">
-                  {group.categories.map((category) => (
-                    <li
-                      key={category.id}
-                      className="rounded-full border border-emerald-100 bg-emerald-50/50 px-3 py-1.5 text-sm text-gray-800"
-                    >
-                      {label(category.name)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {load.status === 'ready' && editing && (
+      {load.status === 'ready' && (
         <>
           <DndContext
             sensors={sensors}

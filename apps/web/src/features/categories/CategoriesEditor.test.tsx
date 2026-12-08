@@ -169,8 +169,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function startEditing(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'Edit' }));
+/** Categories are always editable now; this just waits for the list. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+async function startEditing(_user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole('heading', { name: 'Home' });
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -187,16 +189,11 @@ describe('editing categories', () => {
     return { api, user: userEvent.setup() };
   }
 
-  it('shows the plain list until you press Edit, and Done goes back', async () => {
-    const { user } = setup();
+  it('is always editable, with no Edit button to press first', async () => {
+    setup();
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Rename Home' })).toBeNull();
-    expect(screen.queryByText('Pets')).toBeNull();
-
-    await startEditing(user);
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     expect(button('Rename Home')).toBeTruthy();
-    await user.click(button('Done'));
-    expect(screen.queryByRole('button', { name: 'Rename Home' })).toBeNull();
   });
 
   it("keeps a category's buttons tucked away until its row is opened", async () => {
@@ -439,7 +436,6 @@ describe('editing categories in Macedonian', () => {
     );
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: 'Категории' })).toBeTruthy();
-    await user.click(await screen.findByRole('button', { name: 'Уреди' }));
     expect(screen.getByRole('button', { name: 'Преименувај Home' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '+ Додај група' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Архивирај Home' }));
