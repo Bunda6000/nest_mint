@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CurrencyCode } from '../currency.js';
 
 export const PASSWORD_MIN_LENGTH = 10;
 
@@ -24,6 +25,7 @@ export interface UserResponse {
   id: string;
   email: string;
   displayName: string | null;
+  currency: CurrencyCode;
 }
 
 /** Returns the first message per field, e.g. { password: 'Password must be…' }. */

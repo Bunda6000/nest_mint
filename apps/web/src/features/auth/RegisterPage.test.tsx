@@ -66,14 +66,17 @@ describe('RegisterPage', () => {
   it('confirms the account after a successful registration', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(
-            JSON.stringify({ id: 'u1', email: 'filip@example.com', displayName: null }),
-            { status: 201 },
-          ),
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            id: 'u1',
+            email: 'filip@example.com',
+            displayName: null,
+            currency: 'USD',
+          }),
+          { status: 201 },
         ),
+      ),
     );
     render(
       <MemoryRouter>

@@ -1,5 +1,11 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode, type LoginData, type RegisterData, type UserResponse } from '@nestmint/shared';
+import {
+  type CurrencyCode,
+  ErrorCode,
+  type LoginData,
+  type RegisterData,
+  type UserResponse,
+} from '@nestmint/shared';
 import { randomUUID } from 'node:crypto';
 import { ApiException } from '../common/api.exception.js';
 import type { User } from '../users/user.entity.js';
@@ -8,6 +14,7 @@ import {
   USERS_REPOSITORY,
   type UsersRepository,
 } from '../users/users.repository.js';
+import { toUserResponse } from './user-response.js';
 import { LoginRateLimiter } from './login-rate-limiter.js';
 import { PasswordHasher } from './password-hasher.js';
 
@@ -66,6 +73,11 @@ export class AuthService {
     return user;
   }
 
+  async setCurrency(userId: string, currency: CurrencyCode): Promise<UserResponse> {
+    await this.users.setCurrency(userId, currency);
+    return this.getProfile(userId);
+  }
+
   async getProfile(userId: string): Promise<UserResponse> {
     const user = await this.users.findById(userId);
     if (!user) {
@@ -89,6 +101,3 @@ function emailTaken(): ApiException {
   );
 }
 
-function toUserResponse(user: User): UserResponse {
-  return { id: user.id, email: user.email, displayName: user.displayName };
-}

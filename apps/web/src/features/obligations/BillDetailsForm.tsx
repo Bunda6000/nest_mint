@@ -3,7 +3,7 @@ import { MAX_INVOICE_REF_LENGTH, updateBillSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { errorKey } from '../../api/errorMessage';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { parseAmount } from '../spending/amount';
 
 export interface BillDetailsValues {
@@ -98,7 +98,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
         <p id={`${id}-hint`} className="mt-1 text-sm text-gray-500">
-          {t('bills.expectedHint', { amount: formatMkd(props.expectedAmountMkd) })}
+          {t('bills.expectedHint', { amount: formatMoney(props.expectedAmountMkd) })}
         </p>
         {errors.actualAmountMkd && (
           <p role="alert" className="text-sm text-red-700">

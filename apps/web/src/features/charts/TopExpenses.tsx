@@ -1,19 +1,17 @@
 import type { TransactionResponse } from '@nestmint/shared';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { formatDay } from './format';
 
 interface Props {
   transactions: readonly TransactionResponse[];
-  currency: Currency;
   /** The month shown, "YYYY-MM". */
   month: string;
 }
 
 /** The biggest single transactions of the month. */
-export function TopExpenses({ transactions, currency, month }: Props) {
+export function TopExpenses({ transactions, month }: Props) {
   const { t: tr, category } = useT();
   if (transactions.length === 0) {
     return (
@@ -35,7 +33,7 @@ export function TopExpenses({ transactions, currency, month }: Props) {
               {t.kind === 'cash_withdrawal' ? tr('ch.cash') : ''}
             </span>
           </span>
-          <span className="font-medium">{formatAmount(t.amountMkd, currency, month)}</span>
+          <span className="font-medium">{formatMoney(t.amountMkd)}</span>
         </li>
       ))}
     </ol>

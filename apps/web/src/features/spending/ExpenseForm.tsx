@@ -1,4 +1,3 @@
-import { convertMkdToEur } from '../../rates';
 import { errorKey } from '../../api/errorMessage';
 import {
   type CategoryGroupResponse,
@@ -6,9 +5,9 @@ import {
   fieldErrors,
   MAX_NOTE_LENGTH,
 } from '@nestmint/shared';
-import { type FormEvent, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatEurCents, localDay } from '../../format';
+import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { parseAmount } from './amount';
 import { CategoryPicker } from './CategoryPicker';
@@ -46,7 +45,7 @@ interface ExpenseFormProps {
   onCancel?: () => void;
 }
 
-/** The expense fields, with checking and live EUR estimate. Used for adding and for editing. */
+/** The expense fields,. Used for adding and for editing. */
 export function ExpenseForm(props: ExpenseFormProps) {
   const { groups, initial, preferredCategoryId } = props;
   const { t } = useT();
@@ -67,16 +66,6 @@ export function ExpenseForm(props: ExpenseFormProps) {
   }
 
   const parsed = parseAmount(amountText);
-
-  /** A live euro estimate under the amount; nothing while the amount or date is not usable. */
-  const eurPreview = useMemo(() => {
-    if (parsed.status !== 'ok' || parsed.value < 1) return null;
-    try {
-      return formatEurCents(convertMkdToEur(parsed.value, day).eurCents);
-    } catch {
-      return null;
-    }
-  }, [parsed, day]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -147,12 +136,8 @@ export function ExpenseForm(props: ExpenseFormProps) {
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
           aria-invalid={errors.amountMkd ? true : undefined}
-          aria-describedby="amount-hint"
           className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-lg"
         />
-        <p id="amount-hint" aria-live="polite" className="mt-1 min-h-5 text-sm text-gray-500">
-          {eurPreview ? `≈ ${eurPreview}` : ''}
-        </p>
         {errors.amountMkd && (
           <p role="alert" className="text-sm text-red-700">
             {errors.amountMkd}

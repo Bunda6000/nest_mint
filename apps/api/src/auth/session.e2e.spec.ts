@@ -62,7 +62,7 @@ describe.skipIf(!process.env.DATABASE_URL)('login, refresh, logout and /me', () 
     const body = response.body as SessionResponse;
     expect(body.accessToken).toBeTruthy();
     expect(body.expiresIn).toBe(900);
-    expect(body.user).toEqual({ id: expect.any(String), email, displayName: null });
+    expect(body.user).toEqual({ id: expect.any(String), email, displayName: null, currency: 'USD' });
     expect(JSON.stringify(body)).not.toContain('argon2');
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('Path=/api/v1/auth');
@@ -84,7 +84,7 @@ describe.skipIf(!process.env.DATABASE_URL)('login, refresh, logout and /me', () 
     const token = (response.body as SessionResponse).accessToken;
 
     const me = await http().get('/api/v1/me').set('Authorization', `Bearer ${token}`).expect(200);
-    expect(me.body).toEqual({ id: expect.any(String), email, displayName: null });
+    expect(me.body).toEqual({ id: expect.any(String), email, displayName: null, currency: 'USD' });
 
     const none = await http().get('/api/v1/me').expect(401);
     expect(none.body.error.code).toBe(ErrorCode.Unauthorized);

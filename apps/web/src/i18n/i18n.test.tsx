@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { formatMkd, formatRate } from '../format';
+import { formatRate } from '../format';
+import { formatMoney } from '../money';
 import { formatMonth } from '../features/spending/months';
 import { LanguageSwitch } from './LanguageSwitch';
 import { getLanguage, LANGUAGE_KEY, resetLanguage, setLanguage } from './language';
@@ -59,11 +60,11 @@ describe('language choice', () => {
   });
 
   it('formats numbers and months for the chosen language', () => {
-    expect(formatMkd(127_088)).toBe('127,088 MKD');
+    expect(formatMoney(127_088)).toBe('MKD 127,088');
     expect(formatRate(0.438)).toBe('43.8%');
     expect(formatMonth('2026-11')).toBe('November 2026');
     setLanguage('mk');
-    expect(formatMkd(127_088)).toBe('127.088 MKD');
+    expect(formatMoney(127_088)).toBe('127.088 ден.');
     expect(formatMonth('2026-11')).toContain('ноември');
   });
 

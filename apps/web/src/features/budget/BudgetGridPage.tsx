@@ -2,16 +2,14 @@ import type { BudgetGridResponse } from '@nestmint/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { getCurrency } from '../../money';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
-import { type Currency, useCurrency } from '../home/currency';
 import { currentMonth } from '../spending/months';
 import { GridTable } from './GridTable';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; grid: BudgetGridResponse };
-
-const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 const FIRST_YEAR = 2000;
 
 /** NM-27b: the year at a glance, groups by twelve months, planned against actual. */
@@ -20,7 +18,6 @@ export function BudgetGridPage() {
   const { t } = useT();
   const thisYear = Number(currentMonth().slice(0, 4));
   const [year, setYear] = useState(thisYear);
-  const [currency, setCurrency] = useCurrency();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -75,19 +72,6 @@ export function BudgetGridPage() {
             ▶
           </button>
         </div>
-        <div role="group" aria-label={t('grid.currency')} className="flex gap-2">
-          {CURRENCIES.map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={currency === option}
-              onClick={() => setCurrency(option)}
-              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
-            >
-              {option}
-            </button>
-          ))}
-        </div>
       </div>
 
       {load.status === 'loading' && (
@@ -116,10 +100,8 @@ export function BudgetGridPage() {
 
       {load.status === 'ready' && (
         <>
-          <GridTable grid={load.grid} currency={currency} />
-          <p className="mt-3 text-xs text-gray-500">
-            {t('grid.note', { unit: currency === 'EUR' ? t('grid.euros') : t('grid.denars') })}
-          </p>
+          <GridTable grid={load.grid} />
+          <p className="mt-3 text-xs text-gray-500">{t('grid.note', { unit: getCurrency() })}</p>
         </>
       )}
     </section>

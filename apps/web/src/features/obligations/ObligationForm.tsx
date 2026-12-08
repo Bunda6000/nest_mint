@@ -1,4 +1,3 @@
-import { convertMkdToEur } from '../../rates';
 import { useT } from '../../i18n/translate';
 import {
   type CategoryGroupResponse,
@@ -13,7 +12,7 @@ import {
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import type { MessageKey } from '../../i18n/messages';
-import { formatEurCents, localDay } from '../../format';
+import { localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
 import { monthNames } from './obligationText';
@@ -74,11 +73,6 @@ export function ObligationForm({
   const [saving, setSaving] = useState(false);
 
   const parsed = parseAmount(amountText);
-  const eur =
-    parsed.status === 'ok' && parsed.value >= 1
-      ? formatEurCents(convertMkdToEur(parsed.value, today).eurCents)
-      : null;
-
   const toggleMonth = (month: number) =>
     setMonths((current) =>
       current.includes(month) ? current.filter((m) => m !== month) : [...current, month],
@@ -207,16 +201,8 @@ export function ObligationForm({
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
           aria-invalid={errors.expectedAmountMkd ? true : undefined}
-          aria-describedby="obligation-amount-hint"
           className={input}
         />
-        <p
-          id="obligation-amount-hint"
-          aria-live="polite"
-          className="mt-1 min-h-5 text-sm text-gray-500"
-        >
-          {eur ? `≈ ${eur}` : ''}
-        </p>
         <FieldError message={errors.expectedAmountMkd} />
       </div>
 

@@ -1,14 +1,13 @@
-import { convertMkdToEur } from '../../rates';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import type { CategoriesResponse, MonthTransactionsResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
-import { formatEurCents, formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
 import type { ExpenseValues } from './ExpenseForm';
-import { currentMonth, formatMonth, lastDayOfMonth, shiftMonth } from './months';
+import { currentMonth, formatMonth, shiftMonth } from './months';
 import { TransactionItem } from './TransactionItem';
 import { useT } from '../../i18n/translate';
 
@@ -203,13 +202,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
             {categoryId ? t('exp.totalCategory') : t('exp.total')}
           </p>
           <p className="text-xl font-semibold" data-testid="month-total">
-            {formatMkd(list.data.totalMkd)}{' '}
-            <span className="text-sm font-normal text-gray-500">
-              ≈{' '}
-              {formatEurCents(
-                convertMkdToEur(list.data.totalMkd, lastDayOfMonth(list.data.month)).eurCents,
-              )}
-            </span>
+            {formatMoney(list.data.totalMkd)}
           </p>
 
           {list.data.transactions.length === 0 ? (

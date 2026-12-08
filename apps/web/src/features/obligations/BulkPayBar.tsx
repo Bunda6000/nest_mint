@@ -1,7 +1,8 @@
 import { MAX_BULK_PAY, isoDateSchema } from '@nestmint/shared';
 import { errorText } from '../../api/errorMessage';
 import { type FormEvent, useId, useState } from 'react';
-import { formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 
 interface BulkPayBarProps {
@@ -55,7 +56,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm">
           <span className="font-medium">{t('bills.selected', { count })}</span> ·{' '}
-          {formatMkd(totalMkd)}
+          {formatMoney(totalMkd)}
         </p>
         {!open && (
           <button

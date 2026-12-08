@@ -1,6 +1,5 @@
 import { useT } from '../../i18n/translate';
 import { errorKey } from '../../api/errorMessage';
-import { convertMkdToEur } from '../../rates';
 import {
   createIncomeSchema,
   fieldErrors,
@@ -11,7 +10,7 @@ import {
 } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatEurCents, localDay } from '../../format';
+import { localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
 
 interface IncomeFormProps {
@@ -50,14 +49,6 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
   const [saving, setSaving] = useState(false);
 
   const parsed = parseAmount(amountText);
-  const eur =
-    parsed.status === 'ok' && parsed.value >= 1
-      ? formatEurCents(
-          convertMkdToEur(parsed.value, recurrence === 'one_off' ? receivedOn || today : today)
-            .eurCents,
-        )
-      : null;
-
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
@@ -168,16 +159,8 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
           aria-invalid={errors.amountMkd ? true : undefined}
-          aria-describedby="income-amount-hint"
           className={input}
         />
-        <p
-          id="income-amount-hint"
-          aria-live="polite"
-          className="mt-1 min-h-5 text-sm text-gray-500"
-        >
-          {eur ? `≈ ${eur}` : ''}
-        </p>
         <FieldError message={errors.amountMkd} />
       </div>
 

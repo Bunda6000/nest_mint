@@ -1,8 +1,7 @@
 import type { CommitImportResponse } from '@nestmint/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { DEFAULT_MKD_PER_EUR } from '@nestmint/finance-engine';
-import { formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { readBillText } from './billText';
@@ -33,7 +32,6 @@ export function ScanBillPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [merchant, setMerchant] = useState('');
   const [amount, setAmount] = useState('');
-  const [currency, setCurrency] = useState<'MKD' | 'EUR'>('MKD');
   const [day, setDay] = useState(localDay());
   const [picked, setPicked] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
@@ -72,7 +70,6 @@ export function ScanBillPage() {
       const bill = readBillText(await readPhoto(file));
       setMerchant(bill.merchant);
       setAmount(bill.amount === null ? '' : String(bill.amount).replace('.', ','));
-      setCurrency(bill.currency);
       setDay(bill.date ?? localDay());
       setStep({ name: 'review', readFailed: bill.amount === null && !bill.merchant });
     } catch {
@@ -85,7 +82,7 @@ export function ScanBillPage() {
     const value = Number(amount.replace(',', '.'));
     if (!Number.isFinite(value) || value <= 0) return setError(t('scan.errAmount'));
     if (!categoryId) return setError(t('scan.errCategory'));
-    const mkd = Math.round(currency === 'EUR' ? value * DEFAULT_MKD_PER_EUR : value);
+    const mkd = Math.round(value);
     if (mkd < 1) return setError(t('scan.errAmount'));
     setSaving(true);
     setError(null);
@@ -234,26 +231,7 @@ export function ScanBillPage() {
                 onChange={(e) => setAmount(e.target.value)}
               />
             </div>
-            <div>
-              <label htmlFor="scan-currency" className="block text-sm font-medium text-gray-700">
-                {t('scan.currency')}
-              </label>
-              <select
-                id="scan-currency"
-                className={input}
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as 'MKD' | 'EUR')}
-              >
-                <option value="MKD">MKD</option>
-                <option value="EUR">EUR</option>
-              </select>
-            </div>
           </div>
-          {currency === 'EUR' && Number(amount.replace(',', '.')) > 0 && (
-            <p className="mt-1 text-xs text-gray-500">
-              ≈ {formatMkd(Math.round(Number(amount.replace(',', '.')) * DEFAULT_MKD_PER_EUR))}
-            </p>
-          )}
 
           <label htmlFor="scan-day" className="mt-3 block text-sm font-medium text-gray-700">
             {t('scan.date')}

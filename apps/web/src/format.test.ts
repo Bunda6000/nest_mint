@@ -1,27 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatEurCents, formatMkd, formatRate, localDay } from './format';
+import { formatDay, formatRate, localDay } from './format';
 
 describe('format', () => {
-  it('formats denars', () => {
-    expect(formatMkd(127088)).toBe('127,088 MKD');
-  });
-
   it('formats savings rate and the empty case', () => {
     expect(formatRate(0.4377)).toBe('43.8%');
     expect(formatRate(null)).toBe('—');
-  });
-});
-
-describe('formatEurCents', () => {
-  it('shows euros and cents', () => {
-    expect(formatEurCents(732)).toBe('€7.32');
-    expect(formatEurCents(18_943)).toBe('€189.43');
-    expect(formatEurCents(0)).toBe('€0.00');
-    expect(formatEurCents(341_301)).toBe('€3,413.01');
-  });
-
-  it('shows a loss with a minus sign', () => {
-    expect(formatEurCents(-4_065)).toBe('-€40.65');
   });
 });
 

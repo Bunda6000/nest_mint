@@ -8,14 +8,12 @@ import { localDay } from '../../format';
 import { useAuth } from '../auth/AuthContext';
 import { describeLate, formatDueDate } from '../obligations/obligationText';
 import { needsAttention } from './attention';
-import type { Currency } from './currency';
-import { formatAmount } from './kpi';
+import { formatMoney } from '../../money';
 
 /** Rows shown before the rest collapse into one "N more" line that opens the Bills screen. */
 const MAX_ROWS = 3;
 
 interface AttentionPanelProps {
-  currency: Currency;
   /** Called after a bill was paid here, so the numbers on the page can refresh. */
   onPaid: () => void;
 }
@@ -24,7 +22,7 @@ type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; bills: BillResponse[] };
 
 /** NM-30: overdue bills and bills due within a week, each with a one-tap "Paid". Nothing shows when all is well. */
-export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
+export function AttentionPanel({ onPaid }: AttentionPanelProps) {
   const { authedGet, authedSend } = useAuth();
   const { t } = useT();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -143,7 +141,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
                         : t('att.badgeDue', { day: formatDueDate(bill) }))}
                   </span>
                   {late && t('att.wasDue', { day: formatDueDate(bill) }) + ' · '}
-                  {formatAmount(bill.amountMkd, currency, bill.dueDate.slice(0, 7))}
+                  {formatMoney(bill.amountMkd)}
                 </p>
               </div>
               <button
@@ -166,7 +164,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
         >
           {t('att.more', {
             n: rest.length,
-            amount: formatAmount(restTotal, currency, rest[0]!.dueDate.slice(0, 7)),
+            amount: formatMoney(restTotal),
           })}
         </Link>
       )}

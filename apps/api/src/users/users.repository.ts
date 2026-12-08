@@ -15,6 +15,7 @@ export interface UsersRepository {
   /** Every user's id, oldest first. Only for system jobs that act for all users, one at a time. */
   listIds(): Promise<string[]>;
   setPasswordHash(id: string, passwordHash: string): Promise<void>;
+  setCurrency(id: string, currency: string): Promise<void>;
   /** @throws DuplicateEmailError */
   create(user: NewUser): Promise<User>;
 }

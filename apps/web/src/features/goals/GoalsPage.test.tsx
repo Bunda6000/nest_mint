@@ -30,7 +30,6 @@ const goal = (over: Partial<GoalResponse> = {}): GoalResponse => ({
 });
 
 beforeEach(() => {
-  localStorage.setItem('nestmint.currency', 'MKD');
   auth.authedGet.mockResolvedValue({ goals: [goal()] });
   auth.authedSend.mockResolvedValue({});
 });
@@ -55,7 +54,7 @@ describe('GoalsPage', () => {
     expect(
       screen.getByRole('progressbar', { name: 'Car progress' }).getAttribute('aria-valuenow'),
     ).toBe('20');
-    expect(screen.getByText(/you need 8,000 MKD a month/)).toBeTruthy();
+    expect(screen.getByText(/you need MKD 8,000 a month/)).toBeTruthy();
     expect(screen.getByText(/Chance of meeting the date: 50%/)).toBeTruthy();
   });
 
@@ -113,8 +112,8 @@ describe('GoalsPage', () => {
     });
     renderPage();
     const text = (await screen.findByTestId('goals-summary')).textContent;
-    expect(text).toMatch(/30,000 MKD saved across 2 goals/);
-    expect(text).toMatch(/about 5,000 MKD a month/);
+    expect(text).toMatch(/MKD\u00a030,000 saved across 2 goals/);
+    expect(text).toMatch(/about MKD\u00a05,000 a month/);
   });
 
   it('picks the kind of goal from cards, and shows the fields for it', async () => {
@@ -124,15 +123,6 @@ describe('GoalsPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: /A fixed amount every month/ }));
     expect(screen.queryByLabelText('Reach it by (month)')).toBeNull();
     expect(screen.getByLabelText('Every month (MKD)')).toBeTruthy();
-  });
-
-  it('switches the amounts to euro with the toggle', async () => {
-    renderPage();
-    await screen.findByRole('heading', { name: 'Car' });
-    await userEvent.click(screen.getByRole('button', { name: 'EUR' }));
-    expect(screen.queryByText(/you need 8,000 MKD/)).toBeNull();
-    expect(screen.getByTestId('goals-summary').textContent).toMatch(/€/);
-    expect(localStorage.getItem('nestmint.currency')).toBe('EUR');
   });
 
   it('shows the error from the server', async () => {

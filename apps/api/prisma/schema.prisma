@@ -16,7 +16,7 @@ model User {
   email              String    @unique
   passwordHash       String    @map("password_hash")
   displayName        String?   @map("display_name")
-  baseCurrency       String    @default("MKD") @map("base_currency") @db.Char(3)
+  baseCurrency       String    @default("USD") @map("base_currency") @db.Char(3)
   displayCurrency    String    @default("EUR") @map("display_currency") @db.Char(3)
   locale             String    @default("en")
   createdAt          DateTime  @default(now()) @map("created_at")

@@ -1,13 +1,18 @@
+import { getCurrency } from '../money';
 import { type Language, useLanguage } from './language';
 import { en, type MessageKey, mk, mkCategoryNames } from './messages';
 
 export type Params = Record<string, string | number>;
 
-/** The text for `key` in `language`, English when there is no translation, with placeholders filled. */
+/**
+ * The text for `key` in `language`, English when there is no translation, with placeholders filled.
+ * `{currency}` is always the user's currency code, so labels like "Amount ({currency})" follow it.
+ */
 export function translate(language: Language, key: MessageKey, params: Params = {}): string {
   const text = (language === 'mk' ? mk[key] : undefined) ?? en[key];
+  const all: Params = { currency: getCurrency(), ...params };
   return text.replace(/\{(\w+)\}/g, (whole, name: string) =>
-    name in params ? String(params[name]) : whole,
+    name in all ? String(all[name]) : whole,
   );
 }
 

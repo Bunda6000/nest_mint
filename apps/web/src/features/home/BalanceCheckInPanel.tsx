@@ -3,7 +3,7 @@ import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState, type FormEvent } from 'react';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
 import { parseAmount } from '../spending/amount';
 import { formatMonth } from '../spending/months';
@@ -141,19 +141,19 @@ export function BalanceCheckInPanel({ month }: Props) {
         <div className="mt-2 space-y-1 text-gray-700">
           <p role={checkIn.alert ? 'alert' : undefined} className="font-medium">
             {checkIn.untrackedMkd > 0
-              ? t('bal.unrecorded', { amount: formatMkd(checkIn.untrackedMkd) })
+              ? t('bal.unrecorded', { amount: formatMoney(checkIn.untrackedMkd) })
               : checkIn.untrackedMkd < 0
-                ? t('bal.more', { amount: formatMkd(-checkIn.untrackedMkd) })
+                ? t('bal.more', { amount: formatMoney(-checkIn.untrackedMkd) })
                 : t('bal.match')}
             {checkIn.alert && t('bal.alert')}
           </p>
           <p>
             {t('bal.expected', {
-              expected: formatMkd(checkIn.expectedMkd),
-              opening: formatMkd(checkIn.openingMkd),
-              income: formatMkd(checkIn.incomeMkd),
-              expenses: formatMkd(checkIn.expensesMkd),
-              closing: formatMkd(checkIn.closingMkd),
+              expected: formatMoney(checkIn.expectedMkd),
+              opening: formatMoney(checkIn.openingMkd),
+              income: formatMoney(checkIn.incomeMkd),
+              expenses: formatMoney(checkIn.expensesMkd),
+              closing: formatMoney(checkIn.closingMkd),
             })}
           </p>
           {!editing && (

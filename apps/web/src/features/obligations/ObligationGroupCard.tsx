@@ -7,7 +7,7 @@ import type {
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { type ReactNode, useState } from 'react';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { GroupNameForm } from './GroupNameForm';
 import { ObligationForm } from './ObligationForm';
 
@@ -76,7 +76,7 @@ export function ObligationGroupCard({
           <h2 className="font-display text-base font-semibold">{group.name}</h2>
           <p className="text-xs text-gray-500">
             {lines.length === 1 ? t('obl.lineOne') : t('obl.lineMany', { n: lines.length })}
-            {monthly > 0 ? t('obl.everyMonth', { amount: formatMkd(monthly) }) : ''}
+            {monthly > 0 ? t('obl.everyMonth', { amount: formatMoney(monthly) }) : ''}
           </p>
         </div>
         {mode === 'view' && (

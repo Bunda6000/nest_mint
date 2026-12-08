@@ -7,7 +7,6 @@ import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { mockApi, session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
-import { CURRENCY_KEY } from '../home/currency';
 
 const cell = (actualMkd: number, plannedMkd: number | null = null): BudgetCellResponse => ({
   plannedMkd,
@@ -117,30 +116,21 @@ describe('the budget grid page', () => {
     expect(rowNames).toEqual(['Income', 'Home', 'Child', 'Expenses', 'Net', 'Savings rate']);
   });
 
-  it('shows euros first, as whole numbers', async () => {
+  it('shows amounts as whole numbers', async () => {
     setup();
     await table();
-    expect(cells(rowOf('Income'))[0]).toBe('2,000');
-    expect(cells(rowOf('Child'))[0]).toBe('1,000');
-    expect(cells(rowOf('Child'))[1]).toBe('–');
-    expect(cells(rowOf('Expenses'))[12]).toBe('1,200');
-  });
-
-  it('switches to denars, and remembers the choice', async () => {
-    const { user } = setup();
-    await table();
-    await user.click(screen.getByRole('button', { name: 'MKD' }));
     expect(cells(rowOf('Income'))[0]).toBe('123,000');
     expect(cells(rowOf('Child'))[0]).toBe('61,500');
-    expect(localStorage.getItem(CURRENCY_KEY)).toBe('MKD');
+    expect(cells(rowOf('Child'))[1]).toBe('–');
+    expect(cells(rowOf('Expenses'))[12]).toBe('73,800');
   });
 
   it('shows the plan under the spending, and flags spending over the plan', async () => {
     setup();
     await table();
     const home = rowOf('Home');
-    expect(cells(home)[0]).toContain('200');
-    expect(cells(home)[0]).toContain('plan 100');
+    expect(cells(home)[0]).toContain('12,300');
+    expect(cells(home)[0]).toContain('plan 6,150');
     expect(cells(home)[0]).toContain('(over plan)');
   });
 
@@ -160,7 +150,7 @@ describe('the budget grid page', () => {
     setup({ 2026: grid });
     await table();
     expect(cells(rowOf('Savings rate'))[1]).toBe('—');
-    expect(cells(rowOf('Net'))[1]).toBe('−100');
+    expect(cells(rowOf('Net'))[1]).toBe('−6,150');
   });
 
   it('goes back a year, and cannot go past this year', async () => {

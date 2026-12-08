@@ -1,4 +1,4 @@
-import type { LoginInput, SessionResponse, UserResponse } from '@nestmint/shared';
+import type { CurrencyCode, LoginInput, SessionResponse, UserResponse } from '@nestmint/shared';
 import {
   createContext,
   type ReactNode,
@@ -23,6 +23,8 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   /** Ends every session of the user, on all devices, then leaves the app. */
   logoutEverywhere: () => Promise<void>;
+  /** Saves the currency amounts are shown in. Nothing is converted. */
+  changeCurrency: (currency: CurrencyCode) => Promise<void>;
   /**
    * GET with the access token. If the token has expired (15 minutes), the session is renewed from
    * the refresh cookie and the request is retried once; if that fails the user is logged out.
@@ -138,9 +140,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'anonymous' });
   }, [authedSend]);
 
+  const changeCurrency = useCallback(
+    async (currency: CurrencyCode) => {
+      const user = await authedSend<UserResponse>('PUT', '/me/currency', { currency });
+      setState((current) => (current.status === 'authenticated' ? { ...current, user } : current));
+    },
+    [authedSend],
+  );
+
   const value = useMemo(
-    () => ({ state, login, logout, logoutEverywhere, authedGet, authedSend }),
-    [state, login, logout, logoutEverywhere, authedGet, authedSend],
+    () => ({ state, login, logout, logoutEverywhere, changeCurrency, authedGet, authedSend }),
+    [state, login, logout, logoutEverywhere, changeCurrency, authedGet, authedSend],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

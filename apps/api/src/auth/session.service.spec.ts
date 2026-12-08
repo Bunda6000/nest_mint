@@ -35,6 +35,7 @@ describe('SessionService', () => {
       id: 'id-1',
       email: 'filip@example.com',
       displayName: null,
+      currency: 'USD',
     });
     expect(tokens.rows).toHaveLength(1);
     expect(JSON.stringify(tokens.rows)).not.toContain(issued.refreshToken);

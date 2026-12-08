@@ -7,7 +7,8 @@ import {
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { parseAmount } from '../spending/amount';
 import { estimateStillOwed } from './loanText';
 
@@ -108,7 +109,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
       </div>
       {estimate !== null && (
         <p className="text-sm text-gray-500">
-          {t('pof.estimate', { amount: formatMkd(estimate) })}
+          {t('pof.estimate', { amount: formatMoney(estimate) })}
         </p>
       )}
       <p className="text-sm text-gray-500">{t('pof.note')}</p>

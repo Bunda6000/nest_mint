@@ -1,17 +1,14 @@
-import { convertMkdToEur } from '../../rates';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useT } from '../../i18n/translate';
 import type { LedgerResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import { formatDay, formatEurCents, formatMkd, localDay } from '../../format';
+import { formatDay } from '../../format';
+import { formatMoney } from '../../money';
 import { formatMonth } from '../spending/months';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: LedgerResponse };
-
-const eurOf = (amountMkd: number, day: string) =>
-  formatEurCents(convertMkdToEur(amountMkd, day).eurCents);
 
 /** The history of one obligation (NM-19): its bills by month for a chosen year, with totals. */
 export function LedgerPage() {
@@ -35,7 +32,6 @@ export function LedgerPage() {
   }, [authedGet, id, yearParam, attempt]);
 
   const data = state.status === 'ready' ? state.data : null;
-  const today = localDay();
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-6">
@@ -107,10 +103,7 @@ export function LedgerPage() {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="font-medium">{formatMkd(row.amountMkd)}</p>
-                    <p className="text-xs text-gray-500">
-                      {eurOf(row.amountMkd, row.paidOn ?? row.dueDate)}
-                    </p>
+                    <p className="font-medium">{formatMoney(row.amountMkd)}</p>
                   </div>
                 </li>
               ))}
@@ -119,22 +112,11 @@ export function LedgerPage() {
 
           <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-xl bg-gray-50 p-4 text-sm">
             <dt>{t('led.billed', { year: data.year })}</dt>
-            <dd className="text-right">
-              {formatMkd(data.yearTotalMkd)}{' '}
-              <span className="text-xs text-gray-500">({eurOf(data.yearTotalMkd, today)})</span>
-            </dd>
+            <dd className="text-right">{formatMoney(data.yearTotalMkd)}</dd>
             <dt>{t('led.paidIn', { year: data.year })}</dt>
-            <dd className="text-right">
-              {formatMkd(data.yearPaidMkd)}{' '}
-              <span className="text-xs text-gray-500">({eurOf(data.yearPaidMkd, today)})</span>
-            </dd>
+            <dd className="text-right">{formatMoney(data.yearPaidMkd)}</dd>
             <dt className="font-medium">{t('led.all')}</dt>
-            <dd className="text-right font-medium">
-              {formatMkd(data.lifetimeMkd)}{' '}
-              <span className="text-xs font-normal text-gray-500">
-                ({eurOf(data.lifetimeMkd, today)})
-              </span>
-            </dd>
+            <dd className="text-right font-medium">{formatMoney(data.lifetimeMkd)}</dd>
           </dl>
         </>
       )}

@@ -7,7 +7,6 @@ import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
 import { shiftMonth } from '../spending/months';
-import { CURRENCY_KEY } from './currency';
 
 interface Summary {
   month: string;
@@ -264,26 +263,25 @@ function setup(months?: Summary[], bills?: BillResponse[]) {
 const card = (label: string) => screen.getByRole('group', { name: label });
 const changeOf = (label: string) => within(card(label)).queryByTestId('change');
 const valueIn = (label: string) => within(card(label)).getAllByText(/./)[1]!.textContent;
-const toggle = (name: string) => screen.getByRole('button', { name });
 
 async function ready() {
   await screen.findByRole('group', { name: 'Income' });
 }
 
 describe('the numbers', () => {
-  it('shows this month in euros first, with the change against last month', async () => {
+  it('shows this month first, with the change against last month', async () => {
     const { api } = setup();
     await ready();
 
     expect(screen.getByRole('heading', { name: 'November 2026' })).toBeTruthy();
     expect(api.requested.sort()).toEqual(['2026-10', '2026-11']);
-    expect(valueIn('Income')).toBe('€2,113.82');
-    expect(valueIn('Expenses')).toBe('€650.41');
-    expect(valueIn('Net')).toBe('€1,463.41');
+    expect(valueIn('Income')).toBe('MKD 130,000');
+    expect(valueIn('Expenses')).toBe('MKD 40,000');
+    expect(valueIn('Net')).toBe('MKD 90,000');
     expect(valueIn('Savings rate')).toBe('69.2%');
-    expect(changeOf('Income')!.textContent).toContain('+€487.80 (+30%)');
-    expect(changeOf('Expenses')!.textContent).toContain('−€162.60 (−20%)');
-    expect(changeOf('Net')!.textContent).toContain('+€650.41 (+80%)');
+    expect(changeOf('Income')!.textContent).toContain('+MKD 30,000 (+30%)');
+    expect(changeOf('Expenses')!.textContent).toContain('−MKD 10,000 (−20%)');
+    expect(changeOf('Net')!.textContent).toContain('+MKD 40,000 (+80%)');
     expect(changeOf('Savings rate')!.textContent).toContain('+19.2 pts');
     expect(changeOf('Income')!.textContent).toContain('vs Oct');
     expect(screen.queryByText(/Example month/)).toBeNull();
@@ -323,59 +321,7 @@ describe('the numbers', () => {
     await ready();
     expect(valueIn('Savings rate')).toBe('—');
     expect(changeOf('Savings rate')).toBeNull();
-    expect(valueIn('Net')).toBe('-€195.12');
-  });
-});
-
-describe('the currency toggle', () => {
-  it('starts on EUR with that button pressed', async () => {
-    setup();
-    await ready();
-    expect(toggle('EUR').getAttribute('aria-pressed')).toBe('true');
-    expect(toggle('MKD').getAttribute('aria-pressed')).toBe('false');
-  });
-
-  it('switches every amount to denars, and back, without loading again', async () => {
-    const { api, user } = setup();
-    await ready();
-    const before = api.requested.length;
-
-    await user.click(toggle('MKD'));
-    expect(valueIn('Income')).toBe('130,000 MKD');
-    expect(valueIn('Expenses')).toBe('40,000 MKD');
-    expect(valueIn('Net')).toBe('90,000 MKD');
-    expect(valueIn('Savings rate')).toBe('69.2%');
-    expect(changeOf('Income')!.textContent).toContain('+30,000 MKD (+30%)');
-    expect(changeOf('Expenses')!.textContent).toContain('−10,000 MKD (−20%)');
-    expect(toggle('MKD').getAttribute('aria-pressed')).toBe('true');
-
-    await user.click(toggle('EUR'));
-    expect(valueIn('Income')).toBe('€2,113.82');
-    expect(api.requested.length).toBe(before);
-  });
-
-  it('remembers the choice for the next visit on this device', async () => {
-    const { user, view } = setup();
-    await ready();
-    await user.click(toggle('MKD'));
-    expect(localStorage.getItem(CURRENCY_KEY)).toBe('MKD');
-
-    view.unmount();
-    const next = setup();
-    await screen.findByRole('group', { name: 'Income' });
-    expect(valueIn('Income')).toBe('130,000 MKD');
-    expect(next.api.requested.length).toBeGreaterThan(0);
-  });
-
-  it('works when the browser will not store anything', async () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    const { user } = setup();
-    await ready();
-    await user.click(toggle('MKD'));
-    expect(valueIn('Income')).toBe('130,000 MKD');
-    vi.restoreAllMocks();
+    expect(valueIn('Net')).toBe('-MKD 12,000');
   });
 });
 
@@ -387,9 +333,9 @@ describe('the month arrows', () => {
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
 
     expect(await screen.findByRole('heading', { name: 'October 2026' })).toBeTruthy();
-    await waitFor(() => expect(valueIn('Income')).toBe('€1,626.02'));
+    await waitFor(() => expect(valueIn('Income')).toBe('MKD 100,000'));
     expect(api.requested.sort()).toEqual(['2026-09', '2026-10']);
-    expect(valueIn('Expenses')).toBe('€813.01');
+    expect(valueIn('Expenses')).toBe('MKD 50,000');
     // September has no data, so there is nothing to compare with.
     expect(changeOf('Income')).toBeNull();
     expect(screen.getByText('No data in September 2026 to compare with.')).toBeTruthy();
@@ -406,7 +352,7 @@ describe('the month arrows', () => {
     expect(next().disabled).toBe(false);
     await user.click(next());
     expect(await screen.findByRole('heading', { name: 'November 2026' })).toBeTruthy();
-    await waitFor(() => expect(valueIn('Income')).toBe('€2,113.82'));
+    await waitFor(() => expect(valueIn('Income')).toBe('MKD 130,000'));
     expect(next().disabled).toBe(true);
   });
 
@@ -426,15 +372,6 @@ describe('the month arrows', () => {
     await waitFor(() => expect(api.requested).toContain('2025-11'));
   });
 
-  it('keeps the chosen currency while moving between months', async () => {
-    const { user } = setup();
-    await ready();
-    await user.click(toggle('MKD'));
-    await user.click(screen.getByRole('button', { name: 'Previous month' }));
-    await screen.findByRole('heading', { name: 'October 2026' });
-    await waitFor(() => expect(valueIn('Income')).toBe('100,000 MKD'));
-  });
-
   it('shows "Loading…" rather than the old month\'s numbers while a month loads', async () => {
     const { api, user } = setup();
     await ready();
@@ -446,7 +383,7 @@ describe('the month arrows', () => {
     expect(screen.queryByRole('group', { name: 'Income' })).toBeNull();
 
     release();
-    await waitFor(() => expect(valueIn('Income')).toBe('€1,626.02'));
+    await waitFor(() => expect(valueIn('Income')).toBe('MKD 100,000'));
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -459,12 +396,12 @@ describe('the month arrows', () => {
     await screen.findByRole('heading', { name: 'October 2026' });
     await user.click(screen.getByRole('button', { name: 'Next month' }));
     await screen.findByRole('heading', { name: 'November 2026' });
-    await waitFor(() => expect(valueIn('Income')).toBe('€2,113.82'));
+    await waitFor(() => expect(valueIn('Income')).toBe('MKD 130,000'));
 
     release();
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(screen.getByRole('heading', { name: 'November 2026' })).toBeTruthy();
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
   });
 });
 
@@ -475,13 +412,13 @@ describe('comparing and empty months', () => {
     expect(changeOf('Income')).toBeNull();
     expect(changeOf('Savings rate')).toBeNull();
     expect(screen.getByText('No data in October 2026 to compare with.')).toBeTruthy();
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
   });
 
   it('compares with a last month that only had spending', async () => {
     setup([november(), summary('2026-10', 0, 30_000)]);
     await ready();
-    expect(changeOf('Income')!.textContent).toContain('+€2,113.82');
+    expect(changeOf('Income')!.textContent).toContain('+MKD 130,000');
     expect(changeOf('Income')!.textContent).not.toContain('%');
     expect(changeOf('Savings rate')).toBeNull();
   });
@@ -490,7 +427,7 @@ describe('comparing and empty months', () => {
     setup([]);
     await ready();
     expect(screen.getByText('Nothing recorded in November 2026 yet.')).toBeTruthy();
-    expect(valueIn('Income')).toBe('€0.00');
+    expect(valueIn('Income')).toBe('MKD 0');
     expect(valueIn('Savings rate')).toBe('—');
   });
 
@@ -517,7 +454,7 @@ describe('when loading fails', () => {
     expect(screen.queryByRole('group', { name: 'Income' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await ready();
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
   });
 
   it('still lets you change month and currency after an error', async () => {
@@ -533,7 +470,7 @@ describe('when loading fails', () => {
     await screen.findByRole('alert');
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(await screen.findByRole('heading', { name: 'October 2026' })).toBeTruthy();
-    await waitFor(() => expect(valueIn('Income')).toBe('€1,626.02'));
+    await waitFor(() => expect(valueIn('Income')).toBe('MKD 100,000'));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
@@ -553,24 +490,13 @@ describe('the charts', () => {
       expect(screen.getByRole('heading', { name })).toBeTruthy();
     }
     expect(api.insightCalls.sort()).toEqual(['breakdown:2026-11', 'history:2026-11']);
-    expect(legend()).toEqual(['Food€1,000.0080%', 'Banks€250.0020%']);
-    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: €7,804.88');
+    expect(legend()).toEqual(['FoodMKD 61,50080%', 'BanksMKD 15,37520%']);
+    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: MKD 480,000');
     expect(screen.getByText('Weekly shop')).toBeTruthy();
     const top = screen.getByRole('heading', { name: 'Top 5 expenses' }).parentElement!;
     expect(within(top).getByRole('listitem').textContent).toBe(
-      '1Weekly shopGroceries · Nov 2€500.00',
+      '1Weekly shopGroceries · Nov 2MKD 30,750',
     );
-  });
-
-  it('switches the chart amounts with the currency, without loading again', async () => {
-    const { api, user } = setup();
-    await chartsReady();
-    const calls = api.insightCalls.length;
-
-    await user.click(toggle('MKD'));
-    expect(legend()).toEqual(['Food61,500 MKD80%', 'Banks15,375 MKD20%']);
-    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: 480,000 MKD');
-    expect(api.insightCalls.length).toBe(calls);
   });
 
   it('loads the charts of the month you go back to', async () => {
@@ -580,7 +506,7 @@ describe('the charts', () => {
 
     await waitFor(() => expect(api.insightCalls).toContain('breakdown:2026-10'));
     expect(api.insightCalls).toContain('history:2026-10');
-    await waitFor(() => expect(legend()).toEqual(['Food€500.0067%', 'Banks€250.0033%']));
+    await waitFor(() => expect(legend()).toEqual(['FoodMKD 30,75067%', 'BanksMKD 15,37533%']));
     const top = screen.getByRole('heading', { name: 'Top 5 expenses' }).parentElement!;
     expect(within(top).getByRole('listitem').textContent).toContain('Groceries · Oct 2');
   });
@@ -606,7 +532,7 @@ describe('the charts', () => {
       </AuthProvider>,
     );
     await ready();
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
     expect(screen.getByText('Loading charts…')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Spending by group' })).toBeNull();
     release();
@@ -626,7 +552,7 @@ describe('the charts', () => {
     const user = userEvent.setup();
 
     expect((await screen.findByRole('alert')).textContent).toContain('Could not load the charts.');
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
     expect(screen.queryByRole('heading', { name: 'Spending by group' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Try charts again' }));
@@ -699,15 +625,7 @@ describe('needs attention', () => {
     expect(items[0]!.textContent).toContain('7 days late');
     expect(items[0]!.textContent).toContain('was due Nov 1');
     expect(items[1]!.textContent).toContain('Due Nov 12');
-    expect(items[1]!.textContent).toContain('€100.00');
-  });
-
-  it('shows the amounts in the chosen currency', async () => {
-    const { user } = setup(undefined, [bill('b1', 'Water', '2026-11-10')]);
-    const region = await screen.findByRole('region', { name: 'Needs attention' });
-    expect(region.textContent).toContain('€100.00');
-    await user.click(toggle('MKD'));
-    expect(region.textContent).toContain('6,150 MKD');
+    expect(items[1]!.textContent).toContain('MKD 6,150');
   });
 
   it('pays a bill with one tap, takes it off the list and refreshes the numbers', async () => {
@@ -749,7 +667,7 @@ describe('needs attention', () => {
     const { api, user } = setup(undefined, [bill('b1', 'Water', '2026-11-10')]);
     api.failBills();
     await ready();
-    expect(valueIn('Income')).toBe('€2,113.82');
+    expect(valueIn('Income')).toBe('MKD 130,000');
     expect((await screen.findByRole('alert')).textContent).toContain('Could not check your bills');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('region', { name: 'Needs attention' })).toBeTruthy();
@@ -774,14 +692,6 @@ describe('the spending pace', () => {
     expect(
       screen.getByRole('progressbar', { name: 'Spending pace' }).getAttribute('aria-valuenow'),
     ).toBe('40');
-  });
-
-  it('stays away for a month with nothing planned', async () => {
-    setup();
-    await ready();
-    await screen.findByTestId('pace-status');
-    await userEvent.click(toggle('Previous month'));
-    await waitFor(() => expect(screen.queryByTestId('pace-status')).toBeNull());
   });
 });
 

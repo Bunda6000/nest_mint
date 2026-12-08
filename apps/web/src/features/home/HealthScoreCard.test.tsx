@@ -23,7 +23,7 @@ const factor = (key: HealthScoreResponse['factors'][number]['key'], score: numbe
 const renderCard = () =>
   render(
     <MemoryRouter>
-      <HealthScoreCard currency="EUR" month="2026-11" />
+      <HealthScoreCard />
     </MemoryRouter>,
   );
 
@@ -79,7 +79,7 @@ describe('HealthScoreCard', () => {
     auth.authedGet.mockResolvedValue(withStep(4));
     renderCard();
     const step = await screen.findByTestId('next-step');
-    expect(step.textContent).toContain('Move €100.00 to your emergency fund for +4 points.');
+    expect(step.textContent).toContain('Move MKD 6,150 to your emergency fund for +4 points.');
     expect(screen.getByRole('link', { name: 'Open goals' }).getAttribute('href')).toBe('/goals');
   });
 

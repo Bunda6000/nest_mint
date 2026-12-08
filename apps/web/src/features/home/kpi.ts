@@ -1,11 +1,8 @@
 import type { MessageKey } from '../../i18n/messages';
 import { translate } from '../../i18n/translate';
 import type { AmountChange } from '@nestmint/finance-engine';
-import { convertMkdToEur } from '../../rates';
-import { formatEurCents, formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { currentLocale, getLanguage } from '../../i18n/language';
-import { lastDayOfMonth } from '../spending/months';
-import type { Currency } from './currency';
 
 export type Tone = 'good' | 'bad' | 'neutral';
 
@@ -21,15 +18,9 @@ export interface ChangeView {
 
 const MINUS = '−';
 
-/** An amount in whole denars, shown in the chosen currency; euro at the rate on the month's last day. */
-export function formatAmount(mkd: number, currency: Currency, month: string): string {
-  if (currency === 'MKD') return formatMkd(mkd);
-  return formatEurCents(convertMkdToEur(mkd, lastDayOfMonth(month)).eurCents);
-}
-
-function formatSigned(mkd: number, currency: Currency, month: string): string {
-  const sign = mkd > 0 ? '+' : MINUS;
-  return `${sign}${formatAmount(Math.abs(mkd), currency, month)}`;
+function formatSigned(amount: number): string {
+  const sign = amount > 0 ? '+' : MINUS;
+  return `${sign}${formatMoney(Math.abs(amount))}`;
 }
 
 const percent = () =>
@@ -53,12 +44,10 @@ function toneOf(kpi: 'income' | 'expenses' | 'net', direction: 'up' | 'down' | '
 export function amountChangeView(
   kpi: 'income' | 'expenses' | 'net',
   change: AmountChange,
-  currency: Currency,
-  month: string,
 ): ChangeView {
   if (change.amount === 0) return { text: tr('kpi.noChange'), tone: 'neutral', direction: 'none' };
   const direction = change.amount > 0 ? 'up' : 'down';
-  const amount = formatSigned(change.amount, currency, month);
+  const amount = formatSigned(change.amount);
   const text = change.ratio === null ? amount : `${amount} (${formatRatio(change.ratio)})`;
   return { text, tone: toneOf(kpi, direction), direction };
 }

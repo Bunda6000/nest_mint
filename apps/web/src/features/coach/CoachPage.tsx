@@ -5,12 +5,9 @@ import { Link, useNavigate } from 'react-router';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { AskCoach } from '../forecast/AskCoach';
-import { type Currency, useCurrency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { currentMonth } from '../spending/months';
 import { readDismissed, saveDismissed } from './dismissed';
-
-const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: SavingsIdeasResponse };
@@ -20,12 +17,11 @@ export function CoachPage() {
   const { authedGet } = useAuth();
   const { t } = useT();
   const navigate = useNavigate();
-  const [currency, setCurrency] = useCurrency();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [dismissed, setDismissed] = useState<string[]>(() => readDismissed());
   const month = currentMonth();
-  const money = (mkd: number) => formatAmount(mkd, currency, month);
+  const money = (mkd: number) => formatMoney(mkd);
 
   useEffect(() => {
     let active = true;
@@ -66,20 +62,6 @@ export function CoachPage() {
       </Link>
       <h1 className="mt-2 font-display text-2xl font-bold">{t('coach.title')}</h1>
       <p className="text-sm text-gray-600">{t('coach.subtitle')}</p>
-
-      <div role="group" aria-label={t('home.currency')} className="mt-3 flex gap-2">
-        {CURRENCIES.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={currency === option}
-            onClick={() => setCurrency(option)}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
-          >
-            {option}
-          </button>
-        ))}
-      </div>
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">

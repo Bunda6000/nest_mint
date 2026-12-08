@@ -13,7 +13,7 @@ const idea = (over: Partial<SavingsIdeaResponse> = {}): SavingsIdeaResponse => (
   kind: 'trim',
   categoryId: 'c1',
   categoryName: 'Restaurants',
-  title: 'Spend 1,500 MKD less on Restaurants',
+  title: 'Spend MKD 1,500 less on Restaurants',
   why: 'Restaurants is 15% of your spending.',
   method: '15% of 10,000 = 1,500 a month',
   monthlyImpactMkd: 1_500,
@@ -37,7 +37,6 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  localStorage.setItem('nestmint.currency', 'MKD');
   auth.authedGet.mockResolvedValue({
     months: ['2026-10'],
     ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
@@ -61,7 +60,7 @@ describe('CoachPage', () => {
   it('shows the biggest opportunity first, with its calculation', async () => {
     renderPage();
     const hero = await screen.findByLabelText('Biggest opportunity');
-    expect(hero.textContent).toContain('Spend 1,500 MKD less on Restaurants');
+    expect(hero.textContent).toContain('Spend MKD 1,500 less on Restaurants');
     expect(hero.textContent).toContain('15% of 10,000 = 1,500 a month');
     expect(screen.getByText('Groceries are rising')).toBeTruthy();
   });

@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { formatMonth } from '../spending/months';
-import type { Currency } from './currency';
-import { formatAmount } from './kpi';
+import { formatMoney } from '../../money';
 import { type PaceStatus, spendPace } from './pace';
 
 const barClass: Record<PaceStatus, string> = {
@@ -15,13 +14,12 @@ const barClass: Record<PaceStatus, string> = {
 
 interface HomeHeroProps {
   month: string;
-  currency: Currency;
   /** The month's net (income − expenses) in whole denars, once loaded. */
   netMkd: number | null;
 }
 
 /** The big number of the page: what is left to spend this month, with the pace of spending under it. */
-export function HomeHero({ month, currency, netMkd }: HomeHeroProps) {
+export function HomeHero({ month, netMkd }: HomeHeroProps) {
   const { authedGet } = useAuth();
   const { t } = useT();
   const [grid, setGrid] = useState<BudgetGridResponse | null>(null);
@@ -49,9 +47,7 @@ export function HomeHero({ month, currency, netMkd }: HomeHeroProps) {
         className="rounded-2xl bg-emerald-900 p-5 text-white shadow-sm lg:col-span-1"
       >
         <p className="text-sm text-emerald-50/80">{t('home.netMonth')}</p>
-        <p className="font-display mt-1 text-4xl font-bold">
-          {formatAmount(netMkd, currency, month)}
-        </p>
+        <p className="font-display mt-1 text-4xl font-bold">{formatMoney(netMkd)}</p>
       </div>
     );
   }
@@ -60,7 +56,7 @@ export function HomeHero({ month, currency, netMkd }: HomeHeroProps) {
   const left = pace.plannedMkd - pace.spentMkd;
   const spent = Math.min(pace.spentShare, 1) * 100;
   const marker = pace.monthShare * 100;
-  const fmt = (mkd: number) => formatAmount(mkd, currency, month);
+  const fmt = (mkd: number) => formatMoney(mkd);
 
   const label = closed ? t('home.kept', { month: formatMonth(month) }) : t('home.left');
   const big = closed ? (netMkd === null ? null : fmt(netMkd)) : fmt(Math.abs(left));

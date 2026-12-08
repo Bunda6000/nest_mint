@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountChangeView, formatAmount, formatRatio, rateChangeView } from './kpi';
-
-describe('formatAmount', () => {
-  it('shows denars as they are', () => {
-    expect(formatAmount(146_308, 'MKD', '2025-01')).toBe('146,308 MKD');
-    expect(formatAmount(0, 'MKD', '2025-01')).toBe('0 MKD');
-    expect(formatAmount(-2_500, 'MKD', '2025-01')).toBe('-2,500 MKD');
-  });
-
-  it('shows euros at the rate of the month (61.5 by default)', () => {
-    expect(formatAmount(146_308, 'EUR', '2025-01')).toBe('€2,378.99');
-    expect(formatAmount(0, 'EUR', '2025-01')).toBe('€0.00');
-    expect(formatAmount(-2_500, 'EUR', '2025-01')).toBe('-€40.65');
-  });
-});
+import { amountChangeView, formatRatio, rateChangeView } from './kpi';
 
 describe('formatRatio', () => {
   it.each([
@@ -34,31 +20,16 @@ describe('amountChangeView', () => {
   const eur = (mkd: number, ratio: number | null) => ({ amount: mkd, ratio });
 
   it('shows amount and percentage with a sign, in denars', () => {
-    expect(amountChangeView('income', eur(30_000, 0.3), 'MKD', '2026-11').text).toBe(
-      '+30,000 MKD (+30%)',
-    );
-    expect(amountChangeView('income', eur(-10_000, -0.2), 'MKD', '2026-11').text).toBe(
-      '−10,000 MKD (−20%)',
-    );
-  });
-
-  it('shows euros at the rate of the month', () => {
-    expect(amountChangeView('income', eur(30_000, 0.3), 'EUR', '2026-11').text).toBe(
-      '+€487.80 (+30%)',
-    );
-    expect(amountChangeView('expenses', eur(-10_000, -0.2), 'EUR', '2026-11').text).toBe(
-      '−€162.60 (−20%)',
-    );
+    expect(amountChangeView('income', eur(30_000, 0.3)).text).toBe('+MKD 30,000 (+30%)');
+    expect(amountChangeView('income', eur(-10_000, -0.2)).text).toBe('−MKD 10,000 (−20%)');
   });
 
   it('leaves out the percentage when there is nothing to compare with', () => {
-    expect(amountChangeView('income', eur(100_000, null), 'MKD', '2026-11').text).toBe(
-      '+100,000 MKD',
-    );
+    expect(amountChangeView('income', eur(100_000, null)).text).toBe('+MKD 100,000');
   });
 
   it('says "No change" for an equal amount', () => {
-    expect(amountChangeView('net', eur(0, 0), 'EUR', '2026-11')).toEqual({
+    expect(amountChangeView('net', eur(0, 0))).toEqual({
       text: 'No change',
       tone: 'neutral',
       direction: 'none',
@@ -67,11 +38,11 @@ describe('amountChangeView', () => {
 
   it('is good when income and net go up, bad when they go down', () => {
     for (const kpi of ['income', 'net'] as const) {
-      expect(amountChangeView(kpi, eur(5, 0.1), 'MKD', '2026-11')).toMatchObject({
+      expect(amountChangeView(kpi, eur(5, 0.1))).toMatchObject({
         tone: 'good',
         direction: 'up',
       });
-      expect(amountChangeView(kpi, eur(-5, -0.1), 'MKD', '2026-11')).toMatchObject({
+      expect(amountChangeView(kpi, eur(-5, -0.1))).toMatchObject({
         tone: 'bad',
         direction: 'down',
       });
@@ -79,11 +50,11 @@ describe('amountChangeView', () => {
   });
 
   it('is bad when expenses go up, good when they go down', () => {
-    expect(amountChangeView('expenses', eur(5, 0.1), 'MKD', '2026-11')).toMatchObject({
+    expect(amountChangeView('expenses', eur(5, 0.1))).toMatchObject({
       tone: 'bad',
       direction: 'up',
     });
-    expect(amountChangeView('expenses', eur(-5, -0.1), 'MKD', '2026-11')).toMatchObject({
+    expect(amountChangeView('expenses', eur(-5, -0.1))).toMatchObject({
       tone: 'good',
       direction: 'down',
     });

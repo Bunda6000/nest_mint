@@ -3,6 +3,8 @@ export interface User {
   email: string;
   passwordHash: string;
   displayName: string | null;
+  /** The currency amounts are shown in (users.base_currency). */
+  baseCurrency: string;
 }
 
 export interface NewUser {

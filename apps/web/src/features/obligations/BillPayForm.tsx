@@ -1,9 +1,8 @@
 import { useT } from '../../i18n/translate';
-import { convertMkdToEur } from '../../rates';
 import { amountMkdSchema, isoDateSchema } from '@nestmint/shared';
-import { type FormEvent, useId, useMemo, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatEurCents, localDay } from '../../format';
+import { localDay } from '../../format';
 import { parseAmount } from '../spending/amount';
 
 export interface PaymentValues {
@@ -30,15 +29,6 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
   const [saving, setSaving] = useState(false);
 
   const parsed = parseAmount(amountText);
-  const eurPreview = useMemo(() => {
-    if (parsed.status !== 'ok' || parsed.value < 1) return null;
-    try {
-      return formatEurCents(convertMkdToEur(parsed.value, day).eurCents);
-    } catch {
-      return null;
-    }
-  }, [parsed, day]);
-
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
@@ -109,9 +99,6 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
             aria-invalid={errors.amountMkd ? true : undefined}
             className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
           />
-          <p aria-live="polite" className="min-h-5 text-sm text-gray-500">
-            {eurPreview ? `≈ ${eurPreview}` : ''}
-          </p>
           {errors.amountMkd && (
             <p role="alert" className="text-sm text-red-700">
               {errors.amountMkd}

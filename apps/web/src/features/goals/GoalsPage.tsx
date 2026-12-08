@@ -6,13 +6,9 @@ import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
-import { type Currency, useCurrency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
-import { currentMonth } from '../spending/months';
+import { formatMoney } from '../../money';
 import { GoalCard } from './GoalCard';
 import { NewGoalForm } from './NewGoalForm';
-
-const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: GoalsResponse };
 
@@ -20,8 +16,6 @@ type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; dat
 export function GoalsPage() {
   const { authedGet, authedSend } = useAuth();
   const { t } = useT();
-  const [currency, setCurrency] = useCurrency();
-  const month = currentMonth();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
@@ -73,29 +67,12 @@ export function GoalsPage() {
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
           {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {
-            saved: formatAmount(
-              active.reduce((sum, g) => sum + g.savedMkd, 0),
-              currency,
-              month,
-            ),
+            saved: formatMoney(active.reduce((sum, g) => sum + g.savedMkd, 0)),
             count: active.length,
           })}
-          {pace > 0 && t('goals.summaryPace', { pace: formatAmount(pace, currency, month) })}
+          {pace > 0 && t('goals.summaryPace', { pace: formatMoney(pace) })}
         </p>
       )}
-      <div role="group" aria-label={t('home.currency')} className="mt-3 flex gap-2">
-        {CURRENCIES.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={currency === option}
-            onClick={() => setCurrency(option)}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
-          >
-            {option}
-          </button>
-        ))}
-      </div>
 
       {load.status === 'loading' && (
         <p role="status" className="mt-4 text-gray-500">
@@ -126,8 +103,6 @@ export function GoalsPage() {
               <GoalCard
                 key={goal.id}
                 goal={goal}
-                currency={currency}
-                month={month}
                 busy={busy}
                 onContribute={(id, amountMkd, occurredOn) =>
                   run(() =>

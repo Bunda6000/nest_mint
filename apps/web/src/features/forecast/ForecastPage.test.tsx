@@ -35,7 +35,6 @@ const forecast: ForecastResponse = {
 };
 
 beforeEach(() => {
-  localStorage.setItem('nestmint.currency', 'MKD');
   auth.authedGet.mockImplementation(async (path: string) =>
     path.startsWith('/categories')
       ? {
@@ -62,8 +61,8 @@ beforeEach(() => {
                 kind: 'trim',
                 categoryId: 'c1',
                 categoryName: 'Restaurants',
-                title: 'Spend 1,500 MKD less a month on Restaurants',
-                why: 'You spend about 10,000 MKD a month on Restaurants.',
+                title: 'Spend MKD 1,500 less a month on Restaurants',
+                why: 'You spend about MKD 10,000 a month on Restaurants.',
                 method: '15% of 10,000 = 1,500 a month; × 12 = 18,000 a year.',
                 monthlyImpactMkd: 1_500,
                 yearlyImpactMkd: 18_000,
@@ -90,7 +89,7 @@ describe('ForecastPage', () => {
   it('says what the forecast is built on and reloads for another horizon', async () => {
     renderPage();
     expect(await screen.findByText(/you will have put aside/)).toBeTruthy();
-    expect(screen.getByText(/usual 40,000 MKD a month/)).toBeTruthy();
+    expect(screen.getByText(/usual MKD 40,000 a month/)).toBeTruthy();
     expect(screen.getByText(/Save a balance check-in/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: '24 months' }));
     await waitFor(() => expect(auth.authedGet).toHaveBeenCalledWith('/forecast?months=24'));
@@ -147,9 +146,9 @@ describe('ForecastPage', () => {
       }),
     );
     expect(
-      await screen.findByText(/3,000 MKD more each month × 12 months = 36,000 MKD/),
+      await screen.findByText(/MKD 3,000 more each month × 12 months = MKD 36,000/),
     ).toBeTruthy();
-    expect(screen.getByText(/36,000 MKD a year/)).toBeTruthy();
+    expect(screen.getByText(/MKD 36,000 a year/)).toBeTruthy();
     expect(screen.getByText(/3 months sooner/)).toBeTruthy();
     expect(screen.getByText(/Financial health score: 60/)).toBeTruthy();
   });
@@ -190,7 +189,7 @@ describe('ForecastPage', () => {
     renderPage();
     expect(await screen.findByText(/15% of 10,000 = 1,500 a month/)).toBeTruthy();
     expect(screen.getByLabelText('Savings ideas').textContent).toContain('18,000');
-    await userEvent.click(screen.getByRole('button', { name: /Try “Spend 1,500 MKD less/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Try “Spend MKD 1,500 less/ }));
     expect((screen.getByLabelText('By (MKD a month)') as HTMLInputElement).value).toBe('1500');
     expect(((await screen.findByLabelText('Spend less on')) as HTMLSelectElement).value).toBe('c1');
   });

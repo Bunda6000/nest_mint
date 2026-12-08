@@ -1,4 +1,3 @@
-import { convertMkdToEur } from '../../rates';
 import { useT } from '../../i18n/translate';
 import type {
   CategoryGroupResponse,
@@ -11,7 +10,8 @@ import type {
 } from '@nestmint/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { formatEurCents, formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { describeInstallmentPlan, describeInstallmentProgress } from './installmentText';
 import { LoanForm } from './LoanForm';
 import { ExtraPaymentForm } from './ExtraPaymentForm';
@@ -166,10 +166,9 @@ export function ObligationItem({
   const payment = isLoan
     ? currentLoanTerms(obligation, today.slice(0, 7)).monthlyPaymentMkd
     : obligation.expectedAmountMkd;
-  const euro = convertMkdToEur(payment, today).eurCents;
   const stillOwed = isLoan ? estimateStillOwed(obligation, today.slice(0, 7)) : null;
   const paidOff = obligation.loan ? payoffDay(obligation.loan) !== null : false;
-  const label = `${obligation.name}, ${formatMkd(payment)}`;
+  const label = `${obligation.name}, ${formatMoney(payment)}`;
 
   return (
     <li className="p-3">
@@ -199,7 +198,7 @@ export function ObligationItem({
           )}
           {stillOwed !== null && (
             <p className="text-xs text-gray-500">
-              {t('itm.stillOwed', { amount: formatMkd(stillOwed) })}
+              {t('itm.stillOwed', { amount: formatMoney(stillOwed) })}
             </p>
           )}
           {obligation.loan?.rateChanges.map((change) => (
@@ -210,8 +209,7 @@ export function ObligationItem({
           <p className="text-xs text-gray-500">{describeObligation(obligation)}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMkd(payment)}</p>
-          <p className="text-xs text-gray-500">{formatEurCents(euro)}</p>
+          <p className="font-medium">{formatMoney(payment)}</p>
         </div>
       </div>
       <div className="mt-2 flex justify-end gap-2">

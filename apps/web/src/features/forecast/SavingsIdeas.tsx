@@ -2,8 +2,7 @@ import type { SavingsIdeasResponse } from '@nestmint/shared';
 import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { currentMonth } from '../spending/months';
 
 export interface IdeaPreset {
@@ -12,13 +11,7 @@ export interface IdeaPreset {
 }
 
 /** NM-70: where the money could be saved, each idea with why it was raised and how it was calculated. */
-export function SavingsIdeas({
-  onTry,
-  currency,
-}: {
-  onTry: (preset: IdeaPreset) => void;
-  currency: Currency;
-}) {
+export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void }) {
   const { authedGet } = useAuth();
   const { t } = useT();
   const [data, setData] = useState<SavingsIdeasResponse | null>(null);
@@ -54,10 +47,8 @@ export function SavingsIdeas({
       <h2 className="font-display text-base font-semibold">{t('forecast.ideas.title')}</h2>
       {data.totalMonthlyMkd > 0 && (
         <p className="mt-1 text-sm text-gray-700">
-          {t('forecast.ideas.following')}{' '}
-          <strong>{formatAmount(data.totalMonthlyMkd, currency, currentMonth())}</strong>{' '}
-          {t('forecast.ideas.aMonth')}{' '}
-          <strong>{formatAmount(data.totalYearlyMkd, currency, currentMonth())}</strong>{' '}
+          {t('forecast.ideas.following')} <strong>{formatMoney(data.totalMonthlyMkd)}</strong>{' '}
+          {t('forecast.ideas.aMonth')} <strong>{formatMoney(data.totalYearlyMkd)}</strong>{' '}
           {t('forecast.ideas.aYear')}
         </p>
       )}

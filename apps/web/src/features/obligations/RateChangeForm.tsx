@@ -8,7 +8,8 @@ import {
 } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { parseAmount } from '../spending/amount';
 import { parseRatePercent } from './loanText';
 
@@ -155,7 +156,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
       <p id="rate-payment-hint" aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">
         {suggestion === null
           ? t('rcf.hintEmpty')
-          : t('rcf.hint', { amount: formatMkd(suggestion) })}
+          : t('rcf.hint', { amount: formatMoney(suggestion) })}
       </p>
       <p className="text-sm text-gray-500">{t('rcf.note')}</p>
 

@@ -35,7 +35,7 @@ describe('AuthService.register', () => {
     expect(stored.passwordHash).not.toContain(input.password);
     expect(stored.passwordHash.startsWith('$argon2id$')).toBe(true);
     expect(await hasher.verify(stored.passwordHash, input.password)).toBe(true);
-    expect(result).toEqual({ id: 'id-1', email: input.email, displayName: null });
+    expect(result).toEqual({ id: 'id-1', email: input.email, displayName: null, currency: 'USD' });
   });
 
   it('rejects an email that is already registered', async () => {
@@ -107,5 +107,18 @@ describe('AuthService.authenticate', () => {
     for (let i = 0; i < 9; i++) await service.authenticate(wrong, '1.1.1.1').catch(() => undefined);
 
     expect((await service.authenticate(input, '1.1.1.1')).email).toBe(input.email);
+  });
+});
+
+describe('AuthService.setCurrency', () => {
+  it('saves the currency and returns the profile with it', async () => {
+    const { users, service } = setup();
+    await service.register(input);
+
+    const profile = await service.setCurrency('id-1', 'JPY');
+
+    expect(profile.currency).toBe('JPY');
+    expect(users.rows[0]!.baseCurrency).toBe('JPY');
+    expect((await service.getProfile('id-1')).currency).toBe('JPY');
   });
 });

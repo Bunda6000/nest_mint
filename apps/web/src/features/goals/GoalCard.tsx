@@ -2,24 +2,20 @@ import type { GoalResponse } from '@nestmint/shared';
 import { useState, type FormEvent } from 'react';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
-import { formatAmount } from '../home/kpi';
-import type { Currency } from '../home/currency';
+import { formatMoney } from '../../money';
 import { goalAdvice, formatMonthYear, STATUS_KEY, STATUS_TONE } from './goalText';
 
 interface Props {
   goal: GoalResponse;
-  currency: Currency;
-  /** The month whose euro rate is used, "YYYY-MM". */
-  month: string;
   busy: boolean;
   onContribute: (goalId: string, amountMkd: number, day: string) => Promise<boolean>;
   onArchive: (goalId: string, archived: boolean) => void;
 }
 
 /** One goal: progress, the sentence that explains it, and a small form to add or take out money. */
-export function GoalCard({ goal, currency, month, busy, onContribute, onArchive }: Props) {
+export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
   const { t } = useT();
-  const money = (mkd: number) => formatAmount(mkd, currency, month);
+  const money = (mkd: number) => formatMoney(mkd);
   const [amount, setAmount] = useState('');
   const percent = goal.progress === null ? null : Math.round(goal.progress * 100);
 

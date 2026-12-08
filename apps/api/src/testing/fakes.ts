@@ -42,9 +42,14 @@ export class InMemoryUsers implements UsersRepository {
     if (row) row.passwordHash = passwordHash;
   }
 
+  async setCurrency(id: string, currency: string): Promise<void> {
+    const row = this.rows.find((u) => u.id === id);
+    if (row) row.baseCurrency = currency;
+  }
+
   async create(user: NewUser): Promise<User> {
     if (this.raceOnCreate) throw new DuplicateEmailError();
-    const row: User = { id: `id-${this.rows.length + 1}`, displayName: null, ...user };
+    const row: User = { id: `id-${this.rows.length + 1}`, displayName: null, baseCurrency: 'USD', ...user };
     this.rows.push(row);
     return row;
   }

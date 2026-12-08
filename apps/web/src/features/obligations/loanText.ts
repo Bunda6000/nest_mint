@@ -12,7 +12,7 @@ import type {
   ObligationResponse,
   RateChangeResponse,
 } from '@nestmint/shared';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import type { MessageKey } from '../../i18n/messages';
 import { getLanguage } from '../../i18n/language';
 import { translate } from '../../i18n/translate';
@@ -62,7 +62,7 @@ export function formatRateBp(basisPoints: number): string {
 export function describeLoan(loan: LoanDetails): string {
   return tr('loan.describe', {
     type: loanTypeLabel(loan.loanType),
-    principal: formatMkd(loan.principalMkd),
+    principal: formatMoney(loan.principalMkd),
     rate: formatRateBp(loan.annualRateBp),
   });
 }
@@ -85,7 +85,7 @@ export function describeRateChange(change: RateChangeResponse): string {
   return tr('loan.rateChange', {
     month: change.effectiveMonth,
     rate: formatRateBp(change.annualRateBp),
-    payment: formatMkd(change.monthlyPaymentMkd),
+    payment: formatMoney(change.monthlyPaymentMkd),
   });
 }
 
@@ -130,8 +130,8 @@ export function estimateStillOwed(
 /** "Extra 20,000 MKD on 2026-05-10" / "Paid off on 2026-11-05 with 20,000 MKD". */
 export function describeExtraPayment(payment: ExtraPaymentResponse): string {
   return payment.kind === 'payoff'
-    ? tr('loan.payoffOn', { day: payment.paidOn, amount: formatMkd(payment.amountMkd) })
-    : tr('loan.extraOn', { amount: formatMkd(payment.amountMkd), day: payment.paidOn });
+    ? tr('loan.payoffOn', { day: payment.paidOn, amount: formatMoney(payment.amountMkd) })
+    : tr('loan.extraOn', { amount: formatMoney(payment.amountMkd), day: payment.paidOn });
 }
 
 const EXTRA_EFFECT_KEYS: Record<ExtraPaymentEffect, MessageKey> = {

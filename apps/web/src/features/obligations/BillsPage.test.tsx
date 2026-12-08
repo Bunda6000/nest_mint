@@ -312,14 +312,13 @@ describe('BillsPage: showing', () => {
     expect(screen.queryByText('Today')).toBeNull();
   });
 
-  it('shows what each bill is: due date, payee, amount, euro estimate', async () => {
+  it('shows what each bill is: due date, payee, amount', async () => {
     fakeApi([{ ...bill('b1', 'Electricity', 5), payee: 'EVN' }]);
     renderPage();
     await loaded();
     const row = within(rowOf('Electricity'));
     expect(row.getByText(`Due ${formatDueDate({ dueDate: day(5) })} · EVN`)).toBeTruthy();
-    expect(row.getByText('4,500 MKD')).toBeTruthy();
-    expect(row.getByText(/^€/)).toBeTruthy();
+    expect(row.getByText('MKD 4,500')).toBeTruthy();
   });
 
   it('says how many days late an overdue bill is, in the singular too', async () => {
@@ -338,7 +337,7 @@ describe('BillsPage: showing', () => {
     await openTab(userEvent.setup(), /^Overdue/);
     const names = screen.getAllByRole('listitem').map((li) => li.querySelector('p')!.textContent);
     expect(names).toEqual(['Older', 'Newer']);
-    expect(screen.getByText(/Total:/).textContent).toContain('3,000 MKD');
+    expect(screen.getByText(/Total:/).textContent).toContain('MKD 3,000');
   });
 
   it('shows a friendly line for each empty tab', async () => {
@@ -442,7 +441,7 @@ describe('BillsPage: paying one bill', () => {
     await openTab(user, /^Paid/);
     const row = within(rowOf('Electricity'));
     expect(row.getByText(/^Paid /)).toBeTruthy();
-    expect(row.getByText('4,380 MKD')).toBeTruthy();
+    expect(row.getByText('MKD 4,380')).toBeTruthy();
     expect(row.queryByRole('checkbox')).toBeNull();
     expect(row.queryByRole('button', { name: /^Pay / })).toBeNull();
   });
@@ -472,16 +471,6 @@ describe('BillsPage: paying one bill', () => {
     await submit();
     expect(screen.getAllByRole('alert')[0]!.textContent).toMatch(/date/i);
     expect(api.writes()).toEqual([]);
-  });
-
-  it('shows a euro estimate under the amount', async () => {
-    fakeApi([bill('b1', 'Electricity', 2)]);
-    renderPage();
-    await loaded();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Pay Electricity' }));
-    await typeInto(user, /Amount paid/, '6150');
-    expect(await screen.findByText(/^≈ €/)).toBeTruthy();
   });
 
   it("shows the server's message in the form and keeps what was typed", async () => {
@@ -595,9 +584,9 @@ describe('BillsPage: actual amount and invoice reference', () => {
     });
     await waitFor(() => expect(screen.queryByLabelText(/Actual amount/)).toBeNull());
     const row = within(rowOf('Electricity'));
-    expect(row.getByText('4,820 MKD')).toBeTruthy();
+    expect(row.getByText('MKD 4,820')).toBeTruthy();
     expect(row.getByText('Invoice INV-2026/118')).toBeTruthy();
-    expect(row.getByText('Actual amount (expected 4,500 MKD)')).toBeTruthy();
+    expect(row.getByText('Actual amount (expected MKD 4,500)')).toBeTruthy();
   });
 
   it('starts empty and says what the expected amount is', async () => {
@@ -609,7 +598,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
       .click(screen.getByRole('button', { name: 'Enter invoice details for Electricity' }));
     expect((screen.getByLabelText(/Actual amount/) as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText(/Invoice reference/) as HTMLInputElement).value).toBe('');
-    expect(screen.getByText(/Expected 4,500 MKD/)).toBeTruthy();
+    expect(screen.getByText(/Expected MKD 4,500/)).toBeTruthy();
   });
 
   it('starts with what was entered before, and empty boxes take it away again', async () => {
@@ -626,7 +615,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
     await waitFor(() => expect(api.writes()).toHaveLength(1));
     expect(api.writes()[0]!.body).toEqual({ actualAmountMkd: null, invoiceRef: null });
     await waitFor(() => expect(screen.queryByLabelText(/Actual amount/)).toBeNull());
-    expect(within(rowOf('Electricity')).getByText('4,500 MKD')).toBeTruthy();
+    expect(within(rowOf('Electricity')).getByText('MKD 4,500')).toBeTruthy();
   });
 
   it('checks the amount before sending', async () => {
@@ -695,7 +684,7 @@ describe('BillsPage: paying several bills', () => {
     expect(screen.queryByText(/selected/)).toBeNull();
     await user.click(screen.getByLabelText(/Select Electricity/));
     await user.click(screen.getByLabelText(/Select Water/));
-    expect(screen.getByText(/2 selected/).closest('p')!.textContent).toContain('5,300 MKD');
+    expect(screen.getByText(/2 selected/).closest('p')!.textContent).toContain('MKD 5,300');
   });
 
   it('pays all selected on one day, each for its own amount', async () => {
@@ -744,7 +733,7 @@ describe('BillsPage: paying several bills', () => {
     await loaded();
     const user = userEvent.setup();
     await user.click(screen.getByLabelText('Select all'));
-    expect(screen.getByText(/3 selected/).closest('p')!.textContent).toContain('25,300 MKD');
+    expect(screen.getByText(/3 selected/).closest('p')!.textContent).toContain('MKD 25,300');
     await user.click(screen.getByLabelText('Select all'));
     expect(screen.queryByText(/selected/)).toBeNull();
   });
@@ -871,7 +860,7 @@ describe('BillsPage: undoing a payment', () => {
     await openTab(userEvent.setup(), /^Paid/);
     const row = within(rowOf('Electricity'));
     expect(row.getByText(/^Paid /)).toBeTruthy();
-    expect(row.getByText('4,380 MKD')).toBeTruthy();
+    expect(row.getByText('MKD 4,380')).toBeTruthy();
     expect(row.getByText('Invoice INV-9')).toBeTruthy();
     expect(row.getByRole('button', { name: 'Undo payment of Electricity' })).toBeTruthy();
   });
@@ -884,7 +873,7 @@ describe('BillsPage: undoing a payment', () => {
     await openTab(user, /^Paid/);
     await user.click(screen.getByRole('button', { name: 'Undo payment of Electricity' }));
     expect(
-      screen.getByText(/Undo this payment\? The expense of 4,380 MKD is removed/),
+      screen.getByText(/Undo this payment\? The expense of MKD 4,380 is removed/),
     ).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Keep payment' }));
     expect(screen.queryByText(/Undo this payment/)).toBeNull();

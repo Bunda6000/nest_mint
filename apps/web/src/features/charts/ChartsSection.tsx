@@ -3,7 +3,6 @@ import { LoadErrorText } from '../../components/LoadErrorText';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import type { Currency } from '../home/currency';
 import { CategoryDonut } from './CategoryDonut';
 import { IncomeExpensesChart } from './IncomeExpensesChart';
 import { SavingsTrend } from './SavingsTrend';
@@ -17,7 +16,6 @@ type Load =
 interface Props {
   /** The month shown, "YYYY-MM"; the history ends at it. */
   month: string;
-  currency: Currency;
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -28,7 +26,7 @@ const Card = ({ title, children }: { title: string; children: React.ReactNode })
 );
 
 /** The dashboard charts. Loads its own data, so a problem here never hides the numbers above. */
-export function ChartsSection({ month, currency }: Props) {
+export function ChartsSection({ month }: Props) {
   const { authedGet } = useAuth();
   const { t } = useT();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -78,16 +76,16 @@ export function ChartsSection({ month, currency }: Props) {
   return (
     <div className="mt-6 grid gap-4 md:grid-cols-2">
       <Card title={t('ch.spending')}>
-        <CategoryDonut categories={load.breakdown.categories} currency={currency} month={month} />
+        <CategoryDonut categories={load.breakdown.categories} month={month} />
       </Card>
       <Card title={t('ch.incomeVsExp')}>
-        <IncomeExpensesChart months={load.history.months} currency={currency} month={month} />
+        <IncomeExpensesChart months={load.history.months} month={month} />
       </Card>
       <Card title={t('ch.trend')}>
-        <SavingsTrend months={load.history.months} currency={currency} month={month} />
+        <SavingsTrend months={load.history.months} month={month} />
       </Card>
       <Card title={t('ch.top')}>
-        <TopExpenses transactions={load.breakdown.top} currency={currency} month={month} />
+        <TopExpenses transactions={load.breakdown.top} month={month} />
       </Card>
     </div>
   );

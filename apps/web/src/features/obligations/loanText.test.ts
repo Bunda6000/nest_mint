@@ -57,7 +57,7 @@ describe('describeLoan', () => {
         rateChanges: [],
         extraPayments: [],
       }),
-    ).toBe('Home loan · 3,000,000 MKD borrowed · 3.5 % a year');
+    ).toBe('Home loan · MKD 3,000,000 borrowed · 3.5 % a year');
   });
 });
 
@@ -97,9 +97,9 @@ describe('describeExtraPayment', () => {
   it('names an extra payment and a payoff', () => {
     expect(
       describeExtraPayment({ id: 'a', paidOn: '2026-05-10', amountMkd: 20_000, kind: 'extra' }),
-    ).toBe('Extra 20,000 MKD on 2026-05-10');
+    ).toBe('Extra MKD 20,000 on 2026-05-10');
     expect(
       describeExtraPayment({ id: 'b', paidOn: '2026-11-05', amountMkd: 90_000, kind: 'payoff' }),
-    ).toBe('Paid off on 2026-11-05 with 90,000 MKD');
+    ).toBe('Paid off on 2026-11-05 with MKD 90,000');
   });
 });

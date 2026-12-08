@@ -1,7 +1,7 @@
-import { convertMkdToEur } from '../../rates';
 import type { CategoryGroupResponse, TransactionResponse } from '@nestmint/shared';
 import { useState } from 'react';
-import { formatDay, formatEurCents, formatMkd } from '../../format';
+import { formatDay } from '../../format';
+import { formatMoney } from '../../money';
 import { groupsForEdit } from './editGroups';
 import { ExpenseForm, type ExpenseValues } from './ExpenseForm';
 import { useT } from '../../i18n/translate';
@@ -56,7 +56,7 @@ export function TransactionItem(props: TransactionItemProps) {
     );
   }
 
-  const summary = `${label(t.categoryName)}, ${formatMkd(t.amountMkd)}, ${formatDay(t.occurredOn)}`;
+  const summary = `${label(t.categoryName)}, ${formatMoney(t.amountMkd)}, ${formatDay(t.occurredOn)}`;
 
   return (
     <li className="p-3">
@@ -70,10 +70,7 @@ export function TransactionItem(props: TransactionItemProps) {
           <p className="text-xs text-gray-500">{formatDay(t.occurredOn)}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMkd(t.amountMkd)}</p>
-          <p className="text-xs text-gray-500">
-            {formatEurCents(convertMkdToEur(t.amountMkd, t.occurredOn).eurCents)}
-          </p>
+          <p className="font-medium">{formatMoney(t.amountMkd)}</p>
         </div>
       </div>
 

@@ -4,16 +4,14 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
-import { type Currency, useCurrency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { SavingsTrend } from '../charts/SavingsTrend';
-import { currentMonth, formatMonth } from '../spending/months';
+import { formatMonth } from '../spending/months';
 import { ScenarioPanel } from './ScenarioPanel';
 import { AskCoach } from './AskCoach';
 import { type IdeaPreset, SavingsIdeas } from './SavingsIdeas';
 
 const HORIZONS = [3, 6, 12, 24] as const;
-const CURRENCIES: Currency[] = ['EUR', 'MKD'];
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: ForecastResponse };
@@ -22,7 +20,6 @@ type Load =
 export function ForecastPage() {
   const { authedGet } = useAuth();
   const { t } = useT();
-  const [currency, setCurrency] = useCurrency();
   const [months, setMonths] = useState<number>(12);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -44,7 +41,7 @@ export function ForecastPage() {
   }, [authedGet, months, attempt]);
 
   const data = load.status === 'ready' ? load.data : null;
-  const money = (mkd: number) => formatAmount(mkd, currency, currentMonth());
+  const money = (mkd: number) => formatMoney(mkd);
   const chartMonths: HistoryMonthResponse[] =
     data?.forecast.months.map((m) => ({
       month: m.month,
@@ -75,20 +72,6 @@ export function ForecastPage() {
             className={`rounded-xl border px-3 py-1.5 text-sm ${months === h ? 'border-emerald-700 bg-emerald-50' : 'border-gray-300'}`}
           >
             {t('forecast.months', { n: h })}
-          </button>
-        ))}
-      </div>
-
-      <div role="group" aria-label={t('home.currency')} className="mt-2 flex gap-2">
-        {CURRENCIES.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={currency === option}
-            onClick={() => setCurrency(option)}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
-          >
-            {option}
           </button>
         ))}
       </div>
@@ -138,26 +121,14 @@ export function ForecastPage() {
           </div>
 
           <div className="mt-4">
-            <SavingsTrend
-              months={chartMonths}
-              currency={currency}
-              month={chartMonths.at(-1)?.month ?? '2026-01'}
-            />
+            <SavingsTrend months={chartMonths} month={chartMonths.at(-1)?.month ?? '2026-01'} />
           </div>
 
           <AskCoach />
 
-          <SavingsIdeas
-            currency={currency}
-            onTry={(value) => setPreset({ key: (preset?.key ?? 0) + 1, value })}
-          />
+          <SavingsIdeas onTry={(value) => setPreset({ key: (preset?.key ?? 0) + 1, value })} />
 
-          <ScenarioPanel
-            key={preset?.key ?? 0}
-            months={months}
-            preset={preset?.value}
-            currency={currency}
-          />
+          <ScenarioPanel key={preset?.key ?? 0} months={months} preset={preset?.value} />
         </>
       )}
     </section>

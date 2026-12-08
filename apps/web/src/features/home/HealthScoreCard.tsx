@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type { MessageKey } from '../../i18n/messages';
 import { useAuth } from '../auth/AuthContext';
-import type { Currency } from './currency';
-import { formatAmount } from './kpi';
+import { formatMoney } from '../../money';
 
 const FACTOR_KEY = {
   savings_rate: 'hs.savings_rate',
@@ -23,13 +22,7 @@ const LABEL_KEY = {
 } as const satisfies Record<NonNullable<HealthScoreResponse['label']>, MessageKey>;
 
 /** NM-51: the 0–100 score with every part and the numbers behind it. Quietly absent if it cannot load. */
-interface HealthScoreCardProps {
-  currency: Currency;
-  /** The month shown on Home; euro amounts use the rate on its last day, like everything else there. */
-  month: string;
-}
-
-export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
+export function HealthScoreCard() {
   const { authedGet } = useAuth();
   const { t } = useT();
   const [data, setData] = useState<HealthScoreResponse | null>(null);
@@ -107,7 +100,7 @@ export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
             <p className="font-medium text-emerald-900">{t('hs.next')}</p>
             <p className="text-emerald-900">
               {t('hs.moveText', {
-                amount: formatAmount(data.nextStep.amountMkd, currency, month),
+                amount: formatMoney(data.nextStep.amountMkd),
                 points: '\u0000',
               })
                 .split('\u0000')

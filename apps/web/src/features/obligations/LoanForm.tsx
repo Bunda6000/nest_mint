@@ -1,6 +1,5 @@
 import { annuityPaymentMkd, loanTermMonths } from '@nestmint/finance-engine';
 import { useT } from '../../i18n/translate';
-import { convertMkdToEur } from '../../rates';
 import {
   type CategoryGroupResponse,
   type CreateLoanData,
@@ -14,7 +13,8 @@ import {
 } from '@nestmint/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { formatEurCents, formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
 import { loanTypeLabel, parseRatePercent } from './loanText';
@@ -317,8 +317,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
           {shownPayment === null
             ? t('lnf.hintEmpty')
             : t(estimate !== null ? 'lnf.workedOut' : 'lnf.paymentIs', {
-                amount: formatMkd(shownPayment),
-                eur: formatEurCents(convertMkdToEur(shownPayment, today).eurCents),
+                amount: formatMoney(shownPayment),
               })}
         </p>
       )}

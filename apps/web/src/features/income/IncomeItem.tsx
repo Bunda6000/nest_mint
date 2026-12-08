@@ -1,7 +1,6 @@
-import { convertMkdToEur } from '../../rates';
 import type { CreateIncomeData, IncomeResponse } from '@nestmint/shared';
 import { useState } from 'react';
-import { formatEurCents, formatMkd, localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 import { IncomeForm } from './IncomeForm';
 import { describeIncome } from './incomeText';
@@ -46,8 +45,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
     );
   }
 
-  const euro = convertMkdToEur(income.amountMkd, income.receivedOn ?? localDay()).eurCents;
-  const label = `${income.name}, ${formatMkd(income.amountMkd)}`;
+  const label = `${income.name}, ${formatMoney(income.amountMkd)}`;
 
   return (
     <li className="p-3">
@@ -57,8 +55,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
           <p className="text-xs text-gray-500">{describeIncome(income)}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMkd(income.amountMkd)}</p>
-          <p className="text-xs text-gray-500">{formatEurCents(euro)}</p>
+          <p className="font-medium">{formatMoney(income.amountMkd)}</p>
         </div>
       </div>
 

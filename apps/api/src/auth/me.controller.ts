@@ -1,6 +1,11 @@
-import { Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
-import type { UserResponse } from '@nestmint/shared';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Res } from '@nestjs/common';
+import {
+  type UpdateCurrencyData,
+  updateCurrencySchema,
+  type UserResponse,
+} from '@nestmint/shared';
 import type { Response } from 'express';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AuthConfig } from './auth.config.js';
 import { clearRefreshCookie } from './refresh-cookie.js';
 import { SessionService } from './session.service.js';
@@ -18,6 +23,15 @@ export class MeController {
   @Get()
   me(@CurrentUser() user: AuthenticatedUser): Promise<UserResponse> {
     return this.auth.getProfile(user.id);
+  }
+
+  /** The currency amounts are shown in. Only the label changes; no amount is converted. */
+  @Put('currency')
+  setCurrency(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe<UpdateCurrencyData>(updateCurrencySchema)) body: UpdateCurrencyData,
+  ): Promise<UserResponse> {
+    return this.auth.setCurrency(user.id, body.currency);
   }
 
   /** Log out everywhere: every refresh token of the user is revoked, this device's cookie cleared. */

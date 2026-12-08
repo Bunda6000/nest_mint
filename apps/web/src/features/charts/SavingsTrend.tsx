@@ -1,8 +1,7 @@
 import type { HistoryMonthResponse } from '@nestmint/shared';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { trend } from './geometry';
 import { MonthLabels } from './MonthLabels';
 
@@ -11,13 +10,12 @@ const PLOT_HEIGHT = 110;
 
 interface Props {
   months: readonly HistoryMonthResponse[];
-  currency: Currency;
   /** The last month shown, "YYYY-MM"; euro amounts use that month's rate. */
   month: string;
 }
 
 /** What was left each month (bars: green gained, red lost) and the running total of it (line). */
-export function SavingsTrend({ months, currency, month }: Props) {
+export function SavingsTrend({ months, month }: Props) {
   const { t } = useT();
   const shape = trend(
     months.map((m) => m.netMkd),
@@ -34,9 +32,7 @@ export function SavingsTrend({ months, currency, month }: Props) {
         {t('ch.runningLine', { amount: '\u0000' })
           .split('\u0000')
           .flatMap((part, i) =>
-            i === 0
-              ? [part]
-              : [<strong key="total">{formatAmount(total, currency, month)}</strong>, part],
+            i === 0 ? [part] : [<strong key="total">{formatMoney(total)}</strong>, part],
           )}
       </p>
       <svg
@@ -93,8 +89,8 @@ export function SavingsTrend({ months, currency, month }: Props) {
           {months.map((m) => (
             <tr key={m.month}>
               <td>{formatMonth(m.month)}</td>
-              <td>{formatAmount(m.netMkd, currency, month)}</td>
-              <td>{formatAmount(m.cumulativeNetMkd, currency, month)}</td>
+              <td>{formatMoney(m.netMkd)}</td>
+              <td>{formatMoney(m.cumulativeNetMkd)}</td>
             </tr>
           ))}
         </tbody>

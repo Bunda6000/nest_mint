@@ -1,8 +1,8 @@
-import { DEFAULT_MKD_PER_EUR } from '@nestmint/finance-engine';
 import type { CommitImportResponse } from '@nestmint/shared';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { formatDay, formatMkd, localDay } from '../../format';
+import { formatDay, localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { type BankRow, detectColumns, hasNoSigns, readBankRows } from './bankStatement';
@@ -52,7 +52,6 @@ export function BankImportPage() {
     rows: string[][];
     map: NonNullable<ReturnType<typeof detectColumns>>;
   } | null>(null);
-  const [currency, setCurrency] = useState<'MKD' | 'EUR'>('MKD');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -128,8 +127,7 @@ export function BankImportPage() {
   const known = (group: Group) => answers[group.id] === undefined && learned(group) !== '';
   const open = groups.filter((g) => answerOf(g) === '');
 
-  const rate = currency === 'EUR' ? DEFAULT_MKD_PER_EUR : 1;
-  const toMkd = (amount: number) => Math.max(1, Math.round(Math.abs(amount) * rate));
+  const toMkd = (amount: number) => Math.max(1, Math.round(Math.abs(amount)));
 
   async function save() {
     if (data.status !== 'ready' || open.length > 0) return;
@@ -294,19 +292,6 @@ export function BankImportPage() {
               </div>
             </div>
 
-            <label htmlFor="bank-currency" className="mt-3 block text-sm text-gray-700">
-              {t('bank.currency')}
-            </label>
-            <select
-              id="bank-currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as 'MKD' | 'EUR')}
-              className={field}
-            >
-              <option value="MKD">MKD</option>
-              <option value="EUR">EUR</option>
-            </select>
-
             {needsSign && (
               <fieldset className="mt-3">
                 <legend className="text-sm text-gray-700">{t('bank.unsigned')}</legend>
@@ -334,8 +319,8 @@ export function BankImportPage() {
             <p className="mt-3 text-sm text-gray-600">
               {t('bank.summary', {
                 count: inPeriod.length,
-                spending: formatMkd(Math.round(spendingTotal * rate)),
-                income: formatMkd(Math.round(incomeTotal * rate)),
+                spending: formatMoney(Math.round(spendingTotal)),
+                income: formatMoney(Math.round(incomeTotal)),
               })}
             </p>
           </div>
@@ -359,7 +344,7 @@ export function BankImportPage() {
                         </p>
                         <p className="shrink-0 text-sm tabular-nums">
                           {group.type === 'income' ? '+' : '−'}
-                          {formatMkd(Math.round(total * rate))}
+                          {formatMoney(Math.round(total))}
                         </p>
                       </div>
                       <p className="text-xs text-gray-500">

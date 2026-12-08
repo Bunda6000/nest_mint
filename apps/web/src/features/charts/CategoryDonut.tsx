@@ -2,8 +2,7 @@ import { donutSlices } from '@nestmint/finance-engine';
 import { useT } from '../../i18n/translate';
 import type { CategoryTotalResponse } from '@nestmint/shared';
 import { formatMonth } from '../spending/months';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { formatShare } from './format';
 import { donutPaths } from './geometry';
 
@@ -13,13 +12,12 @@ const OTHER_COLOR = '#9ca3af';
 
 interface CategoryDonutProps {
   categories: readonly CategoryTotalResponse[];
-  currency: Currency;
   /** The month shown, "YYYY-MM". */
   month: string;
 }
 
 /** Where the month's money went, by category group; the smallest groups are merged into "Other". */
-export function CategoryDonut({ categories, currency, month }: CategoryDonutProps) {
+export function CategoryDonut({ categories, month }: CategoryDonutProps) {
   const { t, category } = useT();
   const slices = donutSlices(
     categories.map((c) => ({ key: c.groupId, label: c.groupName, amount: c.amountMkd })),
@@ -53,7 +51,7 @@ export function CategoryDonut({ categories, currency, month }: CategoryDonutProp
           <path key={slices[i]!.key} d={d} fillRule="evenodd" fill={colorOf(slices[i]!.key, i)} />
         ))}
         <text x="50" y="52" textAnchor="middle" fontSize="8" fontWeight="600" fill="currentColor">
-          {formatAmount(total, currency, month)}
+          {formatMoney(total)}
         </text>
       </svg>
       <ul className="w-full space-y-1 text-sm">
@@ -65,7 +63,7 @@ export function CategoryDonut({ categories, currency, month }: CategoryDonutProp
               style={{ backgroundColor: colorOf(slice.key, i) }}
             />
             <span className="flex-1">{category(slice.label)}</span>
-            <span>{formatAmount(slice.amount, currency, month)}</span>
+            <span>{formatMoney(slice.amount)}</span>
             <span className="w-10 text-right text-gray-500">{formatShare(slice.share)}</span>
           </li>
         ))}

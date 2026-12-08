@@ -555,7 +555,7 @@ describe('ObligationsPage: editing', () => {
     for (const field of ['recurrence', 'months', 'everyNMonths']) {
       expect(patch.body).not.toHaveProperty(field);
     }
-    expect(await screen.findAllByText('5,200 MKD', { exact: false })).not.toHaveLength(0);
+    expect(await screen.findAllByText('MKD 5,200', { exact: false })).not.toHaveLength(0);
   });
 
   it('does not let the recurrence be changed', async () => {
@@ -724,7 +724,7 @@ describe('ObligationsPage: loans', () => {
     const user = userEvent.setup();
     await openLoanForm(user);
     await fillLoan(user);
-    expect(screen.getByText(/Worked out: 11,102 MKD a month/)).toBeTruthy();
+    expect(screen.getByText(/Worked out: MKD 11,102 a month/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save loan' }));
 
     await waitFor(() => expect(api.loanPosts()).toHaveLength(1));
@@ -742,8 +742,8 @@ describe('ObligationsPage: loans', () => {
     });
     expect(body).not.toHaveProperty('monthlyPaymentMkd');
 
-    expect(await screen.findByText(/Home loan · 1,000,000 MKD borrowed · 6 % a year/)).toBeTruthy();
-    expect(screen.getAllByText('11,102 MKD').length).toBeGreaterThan(0);
+    expect(await screen.findByText(/Home loan · MKD 1,000,000 borrowed · 6 % a year/)).toBeTruthy();
+    expect(screen.getAllByText('MKD 11,102').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Rate change for Mortgage/ })).toBeTruthy();
   });
 
@@ -754,7 +754,7 @@ describe('ObligationsPage: loans', () => {
     const user = userEvent.setup();
     await openLoanForm(user);
     await fillLoan(user, { payment: '19500' });
-    expect(screen.getByText(/Payment: 19,500 MKD a month/)).toBeTruthy();
+    expect(screen.getByText(/Payment: MKD 19,500 a month/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save loan' }));
     await waitFor(() => expect(api.loanPosts()).toHaveLength(1));
     expect(api.loanPosts()[0]!.body).toMatchObject({ monthlyPaymentMkd: 19_500 });
@@ -874,7 +874,7 @@ describe('ObligationsPage: changing a loan', () => {
       annualRateBp: 750,
       monthlyPaymentMkd: 12_400,
     });
-    expect(await screen.findByText(/From 2027-03: 7.5 %, 12,400 MKD a month/)).toBeTruthy();
+    expect(await screen.findByText(/From 2027-03: 7.5 %, MKD 12,400 a month/)).toBeTruthy();
   });
 
   it('suggests a payment as a hint only, and does not fill the box', async () => {
@@ -885,7 +885,7 @@ describe('ObligationsPage: changing a loan', () => {
     await user.click(screen.getByRole('button', { name: /Rate change for Mortgage/ }));
     fireEvent.change(screen.getByLabelText(/New terms start in/), { target: { value: '2030-01' } });
     await user.type(screen.getByLabelText(/New yearly interest/), '6');
-    expect(screen.getByText(/For reference, .* about 11,1\d\d MKD/)).toBeTruthy();
+    expect(screen.getByText(/For reference, .* about MKD 11,1\d\d/)).toBeTruthy();
     expect((screen.getByLabelText(/New monthly payment/) as HTMLInputElement).value).toBe('');
   });
 
@@ -917,7 +917,7 @@ describe('ObligationsPage: changing a loan', () => {
     ]);
     renderPage();
     await loaded();
-    expect(screen.getAllByText('12,000 MKD').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('MKD 12,000').length).toBeGreaterThan(0);
   });
 
   it('edits the loan without sending the payment or the rate', async () => {
@@ -1059,7 +1059,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
       amountMkd: 20_000,
       effect: 'shorten',
     });
-    expect(await screen.findByText('Extra 20,000 MKD on 2026-05-10')).toBeTruthy();
+    expect(await screen.findByText('Extra MKD 20,000 on 2026-05-10')).toBeTruthy();
   });
 
   it('asks for the new payment only when the payment is to be lowered', async () => {
@@ -1111,7 +1111,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     await waitFor(() => expect(api.extraPosts()).toHaveLength(1));
     expect(api.extraPosts()[0]!.path).toBe('/obligations/loan1/payoff');
     expect(api.extraPosts()[0]!.body).toEqual({ paidOn: '2026-11-05', amountMkd: 950_000 });
-    expect(await screen.findByText('Paid off on 2026-11-05 with 950,000 MKD')).toBeTruthy();
+    expect(await screen.findByText('Paid off on 2026-11-05 with MKD 950,000')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Pay off Mortgage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Extra payment on Mortgage' })).toBeNull();
   });
@@ -1159,9 +1159,9 @@ describe('ObligationsPage: installment plans', () => {
     renderPage();
     await loaded();
     expect(
-      screen.getByText('Contract 153,750 MKD · 50 installments, first 5,500 MKD'),
+      screen.getByText('Contract MKD 153,750 · 50 installments, first MKD 5,500'),
     ).toBeTruthy();
-    expect(screen.getByText('Paid 28 of 50 · 65,225 MKD left · 22 installments left')).toBeTruthy();
+    expect(screen.getByText('Paid 28 of 50 · MKD 65,225 left · 22 installments left')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Delete Kirby' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Edit Kirby/ })).toBeNull();
   });
@@ -1182,7 +1182,7 @@ describe('ObligationsPage: installment plans', () => {
     });
     await user.type(screen.getByLabelText(/Due day/), '30');
     expect(
-      screen.getByText('50 installments, the last one 650 MKD, until November 2027'),
+      screen.getByText('50 installments, the last one MKD 650, until November 2027'),
     ).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save installment plan' }));
 
@@ -1196,7 +1196,7 @@ describe('ObligationsPage: installment plans', () => {
       firstInstallmentMkd: 5_500,
       regularInstallmentMkd: 3_075,
     });
-    expect(await screen.findByText(/Contract 153,750 MKD · 50 installments/)).toBeTruthy();
+    expect(await screen.findByText(/Contract MKD 153,750 · 50 installments/)).toBeTruthy();
   });
 
   it('asks for what is missing and saves nothing', async () => {
@@ -1227,7 +1227,7 @@ describe('ObligationsPage: groups', () => {
     renderPage();
     await loaded();
     const group = within(screen.getByRole('region', { name: 'Group Streaming' }));
-    expect(group.getByText('2 lines · every month 900 MKD')).toBeTruthy();
+    expect(group.getByText('2 lines · every month MKD 900')).toBeTruthy();
     expect(group.getByText('Netflix')).toBeTruthy();
     expect(group.getByText('Disney')).toBeTruthy();
     expect(group.queryByText('Water')).toBeNull();
@@ -1314,7 +1314,7 @@ describe('ObligationsPage in Macedonian', () => {
     expect(await screen.findByText(/Секој месец · рок на 15-ти · од/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Додај повторлива сметка' }));
     expect(screen.getByLabelText('Име')).toBeTruthy();
-    expect(screen.getByLabelText('Вообичаен износ (МКД)')).toBeTruthy();
+    expect(screen.getByLabelText('Вообичаен износ (MKD)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Зачувај сметка' })).toBeTruthy();
   });
 });

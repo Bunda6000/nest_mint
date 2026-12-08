@@ -19,7 +19,7 @@ const kirby: InstallmentDetails = {
 describe('describeInstallmentPlan', () => {
   it('names the total, the count and the first installment', () => {
     expect(describeInstallmentPlan(kirby)).toBe(
-      'Contract 153,750 MKD · 50 installments, first 5,500 MKD',
+      'Contract MKD 153,750 · 50 installments, first MKD 5,500',
     );
   });
 });
@@ -27,7 +27,7 @@ describe('describeInstallmentPlan', () => {
 describe('describeInstallmentProgress', () => {
   it('shows paid, what is left and installments left (the Кирби sheet)', () => {
     expect(describeInstallmentProgress(kirby)).toBe(
-      'Paid 28 of 50 · 65,225 MKD left · 22 installments left',
+      'Paid 28 of 50 · MKD 65,225 left · 22 installments left',
     );
   });
 
@@ -49,7 +49,7 @@ describe('describeInstallmentProgress', () => {
 describe('previewInstallmentPlan', () => {
   it('shows the count, the smaller last installment and the last month', () => {
     expect(previewInstallmentPlan(153_750, 5_500, 3_075, '2023-10')).toBe(
-      '50 installments, the last one 650 MKD, until November 2027',
+      '50 installments, the last one MKD 650, until November 2027',
     );
   });
 

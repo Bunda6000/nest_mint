@@ -7,7 +7,7 @@ import type {
 import { errorText } from '../../api/errorMessage';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { parseAmount } from '../spending/amount';
@@ -51,7 +51,7 @@ function LineRow({
             .join(', ') || t('imp.noAmounts')}
         </span>
       </span>
-      <span className="tabular-nums">{formatMkd(line.totalMkd)}</span>
+      <span className="tabular-nums">{formatMoney(line.totalMkd)}</span>
       {expense && (
         <select
           aria-label={t('imp.categoryFor', { name: line.name })}
@@ -223,9 +223,9 @@ export function ImportPage() {
         <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
           {t('imp.saved', {
             income: done.incomeCreated,
-            incomeTotal: formatMkd(done.incomeTotalMkd),
+            incomeTotal: formatMoney(done.incomeTotalMkd),
             expenses: done.expensesCreated,
-            expensesTotal: formatMkd(done.expensesTotalMkd),
+            expensesTotal: formatMoney(done.expensesTotalMkd),
             year: done.year,
           })}
         </p>
@@ -236,9 +236,9 @@ export function ImportPage() {
           <p className="text-sm text-gray-700">
             {t('imp.found', {
               income: preview.income.length,
-              incomeTotal: formatMkd(preview.incomeTotalMkd),
+              incomeTotal: formatMoney(preview.incomeTotalMkd),
               expenses: preview.expenses.length,
-              expensesTotal: formatMkd(preview.expensesTotalMkd),
+              expensesTotal: formatMoney(preview.expensesTotalMkd),
               year: preview.year,
             })}
           </p>

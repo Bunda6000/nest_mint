@@ -9,9 +9,7 @@ import { ApiError } from '../../api/client';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { formatMonthYear } from '../goals/goalText';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
-import { currentMonth } from '../spending/months';
+import { formatMoney } from '../../money';
 import type { IdeaPreset } from './SavingsIdeas';
 
 const parseInt10 = (value: string): number | null => {
@@ -26,15 +24,7 @@ interface CutRow {
 }
 
 /** NM-61: "what happens if…": change income or spending and see the future recalculated. */
-export function ScenarioPanel({
-  months,
-  preset,
-  currency,
-}: {
-  months: number;
-  preset?: IdeaPreset;
-  currency: Currency;
-}) {
+export function ScenarioPanel({ months, preset }: { months: number; preset?: IdeaPreset }) {
   const { authedGet, authedSend } = useAuth();
   const { t } = useT();
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -200,22 +190,14 @@ export function ScenarioPanel({
         </p>
       )}
 
-      {result && <ScenarioResult result={result} months={months} currency={currency} />}
+      {result && <ScenarioResult result={result} months={months} />}
     </section>
   );
 }
 
-function ScenarioResult({
-  result,
-  months,
-  currency,
-}: {
-  result: ScenarioResponse;
-  months: number;
-  currency: Currency;
-}) {
+function ScenarioResult({ result, months }: { result: ScenarioResponse; months: number }) {
   const { t } = useT();
-  const money = (mkd: number) => formatAmount(mkd, currency, currentMonth());
+  const money = (mkd: number) => formatMoney(mkd);
   const { extraPerMonthMkd, extraSavedMkd } = result;
   const same = extraPerMonthMkd === 0;
   return (

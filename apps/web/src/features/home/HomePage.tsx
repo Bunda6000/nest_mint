@@ -8,12 +8,12 @@ import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { ChartsSection } from '../charts/ChartsSection';
 import { currentMonth, formatMonth, shiftMonth } from '../spending/months';
-import { type Currency, useCurrency } from './currency';
 import { AttentionPanel } from './AttentionPanel';
 import { BalanceCheckInPanel } from './BalanceCheckInPanel';
 import { HealthScoreCard } from './HealthScoreCard';
 import { type HomeTab, HomePanel, HomeTabBar } from './HomeTabs';
-import { amountChangeView, formatAmount, rateChangeView, type ChangeView } from './kpi';
+import { amountChangeView, rateChangeView, type ChangeView } from './kpi';
+import { formatMoney } from '../../money';
 import { KpiCard } from './KpiCard';
 import { HomeHero } from './HomeHero';
 
@@ -32,8 +32,6 @@ const toSummary = (response: MonthSummaryResponse): MonthlySummary => ({
 /** A month with neither income nor spending has nothing to compare with. */
 const hasData = (summary: MonthlySummary) => summary.income > 0 || summary.expenses > 0;
 
-const CURRENCIES: Currency[] = ['EUR', 'MKD'];
-
 function greetingKey() {
   const hour = new Date().getHours();
   return hour < 12
@@ -50,7 +48,6 @@ export function HomePage() {
 
   const thisMonth = currentMonth();
   const [month, setMonth] = useState(thisMonth);
-  const [currency, setCurrency] = useCurrency();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   // Phones show one lower section at a time; bills are what needs doing, so they open first.
@@ -127,49 +124,28 @@ export function HomePage() {
           >
             ▶
           </button>
-          <div role="group" aria-label={t('home.currency')} className="ml-1 flex gap-1">
-            {CURRENCIES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={currency === option}
-                onClick={() => setCurrency(option)}
-                className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
-              >
-                {option}
-              </button>
-            ))}
-          </div>
         </div>
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <HomeHero
-          month={month}
-          currency={currency}
-          netMkd={load.status === 'ready' ? load.current.net : null}
-        />
+        <HomeHero month={month} netMkd={load.status === 'ready' ? load.current.net : null} />
 
         {load.status === 'ready' && (
           <div className="grid grid-cols-2 gap-3">
             <KpiCard
               label={t('home.income')}
-              value={formatAmount(load.current.income, currency, month)}
-              change={vs(
-                comparison && amountChangeView('income', comparison.income, currency, month),
-              )}
+              value={formatMoney(load.current.income)}
+              change={vs(comparison && amountChangeView('income', comparison.income))}
             />
             <KpiCard
               label={t('home.expenses')}
-              value={formatAmount(load.current.expenses, currency, month)}
-              change={vs(
-                comparison && amountChangeView('expenses', comparison.expenses, currency, month),
-              )}
+              value={formatMoney(load.current.expenses)}
+              change={vs(comparison && amountChangeView('expenses', comparison.expenses))}
             />
             <KpiCard
               label={t('home.net')}
-              value={formatAmount(load.current.net, currency, month)}
-              change={vs(comparison && amountChangeView('net', comparison.net, currency, month))}
+              value={formatMoney(load.current.net)}
+              change={vs(comparison && amountChangeView('net', comparison.net))}
             />
             <KpiCard
               label={t('home.savingsRate')}
@@ -222,17 +198,17 @@ export function HomePage() {
 
       <div className="lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-4">
         <HomePanel id="bills" active={tab}>
-          <AttentionPanel currency={currency} onPaid={() => setAttempt((n) => n + 1)} />
+          <AttentionPanel onPaid={() => setAttempt((n) => n + 1)} />
         </HomePanel>
 
         <HomePanel id="health" active={tab}>
-          <HealthScoreCard currency={currency} month={month} />
+          <HealthScoreCard />
         </HomePanel>
       </div>
 
       {load.status === 'ready' && (
         <HomePanel id="trend" active={tab}>
-          <ChartsSection key={`${month}-${attempt}`} month={month} currency={currency} />
+          <ChartsSection key={`${month}-${attempt}`} month={month} />
         </HomePanel>
       )}
 

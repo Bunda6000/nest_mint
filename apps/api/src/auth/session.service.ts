@@ -6,6 +6,7 @@ import { Clock } from '../common/clock.js';
 import type { User } from '../users/user.entity.js';
 import { USERS_REPOSITORY, type UsersRepository } from '../users/users.repository.js';
 import { AccessTokenService } from './access-token.service.js';
+import { toUserResponse } from './user-response.js';
 import { AuthConfig } from './auth.config.js';
 import {
   REFRESH_TOKENS_REPOSITORY,
@@ -105,7 +106,7 @@ export class SessionService {
       session: {
         accessToken: await this.accessTokens.sign(user.id),
         expiresIn: this.config.accessTtlSeconds,
-        user: { id: user.id, email: user.email, displayName: user.displayName },
+        user: toUserResponse(user),
       },
       refreshToken,
       refreshExpiresAt,

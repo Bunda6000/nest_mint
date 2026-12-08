@@ -264,23 +264,21 @@ describe('the month list', () => {
       expect.stringContaining('Restaurants'),
       expect.stringContaining('Old bill'),
     ]);
-    expect(total()).toContain('5,850 MKD');
-    expect(total()).toContain('≈ €95.12');
+    expect(total()).toContain('MKD 5,850');
   });
 
-  it('shows each row with note, date, amount, euros, and marks cash withdrawals', async () => {
+  it('shows each row with note, date, amount, and marks cash withdrawals', async () => {
     setup();
     await ready();
 
     const groceries = rowOf('Groceries');
-    for (const text of ['Vero', 'Nov 7, 2026', '450 MKD', '€7.32']) {
+    for (const text of ['Vero', 'Nov 7, 2026', 'MKD 450']) {
       expect(within(groceries).getByText(text)).toBeTruthy();
     }
     expect(within(groceries).queryByText('Cash withdrawal')).toBeNull();
 
-    const withdrawal = rowOf('5,000 MKD');
+    const withdrawal = rowOf('MKD 5,000');
     expect(within(withdrawal).getAllByText('Cash withdrawal')).toHaveLength(2); // category + tag
-    expect(within(withdrawal).getByText('€81.30')).toBeTruthy();
   });
 
   it('says so when a month has no expenses', async () => {
@@ -290,7 +288,7 @@ describe('the month list', () => {
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
 
     expect(await screen.findByText('No expenses in September 2026.')).toBeTruthy();
-    expect(total()).toContain('0 MKD');
+    expect(total()).toContain('MKD 0');
     expect(screen.queryByRole('list')).toBeNull();
   });
 });
@@ -306,8 +304,7 @@ describe('moving between months', () => {
     expect(await screen.findByRole('heading', { name: 'October 2026' })).toBeTruthy();
     await waitFor(() => expect(items()).toHaveLength(1));
     expect(within(rowOf('Water')).getByText('Oct bill')).toBeTruthy();
-    expect(total()).toContain('640 MKD');
-    expect(total()).toContain('≈ €10.41');
+    expect(total()).toContain('MKD 640');
     expect(api.gets('/transactions')).toContain('/transactions?month=2026-10');
 
     expect(next().disabled).toBe(false);
@@ -357,7 +354,7 @@ describe('filtering by category', () => {
 
     await user.selectOptions(select, 'Groceries');
     await waitFor(() => expect(items()).toHaveLength(1));
-    expect(total()).toContain('450 MKD');
+    expect(total()).toContain('MKD 450');
     expect(screen.getByText('Total (this category)')).toBeTruthy();
     expect(api.gets('/transactions')).toContain(`/transactions?month=2026-11&categoryId=${C1}`);
 
@@ -375,7 +372,7 @@ describe('filtering by category', () => {
     await waitFor(() =>
       expect(api.gets('/transactions')).toContain(`/transactions?month=2026-10&categoryId=${C3}`),
     );
-    await waitFor(() => expect(total()).toContain('640 MKD'));
+    await waitFor(() => expect(total()).toContain('MKD 640'));
   });
 });
 
@@ -401,8 +398,8 @@ describe('editing', () => {
     await user.type(amountBox(), '500');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    await waitFor(() => expect(within(rowOf('Groceries')).getByText('500 MKD')).toBeTruthy());
-    expect(total()).toContain('5,900 MKD');
+    await waitFor(() => expect(within(rowOf('Groceries')).getByText('MKD 500')).toBeTruthy());
+    expect(total()).toContain('MKD 5,900');
     expect(screen.queryByText('Edit expense')).toBeNull();
     expect(api.sent('PATCH')).toEqual([
       {
@@ -452,7 +449,7 @@ describe('editing', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(items()).toHaveLength(3));
-    expect(total()).toContain('5,400 MKD');
+    expect(total()).toContain('MKD 5,400');
   });
 
   it('keeps an expense in its own archived category, shown as archived', async () => {
@@ -491,7 +488,7 @@ describe('editing', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByText('Edit expense')).toBeNull();
-    expect(within(rowOf('Groceries')).getByText('450 MKD')).toBeTruthy();
+    expect(within(rowOf('Groceries')).getByText('MKD 450')).toBeTruthy();
     expect(api.sent('PATCH')).toEqual([]);
   });
 
@@ -560,7 +557,7 @@ describe('editing', () => {
     api.expireLoginOnPatch();
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    await waitFor(() => expect(within(rowOf('Groceries')).getByText('470 MKD')).toBeTruthy());
+    await waitFor(() => expect(within(rowOf('Groceries')).getByText('MKD 470')).toBeTruthy());
     expect(api.sent('PATCH')).toHaveLength(2); // refused once, then accepted with the new token
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -591,7 +588,7 @@ describe('deleting', () => {
 
     await waitFor(() => expect(items()).toHaveLength(3));
     expect(screen.queryByText('Vero')).toBeNull();
-    expect(total()).toContain('5,400 MKD');
+    expect(total()).toContain('MKD 5,400');
     expect(api.sent('DELETE')).toEqual([{ method: 'DELETE', path: '/transactions/t1' }]);
     expect(api.data.map((t) => t.id)).not.toContain('t1');
     expect(screen.queryByRole('alert')).toBeNull();
@@ -606,7 +603,7 @@ describe('deleting', () => {
     );
 
     expect(await screen.findByText('No expenses in November 2026.')).toBeTruthy();
-    expect(total()).toContain('0 MKD');
+    expect(total()).toContain('MKD 0');
   });
 
   it('treats an expense that is already gone as deleted, without an error', async () => {

@@ -194,7 +194,7 @@ describe('in Macedonian', () => {
   it('shows the labels, the type chips and the default category names in Macedonian', async () => {
     setLanguage('mk');
     setup();
-    await screen.findByLabelText('Износ (МКД)');
+    await screen.findByLabelText('Износ (MKD)');
     expect(screen.getByRole('heading', { name: 'Додај трошок' })).toBeTruthy();
     expect(screen.getByLabelText('Датум')).toBeTruthy();
     expect(screen.getByLabelText('Категорија')).toBeTruthy();
@@ -220,26 +220,6 @@ describe('the form', () => {
     expect(screen.queryByText('Pets')).toBeNull();
   });
 
-  it('shows a live euro estimate while typing', async () => {
-    const { user } = setup();
-    await ready();
-
-    await user.type(amountBox(), '1230');
-    expect(screen.getByText('≈ €20.00')).toBeTruthy();
-
-    await user.clear(amountBox());
-    await user.type(amountBox(), '450');
-    expect(screen.getByText('≈ €7.32')).toBeTruthy();
-
-    await user.clear(amountBox());
-    await user.type(amountBox(), '1,250');
-    expect(screen.getByText('≈ €20.33')).toBeTruthy();
-
-    await user.clear(amountBox());
-    await user.type(amountBox(), '12.5');
-    expect(screen.queryByText(/≈/)).toBeNull();
-  });
-
   it('shows no estimate for an empty amount, zero, or a cleared date', async () => {
     const { user } = setup();
     await ready();
@@ -250,7 +230,6 @@ describe('the form', () => {
 
     await user.clear(amountBox());
     await user.type(amountBox(), '100');
-    expect(screen.getByText('≈ €1.63')).toBeTruthy();
     fireEvent.change(dayBox(), { target: { value: '' } });
     expect(screen.queryByText(/≈/)).toBeNull();
   });
@@ -296,7 +275,7 @@ describe('saving', () => {
 
     expect(await screen.findByRole('status')).toHaveProperty(
       'textContent',
-      'Saved: 450 MKD · Groceries',
+      'Saved: MKD 450 · Groceries',
     );
     expect(api.posts()).toEqual([
       {
@@ -356,8 +335,7 @@ describe('saving', () => {
     const item = within(list).getByText('Groceries').closest('li')!;
     expect(within(item).getByText('Vero')).toBeTruthy();
     expect(within(item).getByText('Nov 8, 2026')).toBeTruthy();
-    expect(within(item).getByText('1,230 MKD')).toBeTruthy();
-    expect(within(item).getByText('€20.00')).toBeTruthy();
+    expect(within(item).getByText('MKD 1,230')).toBeTruthy();
     expect(screen.queryByText('No expenses yet.')).toBeNull();
   });
 
@@ -390,7 +368,7 @@ describe('saving', () => {
     await screen.findByRole('status');
     expect(api.posts()).toHaveLength(2); // refused once, then accepted with the new token
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(await screen.findByText('75 MKD')).toBeTruthy();
+    expect(await screen.findByText('MKD 75')).toBeTruthy();
   });
 });
 
@@ -539,7 +517,6 @@ describe('loading', () => {
     const rows = items.filter((li) => li.textContent?.includes('MKD')).map((li) => li.textContent);
     expect(rows[0]).toContain('Water');
     expect(rows[0]).toContain('Oct bill');
-    expect(rows[0]).toContain('€10.41');
     expect(rows[1]).toContain('Groceries');
   });
 

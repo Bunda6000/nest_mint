@@ -232,13 +232,11 @@ describe('the list', () => {
       expect.stringContaining('Old job'),
     ]);
     const salary = rowOf('Salary');
-    expect(within(salary).getByText('120,000 MKD')).toBeTruthy();
-    expect(within(salary).getByText('€1,951.22')).toBeTruthy();
+    expect(within(salary).getByText('MKD 120,000')).toBeTruthy();
     expect(
       within(salary).getByText('Every month on the 25th · from January 2026 · ongoing'),
     ).toBeTruthy();
     expect(within(rowOf('Bonus')).getByText('One-off · Nov 3, 2026')).toBeTruthy();
-    expect(within(rowOf('Bonus')).getByText('€487.80')).toBeTruthy();
     expect(
       within(rowOf('Old job')).getByText(
         'Every month on the 10th · from March 2024 · until December 2025',
@@ -326,17 +324,6 @@ describe('adding a monthly salary', () => {
 
     await waitFor(() => expect(api.sent('POST')).toHaveLength(1));
     expect(api.sent('POST')[0]!.body).toMatchObject({ startMonth: '2026-11', endMonth: '2027-03' });
-  });
-
-  it('shows a live euro estimate', async () => {
-    const { user } = setup([]);
-    await ready();
-    await openAdd(user);
-    await user.type(amountBox(), '1230');
-    expect(screen.getByText('≈ €20.00')).toBeTruthy();
-    await user.clear(amountBox());
-    await user.type(amountBox(), '12.5');
-    expect(screen.queryByText(/≈/)).toBeNull();
   });
 });
 
@@ -557,7 +544,7 @@ describe('editing', () => {
     await user.type(amountBox(), '130000');
     await user.click(button('Save changes'));
 
-    await waitFor(() => expect(within(rowOf('Salary')).getByText('130,000 MKD')).toBeTruthy());
+    await waitFor(() => expect(within(rowOf('Salary')).getByText('MKD 130,000')).toBeTruthy());
     expect(screen.queryByText('Edit income')).toBeNull();
     expect(api.sent('PATCH')).toEqual([
       {
@@ -623,7 +610,7 @@ describe('editing', () => {
 
     await user.click(button('Cancel'));
     expect(screen.queryByText('Edit income')).toBeNull();
-    expect(within(rowOf('Salary')).getByText('120,000 MKD')).toBeTruthy();
+    expect(within(rowOf('Salary')).getByText('MKD 120,000')).toBeTruthy();
   });
 
   it('locks the other rows and the Add button while one row is open', async () => {
@@ -758,7 +745,7 @@ describe('in Macedonian', () => {
     expect(rowOf('Salary').textContent).toContain('во тек');
     expect(rowOf('Bonus').textContent).toContain('Еднократно');
     await user.click(button('Додај приход'));
-    expect(screen.getByLabelText('Износ (МКД)')).toBeTruthy();
+    expect(screen.getByLabelText('Износ (MKD)')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Зачувај приход' })).toBeTruthy();
   });
 });

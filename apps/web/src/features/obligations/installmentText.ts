@@ -1,6 +1,6 @@
 import { installmentEndMonth, installmentPlan, MAX_INSTALLMENTS } from '@nestmint/finance-engine';
 import type { InstallmentDetails } from '@nestmint/shared';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { getLanguage } from '../../i18n/language';
 import type { MessageKey } from '../../i18n/messages';
 import { translate } from '../../i18n/translate';
@@ -12,9 +12,9 @@ const tr = (key: MessageKey, params?: Record<string, string | number>) =>
 
 export function describeInstallmentPlan(plan: InstallmentDetails): string {
   return tr('inst.plan', {
-    total: formatMkd(plan.contractTotalMkd),
+    total: formatMoney(plan.contractTotalMkd),
     count: plan.installmentCount,
-    first: formatMkd(plan.firstInstallmentMkd),
+    first: formatMoney(plan.firstInstallmentMkd),
   });
 }
 
@@ -28,7 +28,7 @@ export function describeInstallmentProgress(plan: InstallmentDetails): string {
   return tr('inst.progress', {
     paid: plan.paidCount,
     count: plan.installmentCount,
-    remaining: formatMkd(plan.remainingMkd),
+    remaining: formatMoney(plan.remainingMkd),
     left,
   });
 }
@@ -51,7 +51,7 @@ export function previewInstallmentPlan(
     const last = plan.amounts[count - 1]!;
     const lastText =
       count > 1 && last !== regularInstallmentMkd
-        ? tr('inst.lastOne', { amount: formatMkd(last) })
+        ? tr('inst.lastOne', { amount: formatMoney(last) })
         : '';
     return tr('inst.preview', {
       count,

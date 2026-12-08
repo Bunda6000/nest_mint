@@ -7,7 +7,7 @@ import {
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { formatMkd } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { ExpenseForm, type ExpenseValues } from './ExpenseForm';
@@ -145,7 +145,7 @@ export function AddExpensePage() {
           {saved && (
             <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
               {t('exp.saved', {
-                amount: formatMkd(saved.amountMkd),
+                amount: formatMoney(saved.amountMkd),
                 category: label(saved.categoryName),
               })}
             </p>

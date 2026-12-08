@@ -25,7 +25,6 @@ describe('CategoryDonut', () => {
     render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={[
           category('Groceries', 'Food', 30_000),
           category('Mortgage', 'Banks', 40_000),
@@ -34,27 +33,13 @@ describe('CategoryDonut', () => {
       />,
     );
     const lines = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(lines).toEqual(['Banks40,000 MKD50%', 'Food40,000 MKD50%']);
-  });
-
-  it('shows euros at the rate of the month and the total in the middle', () => {
-    const { container } = render(
-      <CategoryDonut
-        month="2026-11"
-        currency="EUR"
-        categories={[category('Groceries', 'Food', 61_500), category('Doctor', 'Health', 61_500)]}
-      />,
-    );
-    const lines = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(lines).toEqual(['Food€1,000.0050%', 'Health€1,000.0050%']);
-    expect(container.querySelector('svg text')!.textContent).toBe('€2,000.00');
+    expect(lines).toEqual(['BanksMKD 40,00050%', 'FoodMKD 40,00050%']);
   });
 
   it('describes the donut in words for a screen reader', () => {
     render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={[category('Groceries', 'Food', 75), category('Doctor', 'Health', 25)]}
       />,
     );
@@ -67,7 +52,6 @@ describe('CategoryDonut', () => {
     const { container } = render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={[category('a', 'A', 50), category('b', 'B', 30), category('c', 'C', 20)]}
       />,
     );
@@ -81,7 +65,6 @@ describe('CategoryDonut', () => {
     render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={groups.map((g, i) => category(g.toLowerCase(), g, 1_000 - i * 100))}
       />,
     );
@@ -89,7 +72,7 @@ describe('CategoryDonut', () => {
     expect(lines).toHaveLength(6);
     expect(lines[5]).toMatch(/^Other/);
     // The five biggest keep their own slice; F, G and H (500 + 400 + 300) are merged.
-    expect(lines[5]).toContain('1,200 MKD');
+    expect(lines[5]).toContain('MKD 1,200');
   });
 
   it('gives "Other" a grey that no group uses', () => {
@@ -97,7 +80,6 @@ describe('CategoryDonut', () => {
     const { container } = render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={groups.map((g, i) => category(g, g, 1_000 - i * 10))}
       />,
     );
@@ -108,25 +90,24 @@ describe('CategoryDonut', () => {
 
   it('draws one group as a whole ring at 100%', () => {
     const { container } = render(
-      <CategoryDonut month="2026-11" currency="MKD" categories={[category('a', 'A', 500)]} />,
+      <CategoryDonut month="2026-11" categories={[category('a', 'A', 500)]} />,
     );
     expect(container.querySelectorAll('path')).toHaveLength(1);
-    expect(screen.getByRole('listitem').textContent).toBe('A500 MKD100%');
+    expect(screen.getByRole('listitem').textContent).toBe('AMKD 500100%');
   });
 
   it('shows "<1%" for a sliver instead of 0%', () => {
     render(
       <CategoryDonut
         month="2026-11"
-        currency="MKD"
         categories={[category('big', 'Big', 99_900), category('tiny', 'Tiny', 100)]}
       />,
     );
-    expect(screen.getAllByRole('listitem')[1]!.textContent).toBe('Tiny100 MKD<1%');
+    expect(screen.getAllByRole('listitem')[1]!.textContent).toBe('TinyMKD 100<1%');
   });
 
   it('says so when nothing was spent', () => {
-    render(<CategoryDonut month="2026-11" currency="MKD" categories={[]} />);
+    render(<CategoryDonut month="2026-11" categories={[]} />);
     expect(screen.getByText('No spending in November 2026.')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
   });
@@ -152,9 +133,7 @@ function twelveMonths(over: (index: number) => Partial<HistoryMonthResponse> = (
 
 describe('IncomeExpensesChart', () => {
   it('draws an income bar and an expenses bar for each of the twelve months', () => {
-    const { container } = render(
-      <IncomeExpensesChart months={twelveMonths()} currency="MKD" month="2026-11" />,
-    );
+    const { container } = render(<IncomeExpensesChart months={twelveMonths()} month="2026-11" />);
     expect(container.querySelectorAll('svg rect')).toHaveLength(24);
     expect(container.querySelectorAll('svg text')).toHaveLength(12);
   });
@@ -163,7 +142,6 @@ describe('IncomeExpensesChart', () => {
     const { container } = render(
       <IncomeExpensesChart
         months={twelveMonths((i) => (i === 0 ? { incomeMkd: 200_000, expensesMkd: 50_000 } : {}))}
-        currency="MKD"
         month="2026-11"
       />,
     );
@@ -176,9 +154,7 @@ describe('IncomeExpensesChart', () => {
   });
 
   it('writes each month name under the middle of its pair of bars, oldest on the left', () => {
-    const { container } = render(
-      <IncomeExpensesChart months={twelveMonths()} currency="MKD" month="2026-11" />,
-    );
+    const { container } = render(<IncomeExpensesChart months={twelveMonths()} month="2026-11" />);
     const labels = [...container.querySelectorAll('svg text')];
     expect(labels.map((t) => t.textContent).slice(0, 3)).toEqual(['Dec', 'Jan', 'Feb']);
     expect(labels.at(-1)!.textContent).toBe('Nov');
@@ -187,28 +163,16 @@ describe('IncomeExpensesChart', () => {
   });
 
   it('colours income green and expenses amber', () => {
-    const { container } = render(
-      <IncomeExpensesChart months={twelveMonths()} currency="MKD" month="2026-11" />,
-    );
+    const { container } = render(<IncomeExpensesChart months={twelveMonths()} month="2026-11" />);
     const rects = container.querySelectorAll('svg rect');
     expect(rects[0]!.getAttribute('fill')).toBe('#0F5F46');
     expect(rects[1]!.getAttribute('fill')).toBe('#F6C453');
-  });
-
-  it('has a table with the exact figures in the chosen currency', () => {
-    render(<IncomeExpensesChart months={twelveMonths()} currency="EUR" month="2026-11" />);
-    const rows = within(screen.getByRole('table')).getAllByRole('row');
-    expect(rows).toHaveLength(13);
-    expect(rows[1]!.textContent).toBe('December 2025€1,626.02€975.61');
-    expect(rows[12]!.textContent).toBe('November 2026€1,626.02€975.61');
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('November 2026');
   });
 
   it('copes with a year of nothing', () => {
     const { container } = render(
       <IncomeExpensesChart
         months={twelveMonths(() => ({ incomeMkd: 0, expensesMkd: 0 }))}
-        currency="MKD"
         month="2026-11"
       />,
     );
@@ -218,20 +182,14 @@ describe('IncomeExpensesChart', () => {
 
 describe('SavingsTrend', () => {
   it('shows the running total of the last month', () => {
-    render(<SavingsTrend months={twelveMonths()} currency="MKD" month="2026-11" />);
-    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: 480,000 MKD');
-  });
-
-  it('shows the running total in euros at the rate of the month', () => {
-    render(<SavingsTrend months={twelveMonths()} currency="EUR" month="2026-11" />);
-    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: €7,804.88');
+    render(<SavingsTrend months={twelveMonths()} month="2026-11" />);
+    expect(screen.getByText(/Running total:/).textContent).toBe('Running total: MKD 480,000');
   });
 
   it('colours a month that gained green and a month that lost red', () => {
     const { container } = render(
       <SavingsTrend
         months={twelveMonths((i) => (i === 3 ? { expensesMkd: 150_000 } : {}))}
-        currency="MKD"
         month="2026-11"
       />,
     );
@@ -242,9 +200,7 @@ describe('SavingsTrend', () => {
   });
 
   it('writes each month name under the middle of its bar, oldest on the left', () => {
-    const { container } = render(
-      <SavingsTrend months={twelveMonths()} currency="MKD" month="2026-11" />,
-    );
+    const { container } = render(<SavingsTrend months={twelveMonths()} month="2026-11" />);
     const labels = [...container.querySelectorAll('svg text')];
     expect(labels.map((t) => t.textContent).slice(0, 3)).toEqual(['Dec', 'Jan', 'Feb']);
     expect(labels.map((t) => Number(t.getAttribute('x'))).slice(0, 3)).toEqual([15, 45, 75]);
@@ -252,21 +208,18 @@ describe('SavingsTrend', () => {
   });
 
   it('draws a line with a point for every month', () => {
-    const { container } = render(
-      <SavingsTrend months={twelveMonths()} currency="MKD" month="2026-11" />,
-    );
+    const { container } = render(<SavingsTrend months={twelveMonths()} month="2026-11" />);
     const points = container.querySelector('polyline')!.getAttribute('points')!.split(' ');
     expect(points).toHaveLength(12);
   });
 
   it('draws the zero line below the bars when nothing was lost, and above them when all was lost', () => {
-    const gain = render(<SavingsTrend months={twelveMonths()} currency="MKD" month="2026-11" />);
+    const gain = render(<SavingsTrend months={twelveMonths()} month="2026-11" />);
     const gainZero = Number(gain.container.querySelector('line')!.getAttribute('y1'));
     gain.unmount();
     const loss = render(
       <SavingsTrend
         months={twelveMonths(() => ({ incomeMkd: 0, expensesMkd: 10_000 }))}
-        currency="MKD"
         month="2026-11"
       />,
     );
@@ -275,18 +228,17 @@ describe('SavingsTrend', () => {
   });
 
   it('has a table with net and running total for every month', () => {
-    render(<SavingsTrend months={twelveMonths()} currency="MKD" month="2026-11" />);
+    render(<SavingsTrend months={twelveMonths()} month="2026-11" />);
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows).toHaveLength(13);
-    expect(rows[1]!.textContent).toBe('December 202540,000 MKD40,000 MKD');
-    expect(rows[12]!.textContent).toBe('November 202640,000 MKD480,000 MKD');
+    expect(rows[1]!.textContent).toBe('December 2025MKD 40,000MKD 40,000');
+    expect(rows[12]!.textContent).toBe('November 2026MKD 40,000MKD 480,000');
   });
 
   it('copes with a year of nothing', () => {
     const { container } = render(
       <SavingsTrend
         months={twelveMonths(() => ({ incomeMkd: 0, expensesMkd: 0 }))}
-        currency="MKD"
         month="2026-11"
       />,
     );
@@ -314,7 +266,6 @@ describe('TopExpenses', () => {
     render(
       <TopExpenses
         month="2026-11"
-        currency="MKD"
         transactions={[
           tx('a', 9_000),
           tx('b', 4_000, { categoryName: 'Doctor', occurredOn: '2026-11-15' }),
@@ -322,42 +273,35 @@ describe('TopExpenses', () => {
       />,
     );
     const items = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(items).toEqual(['1GroceriesNov 29,000 MKD', '2DoctorNov 154,000 MKD']);
+    expect(items).toEqual(['1GroceriesNov 2MKD 9,000', '2DoctorNov 15MKD 4,000']);
   });
 
   it('shows the note as the title when there is one, with the category under it', () => {
     render(
       <TopExpenses
         month="2026-11"
-        currency="MKD"
         transactions={[tx('a', 9_000, { note: 'Weekly shop', categoryName: 'Groceries' })]}
       />,
     );
-    expect(screen.getByRole('listitem').textContent).toBe('1Weekly shopGroceries · Nov 29,000 MKD');
+    expect(screen.getByRole('listitem').textContent).toBe('1Weekly shopGroceries · Nov 2MKD 9,000');
   });
 
   it('marks a cash withdrawal', () => {
     render(
       <TopExpenses
         month="2026-11"
-        currency="MKD"
         transactions={[
           tx('a', 20_000, { kind: 'cash_withdrawal', categoryName: 'Cash withdrawal' }),
         ]}
       />,
     );
     expect(screen.getByRole('listitem').textContent).toBe(
-      '1Cash withdrawalNov 2 · Cash withdrawal20,000 MKD',
+      '1Cash withdrawalNov 2 · Cash withdrawalMKD 20,000',
     );
   });
 
-  it('shows euros at the rate of the month', () => {
-    render(<TopExpenses month="2026-11" currency="EUR" transactions={[tx('a', 61_500)]} />);
-    expect(screen.getByRole('listitem').textContent).toContain('€1,000.00');
-  });
-
   it('says so when nothing was spent', () => {
-    render(<TopExpenses month="2026-11" currency="MKD" transactions={[]} />);
+    render(<TopExpenses month="2026-11" transactions={[]} />);
     expect(screen.getByText('No spending in November 2026.')).toBeTruthy();
     expect(screen.queryByRole('list')).toBeNull();
   });

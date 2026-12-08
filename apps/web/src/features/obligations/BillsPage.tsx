@@ -9,7 +9,8 @@ import { LoadErrorText } from '../../components/LoadErrorText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
-import { formatMkd, localDay } from '../../format';
+import { localDay } from '../../format';
+import { formatMoney } from '../../money';
 import { formatMonth, shiftMonth } from '../spending/months';
 import type { MessageKey } from '../../i18n/messages';
 import { useT } from '../../i18n/translate';
@@ -249,7 +250,7 @@ export function BillsPage() {
             <div key={status} className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
               <dt className="text-xs uppercase tracking-wide text-gray-500">{t(label)}</dt>
               <dd className="mt-1 font-display text-lg font-semibold">
-                {formatMkd(sumOf(status))}
+                {formatMoney(sumOf(status))}
               </dd>
               <dd className="text-xs text-gray-500">
                 {t('bills.metric.bills', { n: counts?.[status] ?? 0 })}
@@ -394,7 +395,7 @@ export function BillsPage() {
                   <p className="mt-2 text-right text-sm text-gray-600">
                     {t('bills.total')}{' '}
                     <span className="font-medium">
-                      {formatMkd(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
+                      {formatMoney(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
                     </span>
                   </p>
                 ) : null}

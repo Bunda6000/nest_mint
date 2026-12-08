@@ -1,8 +1,8 @@
-import { convertMkdToEur } from '../../rates';
 import { errorText } from '../../api/errorMessage';
 import type { BillResponse } from '@nestmint/shared';
 import { useState } from 'react';
-import { formatDay, formatEurCents, formatMkd } from '../../format';
+import { formatDay } from '../../format';
+import { formatMoney } from '../../money';
 import { currentLocale } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
 import { BillDetailsForm, type BillDetailsValues } from './BillDetailsForm';
@@ -45,9 +45,6 @@ export function BillRow(props: BillRowProps) {
   };
   const close = () => open('view');
 
-  const euro = formatEurCents(
-    convertMkdToEur(bill.amountMkd, bill.paidOn ?? bill.dueDate).eurCents,
-  );
   const late = bill.status === 'overdue' ? describeLate(bill.dueDate, today) : '';
 
   async function undo() {
@@ -104,13 +101,12 @@ export function BillRow(props: BillRowProps) {
           )}
           {!paid && bill.actualAmountMkd !== null && (
             <p className="text-xs text-gray-500">
-              {t('bills.actualNote', { amount: formatMkd(bill.expectedAmountMkd) })}
+              {t('bills.actualNote', { amount: formatMoney(bill.expectedAmountMkd) })}
             </p>
           )}
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMkd(bill.amountMkd)}</p>
-          <p className="text-xs text-gray-500">{euro}</p>
+          <p className="font-medium">{formatMoney(bill.amountMkd)}</p>
         </div>
       </div>
 
@@ -177,7 +173,7 @@ export function BillRow(props: BillRowProps) {
 
       {mode === 'undo' && (
         <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">
-          <p>{t('bills.undoAsk', { amount: formatMkd(bill.amountMkd) })}</p>
+          <p>{t('bills.undoAsk', { amount: formatMoney(bill.amountMkd) })}</p>
           {problem && (
             <p role="alert" className="mt-2 text-red-700">
               {problem}

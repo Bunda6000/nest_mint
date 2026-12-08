@@ -1,8 +1,7 @@
 import type { HistoryMonthResponse } from '@nestmint/shared';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
-import type { Currency } from '../home/currency';
-import { formatAmount } from '../home/kpi';
+import { formatMoney } from '../../money';
 import { groupedBars } from './geometry';
 import { centersOf, MonthLabels } from './MonthLabels';
 
@@ -11,13 +10,12 @@ const BARS_HEIGHT = 110;
 
 interface Props {
   months: readonly HistoryMonthResponse[];
-  currency: Currency;
   /** The last month shown, "YYYY-MM"; euro amounts use that month's rate. */
   month: string;
 }
 
 /** Income and expenses side by side for each of the last months. */
-export function IncomeExpensesChart({ months, currency, month }: Props) {
+export function IncomeExpensesChart({ months, month }: Props) {
   const { t } = useT();
   const bars = groupedBars(
     months.map((m) => [m.incomeMkd, m.expensesMkd] as const),
@@ -66,8 +64,8 @@ export function IncomeExpensesChart({ months, currency, month }: Props) {
           {months.map((m) => (
             <tr key={m.month}>
               <td>{formatMonth(m.month)}</td>
-              <td>{formatAmount(m.incomeMkd, currency, month)}</td>
-              <td>{formatAmount(m.expensesMkd, currency, month)}</td>
+              <td>{formatMoney(m.incomeMkd)}</td>
+              <td>{formatMoney(m.expensesMkd)}</td>
             </tr>
           ))}
         </tbody>

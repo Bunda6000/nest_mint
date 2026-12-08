@@ -45,12 +45,13 @@ describe.skipIf(!process.env.DATABASE_URL)('POST /api/v1/auth/register', () => {
       id: expect.any(String),
       email: 'filip@register-test.example',
       displayName: 'Filip',
+      currency: 'USD',
     });
     const row = await prisma.user.findUniqueOrThrow({
       where: { email: 'filip@register-test.example' },
     });
     expect(row.passwordHash.startsWith('$argon2id$')).toBe(true);
-    expect(row.baseCurrency).toBe('MKD');
+    expect(row.baseCurrency).toBe('USD');
   });
 
   it('returns 409 for an existing email, ignoring letter case', async () => {

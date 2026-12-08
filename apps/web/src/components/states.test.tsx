@@ -78,8 +78,6 @@ describe('session expiry', () => {
     let calls = 0;
     mockApi({
       'POST /auth/refresh': () => (calls++ === 0 ? { status: 200, body: session } : unauthorized),
-      'GET /settings/rates': () =>
-        calls < 3 ? { status: 200, body: { rates: [] } } : unauthorized,
       'GET /income': unauthorized,
     });
     const router = renderAt('/income');
@@ -95,16 +93,13 @@ describe('session expiry', () => {
       if (key === 'POST /auth/refresh' && fetchMock.mock.calls.length === 1) {
         return new Response(JSON.stringify(session), { status: 200 });
       }
-      if (key === 'GET /settings/rates' && fetchMock.mock.calls.length === 2) {
-        return new Response(JSON.stringify({ rates: [] }), { status: 200 });
-      }
       if (key === 'GET /income') return new Response(null, { status: 401 });
       throw new TypeError('offline');
     });
     vi.stubGlobal('fetch', fetchMock);
     const router = renderAt('/income');
     await screen.findByRole('button', { name: 'Log out' });
-    await vi.waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(3));
+    await vi.waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(2));
     expect(router.state.location.pathname).toBe('/income');
     expect(screen.queryByText(/session expired/i)).toBeNull();
   });

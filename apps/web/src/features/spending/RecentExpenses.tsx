@@ -1,6 +1,6 @@
-import { convertMkdToEur } from '../../rates';
 import type { TransactionResponse } from '@nestmint/shared';
-import { formatDay, formatEurCents, formatMkd } from '../../format';
+import { formatDay } from '../../format';
+import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
 
 interface RecentExpensesProps {
@@ -23,10 +23,7 @@ export function RecentExpenses({ expenses }: RecentExpensesProps) {
             <p className="text-xs text-gray-500">{formatDay(expense.occurredOn)}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-medium">{formatMkd(expense.amountMkd)}</p>
-            <p className="text-xs text-gray-500">
-              {formatEurCents(convertMkdToEur(expense.amountMkd, expense.occurredOn).eurCents)}
-            </p>
+            <p className="font-medium">{formatMoney(expense.amountMkd)}</p>
           </div>
         </li>
       ))}
