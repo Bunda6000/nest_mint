@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { type ApiErrorBody, ErrorCode } from '@nestmint/shared';
+import { type ApiErrorBody, ErrorCode } from '@pennypeak/shared';
 import type { Response } from 'express';
 
 /** Renders every error as ApiErrorBody. Unexpected errors are logged without request data. */

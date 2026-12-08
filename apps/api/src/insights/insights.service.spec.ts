@@ -1,4 +1,4 @@
-import type { IncomeResponse } from '@nestmint/shared';
+import type { IncomeResponse } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { NewIncome } from '../income/income.repository.js';
 import { InMemoryIncome } from '../testing/income-fake.js';

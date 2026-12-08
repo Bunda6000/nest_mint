@@ -1,4 +1,4 @@
-import type { BillResponse } from '@nestmint/shared';
+import type { BillResponse } from '@pennypeak/shared';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';

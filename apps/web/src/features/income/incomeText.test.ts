@@ -1,4 +1,4 @@
-import type { IncomeResponse } from '@nestmint/shared';
+import type { IncomeResponse } from '@pennypeak/shared';
 import { describe, expect, it } from 'vitest';
 import { describeIncome, ordinal } from './incomeText';
 

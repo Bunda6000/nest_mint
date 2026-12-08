@@ -3,7 +3,7 @@ import type {
   CreateObligationData,
   ObligationGroupResponse,
   ObligationResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { type ReactNode, useState } from 'react';

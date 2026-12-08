@@ -1,11 +1,11 @@
-import { addMonths, balanceCheckIn, monthlyTotals } from '@nestmint/finance-engine';
+import { addMonths, balanceCheckIn, monthlyTotals } from '@pennypeak/finance-engine';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import {
   type BalanceCheckInResponse,
   type BalanceCheckInStatusResponse,
   ErrorCode,
   type SaveBalanceCheckInData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import { INCOME_REPOSITORY, type IncomeRepository } from '../income/income.repository.js';

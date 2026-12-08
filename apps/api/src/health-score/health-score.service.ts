@@ -1,6 +1,6 @@
-import { healthScore, monthsEndingAt, monthlyTotals, shiftMonth } from '@nestmint/finance-engine';
+import { healthScore, monthsEndingAt, monthlyTotals, shiftMonth } from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
-import type { HealthScoreResponse } from '@nestmint/shared';
+import type { HealthScoreResponse } from '@pennypeak/shared';
 import { Clock } from '../common/clock.js';
 import { GoalsService } from '../goals/goals.service.js';
 import { INCOME_REPOSITORY, type IncomeRepository } from '../income/income.repository.js';

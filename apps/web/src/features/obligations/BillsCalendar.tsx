@@ -1,4 +1,4 @@
-import type { BillResponse, BillStatus } from '@nestmint/shared';
+import type { BillResponse, BillStatus } from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import { calendarCells } from './calendar';

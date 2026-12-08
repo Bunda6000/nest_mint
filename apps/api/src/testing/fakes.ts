@@ -3,7 +3,7 @@ import type {
   CategoryResponse,
   CategoryUsageResponse,
   GroupResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import {
   type CategoriesRepository,
   type CategoryRecord,

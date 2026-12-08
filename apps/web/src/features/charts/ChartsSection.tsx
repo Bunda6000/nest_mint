@@ -1,4 +1,4 @@
-import type { HistoryResponse, MonthBreakdownResponse } from '@nestmint/shared';
+import type { HistoryResponse, MonthBreakdownResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';

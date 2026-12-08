@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 import { BILLS_REPOSITORY, type BillsRepository } from '../bills/bills.repository.js';
 import { ApiException } from '../common/api.exception.js';
 import {

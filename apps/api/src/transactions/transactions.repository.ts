@@ -3,7 +3,7 @@ import type {
   GroupMonthTotal,
   TransactionKind,
   TransactionResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 
 export const TRANSACTIONS_REPOSITORY = Symbol('TRANSACTIONS_REPOSITORY');
 

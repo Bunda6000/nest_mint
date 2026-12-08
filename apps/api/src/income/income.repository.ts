@@ -1,4 +1,4 @@
-import type { IncomeRecurrence, IncomeResponse } from '@nestmint/shared';
+import type { IncomeRecurrence, IncomeResponse } from '@pennypeak/shared';
 
 export const INCOME_REPOSITORY = Symbol('INCOME_REPOSITORY');
 

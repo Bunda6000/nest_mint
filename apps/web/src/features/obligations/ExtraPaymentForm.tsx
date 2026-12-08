@@ -5,7 +5,7 @@ import {
   type ExtraPaymentEffect,
   fieldErrors,
   type ObligationResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';

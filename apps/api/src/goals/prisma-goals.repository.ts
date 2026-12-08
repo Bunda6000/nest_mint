@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { GoalKind } from '@nestmint/shared';
+import type { GoalKind } from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {

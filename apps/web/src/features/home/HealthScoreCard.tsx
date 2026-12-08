@@ -1,4 +1,4 @@
-import type { HealthFactorKey, HealthScoreResponse } from '@nestmint/shared';
+import type { HealthFactorKey, HealthScoreResponse } from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';

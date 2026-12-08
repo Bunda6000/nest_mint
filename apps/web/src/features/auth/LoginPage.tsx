@@ -1,4 +1,4 @@
-import { fieldErrors, loginSchema } from '@nestmint/shared';
+import { fieldErrors, loginSchema } from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { errorText } from '../../api/errorMessage';

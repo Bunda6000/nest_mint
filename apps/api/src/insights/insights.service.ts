@@ -1,4 +1,4 @@
-import { monthlyHistory, monthsEndingAt, savingsIdeas, shiftMonth } from '@nestmint/finance-engine';
+import { monthlyHistory, monthsEndingAt, savingsIdeas, shiftMonth } from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   HISTORY_MONTHS,
@@ -6,7 +6,7 @@ import {
   type MonthBreakdownResponse,
   type SavingsIdeasResponse,
   TOP_EXPENSES,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { INCOME_REPOSITORY, type IncomeRepository } from '../income/income.repository.js';
 import {
   TRANSACTIONS_REPOSITORY,

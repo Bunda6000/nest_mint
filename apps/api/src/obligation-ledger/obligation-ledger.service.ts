@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { billAmount, obligationTotals } from '@nestmint/finance-engine';
-import { ErrorCode, type LedgerResponse } from '@nestmint/shared';
+import { billAmount, obligationTotals } from '@pennypeak/finance-engine';
+import { ErrorCode, type LedgerResponse } from '@pennypeak/shared';
 import { BILLS_REPOSITORY, type BillsRepository } from '../bills/bills.repository.js';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';

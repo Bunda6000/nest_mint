@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="flex items-center px-4 py-2 lg:hidden">
         <span className="flex items-center gap-2">
           <Logo size={28} />
-          <span className="font-display text-base font-bold tracking-tight">NestMint</span>
+          <span className="font-display text-base font-bold tracking-tight">PennyPeak</span>
         </span>
       </header>
 
@@ -200,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <p className="hidden items-center gap-2.5 px-2 lg:flex">
           <Logo size={34} />
-          <span className="font-display text-[21px] font-bold tracking-tight">NestMint</span>
+          <span className="font-display text-[21px] font-bold tracking-tight">PennyPeak</span>
         </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
           {customising ? (

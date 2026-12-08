@@ -1,6 +1,6 @@
-import { compareMonths, type MonthlySummary } from '@nestmint/finance-engine';
+import { compareMonths, type MonthlySummary } from '@pennypeak/finance-engine';
 import { LoadErrorText } from '../../components/LoadErrorText';
-import type { MonthSummaryResponse } from '@nestmint/shared';
+import type { MonthSummaryResponse } from '@pennypeak/shared';
 import { useEffect, useRef, useState } from 'react';
 import { formatRate } from '../../format';
 import { useT } from '../../i18n/translate';

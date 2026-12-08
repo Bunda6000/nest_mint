@@ -1,6 +1,6 @@
-import { formatMinor } from '@nestmint/finance-engine';
+import { formatMinor } from '@pennypeak/finance-engine';
 import { Injectable } from '@nestjs/common';
-import type { CoachAnswerResponse } from '@nestmint/shared';
+import type { CoachAnswerResponse } from '@pennypeak/shared';
 import type { CoachFacts, CoachProvider } from './coach.provider.js';
 
 type Topic = 'savings' | 'score' | 'goals' | 'overview';

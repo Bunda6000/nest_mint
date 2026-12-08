@@ -1,4 +1,4 @@
-import type { GoalResponse, GoalStatus } from '@nestmint/shared';
+import type { GoalResponse, GoalStatus } from '@pennypeak/shared';
 import { currentLocale } from '../../i18n/language';
 import type { MessageKey } from '../../i18n/messages';
 import type { Params } from '../../i18n/translate';

@@ -7,7 +7,7 @@ import {
   type Payment,
   paymentNote,
 } from '../bills/bills.repository.js';
-import type { GroupMonthTotal } from '@nestmint/shared';
+import type { GroupMonthTotal } from '@pennypeak/shared';
 import type { InMemoryObligations } from './obligations-fake.js';
 import type { InMemoryTransactions } from './transactions-fake.js';
 

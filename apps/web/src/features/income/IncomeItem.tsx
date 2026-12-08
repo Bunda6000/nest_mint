@@ -1,4 +1,4 @@
-import type { CreateIncomeData, IncomeResponse } from '@nestmint/shared';
+import type { CreateIncomeData, IncomeResponse } from '@pennypeak/shared';
 import { useState } from 'react';
 import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';

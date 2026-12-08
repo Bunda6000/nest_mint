@@ -3,7 +3,7 @@ import {
   type TransactionKind,
   type TransactionResponse,
   type TransactionsResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';

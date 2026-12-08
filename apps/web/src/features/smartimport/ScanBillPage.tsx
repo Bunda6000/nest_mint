@@ -1,4 +1,4 @@
-import type { CommitImportResponse } from '@nestmint/shared';
+import type { CommitImportResponse } from '@pennypeak/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { localDay } from '../../format';

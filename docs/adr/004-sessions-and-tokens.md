@@ -2,7 +2,7 @@
 
 **Status:** Accepted · **Date:** 2026-11-08
 
-**Context:** NestMint holds financial data, so a stolen token must do limited damage, and the web app and API sit on different Vercel projects.
+**Context:** PennyPeak holds financial data, so a stolen token must do limited damage, and the web app and API sit on different Vercel projects.
 
 **Decision:**
 

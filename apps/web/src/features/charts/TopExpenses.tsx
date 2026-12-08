@@ -1,4 +1,4 @@
-import type { TransactionResponse } from '@nestmint/shared';
+import type { TransactionResponse } from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import { formatMoney } from '../../money';

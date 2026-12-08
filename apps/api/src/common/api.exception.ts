@@ -1,5 +1,5 @@
 import { HttpException, type HttpStatus } from '@nestjs/common';
-import type { ApiErrorBody, ErrorCode } from '@nestmint/shared';
+import type { ApiErrorBody, ErrorCode } from '@pennypeak/shared';
 
 /** An HTTP error carrying a stable error code, rendered as the standard ApiErrorBody. */
 export class ApiException extends HttpException {

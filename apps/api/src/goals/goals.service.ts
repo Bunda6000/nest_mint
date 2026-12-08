@@ -1,4 +1,4 @@
-import { goalProgress, recentPace } from '@nestmint/finance-engine';
+import { goalProgress, recentPace } from '@pennypeak/finance-engine';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type AddContributionData,
@@ -9,7 +9,7 @@ import {
   type GoalResponse,
   type GoalsResponse,
   type UpdateGoalData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import {

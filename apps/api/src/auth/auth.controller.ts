@@ -10,7 +10,7 @@ import {
   registerSchema,
   type SessionResponse,
   type UserResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AuthConfig } from './auth.config.js';
@@ -21,7 +21,7 @@ import { Public } from './public.decorator.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from './refresh-cookie.js';
 import { type IssuedSession, SessionService } from './session.service.js';
 import { ApiException } from '../common/api.exception.js';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 
 @Public()
 @Controller('auth')

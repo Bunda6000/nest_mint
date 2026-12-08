@@ -4,7 +4,7 @@ import {
   createExpenseSchema,
   fieldErrors,
   MAX_NOTE_LENGTH,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type FormEvent, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';

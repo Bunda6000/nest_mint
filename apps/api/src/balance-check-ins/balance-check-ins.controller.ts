@@ -4,7 +4,7 @@ import {
   type BalanceCheckInStatusResponse,
   type SaveBalanceCheckInData,
   saveBalanceCheckInSchema,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { parseMonthQuery } from '../common/month-query.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode, yearSchema } from '@nestmint/shared';
+import { ErrorCode, yearSchema } from '@pennypeak/shared';
 import { ApiException } from './api.exception.js';
 
 /** The `?year=2026` of a request: a year from 2000 on, else a 400 naming the field. */

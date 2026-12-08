@@ -1,4 +1,4 @@
-import type { InstallmentDetails } from '@nestmint/shared';
+import type { InstallmentDetails } from '@pennypeak/shared';
 import { describe, expect, it } from 'vitest';
 import {
   describeInstallmentPlan,

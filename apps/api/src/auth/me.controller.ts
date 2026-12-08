@@ -5,7 +5,7 @@ import {
   type UpdateNavBarData,
   updateNavBarSchema,
   type UserResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import type { Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AuthConfig } from './auth.config.js';

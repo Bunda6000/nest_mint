@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse } from '@pennypeak/shared';
 
 /**
  * The category chips for editing one expense: everything active, plus the expense's own category

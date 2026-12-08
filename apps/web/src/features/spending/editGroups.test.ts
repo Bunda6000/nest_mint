@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse } from '@pennypeak/shared';
 import { describe, expect, it } from 'vitest';
 import { groupsForEdit } from './editGroups';
 

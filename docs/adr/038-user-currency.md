@@ -2,7 +2,7 @@
 
 **Status:** Accepted · **Date:** 2026-12-08 · **Supersedes in part:** ADR-008, ADR-028
 
-**Context:** NestMint began as a copy of Budget.xlsx: amounts in denars with a euro column at a rate of 61.5. The app is meant for people anywhere, who will not know MKD. The product owner asked for a choice of currency in which amounts are shown, and that changing it must **not** change the numbers, only the currency.
+**Context:** PennyPeak began as a copy of Budget.xlsx: amounts in denars with a euro column at a rate of 61.5. The app is meant for people anywhere, who will not know MKD. The product owner asked for a choice of currency in which amounts are shown, and that changing it must **not** change the numbers, only the currency.
 
 **Decision:**
 - Each user has one currency (`users.base_currency`), chosen from USD, EUR, JPY, GBP, CNY, AUD, CAD, CHF, HKD, SGD and MKD. New accounts start in USD; existing accounts keep MKD.

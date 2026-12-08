@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, isCurrencyCode, type UserResponse } from '@nestmint/shared';
+import { DEFAULT_CURRENCY, isCurrencyCode, type UserResponse } from '@pennypeak/shared';
 import type { User } from '../users/user.entity.js';
 
 /** The public view of a user: never the password hash. */

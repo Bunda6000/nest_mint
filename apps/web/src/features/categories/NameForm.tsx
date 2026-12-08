@@ -1,4 +1,4 @@
-import { MAX_CATEGORY_NAME_LENGTH } from '@nestmint/shared';
+import { MAX_CATEGORY_NAME_LENGTH } from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { useT } from '../../i18n/translate';
 

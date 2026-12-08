@@ -1,6 +1,6 @@
-import { formatMinor } from '@nestmint/finance-engine';
+import { formatMinor } from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
-import type { CoachAnswerResponse, CoachFactResponse } from '@nestmint/shared';
+import type { CoachAnswerResponse, CoachFactResponse } from '@pennypeak/shared';
 import { Clock } from '../common/clock.js';
 import { GoalsService } from '../goals/goals.service.js';
 import { HealthScoreService } from '../health-score/health-score.service.js';

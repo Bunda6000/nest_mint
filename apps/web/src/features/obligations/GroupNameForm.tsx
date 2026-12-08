@@ -1,4 +1,4 @@
-import { createObligationGroupSchema, fieldErrors, MAX_GROUP_NAME_LENGTH } from '@nestmint/shared';
+import { createObligationGroupSchema, fieldErrors, MAX_GROUP_NAME_LENGTH } from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';

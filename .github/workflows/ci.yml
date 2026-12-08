@@ -31,8 +31,8 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --no-frozen-lockfile
-      - run: pnpm --filter @nestmint/api prisma:generate
-      - run: pnpm --filter @nestmint/api prisma:deploy
+      - run: pnpm --filter @pennypeak/api prisma:generate
+      - run: pnpm --filter @pennypeak/api prisma:deploy
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck

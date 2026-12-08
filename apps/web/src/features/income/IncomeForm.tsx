@@ -7,7 +7,7 @@ import {
   type IncomeResponse,
   MAX_INCOME_NAME_LENGTH,
   type CreateIncomeData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';

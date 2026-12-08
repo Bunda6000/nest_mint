@@ -3,7 +3,7 @@ import {
   type CoachAnswerResponse,
   type CoachQuestionData,
   coachQuestionSchema,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { CoachService } from './coach.service.js';

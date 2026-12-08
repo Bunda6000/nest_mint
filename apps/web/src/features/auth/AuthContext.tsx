@@ -1,4 +1,4 @@
-import type { CurrencyCode, LoginInput, SessionResponse, UserResponse } from '@nestmint/shared';
+import type { CurrencyCode, LoginInput, SessionResponse, UserResponse } from '@pennypeak/shared';
 import {
   createContext,
   type ReactNode,

@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import type { BudgetGridResponse } from '@nestmint/shared';
+import type { BudgetGridResponse } from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { parseYearQuery } from '../common/year-query.js';
 import { BudgetService } from './budget.service.js';

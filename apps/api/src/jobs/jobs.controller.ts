@@ -2,7 +2,7 @@ import { Controller, Get, Headers, HttpStatus } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import { Public } from '../auth/public.decorator.js';
 import { ApiException } from '../common/api.exception.js';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 import { type MonthlyJobResult, MonthlyJobService } from './monthly-job.service.js';
 
 /** True when `header` is exactly "Bearer <secret>", compared in constant time. */

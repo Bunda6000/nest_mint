@@ -3,7 +3,7 @@ import type {
   CategoryResponse,
   CategoryUsageResponse,
   GroupResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import type { SeedGroup } from './categories.seed.js';
 
 export const CATEGORIES_REPOSITORY = Symbol('CATEGORIES_REPOSITORY');

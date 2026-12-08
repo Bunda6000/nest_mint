@@ -1,4 +1,4 @@
-import { annuityPaymentMinor, loanTermMonths } from '@nestmint/finance-engine';
+import { annuityPaymentMinor, loanTermMonths } from '@pennypeak/finance-engine';
 import { useT } from '../../i18n/translate';
 import {
   type CategoryGroupResponse,
@@ -10,7 +10,7 @@ import {
   type LoanType,
   MAX_OBLIGATION_NAME_LENGTH,
   MAX_PAYEE_LENGTH,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';

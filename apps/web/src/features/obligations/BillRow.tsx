@@ -1,5 +1,5 @@
 import { errorText } from '../../api/errorMessage';
-import type { BillResponse } from '@nestmint/shared';
+import type { BillResponse } from '@pennypeak/shared';
 import { useState } from 'react';
 import { formatDay } from '../../format';
 import { formatMoney } from '../../money';

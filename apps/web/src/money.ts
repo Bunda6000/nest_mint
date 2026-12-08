@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, type CurrencyCode, isCurrencyCode } from '@nestmint/shared';
+import { DEFAULT_CURRENCY, type CurrencyCode, isCurrencyCode } from '@pennypeak/shared';
 import { currentLocale } from './i18n/language';
 
 let current: CurrencyCode = DEFAULT_CURRENCY;

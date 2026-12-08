@@ -1,5 +1,5 @@
-import { formatMinor } from '@nestmint/finance-engine';
-import type { BudgetImportPreviewResponse } from '@nestmint/shared';
+import { formatMinor } from '@pennypeak/finance-engine';
+import type { BudgetImportPreviewResponse } from '@pennypeak/shared';
 
 /** A worksheet as rows of cell values; row 0 and column 0 are row 1 and column A. */
 export type Grid = readonly (readonly unknown[])[];

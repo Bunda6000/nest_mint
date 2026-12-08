@@ -1,5 +1,5 @@
-import { installmentEndMonth, installmentPlan, MAX_INSTALLMENTS } from '@nestmint/finance-engine';
-import type { InstallmentDetails } from '@nestmint/shared';
+import { installmentEndMonth, installmentPlan, MAX_INSTALLMENTS } from '@pennypeak/finance-engine';
+import type { InstallmentDetails } from '@pennypeak/shared';
 import { formatMoney } from '../../money';
 import { getLanguage } from '../../i18n/language';
 import type { MessageKey } from '../../i18n/messages';

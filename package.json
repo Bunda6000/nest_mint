@@ -6,8 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev:api": "pnpm --filter @nestmint/api dev",
-    "dev:web": "pnpm --filter @nestmint/web dev",
+    "dev:api": "pnpm --filter @pennypeak/api dev",
+    "dev:web": "pnpm --filter @pennypeak/web dev",
     "db:up": "docker compose up -d db",
     "lint": "eslint .",
     "format": "prettier --write .",

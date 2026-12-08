@@ -5,7 +5,7 @@ import {
   type ScenarioData,
   type ScenarioResponse,
   scenarioSchema,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { ForecastService } from './forecast.service.js';

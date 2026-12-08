@@ -1,4 +1,4 @@
-const KEY = 'nestmint.dismissedIdeas';
+const KEY = 'pennypeak.dismissedIdeas';
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>;
 

@@ -3,8 +3,8 @@ import {
   installmentPlan,
   type LoanDefinition,
   loanTermsInMonth,
-} from '@nestmint/finance-engine';
-import type { ObligationResponse } from '@nestmint/shared';
+} from '@pennypeak/finance-engine';
+import type { ObligationResponse } from '@pennypeak/shared';
 
 /**
  * What an obligation expects to cost in a month. A bill: always its usual amount. An installment

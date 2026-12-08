@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
-export const THEME_KEY = 'nestmint-theme';
-const CHANGED = 'nestmint-theme-changed';
+export const THEME_KEY = 'pennypeak-theme';
+const CHANGED = 'pennypeak-theme-changed';
 const META_COLOR: Record<ResolvedTheme, string> = { light: '#faf6ea', dark: '#000000' };
 
 export function getPreference(): ThemePreference {

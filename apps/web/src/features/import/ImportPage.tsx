@@ -3,7 +3,7 @@ import type {
   BudgetImportPreviewResponse,
   CategoriesResponse,
   ImportLineResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { errorText } from '../../api/errorMessage';
 import { useState, type FormEvent } from 'react';
 import { formatMoney } from '../../money';

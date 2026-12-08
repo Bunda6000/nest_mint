@@ -1,4 +1,4 @@
-import type { GoalKind } from '@nestmint/shared';
+import type { GoalKind } from '@pennypeak/shared';
 
 export const GOALS_REPOSITORY = Symbol('GOALS_REPOSITORY');
 

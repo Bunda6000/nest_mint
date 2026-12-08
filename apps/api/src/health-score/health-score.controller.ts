@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import type { HealthScoreResponse } from '@nestmint/shared';
+import type { HealthScoreResponse } from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { HealthScoreService } from './health-score.service.js';
 

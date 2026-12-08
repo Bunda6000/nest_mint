@@ -1,5 +1,5 @@
-import { installmentPlan, installmentProgress } from '@nestmint/finance-engine';
-import type { InstallmentDetails } from '@nestmint/shared';
+import { installmentPlan, installmentProgress } from '@pennypeak/finance-engine';
+import type { InstallmentDetails } from '@pennypeak/shared';
 
 /**
  * The installment plan of an obligation with what was really paid so far (the amount of each paid

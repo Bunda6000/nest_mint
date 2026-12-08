@@ -1,4 +1,4 @@
-import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@nestmint/shared';
+import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@pennypeak/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness } from '../testing/e2e.js';
 

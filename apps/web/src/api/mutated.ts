@@ -1,6 +1,6 @@
 import type { MessageKey } from '../i18n/messages';
 
-export const MUTATED_EVENT = 'nestmint:mutated';
+export const MUTATED_EVENT = 'pennypeak:mutated';
 
 export interface MutatedDetail {
   message: MessageKey;

@@ -1,6 +1,6 @@
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
-import type { CategoriesResponse, MonthTransactionsResponse } from '@nestmint/shared';
+import type { CategoriesResponse, MonthTransactionsResponse } from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';

@@ -1,4 +1,4 @@
-import { MAX_BULK_PAY, isoDateSchema } from '@nestmint/shared';
+import { MAX_BULK_PAY, isoDateSchema } from '@pennypeak/shared';
 import { errorText } from '../../api/errorMessage';
 import { type FormEvent, useId, useState } from 'react';
 import { localDay } from '../../format';

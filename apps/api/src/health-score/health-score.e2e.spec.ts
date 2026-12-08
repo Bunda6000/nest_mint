@@ -1,4 +1,4 @@
-import type { CategoriesResponse, HealthScoreResponse } from '@nestmint/shared';
+import type { CategoriesResponse, HealthScoreResponse } from '@pennypeak/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness } from '../testing/e2e.js';
 

@@ -7,7 +7,7 @@ import type {
   ObligationRecurrence,
   ObligationResponse,
   RateChangeResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { installmentDetailsOf } from './installment-details.js';
 import { PrismaService } from '../prisma/prisma.service.js';

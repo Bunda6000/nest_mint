@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '@nestmint/shared';
+import type { ApiErrorBody } from '@pennypeak/shared';
 
 // Same-origin by default: Vercel (production) and the Vite dev server (local) forward /api to the API.
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';

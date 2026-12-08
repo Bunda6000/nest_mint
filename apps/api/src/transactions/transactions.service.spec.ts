@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORY_GROUPS } from '../categories/categories.seed.js';
 import { FakeClock, InMemoryCategories } from '../testing/fakes.js';

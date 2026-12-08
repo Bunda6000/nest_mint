@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse, CategoryResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse, CategoryResponse } from '@pennypeak/shared';
 import { useState } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { useT } from '../../i18n/translate';

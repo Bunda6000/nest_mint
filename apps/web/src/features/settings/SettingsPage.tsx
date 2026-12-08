@@ -1,4 +1,4 @@
-import { CURRENCY_CODES, type CurrencyCode } from '@nestmint/shared';
+import { CURRENCY_CODES, type CurrencyCode } from '@pennypeak/shared';
 import { useState } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { currentLocale } from '../../i18n/language';

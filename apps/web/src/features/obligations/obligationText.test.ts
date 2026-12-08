@@ -1,4 +1,4 @@
-import type { ObligationResponse } from '@nestmint/shared';
+import type { ObligationResponse } from '@pennypeak/shared';
 import { describe, expect, it } from 'vitest';
 import { describeLate, describeObligation, describeWhen, formatDueDate } from './obligationText';
 

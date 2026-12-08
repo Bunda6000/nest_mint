@@ -4,7 +4,7 @@ import {
   installmentEndMonth,
   installmentPlan,
   loanTermMonths,
-} from '@nestmint/finance-engine';
+} from '@pennypeak/finance-engine';
 import {
   type CreateInstallmentData,
   type CreateLoanData,
@@ -17,7 +17,7 @@ import {
   type ObligationsResponse,
   type UpdateObligationData,
   type UpdateObligationGroupData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import {
   CATEGORIES_REPOSITORY,
   type CategoriesRepository,

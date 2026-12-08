@@ -1,4 +1,4 @@
-import type { BillResponse } from '@nestmint/shared';
+import type { BillResponse } from '@pennypeak/shared';
 
 /** How far ahead a bill counts as "due soon". */
 export const DUE_SOON_DAYS = 7;

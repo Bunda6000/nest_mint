@@ -1,4 +1,4 @@
-import type { CreateIncomeData, IncomeResponse, IncomesResponse } from '@nestmint/shared';
+import type { CreateIncomeData, IncomeResponse, IncomesResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';

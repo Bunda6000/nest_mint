@@ -1,4 +1,4 @@
-import type { BudgetGridResponse } from '@nestmint/shared';
+import type { BudgetGridResponse } from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';

@@ -4,7 +4,7 @@ import type {
   MonthBreakdownResponse,
   MonthSummaryResponse,
   SavingsIdeasResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type E2eUser, E2eHarness } from '../testing/e2e.js';
 

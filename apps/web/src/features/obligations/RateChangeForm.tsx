@@ -1,11 +1,11 @@
-import { suggestedPaymentMinor } from '@nestmint/finance-engine';
+import { suggestedPaymentMinor } from '@pennypeak/finance-engine';
 import { useT } from '../../i18n/translate';
 import {
   type CreateRateChangeData,
   createRateChangeSchema,
   fieldErrors,
   type ObligationResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';

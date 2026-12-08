@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { SessionResponse } from '@nestmint/shared';
+import type { SessionResponse } from '@pennypeak/shared';
 import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { configureApp } from '../app.setup.js';

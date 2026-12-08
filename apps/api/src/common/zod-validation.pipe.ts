@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable, type PipeTransform } from '@nestjs/common';
-import { ErrorCode, fieldErrors } from '@nestmint/shared';
+import { ErrorCode, fieldErrors } from '@pennypeak/shared';
 import type { ZodType } from 'zod';
 import { ApiException } from './api.exception.js';
 

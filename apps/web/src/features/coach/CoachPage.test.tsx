@@ -1,4 +1,4 @@
-import type { SavingsIdeaResponse } from '@nestmint/shared';
+import type { SavingsIdeaResponse } from '@pennypeak/shared';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -80,11 +80,11 @@ describe('CoachPage', () => {
       await screen.findByRole('button', { name: 'Hide “Groceries are rising” for now' }),
     );
     expect(screen.queryByText('Groceries are rising')).toBeNull();
-    expect(JSON.parse(localStorage.getItem('nestmint.dismissedIdeas')!)).toEqual(['i2']);
+    expect(JSON.parse(localStorage.getItem('pennypeak.dismissedIdeas')!)).toEqual(['i2']);
   });
 
   it('says so when every idea is hidden', async () => {
-    localStorage.setItem('nestmint.dismissedIdeas', JSON.stringify(['i1', 'i2']));
+    localStorage.setItem('pennypeak.dismissedIdeas', JSON.stringify(['i1', 'i2']));
     renderPage();
     expect(await screen.findByText(/No ideas left for now/)).toBeTruthy();
   });

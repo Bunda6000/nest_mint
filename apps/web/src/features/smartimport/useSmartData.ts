@@ -3,7 +3,7 @@ import type {
   CategoryGroupResponse,
   MerchantRuleResponse,
   MerchantRulesResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 

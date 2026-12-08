@@ -1,4 +1,4 @@
-import type { HealthScoreResponse } from '@nestmint/shared';
+import type { HealthScoreResponse } from '@pennypeak/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';

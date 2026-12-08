@@ -1,4 +1,4 @@
-import type { CategoriesResponse } from '@nestmint/shared';
+import type { CategoriesResponse } from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness } from '../testing/e2e.js';

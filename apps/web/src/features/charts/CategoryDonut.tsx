@@ -1,6 +1,6 @@
-import { donutSlices } from '@nestmint/finance-engine';
+import { donutSlices } from '@pennypeak/finance-engine';
 import { useT } from '../../i18n/translate';
-import type { CategoryTotalResponse } from '@nestmint/shared';
+import type { CategoryTotalResponse } from '@pennypeak/shared';
 import { formatMonth } from '../spending/months';
 import { formatMoney } from '../../money';
 import { formatShare } from './format';

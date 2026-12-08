@@ -3,7 +3,7 @@ import type {
   CategoryTotalResponse,
   HistoryMonthResponse,
   TransactionResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CategoryDonut } from './CategoryDonut';
 import { IncomeExpensesChart } from './IncomeExpensesChart';

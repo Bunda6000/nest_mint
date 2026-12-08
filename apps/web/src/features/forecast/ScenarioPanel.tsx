@@ -3,7 +3,7 @@ import {
   type CategoriesResponse,
   type ScenarioData,
   type ScenarioResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { useT } from '../../i18n/translate';

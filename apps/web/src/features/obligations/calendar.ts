@@ -1,4 +1,4 @@
-import type { BillResponse, BillStatus } from '@nestmint/shared';
+import type { BillResponse, BillStatus } from '@pennypeak/shared';
 
 /** One square of the month grid. `day` is null for the padding before the 1st and after the last. */
 export interface CalendarCell {

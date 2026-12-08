@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import { END_BEFORE_START, ErrorCode } from '@nestmint/shared';
+import { END_BEFORE_START, ErrorCode } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryIncome } from '../testing/income-fake.js';
 import { IncomeService } from './income.service.js';

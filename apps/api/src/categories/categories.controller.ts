@@ -28,7 +28,7 @@ import {
   type UpdateCategoryItemData,
   updateCategoryItemSchema,
   updateCategorySchema,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { UuidParamPipe } from '../common/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';

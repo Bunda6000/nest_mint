@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse } from '@pennypeak/shared';
 import type { ReactNode } from 'react';
 import { useT } from '../../i18n/translate';
 

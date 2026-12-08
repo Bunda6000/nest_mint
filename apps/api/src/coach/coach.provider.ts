@@ -1,4 +1,4 @@
-import type { CoachAnswerResponse, CoachFactResponse } from '@nestmint/shared';
+import type { CoachAnswerResponse, CoachFactResponse } from '@pennypeak/shared';
 
 /** What the coach knows about one user, gathered by the engine tools (never by the provider). */
 export interface CoachFacts {

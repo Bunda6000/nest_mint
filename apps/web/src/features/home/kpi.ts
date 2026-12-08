@@ -1,6 +1,6 @@
 import type { MessageKey } from '../../i18n/messages';
 import { translate } from '../../i18n/translate';
-import type { AmountChange } from '@nestmint/finance-engine';
+import type { AmountChange } from '@pennypeak/finance-engine';
 import { formatMoney } from '../../money';
 import { currentLocale, getLanguage } from '../../i18n/language';
 

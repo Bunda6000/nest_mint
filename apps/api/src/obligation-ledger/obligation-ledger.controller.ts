@@ -1,5 +1,5 @@
 import { Controller, Get, HttpStatus, Param, Query } from '@nestjs/common';
-import { ErrorCode, type LedgerResponse } from '@nestmint/shared';
+import { ErrorCode, type LedgerResponse } from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ApiException } from '../common/api.exception.js';
 import { UuidParamPipe } from '../common/uuid-param.pipe.js';

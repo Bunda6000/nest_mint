@@ -1,6 +1,6 @@
 import { HttpException } from '@nestjs/common';
-import { MAX_LOAN_RATE_BP as ENGINE_MAX_LOAN_RATE_BP } from '@nestmint/finance-engine';
-import { END_BEFORE_START, ErrorCode, MAX_LOAN_RATE_BP } from '@nestmint/shared';
+import { MAX_LOAN_RATE_BP as ENGINE_MAX_LOAN_RATE_BP } from '@pennypeak/finance-engine';
+import { END_BEFORE_START, ErrorCode, MAX_LOAN_RATE_BP } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORY_GROUPS } from '../categories/categories.seed.js';
 import { InMemoryCategories } from '../testing/fakes.js';

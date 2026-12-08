@@ -1,7 +1,7 @@
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
-import type { LedgerResponse } from '@nestmint/shared';
+import type { LedgerResponse } from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';

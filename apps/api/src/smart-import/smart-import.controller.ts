@@ -4,7 +4,7 @@ import {
   type CommitImportResponse,
   commitImportSchema,
   type MerchantRulesResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { SmartImportService } from './smart-import.service.js';

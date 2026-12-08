@@ -1,4 +1,4 @@
-import type { GroupMonthTotal } from '@nestmint/shared';
+import type { GroupMonthTotal } from '@pennypeak/shared';
 
 export const BILLS_REPOSITORY = Symbol('BILLS_REPOSITORY');
 

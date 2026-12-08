@@ -16,7 +16,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
-  Logger.log(`NestMint API listening on http://localhost:${port}/api/v1`, 'Bootstrap');
+  Logger.log(`PennyPeak API listening on http://localhost:${port}/api/v1`, 'Bootstrap');
 }
 
 void bootstrap();

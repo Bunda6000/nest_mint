@@ -3,7 +3,7 @@ import type {
   HistoryResponse,
   MonthBreakdownResponse,
   SavingsIdeasResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { parseMonthQuery } from '../common/month-query.js';
 import { InsightsService } from './insights.service.js';

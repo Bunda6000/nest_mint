@@ -6,7 +6,7 @@ import {
   type IncomeResponse,
   type IncomesResponse,
   type UpdateIncomeData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import {
   INCOME_REPOSITORY,

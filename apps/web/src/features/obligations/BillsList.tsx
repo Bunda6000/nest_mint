@@ -1,4 +1,4 @@
-import type { BillResponse } from '@nestmint/shared';
+import type { BillResponse } from '@pennypeak/shared';
 import { BillRow } from './BillRow';
 import type { BillDetailsValues } from './BillDetailsForm';
 import type { PaymentValues } from './BillPayForm';

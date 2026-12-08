@@ -1,4 +1,4 @@
-import type { IncomeResponse } from '@nestmint/shared';
+import type { IncomeResponse } from '@pennypeak/shared';
 import type { IncomeChange, IncomeRepository, NewIncome } from '../income/income.repository.js';
 
 type Row = IncomeResponse & { userId: string };

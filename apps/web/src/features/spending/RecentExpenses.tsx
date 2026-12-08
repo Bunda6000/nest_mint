@@ -1,4 +1,4 @@
-import type { TransactionResponse } from '@nestmint/shared';
+import type { TransactionResponse } from '@pennypeak/shared';
 import { formatDay } from '../../format';
 import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';

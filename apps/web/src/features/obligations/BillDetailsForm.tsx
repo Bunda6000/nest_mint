@@ -1,5 +1,5 @@
 import { useT } from '../../i18n/translate';
-import { MAX_INVOICE_REF_LENGTH, updateBillSchema } from '@nestmint/shared';
+import { MAX_INVOICE_REF_LENGTH, updateBillSchema } from '@pennypeak/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { errorKey } from '../../api/errorMessage';

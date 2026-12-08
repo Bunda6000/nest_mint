@@ -1,4 +1,4 @@
-import type { BudgetCellResponse, BudgetGridResponse } from '@nestmint/shared';
+import type { BudgetCellResponse, BudgetGridResponse } from '@pennypeak/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';

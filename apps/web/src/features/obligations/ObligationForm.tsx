@@ -8,7 +8,7 @@ import {
   MAX_PAYEE_LENGTH,
   type ObligationRecurrence,
   type ObligationResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import type { MessageKey } from '../../i18n/messages';

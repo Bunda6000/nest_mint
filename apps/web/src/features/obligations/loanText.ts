@@ -3,7 +3,7 @@ import {
   type LoanDefinition,
   loanTermsInMonth,
   monthAfter,
-} from '@nestmint/finance-engine';
+} from '@pennypeak/finance-engine';
 import type {
   ExtraPaymentEffect,
   ExtraPaymentResponse,
@@ -11,7 +11,7 @@ import type {
   LoanType,
   ObligationResponse,
   RateChangeResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { formatMoney } from '../../money';
 import type { MessageKey } from '../../i18n/messages';
 import { getLanguage } from '../../i18n/language';

@@ -1,4 +1,4 @@
-import { fieldErrors, passwordResetRequestSchema } from '@nestmint/shared';
+import { fieldErrors, passwordResetRequestSchema } from '@pennypeak/shared';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { apiPost } from '../../api/client';

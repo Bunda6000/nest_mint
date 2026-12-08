@@ -6,7 +6,7 @@ import type {
   ObligationRecurrence,
   ObligationResponse,
   RateChangeResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 
 export const OBLIGATIONS_REPOSITORY = Symbol('OBLIGATIONS_REPOSITORY');
 

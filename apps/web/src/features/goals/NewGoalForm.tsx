@@ -1,5 +1,5 @@
 import { parseMinor } from '../spending/amount';
-import type { CreateGoalData, GoalKind } from '@nestmint/shared';
+import type { CreateGoalData, GoalKind } from '@pennypeak/shared';
 import { useState, type FormEvent } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { useT } from '../../i18n/translate';

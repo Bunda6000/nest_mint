@@ -1,4 +1,4 @@
-import type { CategoriesResponse, CategoryUsageResponse } from '@nestmint/shared';
+import type { CategoriesResponse, CategoryUsageResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import {

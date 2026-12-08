@@ -4,7 +4,7 @@ import {
   type BillsResponse,
   type BillStatus,
   MAX_BULK_PAY,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';

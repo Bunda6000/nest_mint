@@ -4,7 +4,7 @@ import {
   type CommitImportResponse,
   ErrorCode,
   type MerchantRulesResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import { PrismaService } from '../prisma/prisma.service.js';

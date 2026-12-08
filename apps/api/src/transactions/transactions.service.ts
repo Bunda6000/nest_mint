@@ -6,7 +6,7 @@ import {
   type TransactionResponse,
   type TransactionsResponse,
   type UpdateExpenseData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import {

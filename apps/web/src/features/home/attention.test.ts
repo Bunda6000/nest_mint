@@ -1,4 +1,4 @@
-import type { BillResponse } from '@nestmint/shared';
+import type { BillResponse } from '@pennypeak/shared';
 import { describe, expect, it } from 'vitest';
 import { addDays, DUE_SOON_DAYS, needsAttention } from './attention';
 

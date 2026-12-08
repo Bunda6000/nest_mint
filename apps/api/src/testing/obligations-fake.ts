@@ -3,7 +3,7 @@ import type {
   ObligationGroupResponse,
   ObligationResponse,
   RateChangeResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { installmentDetailsOf } from '../obligations/installment-details.js';
 import type {
   NewObligation,

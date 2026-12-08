@@ -1,4 +1,4 @@
-import type { ForecastResponse, ScenarioResponse } from '@nestmint/shared';
+import type { ForecastResponse, ScenarioResponse } from '@pennypeak/shared';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';

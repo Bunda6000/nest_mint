@@ -1,4 +1,4 @@
-import type { IncomeResponse } from '@nestmint/shared';
+import type { IncomeResponse } from '@pennypeak/shared';
 import { formatDay } from '../../format';
 import { getLanguage } from '../../i18n/language';
 import { translate } from '../../i18n/translate';

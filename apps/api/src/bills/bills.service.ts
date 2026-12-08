@@ -6,7 +6,7 @@ import {
   dueMonthsBetween,
   isDueInMonth,
   shiftMonth,
-} from '@nestmint/finance-engine';
+} from '@pennypeak/finance-engine';
 import {
   type BillResponse,
   type BillsInboxResponse,
@@ -20,7 +20,7 @@ import {
   type PayBillsData,
   type SyncBillsResponse,
   type UpdateBillData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import { expectedAmountInMonth } from '../obligations/loan-terms.js';

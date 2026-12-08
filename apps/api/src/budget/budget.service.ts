@@ -1,6 +1,6 @@
-import { budgetGrid, type GridCell } from '@nestmint/finance-engine';
+import { budgetGrid, type GridCell } from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
-import type { BudgetCellResponse, BudgetGridResponse, GroupMonthTotal } from '@nestmint/shared';
+import type { BudgetCellResponse, BudgetGridResponse, GroupMonthTotal } from '@pennypeak/shared';
 import { BILLS_REPOSITORY, type BillsRepository } from '../bills/bills.repository.js';
 import {
   CATEGORIES_REPOSITORY,

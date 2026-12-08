@@ -3,7 +3,7 @@ import {
   PASSWORD_MIN_LENGTH,
   registerSchema,
   type UserResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { errorKey } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';

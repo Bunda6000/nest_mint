@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 export type Language = 'en' | 'mk';
 
 export const LANGUAGES: readonly Language[] = ['en', 'mk'];
-export const LANGUAGE_KEY = 'nestmint.language';
+export const LANGUAGE_KEY = 'pennypeak.language';
 const DEFAULT_LANGUAGE: Language = 'en';
 
 /** The locale that numbers and dates are formatted with for each language. */

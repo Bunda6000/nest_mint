@@ -1,4 +1,4 @@
-import type { BudgetCellResponse } from '@nestmint/shared';
+import type { BudgetCellResponse } from '@pennypeak/shared';
 import { currentLocale } from '../../i18n/language';
 
 const MINUS = '−';

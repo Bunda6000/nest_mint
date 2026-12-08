@@ -1,8 +1,8 @@
-# NestMint
+# PennyPeak
 
 Personal financial coach: tracks bills, loans, installments and daily spending, shows monthly net savings, and helps reach savings goals.
 
-Product docs (analysis, requirements, PRD, roadmap, backlog) live in Notion under **NestMint**.
+Product docs (analysis, requirements, PRD, roadmap, backlog) live in Notion under **PennyPeak**.
 
 ## Structure
 
@@ -24,8 +24,8 @@ Requirements: Node 24 (22+ works), pnpm 9, Docker (for PostgreSQL).
 pnpm install
 cp .env.example .env
 pnpm db:up                                  # PostgreSQL on localhost:5432
-pnpm --filter @nestmint/api prisma:generate
-pnpm --filter @nestmint/api prisma:deploy  # apply database migrations
+pnpm --filter @pennypeak/api prisma:generate
+pnpm --filter @pennypeak/api prisma:deploy  # apply database migrations
 pnpm dev:api                                # http://localhost:3000/api/v1/health
 pnpm dev:web                                # http://localhost:5173 (register: /register)
 ```
@@ -49,10 +49,10 @@ Everything except health and the auth endpoints needs a login. Requests are rate
 ## Database changes
 
 1. Edit `apps/api/prisma/schema.prisma`.
-2. Generate the SQL: `pnpm --filter @nestmint/api prisma:diff` (compares your local database with the schema).
+2. Generate the SQL: `pnpm --filter @pennypeak/api prisma:diff` (compares your local database with the schema).
 3. Save it as `apps/api/prisma/migrations/<YYYYMMDDHHMMSS>_<name>/migration.sql` and add
    `ALTER TABLE "<table>" ENABLE ROW LEVEL SECURITY;` for every new table (a test fails without it).
-4. Apply it: `pnpm --filter @nestmint/api prisma:deploy`.
+4. Apply it: `pnpm --filter @pennypeak/api prisma:deploy`.
 
 Do not use `prisma migrate dev` (see `docs/adr/005-migrations-without-shadow-database.md`).
 

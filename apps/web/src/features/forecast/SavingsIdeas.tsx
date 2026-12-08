@@ -1,4 +1,4 @@
-import type { SavingsIdeasResponse } from '@nestmint/shared';
+import type { SavingsIdeasResponse } from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';

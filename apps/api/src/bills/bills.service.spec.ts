@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import { ErrorCode, PAID_TAB_LIMIT } from '@nestmint/shared';
+import { ErrorCode, PAID_TAB_LIMIT } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CATEGORY_GROUPS } from '../categories/categories.seed.js';
 import { ObligationsService } from '../obligations/obligations.service.js';

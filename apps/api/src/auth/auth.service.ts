@@ -5,7 +5,7 @@ import {
   type LoginData,
   type RegisterData,
   type UserResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { ApiException } from '../common/api.exception.js';
 import type { User } from '../users/user.entity.js';

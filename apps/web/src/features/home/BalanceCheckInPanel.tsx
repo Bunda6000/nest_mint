@@ -1,4 +1,4 @@
-import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@nestmint/shared';
+import type { BalanceCheckInResponse, BalanceCheckInStatusResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';

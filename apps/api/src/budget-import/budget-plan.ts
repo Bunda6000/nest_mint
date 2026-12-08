@@ -1,5 +1,5 @@
-import type { BudgetImportDecisions, BudgetImportPreviewResponse } from '@nestmint/shared';
-import { addMonths } from '@nestmint/finance-engine';
+import type { BudgetImportDecisions, BudgetImportPreviewResponse } from '@pennypeak/shared';
+import { addMonths } from '@pennypeak/finance-engine';
 import type { NewIncome } from '../income/income.repository.js';
 import type { NewTransaction } from '../transactions/transactions.repository.js';
 

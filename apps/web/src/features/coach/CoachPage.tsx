@@ -1,4 +1,4 @@
-import type { SavingsIdeaResponse, SavingsIdeasResponse } from '@nestmint/shared';
+import type { SavingsIdeaResponse, SavingsIdeasResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { swipeIcons, SwipeRow } from '../../components/SwipeRow';

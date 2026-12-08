@@ -1,5 +1,5 @@
 import { useT } from '../../i18n/translate';
-import { amountMinorSchema, isoDateSchema } from '@nestmint/shared';
+import { amountMinorSchema, isoDateSchema } from '@pennypeak/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';

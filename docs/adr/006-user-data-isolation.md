@@ -2,7 +2,7 @@
 
 **Status:** Accepted · **Date:** 2026-11-08
 
-**Context:** NestMint holds personal financial data. One missing `WHERE user_id = …` would show one user's money to another, so safety cannot rely on remembering.
+**Context:** PennyPeak holds personal financial data. One missing `WHERE user_id = …` would show one user's money to another, so safety cannot rely on remembering.
 
 **Decision:** Four layers, each checked by a test.
 

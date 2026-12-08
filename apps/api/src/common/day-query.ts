@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode, isoDateSchema } from '@nestmint/shared';
+import { ErrorCode, isoDateSchema } from '@pennypeak/shared';
 import { ApiException } from './api.exception.js';
 
 /** An optional `?asOf=2026-11-09`: a real day, or nothing (then `undefined`); else a 400 naming the field. */

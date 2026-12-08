@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse, TransactionResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse, TransactionResponse } from '@pennypeak/shared';
 import { useState } from 'react';
 import { formatDay } from '../../format';
 import { formatMoney } from '../../money';

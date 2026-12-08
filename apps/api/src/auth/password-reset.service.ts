@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 import { randomBytes } from 'node:crypto';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
@@ -54,7 +54,7 @@ export class PasswordResetService {
     const origin = this.config.allowedOrigins[0] ?? '';
     await this.email.send({
       to: user.email,
-      subject: 'Reset your NestMint password',
+      subject: 'Reset your PennyPeak password',
       text:
         `Open this link within one hour to choose a new password:\n` +
         `${origin}/reset-password?token=${token}\n\n` +

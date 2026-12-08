@@ -8,7 +8,7 @@ import type {
   CreateRateChangeData,
   PayOffLoanData,
   ObligationsResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';

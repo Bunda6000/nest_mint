@@ -1,4 +1,4 @@
-import type { CreateGoalData, GoalsResponse } from '@nestmint/shared';
+import type { CreateGoalData, GoalsResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorKey } from '../../api/errorMessage';
 import { useEffect, useState } from 'react';

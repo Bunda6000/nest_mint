@@ -4,7 +4,7 @@ import type {
   CategoryResponse,
   CategoryUsageResponse,
   GroupResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';

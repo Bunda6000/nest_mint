@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-const KEY = 'nestmint-bar';
-const CHANGED = 'nestmint-bar-changed';
+const KEY = 'pennypeak-bar';
+const CHANGED = 'pennypeak-bar-changed';
 /** The bottom bar has five slots; the last is always "More". */
 export const BAR_SLOTS = 4;
 export const DEFAULT_BAR = ['/', '/bills', '/goals', '/coach'];

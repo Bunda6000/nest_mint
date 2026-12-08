@@ -7,7 +7,7 @@ import type {
   CreateRateChangeData,
   PayOffLoanData,
   ObligationResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { localDay } from '../../format';

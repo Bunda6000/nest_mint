@@ -3,7 +3,7 @@ import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { quoteForDay } from './quotes';
 
-export const QUOTE_SEEN_KEY = 'nestmint.quote.seen';
+export const QUOTE_SEEN_KEY = 'pennypeak.quote.seen';
 
 /** The day the quote was last shown on this device, or null. Storage can be missing or throw. */
 function lastSeen(): string | null {

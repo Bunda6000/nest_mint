@@ -1,4 +1,4 @@
-import type { BillResponse, BillsInboxResponse } from '@nestmint/shared';
+import type { BillResponse, BillsInboxResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { errorText } from '../../api/errorMessage';
 import { useT } from '../../i18n/translate';

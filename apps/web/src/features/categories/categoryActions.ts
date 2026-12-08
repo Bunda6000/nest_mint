@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse, CategoryUsageResponse } from '@nestmint/shared';
+import type { CategoryGroupResponse, CategoryUsageResponse } from '@pennypeak/shared';
 
 /** What the editing screen can do. Each returns true when it worked, so a form can close itself. */
 export interface CategoryActions {

@@ -1,4 +1,4 @@
-import type { GoalResponse } from '@nestmint/shared';
+import type { GoalResponse } from '@pennypeak/shared';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';

@@ -1,5 +1,5 @@
-import { daysOverdue } from '@nestmint/finance-engine';
-import type { BillResponse, ObligationResponse } from '@nestmint/shared';
+import { daysOverdue } from '@pennypeak/finance-engine';
+import type { BillResponse, ObligationResponse } from '@pennypeak/shared';
 import { getLanguage } from '../../i18n/language';
 import { translate } from '../../i18n/translate';
 import { ordinal } from '../income/incomeText';

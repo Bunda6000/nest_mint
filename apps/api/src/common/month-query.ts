@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode, monthSchema } from '@nestmint/shared';
+import { ErrorCode, monthSchema } from '@pennypeak/shared';
 import { ApiException } from './api.exception.js';
 
 /** The `?month=2026-11` of a request: "YYYY-MM" from 2000-01 on, else a 400 naming the field. */

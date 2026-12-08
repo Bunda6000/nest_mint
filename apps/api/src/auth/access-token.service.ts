@@ -3,7 +3,7 @@ import { jwtVerify, SignJWT } from 'jose';
 import { Clock } from '../common/clock.js';
 import { AuthConfig } from './auth.config.js';
 
-const ISSUER = 'nestmint';
+const ISSUER = 'pennypeak';
 
 @Injectable()
 export class AccessTokenService {

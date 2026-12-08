@@ -14,7 +14,7 @@ import {
   type BudgetImportPreviewResponse,
   budgetImportDecisionsSchema,
   ErrorCode,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';

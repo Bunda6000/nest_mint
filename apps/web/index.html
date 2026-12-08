@@ -3,13 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NestMint</title>
+    <title>PennyPeak</title>
     <meta name="theme-color" content="#faf6ea" />
     <script>
       // Sets the saved theme before the first paint, so there is no flash of the wrong one.
       (function () {
         try {
-          var saved = localStorage.getItem('nestmint-theme');
+          // One-time move of the settings saved under the old app name.
+          ['theme', 'bar'].forEach(function (k) {
+            var old = localStorage.getItem('nestmint-' + k);
+            if (old !== null && localStorage.getItem('pennypeak-' + k) === null)
+              localStorage.setItem('pennypeak-' + k, old);
+          });
+          ['dismissedIdeas', 'quote.seen', 'language'].forEach(function (k) {
+            var old = localStorage.getItem('nestmint.' + k);
+            if (old !== null && localStorage.getItem('pennypeak.' + k) === null)
+              localStorage.setItem('pennypeak.' + k, old);
+          });
+          var saved = localStorage.getItem('pennypeak-theme');
           var dark =
             saved === 'dark' ||
             (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -73,7 +84,7 @@
     <div id="root">
       <div id="boot" role="status">
         <div class="ring"></div>
-        NestMint
+        PennyPeak
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

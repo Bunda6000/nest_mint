@@ -1,4 +1,4 @@
-import type { GoalResponse } from '@nestmint/shared';
+import type { GoalResponse } from '@pennypeak/shared';
 import { useState, type FormEvent } from 'react';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';

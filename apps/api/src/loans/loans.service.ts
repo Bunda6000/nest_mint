@@ -1,12 +1,12 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { loanSchedule, loanTermsInMonth, monthAfter } from '@nestmint/finance-engine';
+import { loanSchedule, loanTermsInMonth, monthAfter } from '@pennypeak/finance-engine';
 import {
   type CreateExtraPaymentData,
   type CreateRateChangeData,
   ErrorCode,
   type ObligationResponse,
   type PayOffLoanData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { BILLS_REPOSITORY, type BillsRepository } from '../bills/bills.repository.js';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';

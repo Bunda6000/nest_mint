@@ -10,7 +10,7 @@ import {
   type MergeCategoryResponse,
   type UpdateCategoryData,
   type UpdateCategoryItemData,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
 import {

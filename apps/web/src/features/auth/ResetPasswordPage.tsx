@@ -1,4 +1,4 @@
-import { fieldErrors, passwordResetConfirmSchema } from '@nestmint/shared';
+import { fieldErrors, passwordResetConfirmSchema } from '@pennypeak/shared';
 import { errorText } from '../../api/errorMessage';
 import { type FormEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';

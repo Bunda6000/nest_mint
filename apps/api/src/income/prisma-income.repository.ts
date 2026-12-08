@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { IncomeRecurrence, IncomeResponse } from '@nestmint/shared';
+import type { IncomeRecurrence, IncomeResponse } from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { IncomeChange, IncomeRepository, NewIncome } from './income.repository.js';

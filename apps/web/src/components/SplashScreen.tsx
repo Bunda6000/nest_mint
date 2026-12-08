@@ -24,7 +24,7 @@ export function SplashScreen() {
         <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-800 motion-safe:animate-spin" />
         <div className="absolute inset-4 rounded-full bg-emerald-700 motion-safe:animate-pulse" />
       </div>
-      <p className="font-semibold tracking-tight text-2xl">NestMint</p>
+      <p className="font-semibold tracking-tight text-2xl">PennyPeak</p>
       <div className="flex gap-1.5" aria-hidden="true">
         {[0, 150, 300].map((delay) => (
           <span

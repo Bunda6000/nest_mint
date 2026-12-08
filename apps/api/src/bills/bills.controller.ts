@@ -24,7 +24,7 @@ import {
   type SyncBillsResponse,
   type UpdateBillData,
   updateBillSchema,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { z } from 'zod';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { ApiException } from '../common/api.exception.js';

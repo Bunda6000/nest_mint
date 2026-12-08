@@ -11,7 +11,7 @@ import {
   monthsEndingAt,
   shiftMonth,
   usualSpending,
-} from '@nestmint/finance-engine';
+} from '@pennypeak/finance-engine';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type CutResponse,
@@ -22,7 +22,7 @@ import {
   type GoalImpactResponse,
   type ScenarioData,
   type ScenarioResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import {
   BALANCE_CHECK_INS_REPOSITORY,
   type BalanceCheckInsRepository,

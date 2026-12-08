@@ -1,6 +1,6 @@
-import { monthlyTotals } from '@nestmint/finance-engine';
+import { monthlyTotals } from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
-import type { MonthSummaryResponse } from '@nestmint/shared';
+import type { MonthSummaryResponse } from '@pennypeak/shared';
 import { INCOME_REPOSITORY, type IncomeRepository } from '../income/income.repository.js';
 import {
   TRANSACTIONS_REPOSITORY,

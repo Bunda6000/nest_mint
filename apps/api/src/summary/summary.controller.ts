@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import type { MonthSummaryResponse } from '@nestmint/shared';
+import type { MonthSummaryResponse } from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
 import { parseMonthQuery } from '../common/month-query.js';
 import { SummaryService } from './summary.service.js';

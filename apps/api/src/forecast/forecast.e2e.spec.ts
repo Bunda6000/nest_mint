@@ -3,7 +3,7 @@ import type {
   ForecastResponse,
   GoalResponse,
   ScenarioResponse,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness, type E2eUser } from '../testing/e2e.js';

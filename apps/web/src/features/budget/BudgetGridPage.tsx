@@ -1,4 +1,4 @@
-import type { BudgetGridResponse } from '@nestmint/shared';
+import type { BudgetGridResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';

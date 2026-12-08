@@ -1,5 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { ErrorCode, type SessionResponse } from '@nestmint/shared';
+import { ErrorCode, type SessionResponse } from '@pennypeak/shared';
 import { createHash, randomBytes } from 'node:crypto';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';

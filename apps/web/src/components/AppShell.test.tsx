@@ -84,7 +84,7 @@ describe('AppShell', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Home', 'Bills', 'Goals', 'Income']);
-    expect(JSON.parse(localStorage.getItem('nestmint-bar')!)).toEqual([
+    expect(JSON.parse(localStorage.getItem('pennypeak-bar')!)).toEqual([
       '/',
       '/bills',
       '/goals',
@@ -105,7 +105,7 @@ describe('AppShell', () => {
   });
 
   it('keeps at least one screen on the bar', async () => {
-    localStorage.setItem('nestmint-bar', JSON.stringify(['/goals']));
+    localStorage.setItem('pennypeak-bar', JSON.stringify(['/goals']));
     renderShell();
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
     await userEvent.click(screen.getByRole('button', { name: 'Customise bottom bar' }));

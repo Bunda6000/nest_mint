@@ -1,4 +1,4 @@
-import type { ForecastResponse, HistoryMonthResponse } from '@nestmint/shared';
+import type { ForecastResponse, HistoryMonthResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';

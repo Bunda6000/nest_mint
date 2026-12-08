@@ -1,5 +1,5 @@
 import { type CanActivate, type ExecutionContext, HttpStatus, Injectable } from '@nestjs/common';
-import { ErrorCode } from '@nestmint/shared';
+import { ErrorCode } from '@pennypeak/shared';
 import type { Request, Response } from 'express';
 import { ApiException } from './api.exception.js';
 import { Clock } from './clock.js';

@@ -5,7 +5,7 @@ import {
   fieldErrors,
   MAX_OBLIGATION_NAME_LENGTH,
   MAX_PAYEE_LENGTH,
-} from '@nestmint/shared';
+} from '@pennypeak/shared';
 import { useT } from '../../i18n/translate';
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';

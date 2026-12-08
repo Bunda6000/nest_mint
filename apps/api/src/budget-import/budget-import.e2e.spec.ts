@@ -1,4 +1,4 @@
-import type { BudgetImportPreviewResponse, CategoriesResponse } from '@nestmint/shared';
+import type { BudgetImportPreviewResponse, CategoriesResponse } from '@pennypeak/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness } from '../testing/e2e.js';
 import { sampleWorkbook } from './budget-sheet.test-data.js';

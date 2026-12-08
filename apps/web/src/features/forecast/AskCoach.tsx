@@ -1,4 +1,4 @@
-import type { CoachAnswerResponse } from '@nestmint/shared';
+import type { CoachAnswerResponse } from '@pennypeak/shared';
 import { useState } from 'react';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';

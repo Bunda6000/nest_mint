@@ -1,4 +1,4 @@
-import type { BudgetCellResponse, BudgetGridResponse } from '@nestmint/shared';
+import type { BudgetCellResponse, BudgetGridResponse } from '@pennypeak/shared';
 import { formatRate, localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { shortMonth } from '../spending/months';

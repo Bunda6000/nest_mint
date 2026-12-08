@@ -35,7 +35,7 @@ export function NavIcon({ name, size = 22 }: { name: NavIconName; size?: number 
   );
 }
 
-/** The NestMint mark: a house in a rounded green square. */
+/** The PennyPeak mark: a house in a rounded green square. */
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg
@@ -43,7 +43,7 @@ export function Logo({ size = 32 }: { size?: number }) {
       height={size}
       viewBox="0 0 32 32"
       role="img"
-      aria-label="NestMint"
+      aria-label="PennyPeak"
       className="shrink-0"
     >
       <rect width="32" height="32" rx="10" style={{ fill: 'var(--logo-bg)' }} />
