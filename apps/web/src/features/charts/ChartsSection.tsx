@@ -76,7 +76,7 @@ export function ChartsSection({ month, currency }: Props) {
     );
   }
   return (
-    <div className="mt-6 grid gap-4 xl:grid-cols-2">
+    <div className="mt-6 grid gap-4 md:grid-cols-2">
       <Card title={t('ch.spending')}>
         <CategoryDonut categories={load.breakdown.categories} currency={currency} month={month} />
       </Card>

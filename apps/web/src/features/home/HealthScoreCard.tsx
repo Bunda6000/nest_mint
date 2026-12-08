@@ -62,13 +62,36 @@ export function HealthScoreCard({ currency, month }: HealthScoreCardProps) {
       aria-label={t('hs.title')}
       className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
     >
-      <div className="flex items-baseline gap-3">
+      <div className="flex items-center gap-3">
         <h2 className="font-display text-base font-semibold">{t('hs.title')}</h2>
-        <span
-          className="ml-auto text-3xl font-semibold"
-          aria-label={t('hs.scoreAria', { score: data.score })}
-        >
-          {data.score}
+        <span className="relative ml-auto flex h-16 w-16 items-center justify-center">
+          <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              strokeWidth="3"
+              className="stroke-gray-100"
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={`${data.score} 100`}
+              className="stroke-emerald-600"
+            />
+          </svg>
+          <span
+            className="relative text-xl font-semibold"
+            aria-label={t('hs.scoreAria', { score: data.score })}
+          >
+            {data.score}
+          </span>
         </span>
         <span className="text-sm text-gray-600">
           {t('hs.outOf', { label: t(LABEL_KEY[data.label!]) })}
