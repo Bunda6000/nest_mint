@@ -92,21 +92,15 @@ describe('AppShell', () => {
     ]);
   });
 
-  it('lets you put the bar in your own order and saves it to your account', async () => {
+  it('lists the bar first with drag handles, and saves changes to your account', async () => {
     renderShell();
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
     await userEvent.click(screen.getByRole('button', { name: 'Customise bottom bar' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Move Coach left in the bar' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Move Coach left in the bar' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    const bar = screen.getByRole('navigation', { name: 'Quick menu' });
-    expect(
-      within(bar)
-        .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(['Home', 'Coach', 'Bills', 'Goals']);
+    expect(screen.getByRole('button', { name: 'Drag to reorder Coach' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Drag to reorder Income' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Coach from the bar' }));
     expect(auth.send).toHaveBeenLastCalledWith('PUT', '/me/nav-bar', {
-      items: ['/', '/coach', '/bills', '/goals'],
+      items: ['/', '/bills', '/goals'],
     });
   });
 

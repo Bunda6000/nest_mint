@@ -1,10 +1,26 @@
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { SortableItem } from '../features/categories/Sortable';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
-import { BAR_SLOTS, getBar, moved, pinned as pinnedBar, saveBar, useBar } from '../navBar';
+import { BAR_SLOTS, getBar, pinned as pinnedBar, saveBar, useBar } from '../navBar';
 import { OfflineBanner } from './OfflineBanner';
 import { Toaster } from './Toaster';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
@@ -69,6 +85,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     const valid = serverBar.filter((to) => ALL_PATHS.includes(to));
     if (valid.length > 0 && valid.join() !== getBar(ALL_PATHS).join()) saveBar(valid);
   }, [serverBar]);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const onBarDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    changeBar(
+      arrayMove(pinned, pinned.indexOf(String(active.id)), pinned.indexOf(String(over.id))),
+    );
+  };
   const changeBar = (next: string[] | null) => {
     if (!next) return;
     saveBar(next);
@@ -95,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setCustomising(false);
   };
 
-  const renderItem = (link: NavItem) => {
+  const renderItem = (link: NavItem, handle?: ReactNode) => {
     const isPinned = pinned.includes(link.to);
     const full = !isPinned && pinned.length >= BAR_SLOTS;
     if (customising) {
@@ -104,27 +130,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           key={link.to}
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-gray-800"
         >
+          {handle}
           <NavIcon name={link.icon} size={20} />
           <span className="mr-auto">{t(link.label)}</span>
-          {isPinned &&
-            ([-1, 1] as const).map((by) => {
-              const index = pinned.indexOf(link.to);
-              const edge = by === -1 ? index === 0 : index === pinned.length - 1;
-              return (
-                <button
-                  key={by}
-                  type="button"
-                  disabled={edge}
-                  aria-label={t(by === -1 ? 'nav.moveLeft' : 'nav.moveRight', {
-                    name: t(link.label),
-                  })}
-                  onClick={() => changeBar(moved(link.to, by, pinned))}
-                  className="flex h-11 w-9 items-center justify-center rounded-xl text-gray-600 disabled:opacity-25"
-                >
-                  <span aria-hidden="true">{by === -1 ? '←' : '→'}</span>
-                </button>
-              );
-            })}
           <button
             type="button"
             aria-pressed={isPinned}
@@ -195,11 +203,40 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="font-display text-[21px] font-bold tracking-tight">NestMint</span>
         </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
-          {TABS.map(renderItem)}
-          <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
-            {t('nav.more')}
-          </p>
-          {MORE.map(renderItem)}
+          {customising ? (
+            <>
+              <p className="px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
+                {t('nav.inBar')}
+              </p>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={onBarDragEnd}
+              >
+                <SortableContext items={pinned} strategy={verticalListSortingStrategy}>
+                  <ul className="flex flex-col gap-1">
+                    {bar.map((link) => (
+                      <SortableItem key={link.to} id={link.to} name={t(link.label)}>
+                        {(handle) => renderItem(link, handle)}
+                      </SortableItem>
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
+              <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
+                {t('nav.more')}
+              </p>
+              {ALL.filter((link) => !pinned.includes(link.to)).map((link) => renderItem(link))}
+            </>
+          ) : (
+            <>
+              {TABS.map((link) => renderItem(link))}
+              <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
+                {t('nav.more')}
+              </p>
+              {MORE.map((link) => renderItem(link))}
+            </>
+          )}
         </nav>
         <div className="mt-2 px-1 lg:hidden">
           {customising && (

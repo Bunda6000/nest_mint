@@ -58,16 +58,6 @@ export function pinned(to: string, current: string[]): string[] | null {
   return current.length < BAR_SLOTS ? [...current, to] : null;
 }
 
-/** The bar after moving one pinned screen a step left (-1) or right (1). */
-export function moved(to: string, by: -1 | 1, current: string[]): string[] {
-  const from = current.indexOf(to);
-  const target = from + by;
-  if (from < 0 || target < 0 || target >= current.length) return current;
-  const next = [...current];
-  [next[from], next[target]] = [next[target]!, next[from]!];
-  return next;
-}
-
 function subscribe(listener: () => void): () => void {
   window.addEventListener(CHANGED, listener);
   window.addEventListener('storage', listener);
