@@ -22,7 +22,10 @@ function renderShell() {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe('AppShell', () => {
   it('shows every screen in the main menu and marks the current one', () => {
@@ -57,6 +60,43 @@ describe('AppShell', () => {
     expect(within(bar).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
       'page',
     );
+  });
+
+  it('lets you pin your own screens to the bottom bar, up to four', async () => {
+    renderShell();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Customise bottom bar' }));
+    // The bar is full: nothing else can be added until one is removed.
+    expect(
+      (screen.getByRole('button', { name: 'Add Income to the bar' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Coach from the bar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Income to the bar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    const bar = screen.getByRole('navigation', { name: 'Quick menu' });
+    expect(
+      within(bar)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Home', 'Bills', 'Goals', 'Income']);
+    expect(JSON.parse(localStorage.getItem('nestmint-bar')!)).toEqual([
+      '/',
+      '/bills',
+      '/goals',
+      '/income',
+    ]);
+  });
+
+  it('keeps at least one screen on the bar', async () => {
+    localStorage.setItem('nestmint-bar', JSON.stringify(['/goals']));
+    renderShell();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Customise bottom bar' }));
+    expect(
+      (screen.getByRole('button', { name: 'Remove Goals from the bar' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
   });
 
   it('opens the full list from the More button', async () => {

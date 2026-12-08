@@ -4,6 +4,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
+import { BAR_SLOTS, togglePin, useBar } from '../navBar';
 import { OfflineBanner } from './OfflineBanner';
 import { Toaster } from './Toaster';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
@@ -24,9 +25,6 @@ const TABS: NavItem[] = [
   { to: '/coach', label: 'nav.coach', icon: 'coach' },
 ];
 
-/** The four screens on the phone bar; the fifth slot is "More", which opens the full list. */
-const BAR: NavItem[] = [TABS[0]!, TABS[1]!, TABS[2]!, TABS[4]!];
-
 /** Less frequent screens, grouped under "More" in the side and phone menus. */
 const MORE: NavItem[] = [
   { to: '/income', label: 'nav.income', icon: 'income' },
@@ -35,6 +33,10 @@ const MORE: NavItem[] = [
   { to: '/import', label: 'nav.import', icon: 'import' },
   { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ];
+
+/** Every screen, in the order the menu shows them. The bar holds the ones you pin. */
+const ALL: NavItem[] = [...TABS, ...MORE];
+const ALL_PATHS = ALL.map((item) => item.to);
 
 /** Screens where the floating add button is hidden. */
 const NO_ADD_BUTTON = ['/expenses/new', '/bills/scan', '/bills/import', '/import', '/settings'];
@@ -57,16 +59,79 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { state, logout } = useAuth();
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const [customising, setCustomising] = useState(false);
+  const pinned = useBar(ALL_PATHS);
+  const bar = ALL.filter((item) => pinned.includes(item.to));
   const { pathname } = useLocation();
   // Not on the screens that are forms themselves, where the button would sit on top of the fields.
   const showAdd = !NO_ADD_BUTTON.some((prefix) => pathname.startsWith(prefix));
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      setCustomising(false);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+  const closeMenu = () => {
+    setOpen(false);
+    setCustomising(false);
+  };
+
+  const renderItem = (link: NavItem) => {
+    const isPinned = pinned.includes(link.to);
+    const full = !isPinned && pinned.length >= BAR_SLOTS;
+    if (customising) {
+      return (
+        <div
+          key={link.to}
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-gray-800"
+        >
+          <NavIcon name={link.icon} size={20} />
+          <span className="mr-auto">{t(link.label)}</span>
+          <button
+            type="button"
+            aria-pressed={isPinned}
+            aria-label={t(isPinned ? 'nav.unpin' : 'nav.pin', { name: t(link.label) })}
+            disabled={full || (isPinned && pinned.length === 1)}
+            onClick={() => togglePin(link.to, ALL_PATHS, pinned)}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-30 ${
+              isPinned ? 'text-emerald-700' : 'text-gray-500'
+            }`}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill={isPinned ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+            </svg>
+          </button>
+        </div>
+      );
+    }
+    return (
+      <NavLink
+        key={link.to}
+        to={link.to}
+        end={link.end}
+        className={linkClass}
+        onClick={() => closeMenu()}
+      >
+        <NavIcon name={link.icon} size={20} />
+        {t(link.label)}
+      </NavLink>
+    );
+  };
+
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
   return (
@@ -84,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {open && (
         <div
           aria-hidden="true"
-          onClick={() => setOpen(false)}
+          onClick={() => closeMenu()}
           className="fixed inset-0 z-30 bg-black/40 lg:hidden"
         />
       )}
@@ -97,33 +162,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="font-display text-[21px] font-bold tracking-tight">NestMint</span>
         </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
-          {TABS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={linkClass}
-              onClick={() => setOpen(false)}
-            >
-              <NavIcon name={link.icon} size={20} />
-              {t(link.label)}
-            </NavLink>
-          ))}
+          {TABS.map(renderItem)}
           <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
             {t('nav.more')}
           </p>
-          {MORE.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={linkClass}
-              onClick={() => setOpen(false)}
-            >
-              <NavIcon name={link.icon} size={20} />
-              {t(link.label)}
-            </NavLink>
-          ))}
+          {MORE.map(renderItem)}
         </nav>
+        <div className="mt-2 px-1 lg:hidden">
+          {customising && (
+            <p className="px-2 pb-1 text-xs text-gray-600">{t('nav.barHint', { n: BAR_SLOTS })}</p>
+          )}
+          <button
+            type="button"
+            onClick={() => setCustomising((value) => !value)}
+            className="min-h-11 rounded-xl px-2 text-sm font-medium text-emerald-700 hover:bg-gray-100"
+          >
+            {t(customising ? 'nav.customiseDone' : 'nav.customise')}
+          </button>
+        </div>
         <div className="mt-4 flex flex-col gap-3 border-t pt-4 lg:mt-auto">
           <p className="truncate px-3 text-xs text-gray-600">{name}</p>
           <div className="flex items-center justify-between gap-2 px-3">
@@ -158,7 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label={t('nav.quick')}
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white px-1 pt-1 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
       >
-        {BAR.map((tab) => (
+        {bar.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
             <NavIcon name={tab.icon} />
             <span>{t(tab.label)}</span>
@@ -168,7 +224,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           type="button"
           aria-expanded={open}
           aria-controls="main-menu"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            setOpen((value) => !value);
+            setCustomising(false);
+          }}
           className={tabClass({ isActive: open })}
         >
           <NavIcon name="settings" />
