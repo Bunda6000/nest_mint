@@ -36,7 +36,7 @@ export class MeController {
     return this.auth.setCurrency(user.id, body.currency);
   }
 
-  /** The screens on the phone's bottom bar, in the user's order. Follows the account to every device. */
+  /** The screens on the phone's bottom bar, in the user's order; follows the account to every device. */
   @Put('nav-bar')
   setNavBar(
     @CurrentUser() user: AuthenticatedUser,
