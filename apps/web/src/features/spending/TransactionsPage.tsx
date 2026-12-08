@@ -8,6 +8,7 @@ import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
 import type { ExpenseValues } from './ExpenseForm';
 import { currentMonth, formatMonth, shiftMonth } from './months';
+import { useUndoable } from '../../components/useUndoable';
 import { TransactionItem } from './TransactionItem';
 import { useT } from '../../i18n/translate';
 
@@ -66,6 +67,8 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
     setProblem(null);
     reload();
   }
+
+  const undoable = useUndoable();
 
   async function remove(id: string) {
     try {
@@ -211,22 +214,32 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
             </p>
           ) : (
             <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-              {list.data.transactions.map((transaction) => (
-                <TransactionItem
-                  key={transaction.id}
-                  transaction={transaction}
-                  groups={groups}
-                  locked={editing}
-                  onEditing={setEditing}
-                  onEdit={(values) => edit(transaction.id, values)}
-                  onDelete={() => remove(transaction.id)}
-                  onCategoryUnavailable={() => setCategoriesAttempt((n) => n + 1)}
-                />
-              ))}
+              {list.data.transactions
+                .filter((transaction) => transaction.id !== undoable.hiddenId)
+                .map((transaction) => (
+                  <TransactionItem
+                    key={transaction.id}
+                    transaction={transaction}
+                    groups={groups}
+                    locked={editing}
+                    onEditing={setEditing}
+                    onEdit={(values) => edit(transaction.id, values)}
+                    onDelete={() => remove(transaction.id)}
+                    onSwipeDelete={() =>
+                      undoable.defer({
+                        id: transaction.id,
+                        message: t('exp.deletedToast'),
+                        commit: () => remove(transaction.id),
+                      })
+                    }
+                    onCategoryUnavailable={() => setCategoriesAttempt((n) => n + 1)}
+                  />
+                ))}
             </ul>
           )}
         </>
       )}
+      {undoable.toast}
     </section>
   );
 }

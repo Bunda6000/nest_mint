@@ -18,10 +18,10 @@ import { type ReactNode, useState } from 'react';
 import type { CategoryActions } from './categoryActions';
 import { CategoryRelocate } from './CategoryRelocate';
 import { useT } from '../../i18n/translate';
+import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 import { ItemRow } from './ItemRow';
 import { NameForm } from './NameForm';
 import { SortableItem } from './Sortable';
-import { SwipeRow } from './SwipeRow';
 
 interface GroupCardProps {
   group: CategoryGroupResponse;
@@ -143,10 +143,14 @@ export function GroupCard({
                     {(rowHandle) => (
                       <SwipeRow
                         className="-mx-4"
-                        actionLabel={t('cat.archive')}
-                        actionName={t('cat.archiveName', { name: category.name })}
+                        contentClassName="px-4 py-2.5"
                         disabled={actions.busy || group.archived}
-                        onAction={() => void actions.setArchived('category', category.id, true)}
+                        left={{
+                          label: t('cat.archive'),
+                          name: t('cat.archiveName', { name: category.name }),
+                          icon: swipeIcons.archive,
+                          onAction: () => void actions.setArchived('category', category.id, true),
+                        }}
                       >
                         <ItemRow
                           handle={rowHandle}

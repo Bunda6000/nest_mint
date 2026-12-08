@@ -7,6 +7,7 @@ import { ApiError } from '../../api/client';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { IncomeForm } from './IncomeForm';
+import { useUndoable } from '../../components/useUndoable';
 import { IncomeItem } from './IncomeItem';
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
@@ -55,6 +56,8 @@ export function IncomePage() {
     setProblem(null);
     reload();
   }
+
+  const undoable = useUndoable();
 
   async function remove(id: string) {
     try {
@@ -129,18 +132,28 @@ export function IncomePage() {
           <p className="mt-6 text-sm text-gray-600">{t('inc.empty')}</p>
         ) : (
           <ul className="mt-6 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            {list.data.incomes.map((income) => (
-              <IncomeItem
-                key={income.id}
-                income={income}
-                locked={busy}
-                onEditing={setEditing}
-                onEdit={(values) => edit(income.id, values)}
-                onDelete={() => remove(income.id)}
-              />
-            ))}
+            {list.data.incomes
+              .filter((income) => income.id !== undoable.hiddenId)
+              .map((income) => (
+                <IncomeItem
+                  key={income.id}
+                  income={income}
+                  locked={busy}
+                  onEditing={setEditing}
+                  onEdit={(values) => edit(income.id, values)}
+                  onDelete={() => remove(income.id)}
+                  onSwipeDelete={() =>
+                    undoable.defer({
+                      id: income.id,
+                      message: t('inc.deletedToast'),
+                      commit: () => remove(income.id),
+                    })
+                  }
+                />
+              ))}
           </ul>
         ))}
+      {undoable.toast}
     </section>
   );
 }

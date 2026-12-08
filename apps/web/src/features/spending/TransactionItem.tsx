@@ -5,6 +5,7 @@ import { formatMoney } from '../../money';
 import { groupsForEdit } from './editGroups';
 import { ExpenseForm, type ExpenseValues } from './ExpenseForm';
 import { useT } from '../../i18n/translate';
+import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 
 interface TransactionItemProps {
   transaction: TransactionResponse;
@@ -13,6 +14,8 @@ interface TransactionItemProps {
   locked: boolean;
   onEdit: (values: ExpenseValues) => Promise<void>;
   onDelete: () => Promise<void>;
+  /** Swipe-to-delete: hides the row and offers Undo before anything is really deleted. */
+  onSwipeDelete: () => void;
   onCategoryUnavailable: () => void;
   /** Called when this row starts or stops being edited. */
   onEditing: (editing: boolean) => void;
@@ -59,7 +62,27 @@ export function TransactionItem(props: TransactionItemProps) {
   const summary = `${label(t.categoryName)}, ${formatMoney(t.amountMinor)}, ${formatDay(t.occurredOn)}`;
 
   return (
-    <li className="p-3">
+    <SwipeRow
+      as="li"
+      contentClassName="p-3"
+      disabled={locked || mode !== 'view'}
+      left={{
+        label: tr('exp.deleteBtn'),
+        name: tr('exp.deleteName', { summary }),
+        icon: swipeIcons.trash,
+        onAction: props.onSwipeDelete,
+      }}
+      right={{
+        label: tr('exp.editBtn'),
+        name: tr('exp.editName', { summary }),
+        icon: swipeIcons.edit,
+        tone: 'gold',
+        onAction: () => {
+          setMode('edit');
+          props.onEditing(true);
+        },
+      }}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium">{label(t.categoryName)}</p>
@@ -131,6 +154,6 @@ export function TransactionItem(props: TransactionItemProps) {
           </button>
         </div>
       )}
-    </li>
+    </SwipeRow>
   );
 }

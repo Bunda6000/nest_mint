@@ -5,6 +5,7 @@ import { formatDay } from '../../format';
 import { formatMoney } from '../../money';
 import { currentLocale } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
+import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 import { BillDetailsForm, type BillDetailsValues } from './BillDetailsForm';
 import { BillPayForm, type PaymentValues } from './BillPayForm';
 import { describeLate, formatDueDate } from './obligationText';
@@ -60,7 +61,39 @@ export function BillRow(props: BillRowProps) {
   }
 
   return (
-    <li className="p-3">
+    <SwipeRow
+      as="li"
+      contentClassName="p-3"
+      disabled={locked || mode !== 'view'}
+      left={
+        paid
+          ? {
+              label: t('bills.undo'),
+              name: t('bills.undoName', { name: bill.obligationName }),
+              icon: swipeIcons.undo,
+              tone: 'light',
+              onAction: () => open('undo'),
+            }
+          : {
+              label: t('bills.details'),
+              name: t('bills.detailsName', { name: bill.obligationName }),
+              icon: swipeIcons.info,
+              tone: 'light',
+              onAction: () => open('details'),
+            }
+      }
+      right={
+        paid
+          ? undefined
+          : {
+              label: t('bills.pay'),
+              name: t('bills.payName', { name: bill.obligationName }),
+              icon: swipeIcons.check,
+              tone: 'dark',
+              onAction: () => open('pay'),
+            }
+      }
+    >
       <div className="flex items-start gap-3">
         {!paid && (
           <input
@@ -199,6 +232,6 @@ export function BillRow(props: BillRowProps) {
           </div>
         </div>
       )}
-    </li>
+    </SwipeRow>
   );
 }

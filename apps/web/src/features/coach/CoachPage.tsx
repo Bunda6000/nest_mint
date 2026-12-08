@@ -1,6 +1,8 @@
 import type { SavingsIdeaResponse, SavingsIdeasResponse } from '@nestmint/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
+import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
+import { UndoToast } from '../../components/useUndoable';
 import { Link, useNavigate } from 'react-router';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
@@ -42,10 +44,25 @@ export function CoachPage() {
     navigate('/forecast', {
       state: { categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor },
     });
+  /** The idea just put aside, so one tap can bring it back. */
+  const [lastDismissed, setLastDismissed] = useState<SavingsIdeaResponse | null>(null);
+  useEffect(() => {
+    if (!lastDismissed) return;
+    const timer = setTimeout(() => setLastDismissed(null), 6000);
+    return () => clearTimeout(timer);
+  }, [lastDismissed]);
   const dismiss = (idea: SavingsIdeaResponse) => {
     const next = [...dismissed, idea.id];
     setDismissed(next);
     saveDismissed(next);
+    setLastDismissed(idea);
+  };
+  const bringBack = () => {
+    if (!lastDismissed) return;
+    const next = dismissed.filter((id) => id !== lastDismissed.id);
+    setDismissed(next);
+    saveDismissed(next);
+    setLastDismissed(null);
   };
 
   const suggestions = [
@@ -113,9 +130,29 @@ export function CoachPage() {
               <h2 className="font-display text-base font-semibold">{t('coach.more')}</h2>
               <ul className="mt-2 flex flex-col gap-3">
                 {others.map((idea) => (
-                  <li
+                  <SwipeRow
+                    as="li"
                     key={idea.id}
-                    className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm"
+                    className="rounded-2xl border border-gray-200 bg-white shadow-sm"
+                    contentClassName="p-4 text-sm"
+                    left={{
+                      label: t('coach.notNow'),
+                      name: t('coach.notNowName', { title: idea.title }),
+                      icon: swipeIcons.later,
+                      tone: 'light',
+                      onAction: () => dismiss(idea),
+                    }}
+                    right={
+                      idea.monthlyImpactMinor > 0
+                        ? {
+                            label: t('forecast.ideas.try'),
+                            name: t('forecast.ideas.tryName', { title: idea.title }),
+                            icon: swipeIcons.check,
+                            tone: 'gold',
+                            onAction: () => tryIt(idea),
+                          }
+                        : undefined
+                    }
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="font-medium">{idea.title}</h3>
@@ -149,7 +186,7 @@ export function CoachPage() {
                         {t('coach.notNow')}
                       </button>
                     </div>
-                  </li>
+                  </SwipeRow>
                 ))}
               </ul>
             </div>
@@ -172,6 +209,12 @@ export function CoachPage() {
 
       <p className="mt-6 text-xs text-gray-600">{t('coach.disclaimer')}</p>
       <AskCoach suggestions={suggestions} />
+      {lastDismissed && (
+        <UndoToast
+          message={t('coach.putAside', { title: lastDismissed.title })}
+          onUndo={bringBack}
+        />
+      )}
     </section>
   );
 }

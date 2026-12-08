@@ -2,6 +2,7 @@ import type { CreateIncomeData, IncomeResponse } from '@nestmint/shared';
 import { useState } from 'react';
 import { formatMoney } from '../../money';
 import { useT } from '../../i18n/translate';
+import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 import { IncomeForm } from './IncomeForm';
 import { describeIncome } from './incomeText';
 
@@ -11,6 +12,7 @@ interface IncomeItemProps {
   locked: boolean;
   onEdit: (values: CreateIncomeData) => Promise<void>;
   onDelete: () => Promise<void>;
+  onSwipeDelete: () => void;
   /** Called when this row starts or stops being edited. */
   onEditing: (editing: boolean) => void;
 }
@@ -19,7 +21,14 @@ const small =
   'rounded-xl border border-gray-300 bg-white px-2 py-1 text-sm hover:bg-gray-50 disabled:opacity-40';
 
 /** One income in the list: view, edit in place, or delete after a confirmation. */
-export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: IncomeItemProps) {
+export function IncomeItem({
+  income,
+  locked,
+  onEdit,
+  onDelete,
+  onSwipeDelete,
+  onEditing,
+}: IncomeItemProps) {
   const { t } = useT();
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm'>('view');
   const [deleting, setDeleting] = useState(false);
@@ -48,7 +57,27 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
   const label = `${income.name}, ${formatMoney(income.amountMinor)}`;
 
   return (
-    <li className="p-3">
+    <SwipeRow
+      as="li"
+      contentClassName="p-3"
+      disabled={locked || mode !== 'view'}
+      left={{
+        label: t('exp.deleteBtn'),
+        name: t('inc.deleteName', { label }),
+        icon: swipeIcons.trash,
+        onAction: onSwipeDelete,
+      }}
+      right={{
+        label: t('exp.editBtn'),
+        name: t('inc.editName', { label }),
+        icon: swipeIcons.edit,
+        tone: 'gold',
+        onAction: () => {
+          setMode('edit');
+          onEditing(true);
+        },
+      }}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium">{income.name}</p>
@@ -116,6 +145,6 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
           </button>
         </div>
       )}
-    </li>
+    </SwipeRow>
   );
 }
