@@ -247,18 +247,41 @@ const WEAK_AMOUNT_LABELS = [
 
 const AMOUNT = '(\\d[\\d.,]*\\d|\\d)';
 
+/** A day such as "21.12.2026", which must never be read as an amount. */
+const LOOKS_LIKE_DAY = /^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/;
+
+/** The first money amount that follows `pattern` in the text, skipping dates and "due date" labels. */
+function amountAfter(
+  body: string,
+  pattern: string,
+  group: (m: RegExpMatchArray) => string | undefined,
+) {
+  for (const m of body.matchAll(new RegExp(pattern, 'gi'))) {
+    // "Рок за плаќање" is a due date, not "за плаќање" (to pay).
+    if (/рок $/i.test(body.slice(Math.max(0, m.index! - 4), m.index!))) continue;
+    const raw = group(m);
+    if (!raw || LOOKS_LIKE_DAY.test(raw)) continue;
+    const value = parseMoney(raw);
+    if (value) return value;
+  }
+  return null;
+}
+
 function findAmount(body: string): number | null {
   for (const label of STRONG_AMOUNT_LABELS) {
-    const m = new RegExp(`${label}[: ]+(?:е |од |of |is )?${CURRENCY}? ?${AMOUNT}`, 'i').exec(body);
-    const value = m ? parseMoney(m[1]!) : null;
+    const value = amountAfter(
+      body,
+      `${label}[: ]+(?:е |од |of |is )?${CURRENCY}? ?${AMOUNT}`,
+      (m) => m[1],
+    );
     if (value) return value;
   }
   for (const label of WEAK_AMOUNT_LABELS) {
-    const m = new RegExp(
+    const value = amountAfter(
+      body,
       `${label}[: ]+(?:of |is )?(?:${CURRENCY} ?${AMOUNT}|${AMOUNT} ?${CURRENCY})`,
-      'i',
-    ).exec(body);
-    const value = m ? parseMoney((m[1] ?? m[2])!) : null;
+      (m) => m[1] ?? m[2],
+    );
     if (value) return value;
   }
   return null;

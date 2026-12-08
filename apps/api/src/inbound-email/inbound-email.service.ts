@@ -13,7 +13,7 @@ import {
 import { BillsService } from '../bills/bills.service.js';
 import { ApiException } from '../common/api.exception.js';
 import { Clock } from '../common/clock.js';
-import { readEmail } from './email-reader.js';
+import { readEmail } from '@pennypeak/shared';
 import { htmlToText } from './html-text.js';
 import {
   INBOX_REPOSITORY,

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { PaidItem } from './email-reader.js';
+import type { PaidItem } from '@pennypeak/shared';
 import type {
   InboxEmailRecord,
   InboxRepository,

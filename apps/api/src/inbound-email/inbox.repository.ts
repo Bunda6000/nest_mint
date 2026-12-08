@@ -1,4 +1,4 @@
-import type { PaidItem } from './email-reader.js';
+import type { PaidItem } from '@pennypeak/shared';
 
 export const INBOX_REPOSITORY = Symbol('INBOX_REPOSITORY');
 

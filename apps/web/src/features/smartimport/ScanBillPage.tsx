@@ -5,7 +5,8 @@ import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { parseMinor } from '../spending/amount';
-import { readBillText } from './billText';
+import { readInvoiceText } from './invoiceText';
+import { readPdf } from './readPdf';
 import { readPhoto } from './readPhoto';
 import { CategorySelect } from './CategorySelect';
 import { merchantKey } from './merchant';
@@ -31,6 +32,11 @@ export function ScanBillPage() {
   const data = useSmartData();
   const [step, setStep] = useState<Step>({ name: 'pick' });
   const [preview, setPreview] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [invoice, setInvoice] = useState<{
+    reference: string | null;
+    dueDate: string | null;
+  } | null>(null);
   const [merchant, setMerchant] = useState('');
   const [amount, setAmount] = useState('');
   const [day, setDay] = useState(localDay());
@@ -47,6 +53,7 @@ export function ScanBillPage() {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     previewRef.current = null;
     setPreview(null);
+    setFileName(null);
   };
   useEffect(() => discard, []);
 
@@ -63,15 +70,24 @@ export function ScanBillPage() {
     if (!file) return;
     setError(null);
     discard();
-    const url = URL.createObjectURL(file);
-    previewRef.current = url;
-    setPreview(url);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf) {
+      setFileName(file.name);
+    } else {
+      setFileName(null);
+      const url = URL.createObjectURL(file);
+      previewRef.current = url;
+      setPreview(url);
+    }
+    setInvoice(null);
     setStep({ name: 'reading' });
     try {
-      const bill = readBillText(await readPhoto(file));
+      const bill = readInvoiceText(await (isPdf ? readPdf(file) : readPhoto(file)));
       setMerchant(bill.merchant);
       setAmount(bill.amount === null ? '' : String(bill.amount).replace('.', ','));
-      setDay(bill.date ?? localDay());
+      // An expense cannot be in the future, and an invoice's own date is often its due date.
+      setDay(bill.date && bill.date <= localDay() ? bill.date : localDay());
+      setInvoice(bill.isInvoice ? { reference: bill.reference, dueDate: bill.dueDate } : null);
       setStep({ name: 'review', readFailed: bill.amount === null && !bill.merchant });
     } catch {
       setStep({ name: 'review', readFailed: true });
@@ -88,7 +104,12 @@ export function ScanBillPage() {
     try {
       const result = await authedSend<CommitImportResponse>('POST', '/smart-import/commit', {
         expenses: [
-          { categoryId, amountMinor: minor, occurredOn: day, note: merchant.trim().slice(0, 200) },
+          {
+            categoryId,
+            amountMinor: minor,
+            occurredOn: day,
+            note: [merchant.trim(), invoice?.reference].filter(Boolean).join(' · ').slice(0, 200),
+          },
         ],
         rules: remember && key.length >= 2 ? [{ key, type: 'expense', categoryId }] : [],
       });
@@ -143,7 +164,7 @@ export function ScanBillPage() {
           <input
             ref={galleryInput}
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf"
             hidden
             data-testid="bill-gallery"
             onChange={(event) => void onFile(event.target.files?.[0])}
@@ -195,6 +216,21 @@ export function ScanBillPage() {
           {step.readFailed && (
             <p role="status" className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               {t('scan.readFailed')}
+            </p>
+          )}
+          {fileName && (
+            <p className="mb-4 truncate rounded-xl bg-gray-100 p-3 text-sm text-gray-800">
+              {t('scan.fileName', { name: fileName })}
+            </p>
+          )}
+          {invoice && (invoice.reference || invoice.dueDate) && (
+            <p className="mb-3 text-sm text-gray-700">
+              {[
+                invoice.reference && t('scan.invoiceRef', { ref: invoice.reference }),
+                invoice.dueDate && t('scan.invoiceDue', { due: invoice.dueDate }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </p>
           )}
           {preview && (

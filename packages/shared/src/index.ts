@@ -19,3 +19,4 @@ export * from './coach.js';
 export * from './auth/password-reset.js';
 export * from './smart-import.js';
 export * from './inbox.js';
+export * from './bill-reader.js';

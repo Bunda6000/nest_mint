@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDay, parseMoney, readEmail } from './email-reader.js';
+import { parseDay, parseMoney, readEmail } from './bill-reader.js';
 
 // Invented numbers and names, laid out the way the real emails are.
 const WATER_INVOICE = `Почитувани,
@@ -246,5 +246,17 @@ Late payment charges may apply.`,
       kind: 'unknown',
       amountMinor: null,
     });
+  });
+});
+
+describe('an amount is never a date', () => {
+  it('skips "рок за плаќање" and finds the amount after it', () => {
+    const r = readEmail({
+      from: '',
+      subject: 'invoice',
+      text: 'Број на сметка: 100000000001 Рок за плаќање: 21.12.2026 Износ: 4520 ден.',
+    });
+    expect(r.amountMinor).toBe(452_000);
+    expect(r.dueDate).toBe('2026-12-21');
   });
 });
