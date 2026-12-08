@@ -10,7 +10,7 @@ export interface ReadBill {
 }
 
 const TOTAL =
-  /(total|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos)/i;
+  /(total|[pnп][pр][oо][mм][eе][tт]|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos)/i;
 /** Lines every fiscal receipt starts with, which say nothing about who sold. */
 const GENERIC = /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]/i;
 const COMPANY = /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh/i;
@@ -18,7 +18,9 @@ const NUMBER = /\d[\d.,\s]*\d|\d/g;
 
 /** The amounts on a line, ignoring dates and things like tax percentages. */
 function amountsIn(line: string): number[] {
-  const withoutDates = line.replace(/\d{1,4}[./-]\d{1,2}[./-]\d{2,4}/g, ' ');
+  // Receipt printers slash their zeros, which OCR reads as 8: "2813,88" is "2813,00".
+  const fixed = line.replace(/([.,])(88|08|80)(?!\d)/g, '$100');
+  const withoutDates = fixed.replace(/\d{1,4}[./-]\d{1,2}[./-]\d{2,4}/g, ' ');
   const found: number[] = [];
   for (const match of withoutDates.matchAll(NUMBER)) {
     const text = match[0].replace(/\s+/g, '');
@@ -45,7 +47,7 @@ export function readBillText(text: string): ReadBill {
   let amount: number | null = null;
   for (let i = lines.length - 1; i >= 0 && amount === null; i--) {
     const line = lines[i]!;
-    if (!TOTAL.test(line) || /ддв|dds|vat|tax|ддв/i.test(line)) continue;
+    if (!TOTAL.test(line) || /ддв|dds|vat|tax|македон|make[dд]/i.test(line)) continue;
     const here = amountsIn(line);
     const next = i + 1 < lines.length ? amountsIn(lines[i + 1]!) : [];
     const candidates = here.length ? here : next;
@@ -57,7 +59,9 @@ export function readBillText(text: string): ReadBill {
     const counts = new Map<number, number>();
     for (const line of lines) {
       if (/ддв|dds|vat|tax/i.test(line)) continue;
-      for (const m of line.matchAll(/\d[\d\s]*[.,]\d{2}(?!\d)/g)) {
+      for (const m of line
+        .replace(/([.,])(88|08|80)(?!\d)/g, '$100')
+        .matchAll(/\d[\d\s]*[.,]\d{2}(?!\d)/g)) {
         const v = parseAmount(m[0].replace(/\s+/g, ''));
         if (v !== null && v > 0) counts.set(v, (counts.get(v) ?? 0) + 1);
       }

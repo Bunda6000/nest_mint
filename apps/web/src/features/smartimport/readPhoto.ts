@@ -1,7 +1,9 @@
 /** Longest side the photo is scaled to before reading: sharp enough for small print, small enough to be quick. */
 const MAX_SIDE = 2000;
 /** The side used to tell which way up the photo is: only the amount of readable text matters there. */
-const PROBE_SIDE = 900;
+const PROBE_SIDE = 1400;
+/** Below this, a pass found hardly any readable words. */
+const MIN_SCORE = 600;
 
 async function load(file: Blob): Promise<ImageBitmap> {
   try {
@@ -49,6 +51,37 @@ function draw(bitmap: ImageBitmap, side: number, quarter: number): HTMLCanvasEle
   return canvas;
 }
 
+/**
+ * Which way the lines of text run, from the photo alone. Text lines make the edge strength jump up
+ * and down from row to row (when horizontal) or from column to column (when vertical).
+ */
+function textRunsVertically(bitmap: ImageBitmap): boolean {
+  const canvas = draw(bitmap, 480, 0);
+  const { width, height } = canvas;
+  const { data } = canvas
+    .getContext('2d', { willReadFrequently: true })!
+    .getImageData(0, 0, width, height);
+  const rows = new Float64Array(height);
+  const cols = new Float64Array(width);
+  for (let y = 1; y < height; y++) {
+    for (let x = 1; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const dx = Math.abs(data[i]! - data[i - 4]!);
+      const dy = Math.abs(data[i]! - data[i - width * 4]!);
+      // Vertical strokes (dx) fill the rows of horizontal text; so a row/column rhythm shows in both.
+      rows[y]! += dy;
+      cols[x]! += dx;
+    }
+  }
+  const spread = (values: Float64Array) => {
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+    return Math.sqrt(variance) / (mean || 1);
+  };
+  // Measured on real receipts: upright ones swing more across columns than down rows.
+  return spread(rows) > spread(cols);
+}
+
 interface Worker {
   recognize(image: HTMLCanvasElement): Promise<{ data: { text: string; confidence: number } }>;
   terminate(): Promise<unknown>;
@@ -62,7 +95,7 @@ function score(text: string, confidence: number): number {
 
 /**
  * Reads the text of a bill photo on this device. Phones often hand over a photo lying on its side,
- * so each of the four turns is tried quickly, and only the best one is read at full size.
+ * so the direction of the text lines is measured first, then the two turns that fit are tried and the better one is read at full size.
  */
 export async function readPhoto(file: Blob): Promise<string> {
   const { createWorker } = (await import('tesseract.js')).default;
@@ -71,14 +104,22 @@ export async function readPhoto(file: Blob): Promise<string> {
     const bitmap = await load(file);
     let best = 0;
     let bestScore = -1;
-    for (let quarter = 0; quarter < 4; quarter++) {
-      const { data } = await worker.recognize(draw(bitmap, PROBE_SIDE, quarter));
-      const s = score(data.text, data.confidence);
-      if (s > bestScore) {
-        bestScore = s;
-        best = quarter;
+    // Only the two turns that put the lines level are tried; they differ by upside-down.
+    const likely = textRunsVertically(bitmap) ? [1, 3] : [0, 2];
+    const unlikely = [0, 1, 2, 3].filter((q) => !likely.includes(q));
+    const tryTurns = async (turns: number[]) => {
+      for (const quarter of turns) {
+        const { data } = await worker.recognize(draw(bitmap, PROBE_SIDE, quarter));
+        const s = score(data.text, data.confidence);
+        if (s > bestScore) {
+          bestScore = s;
+          best = quarter;
+        }
       }
-    }
+    };
+    await tryTurns(likely);
+    // Little readable text: the line direction guess was probably wrong, so try the other turns too.
+    if (bestScore < MIN_SCORE) await tryTurns(unlikely);
     const { data } = await worker.recognize(draw(bitmap, MAX_SIDE, best));
     bitmap.close();
     return data.text;

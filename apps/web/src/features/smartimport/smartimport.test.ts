@@ -164,3 +164,11 @@ describe('readBillText on a Macedonian fiscal receipt', () => {
     expect(readBillText('Shop\n99,00\n2813,00\nкартичка 2813,00').amount).toBe(2813);
   });
 });
+
+describe('readBillText with OCR slips from slashed zeros', () => {
+  it('reads "2813,88" on the turnover line as 2813', () => {
+    const text =
+      'ПРОМЕТ ОД МАКЕДОНСКИ ПР. 8,88\nBKSNEH NPOMET 2813,88\nBAYNIHO ADB 429,18\nCO KAPTHMK 2813,08';
+    expect(readBillText(text).amount).toBe(2813);
+  });
+});
