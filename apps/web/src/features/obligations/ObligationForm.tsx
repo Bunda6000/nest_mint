@@ -13,7 +13,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import type { MessageKey } from '../../i18n/messages';
 import { localDay } from '../../format';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
 import { monthNames } from './obligationText';
 
@@ -62,7 +62,7 @@ export function ObligationForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [payee, setPayee] = useState(initial?.payee ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
-  const [amountText, setAmountText] = useState(initial ? String(initial.expectedAmountMinor) : '');
+  const [amountText, setAmountText] = useState(initial ? editableAmount(initial.expectedAmountMinor) : '');
   const [dueDay, setDueDay] = useState(initial ? String(initial.dueDay) : '');
   const [everyN, setEveryN] = useState(initial?.everyNMonths ?? 3);
   const [months, setMonths] = useState<number[]>(initial?.months ?? []);

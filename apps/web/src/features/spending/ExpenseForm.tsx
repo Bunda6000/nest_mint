@@ -9,7 +9,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
-import { parseAmount } from './amount';
+import { editableAmount, parseAmount } from './amount';
 import { CategoryPicker } from './CategoryPicker';
 
 export interface ExpenseValues {
@@ -49,7 +49,7 @@ interface ExpenseFormProps {
 export function ExpenseForm(props: ExpenseFormProps) {
   const { groups, initial, preferredCategoryId } = props;
   const { t } = useT();
-  const [amountText, setAmountText] = useState(initial ? String(initial.amountMinor) : '');
+  const [amountText, setAmountText] = useState(initial ? editableAmount(initial.amountMinor) : '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? preferredCategoryId ?? '');
   const [seenPreferred, setSeenPreferred] = useState(preferredCategoryId);
   const [day, setDay] = useState(initial?.occurredOn ?? localDay());

@@ -18,7 +18,7 @@ const preview: BudgetImportPreviewResponse = {
       section: 'Приходи',
       name: 'Плата',
       amountsMinor: { '2025-01': 127_088 },
-      totalMinor: 127_088,
+      totalMinor: 12_708_800,
       suggestedCategoryId: null,
       suggestedCategoryName: null,
     },
@@ -29,7 +29,7 @@ const preview: BudgetImportPreviewResponse = {
       section: 'Дома',
       name: 'Струја',
       amountsMinor: { '2025-01': 3_460 },
-      totalMinor: 3_460,
+      totalMinor: 346_000,
       suggestedCategoryId: 'c1',
       suggestedCategoryName: 'Electricity',
     },
@@ -38,13 +38,13 @@ const preview: BudgetImportPreviewResponse = {
       section: 'Банки',
       name: 'Станбен',
       amountsMinor: { '2025-01': 15_437, '2025-03': 15_500 },
-      totalMinor: 30_937,
+      totalMinor: 3_093_700,
       suggestedCategoryId: null,
       suggestedCategoryName: null,
     },
   ],
-  incomeTotalMinor: 127_088,
-  expensesTotalMinor: 34_397,
+  incomeTotalMinor: 12_708_800,
+  expensesTotalMinor: 3_439_700,
   monthlyIncomeMinor: {},
   monthlyExpensesMinor: {},
   anomalies: [
@@ -64,8 +64,8 @@ const committed = {
   year: 2025,
   incomeCreated: 1,
   expensesCreated: 4,
-  incomeTotalMinor: 127_088,
-  expensesTotalMinor: 49_797,
+  incomeTotalMinor: 12_708_800,
+  expensesTotalMinor: 4_979_700,
 };
 
 beforeEach(() => {
@@ -154,7 +154,7 @@ describe('ImportPage', () => {
         'Дома|Струја': { categoryId: 'c1' },
         'Банки|Станбен': { categoryId: 'c2' },
       },
-      fixes: [{ lineKey: 'Банки|Станбен', month: '2025-02', amountMinor: 15_400 }],
+      fixes: [{ lineKey: 'Банки|Станбен', month: '2025-02', amountMinor: 1_540_000 }],
     });
     const status = await screen.findByRole('status');
     expect(within(status).getByText(/Saved 1 income entries/)).toBeTruthy();

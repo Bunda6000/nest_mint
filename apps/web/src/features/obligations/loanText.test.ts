@@ -52,7 +52,7 @@ describe('describeLoan', () => {
     expect(
       describeLoan({
         loanType: 'housing',
-        principalMinor: 3_000_000,
+        principalMinor: 300_000_000,
         annualRateBp: 350,
         rateChanges: [],
         extraPayments: [],
@@ -62,12 +62,12 @@ describe('describeLoan', () => {
 });
 
 const simpleLoan = (over: object = {}) => ({
-  expectedAmountMinor: 10_000,
+  expectedAmountMinor: 1_000_000,
   startMonth: '2026-01',
   endMonth: '2026-12',
   loan: {
     loanType: 'housing' as const,
-    principalMinor: 120_000,
+    principalMinor: 12_000_000,
     annualRateBp: 0,
     rateChanges: [],
     extraPayments: [],
@@ -77,17 +77,17 @@ const simpleLoan = (over: object = {}) => ({
 
 describe('estimateStillOwed', () => {
   it("is what is left after this month's payment", () => {
-    expect(estimateStillOwed(simpleLoan(), '2026-05')).toBe(70_000);
+    expect(estimateStillOwed(simpleLoan(), '2026-05')).toBe(7_000_000);
   });
 
   it('takes extra payments into account', () => {
-    const extra = [{ id: 'e1', paidOn: '2026-03-10', amountMinor: 20_000, kind: 'extra' as const }];
-    expect(estimateStillOwed(simpleLoan({ extraPayments: extra }), '2026-05')).toBe(50_000);
+    const extra = [{ id: 'e1', paidOn: '2026-03-10', amountMinor: 2_000_000, kind: 'extra' as const }];
+    expect(estimateStillOwed(simpleLoan({ extraPayments: extra }), '2026-05')).toBe(5_000_000);
   });
 
   it('is null for a bill, a paid off loan and a loan that is over', () => {
     expect(estimateStillOwed({ ...simpleLoan(), loan: null }, '2026-05')).toBeNull();
-    const payoff = [{ id: 'p', paidOn: '2026-04-01', amountMinor: 80_000, kind: 'payoff' as const }];
+    const payoff = [{ id: 'p', paidOn: '2026-04-01', amountMinor: 8_000_000, kind: 'payoff' as const }];
     expect(estimateStillOwed(simpleLoan({ extraPayments: payoff }), '2026-05')).toBeNull();
     expect(estimateStillOwed(simpleLoan(), '2026-12')).toBeNull();
   });
@@ -96,10 +96,10 @@ describe('estimateStillOwed', () => {
 describe('describeExtraPayment', () => {
   it('names an extra payment and a payoff', () => {
     expect(
-      describeExtraPayment({ id: 'a', paidOn: '2026-05-10', amountMinor: 20_000, kind: 'extra' }),
+      describeExtraPayment({ id: 'a', paidOn: '2026-05-10', amountMinor: 2_000_000, kind: 'extra' }),
     ).toBe('Extra MKD 20,000 on 2026-05-10');
     expect(
-      describeExtraPayment({ id: 'b', paidOn: '2026-11-05', amountMinor: 90_000, kind: 'payoff' }),
+      describeExtraPayment({ id: 'b', paidOn: '2026-11-05', amountMinor: 9_000_000, kind: 'payoff' }),
     ).toBe('Paid off on 2026-11-05 with MKD 90,000');
   });
 });

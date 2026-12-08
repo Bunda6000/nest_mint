@@ -15,12 +15,12 @@ afterEach(() => {
 const checkIn = (over: Partial<BalanceCheckInResponse> = {}): BalanceCheckInResponse => ({
   month: '2026-10',
   fromMonth: '2026-10',
-  openingMinor: 20_000,
-  closingMinor: 50_000,
-  incomeMinor: 100_000,
-  expensesMinor: 60_000,
-  expectedMinor: 60_000,
-  untrackedMinor: 10_000,
+  openingMinor: 2_000_000,
+  closingMinor: 5_000_000,
+  incomeMinor: 10_000_000,
+  expensesMinor: 6_000_000,
+  expectedMinor: 6_000_000,
+  untrackedMinor: 1_000_000,
   alert: false,
   ...over,
 });
@@ -35,7 +35,7 @@ const status = (over: Partial<BalanceCheckInStatusResponse>): BalanceCheckInStat
 describe('BalanceCheckInPanel', () => {
   it('asks for both balances the first time and shows the result', async () => {
     auth.authedGet.mockResolvedValue(status({}));
-    auth.authedSend.mockResolvedValue(checkIn({ untrackedMinor: 15_000, alert: true }));
+    auth.authedSend.mockResolvedValue(checkIn({ untrackedMinor: 1_500_000, alert: true }));
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
@@ -45,8 +45,8 @@ describe('BalanceCheckInPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
 
     expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/balance-check-ins/2026-10', {
-      closingBalanceMinor: 50_000,
-      openingBalanceMinor: 20_000,
+      closingBalanceMinor: 5_000_000,
+      openingBalanceMinor: 2_000_000,
     });
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /15,000.*not recorded.*more than 10% of your income/,
@@ -73,17 +73,17 @@ describe('BalanceCheckInPanel', () => {
     expect((screen.getByLabelText(/end of the month/i) as HTMLInputElement).value).toBe('50000');
   });
 
-  it('accepts a negative balance and refuses decimals', async () => {
+  it('accepts a negative balance and refuses more than two decimals', async () => {
     auth.authedGet.mockResolvedValue(status({ needsOpening: false }));
-    auth.authedSend.mockResolvedValue(checkIn({ closingMinor: -500 }));
+    auth.authedSend.mockResolvedValue(checkIn({ closingMinor: -50_000 }));
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
     await user.click(await screen.findByRole('button', { name: 'Check my balance' }));
     const input = await screen.findByLabelText(/end of the month/i);
-    await user.type(input, '12.5');
+    await user.type(input, '12.3456');
     await user.click(screen.getByRole('button', { name: 'Check' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/whole denars/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/digits only/);
     expect(auth.authedSend).not.toHaveBeenCalled();
 
     await user.clear(input);
@@ -91,7 +91,7 @@ describe('BalanceCheckInPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/balance-check-ins/2026-10', {
-        closingBalanceMinor: -500,
+        closingBalanceMinor: -50_000,
       }),
     );
   });

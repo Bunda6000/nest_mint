@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { formatMoney } from '../../money';
+import { parseMinor } from '../spending/amount';
 import { goalAdvice, formatMonthYear, STATUS_KEY, STATUS_TONE } from './goalText';
 
 interface Props {
@@ -21,8 +22,8 @@ export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
 
   async function submit(event: FormEvent, sign: 1 | -1) {
     event.preventDefault();
-    const value = Number(amount.replace(/[ ,]/g, ''));
-    if (!Number.isInteger(value) || value <= 0) return;
+    const value = parseMinor(amount);
+    if (value === null || value <= 0) return;
     if (await onContribute(goal.id, sign * value, localDay())) setAmount('');
   }
 

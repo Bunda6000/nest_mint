@@ -17,7 +17,7 @@ const category = (name: string, group: string, amountMinor: number): CategoryTot
   categoryName: name,
   groupId: `g-${group}`,
   groupName: group,
-  amountMinor,
+  amountMinor: amountMinor * 100,
 });
 
 describe('CategoryDonut', () => {
@@ -117,7 +117,7 @@ function twelveMonths(over: (index: number) => Partial<HistoryMonthResponse> = (
   let running = 0;
   return Array.from({ length: 12 }, (_, i): HistoryMonthResponse => {
     const month = `${i < 2 ? 2025 : 2026}-${String(((i + 11) % 12) + 1).padStart(2, '0')}`;
-    const base = { month, incomeMinor: 100_000, expensesMinor: 60_000, ...over(i) };
+    const base = { month, incomeMinor: 10_000_000, expensesMinor: 6_000_000, ...over(i) };
     const netMinor = (base.incomeMinor ?? 0) - (base.expensesMinor ?? 0);
     running += netMinor;
     return {
@@ -141,7 +141,7 @@ describe('IncomeExpensesChart', () => {
   it('draws the biggest value at full height and others in proportion', () => {
     const { container } = render(
       <IncomeExpensesChart
-        months={twelveMonths((i) => (i === 0 ? { incomeMinor: 200_000, expensesMinor: 50_000 } : {}))}
+        months={twelveMonths((i) => (i === 0 ? { incomeMinor: 20_000_000, expensesMinor: 5_000_000 } : {}))}
         month="2026-11"
       />,
     );
@@ -189,7 +189,7 @@ describe('SavingsTrend', () => {
   it('colours a month that gained green and a month that lost red', () => {
     const { container } = render(
       <SavingsTrend
-        months={twelveMonths((i) => (i === 3 ? { expensesMinor: 150_000 } : {}))}
+        months={twelveMonths((i) => (i === 3 ? { expensesMinor: 15_000_000 } : {}))}
         month="2026-11"
       />,
     );
@@ -219,7 +219,7 @@ describe('SavingsTrend', () => {
     gain.unmount();
     const loss = render(
       <SavingsTrend
-        months={twelveMonths(() => ({ incomeMinor: 0, expensesMinor: 10_000 }))}
+        months={twelveMonths(() => ({ incomeMinor: 0, expensesMinor: 1_000_000 }))}
         month="2026-11"
       />,
     );
@@ -255,7 +255,7 @@ const tx = (
   kind: 'expense',
   categoryId: 'c1',
   categoryName: 'Groceries',
-  amountMinor,
+  amountMinor: amountMinor * 100,
   occurredOn: '2026-11-02',
   note: null,
   ...over,

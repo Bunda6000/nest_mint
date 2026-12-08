@@ -22,7 +22,7 @@ const ledger = (over: Partial<LedgerResponse> = {}): LedgerResponse => ({
       period: '2026-01',
       dueDate: '2026-01-15',
       invoiceRef: 'INV-1',
-      amountMinor: 5_000,
+      amountMinor: 500_000,
       paidOn: '2026-01-20',
     },
     {
@@ -30,13 +30,13 @@ const ledger = (over: Partial<LedgerResponse> = {}): LedgerResponse => ({
       period: '2026-02',
       dueDate: '2026-02-15',
       invoiceRef: null,
-      amountMinor: 4_500,
+      amountMinor: 450_000,
       paidOn: null,
     },
   ],
-  yearTotalMinor: 9_500,
-  yearPaidMinor: 5_000,
-  lifetimeMinor: 14_000,
+  yearTotalMinor: 950_000,
+  yearPaidMinor: 500_000,
+  lifetimeMinor: 1_400_000,
   ...over,
 });
 
@@ -99,12 +99,12 @@ describe('LedgerPage', () => {
             period: '2025-12',
             dueDate: '2025-12-15',
             invoiceRef: null,
-            amountMinor: 4_000,
+            amountMinor: 400_000,
             paidOn: '2025-12-18',
           },
         ],
-        yearTotalMinor: 4_000,
-        yearPaidMinor: 4_000,
+        yearTotalMinor: 400_000,
+        yearPaidMinor: 400_000,
       }),
     });
     renderPage();

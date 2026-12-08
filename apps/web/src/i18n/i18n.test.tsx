@@ -60,11 +60,11 @@ describe('language choice', () => {
   });
 
   it('formats numbers and months for the chosen language', () => {
-    expect(formatMoney(127_088)).toBe('MKD 127,088');
+    expect(formatMoney(12_708_800)).toBe('MKD 127,088');
     expect(formatRate(0.438)).toBe('43.8%');
     expect(formatMonth('2026-11')).toBe('November 2026');
     setLanguage('mk');
-    expect(formatMoney(127_088)).toBe('127.088 ден.');
+    expect(formatMoney(12_708_800)).toBe('127.088 ден.');
     expect(formatMonth('2026-11')).toContain('ноември');
   });
 

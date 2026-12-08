@@ -2,6 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-11-15
 
+> **Exchange rates superseded (2026-12-08):** rates were removed (ADR-038). The monthly job part still applies.
+
 ## Exchange rates (NM-36)
 
 - Amounts stay in denars. A user can save **MKD-per-EUR rates, each effective from a day** (`exchange_rates`, unique per user and day, stored as whole 1/10,000 so they stay integers; 1 to 1,000 with at most 4 decimals). Before the first rate the default 61.5 (the spreadsheet's) applies, exactly as `rateOn` in the engine already did.

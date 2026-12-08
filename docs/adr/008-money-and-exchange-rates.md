@@ -2,6 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-11-08
 
+> **Superseded in part (2026-12-08):** whole denars and euro conversion no longer apply. See ADR-038 (one currency per user, no conversion) and ADR-039 (amounts in hundredths). Dates and rounding rules below still hold.
+
 **Context:** Every number in NestMint is money, and Budget.xlsx converts MKD to EUR with a hardcoded `÷ 61.5`. Rounding errors or a wrong date would quietly corrupt totals.
 
 **Decision:**

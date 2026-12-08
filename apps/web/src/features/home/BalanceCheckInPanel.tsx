@@ -5,7 +5,7 @@ import { useT } from '../../i18n/translate';
 import { useEffect, useState, type FormEvent } from 'react';
 import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 import { formatMonth } from '../spending/months';
 
 interface Props {
@@ -18,7 +18,7 @@ type Load =
   | { status: 'error' }
   | { status: 'ready'; data: BalanceCheckInStatusResponse };
 
-/** Reads a typed balance as whole denars; a leading minus is allowed (an overdraft). */
+/** Reads a typed balance as hundredths; a leading minus is allowed (an overdraft). */
 function parseBalance(text: string): { value: number } | { message: string } | null {
   const trimmed = text.trim();
   const negative = trimmed.startsWith('-');
@@ -160,7 +160,7 @@ export function BalanceCheckInPanel({ month }: Props) {
             <button
               type="button"
               onClick={() => {
-                setClosing(String(checkIn.closingMinor));
+                setClosing(editableAmount(checkIn.closingMinor));
                 setEditing(true);
               }}
               className="underline"

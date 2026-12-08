@@ -12,15 +12,15 @@ const totals = (net: number, end: number | null) => ({
   months: [
     {
       month: '2026-11',
-      incomeMinor: 100_000,
-      expensesMinor: 40_000,
-      netMinor: 60_000,
-      cumulativeNetMinor: 60_000,
+      incomeMinor: 10_000_000,
+      expensesMinor: 4_000_000,
+      netMinor: 6_000_000,
+      cumulativeNetMinor: 6_000_000,
       balanceMinor: end,
     },
   ],
-  totalIncomeMinor: 100_000,
-  totalExpensesMinor: 40_000,
+  totalIncomeMinor: 10_000_000,
+  totalExpensesMinor: 4_000_000,
   totalNetMinor: net,
   endBalanceMinor: end,
   averageNetMinor: net,
@@ -28,7 +28,7 @@ const totals = (net: number, end: number | null) => ({
 
 const forecast: ForecastResponse = {
   basedOnMonths: ['2026-10'],
-  usualExpensesMinor: 40_000,
+  usualExpensesMinor: 4_000_000,
   startingBalanceMinor: null,
   startingBalanceFrom: null,
   forecast: totals(720_000, null),
@@ -53,8 +53,8 @@ beforeEach(() => {
       : path.startsWith('/insights/ideas')
         ? {
             months: ['2026-10'],
-            totalMonthlyMinor: 1_500,
-            totalYearlyMinor: 18_000,
+            totalMonthlyMinor: 150_000,
+            totalYearlyMinor: 1_800_000,
             ideas: [
               {
                 id: 'trim:c1',
@@ -64,8 +64,8 @@ beforeEach(() => {
                 title: 'Spend MKD 1,500 less a month on Restaurants',
                 why: 'You spend about MKD 10,000 a month on Restaurants.',
                 method: '15% of 10,000 = 1,500 a month; × 12 = 18,000 a year.',
-                monthlyImpactMinor: 1_500,
-                yearlyImpactMinor: 18_000,
+                monthlyImpactMinor: 150_000,
+                yearlyImpactMinor: 1_800_000,
               },
             ],
           }
@@ -98,14 +98,14 @@ describe('ForecastPage', () => {
   it('sends a what-if and shows the calculation, goals and score', async () => {
     const scenario: ScenarioResponse = {
       basedOnMonths: ['2026-10'],
-      usualExpensesMinor: 40_000,
+      usualExpensesMinor: 4_000_000,
       startingBalanceMinor: null,
       startingBalanceFrom: null,
       baseline: totals(720_000, null),
       scenario: totals(756_000, null),
-      extraSavedMinor: 36_000,
-      extraPerMonthMinor: 3_000,
-      cuts: [{ categoryId: 'c1', categoryName: 'Restaurants', reduceMinor: 3_000, usualMinor: 10_000 }],
+      extraSavedMinor: 3_600_000,
+      extraPerMonthMinor: 300_000,
+      cuts: [{ categoryId: 'c1', categoryName: 'Restaurants', reduceMinor: 300_000, usualMinor: 1_000_000 }],
       goals: [
         {
           goalId: 'g1',
@@ -142,7 +142,7 @@ describe('ForecastPage', () => {
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('POST', '/forecast/scenario', {
         months: 12,
-        cuts: [{ categoryId: 'c1', reduceMinor: 3000 }],
+        cuts: [{ categoryId: 'c1', reduceMinor: 300_000 }],
       }),
     );
     expect(
@@ -158,7 +158,7 @@ describe('ForecastPage', () => {
     await screen.findByText(/you will have put aside/);
     await userEvent.type(screen.getByLabelText(/My spending changes by/), 'lots');
     await userEvent.click(screen.getByRole('button', { name: 'Calculate' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/whole denars/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/as an amount/);
     expect(auth.authedSend).not.toHaveBeenCalled();
   });
 
@@ -177,8 +177,8 @@ describe('ForecastPage', () => {
         '/forecast/scenario',
         expect.objectContaining({
           cuts: [
-            { categoryId: 'c1', reduceMinor: 3000 },
-            { categoryId: 'c2', reduceMinor: 1000 },
+            { categoryId: 'c1', reduceMinor: 300_000 },
+            { categoryId: 'c2', reduceMinor: 100_000 },
           ],
         }),
       ),

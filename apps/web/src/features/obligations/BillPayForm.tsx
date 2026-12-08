@@ -3,7 +3,7 @@ import { amountMinorSchema, isoDateSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 
 export interface PaymentValues {
   paidOn: string;
@@ -22,7 +22,7 @@ interface BillPayFormProps {
 export function BillPayForm({ amountMinor, onPay, onCancel }: BillPayFormProps) {
   const { t } = useT();
   const id = useId();
-  const [amountText, setAmountText] = useState(String(amountMinor));
+  const [amountText, setAmountText] = useState(editableAmount(amountMinor));
   const [day, setDay] = useState(localDay());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string | null>(null);

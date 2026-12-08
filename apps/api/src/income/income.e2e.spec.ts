@@ -92,7 +92,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
         ['zero amount', salary({ amountMinor: 0 }), 'amountMinor'],
         ['decimal amount', salary({ amountMinor: 1.5 }), 'amountMinor'],
         ['text amount', salary({ amountMinor: '5' }), 'amountMinor'],
-        ['huge amount', salary({ amountMinor: 100_000_001 }), 'amountMinor'],
+        ['huge amount', salary({ amountMinor: 10_000_000_001 }), 'amountMinor'],
         ['pay day 0', salary({ payDay: 0 }), 'payDay'],
         ['pay day 32', salary({ payDay: 32 }), 'payDay'],
         ['no pay day', salary({ payDay: undefined }), 'payDay'],
@@ -337,7 +337,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
 
     it('refuses an amount outside 1 to 100,000,000, a bad name, and a bad pay day', async () => {
       const user = await e2e.newUser();
-      for (const amountMinor of [0, -1, 100_000_001])
+      for (const amountMinor of [0, -1, 10_000_000_001])
         await expect(insert(user, { amountMinor })).rejects.toThrow();
       await expect(insert(user, { amountMinor: 100_000_000 })).resolves.toBeDefined();
       await expect(insert(user, { name: '   ' })).rejects.toThrow();

@@ -15,7 +15,7 @@ import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
 import { formatMoney } from '../../money';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 import { CategoryPicker } from '../spending/CategoryPicker';
 import { loanTypeLabel, parseRatePercent } from './loanText';
 
@@ -54,7 +54,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
   const [lender, setLender] = useState(initial?.payee ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
   const [principalText, setPrincipalText] = useState(
-    initial?.loan ? String(initial.loan.principalMinor) : '',
+    initial?.loan ? editableAmount(initial.loan.principalMinor) : '',
   );
   const [rateText, setRateText] = useState(
     initial?.loan ? String(initial.loan.annualRateBp / 100) : '',

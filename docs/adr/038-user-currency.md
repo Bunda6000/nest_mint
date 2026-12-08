@@ -12,6 +12,5 @@
 
 **Consequences:**
 - Switching from MKD to USD relabels 5,000 as $5,000. This is by design, and Settings says so.
-- The MKD/EUR toggle, the euro estimates and the rates screen are gone. The rates API and the `exchange_rates` table are now unused and are removed in a later slice.
-- Field names still say `Mkd` (`amountMkd`). Renaming them is planned together with cents (next slice).
-- Amounts are still whole numbers. Cents come next: amounts become hundredths in the database, with a migration that multiplies existing data by 100.
+- The MKD/EUR toggle, the euro estimates and the rates screen are gone. The rates API, the `exchange_rates` table and the unused `display_currency` column were removed in the same release as cents (ADR-039).
+- Field names said `Mkd`; they are now `Minor` (see ADR-039).

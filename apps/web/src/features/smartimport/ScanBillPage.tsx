@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
+import { parseMinor } from '../spending/amount';
 import { readBillText } from './billText';
 import { readPhoto } from './readPhoto';
 import { CategorySelect } from './CategorySelect';
@@ -79,17 +80,15 @@ export function ScanBillPage() {
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const value = Number(amount.replace(',', '.'));
-    if (!Number.isFinite(value) || value <= 0) return setError(t('scan.errAmount'));
+    const minor = parseMinor(amount);
+    if (minor === null || minor < 1) return setError(t('scan.errAmount'));
     if (!categoryId) return setError(t('scan.errCategory'));
-    const mkd = Math.round(value);
-    if (mkd < 1) return setError(t('scan.errAmount'));
     setSaving(true);
     setError(null);
     try {
       const result = await authedSend<CommitImportResponse>('POST', '/smart-import/commit', {
         expenses: [
-          { categoryId, amountMinor: mkd, occurredOn: day, note: merchant.trim().slice(0, 200) },
+          { categoryId, amountMinor: minor, occurredOn: day, note: merchant.trim().slice(0, 200) },
         ],
         rules: remember && key.length >= 2 ? [{ key, type: 'expense', categoryId }] : [],
       });

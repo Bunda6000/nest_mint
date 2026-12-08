@@ -62,7 +62,7 @@ const electricity = (): Obl => ({
   payee: 'EVN',
   categoryId: ELECTRICITY_ID,
   categoryName: 'Electricity',
-  expectedAmountMinor: 4_500,
+  expectedAmountMinor: 450_000,
   dueDay: 15,
   recurrence: 'monthly',
   everyNMonths: null,
@@ -155,7 +155,7 @@ function fakeApi(
         payee: String(body?.lender),
         categoryId: String(body?.categoryId),
         categoryName: body?.categoryId === WATER_ID ? 'Water' : 'Electricity',
-        expectedAmountMinor: Number(body?.monthlyPaymentMinor ?? 11_102),
+        expectedAmountMinor: Number(body?.monthlyPaymentMinor ?? 1_110_200),
         dueDay: Number(body?.dueDay),
         recurrence: 'monthly',
         everyNMonths: null,
@@ -419,7 +419,7 @@ describe('ObligationsPage: adding', () => {
       name: 'Water',
       payee: 'Vodovod',
       categoryId: WATER_ID,
-      expectedAmountMinor: 1_200,
+      expectedAmountMinor: 120_000,
       dueDay: 10,
       endMonth: null,
     });
@@ -499,7 +499,7 @@ describe('ObligationsPage: adding', () => {
     await loaded();
     const user = userEvent.setup();
     await openAddForm(user);
-    await fillBasics(user, { amount: '12.5' });
+    await fillBasics(user, { amount: '12.3456' });
     await user.click(screen.getByRole('button', { name: 'Save bill' }));
     expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
     expect(api.posts()).toHaveLength(0);
@@ -551,7 +551,7 @@ describe('ObligationsPage: editing', () => {
     await waitFor(() => expect(api.patches()).toHaveLength(1));
     const patch = api.patches()[0]!;
     expect(patch.path).toBe('/obligations/o1');
-    expect(patch.body).toMatchObject({ expectedAmountMinor: 5_200, name: 'Electricity', dueDay: 15 });
+    expect(patch.body).toMatchObject({ expectedAmountMinor: 520_000, name: 'Electricity', dueDay: 15 });
     for (const field of ['recurrence', 'months', 'everyNMonths']) {
       expect(patch.body).not.toHaveProperty(field);
     }
@@ -724,7 +724,7 @@ describe('ObligationsPage: loans', () => {
     const user = userEvent.setup();
     await openLoanForm(user);
     await fillLoan(user);
-    expect(screen.getByText(/Worked out: MKD 11,102 a month/)).toBeTruthy();
+    expect(screen.getByText(/Worked out: MKD 11,102\.05 a month/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save loan' }));
 
     await waitFor(() => expect(api.loanPosts()).toHaveLength(1));
@@ -733,7 +733,7 @@ describe('ObligationsPage: loans', () => {
       name: 'Mortgage',
       lender: 'Komercijalna Banka',
       loanType: 'housing',
-      principalMinor: 1_000_000,
+      principalMinor: 100_000_000,
       annualRateBp: 600,
       categoryId: WATER_ID,
       dueDay: 5,
@@ -757,7 +757,7 @@ describe('ObligationsPage: loans', () => {
     expect(screen.getByText(/Payment: MKD 19,500 a month/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Save loan' }));
     await waitFor(() => expect(api.loanPosts()).toHaveLength(1));
-    expect(api.loanPosts()[0]!.body).toMatchObject({ monthlyPaymentMinor: 19_500 });
+    expect(api.loanPosts()[0]!.body).toMatchObject({ monthlyPaymentMinor: 1_950_000 });
   });
 
   it('reads a comma as the decimal mark in the rate', async () => {
@@ -778,11 +778,11 @@ describe('ObligationsPage: loans', () => {
     await loaded();
     const user = userEvent.setup();
     await openLoanForm(user);
-    await user.type(screen.getByLabelText(/Amount borrowed/), '12.5');
+    await user.type(screen.getByLabelText(/Amount borrowed/), '12.3456');
     await user.type(screen.getByLabelText(/Yearly interest/), '4.567');
     await user.click(screen.getByRole('button', { name: 'Save loan' }));
 
-    expect(await screen.findByText('Enter whole denars, for example 1250')).toBeTruthy();
+    expect(await screen.findByText('Use digits only, for example 1250.50')).toBeTruthy();
     expect(screen.getByText('Use at most two decimals, for example 4.5')).toBeTruthy();
     expect(screen.getByText('Enter a name')).toBeTruthy();
     expect(screen.getByText('Enter the lender')).toBeTruthy();
@@ -838,7 +838,7 @@ describe('ObligationsPage: changing a loan', () => {
     payee: 'Komercijalna Banka',
     categoryId: WATER_ID,
     categoryName: 'Water',
-    expectedAmountMinor: 11_102,
+    expectedAmountMinor: 1_110_200,
     dueDay: 5,
     recurrence: 'monthly',
     everyNMonths: null,
@@ -848,7 +848,7 @@ describe('ObligationsPage: changing a loan', () => {
     kind: 'loan',
     loan: {
       loanType: 'housing',
-      principalMinor: 1_000_000,
+      principalMinor: 100_000_000,
       annualRateBp: 600,
       rateChanges: [],
       extraPayments: [],
@@ -872,7 +872,7 @@ describe('ObligationsPage: changing a loan', () => {
     expect(api.rateChangePosts()[0]!.body).toEqual({
       effectiveMonth: '2027-03',
       annualRateBp: 750,
-      monthlyPaymentMinor: 12_400,
+      monthlyPaymentMinor: 1_240_000,
     });
     expect(await screen.findByText(/From 2027-03: 7.5 %, MKD 12,400 a month/)).toBeTruthy();
   });
@@ -906,10 +906,10 @@ describe('ObligationsPage: changing a loan', () => {
       mortgage({
         loan: {
           loanType: 'housing',
-          principalMinor: 1_000_000,
+          principalMinor: 100_000_000,
           annualRateBp: 600,
           rateChanges: [
-            { effectiveMonth: '2026-01', annualRateBp: 700, monthlyPaymentMinor: 12_000 },
+            { effectiveMonth: '2026-01', annualRateBp: 700, monthlyPaymentMinor: 1_200_000 },
           ],
           extraPayments: [],
         },
@@ -940,7 +940,7 @@ describe('ObligationsPage: changing a loan', () => {
       name: 'Home loan',
       payee: 'Komercijalna Banka',
       loanType: 'housing',
-      principalMinor: 1_000_000,
+      principalMinor: 100_000_000,
       endMonth: '2035-12',
     });
     expect(body).not.toHaveProperty('expectedAmountMinor');
@@ -956,7 +956,7 @@ describe('ObligationsPage: removing', () => {
     payee: 'Vodovod',
     categoryId: WATER_ID,
     categoryName: 'Water',
-    expectedAmountMinor: 1_200,
+    expectedAmountMinor: 120_000,
     dueDay: 10,
     recurrence: 'monthly',
     everyNMonths: null,
@@ -1021,7 +1021,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     payee: 'Bank',
     categoryId: WATER_ID,
     categoryName: 'Water',
-    expectedAmountMinor: 10_000,
+    expectedAmountMinor: 1_000_000,
     dueDay: 5,
     recurrence: 'monthly',
     everyNMonths: null,
@@ -1031,7 +1031,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     kind: 'loan',
     loan: {
       loanType: 'housing',
-      principalMinor: 1_000_000,
+      principalMinor: 100_000_000,
       annualRateBp: 600,
       rateChanges: [],
       extraPayments: [],
@@ -1056,7 +1056,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     expect(api.extraPosts()[0]!.path).toBe('/obligations/loan1/extra-payments');
     expect(api.extraPosts()[0]!.body).toEqual({
       paidOn: '2026-05-10',
-      amountMinor: 20_000,
+      amountMinor: 2_000_000,
       effect: 'shorten',
     });
     expect(await screen.findByText('Extra MKD 20,000 on 2026-05-10')).toBeTruthy();
@@ -1079,7 +1079,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     await waitFor(() => expect(api.extraPosts()).toHaveLength(1));
     expect(api.extraPosts()[0]!.body).toMatchObject({
       effect: 'lower_payment',
-      newMonthlyPaymentMinor: 9_000,
+      newMonthlyPaymentMinor: 900_000,
     });
   });
 
@@ -1110,7 +1110,7 @@ describe('ObligationsPage: extra payment and payoff', () => {
     await user.click(screen.getByRole('button', { name: 'Pay off loan' }));
     await waitFor(() => expect(api.extraPosts()).toHaveLength(1));
     expect(api.extraPosts()[0]!.path).toBe('/obligations/loan1/payoff');
-    expect(api.extraPosts()[0]!.body).toEqual({ paidOn: '2026-11-05', amountMinor: 950_000 });
+    expect(api.extraPosts()[0]!.body).toEqual({ paidOn: '2026-11-05', amountMinor: 95_000_000 });
     expect(await screen.findByText('Paid off on 2026-11-05 with MKD 950,000')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Pay off Mortgage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Extra payment on Mortgage' })).toBeNull();
@@ -1135,7 +1135,7 @@ describe('ObligationsPage: installment plans', () => {
     payee: 'Kirby',
     categoryId: WATER_ID,
     categoryName: 'Water',
-    expectedAmountMinor: 3_075,
+    expectedAmountMinor: 307_500,
     dueDay: 30,
     recurrence: 'monthly',
     everyNMonths: null,
@@ -1144,12 +1144,12 @@ describe('ObligationsPage: installment plans', () => {
     endMonth: '2027-11',
     kind: 'installment',
     installment: {
-      contractTotalMinor: 153_750,
-      firstInstallmentMinor: 5_500,
+      contractTotalMinor: 15_375_000,
+      firstInstallmentMinor: 550_000,
       installmentCount: 50,
       paidCount: 28,
-      paidMinor: 88_525,
-      remainingMinor: 65_225,
+      paidMinor: 8_852_500,
+      remainingMinor: 6_522_500,
       installmentsLeft: 22,
     },
   });
@@ -1192,9 +1192,9 @@ describe('ObligationsPage: installment plans', () => {
       categoryId: WATER_ID,
       dueDay: 30,
       startMonth: '2023-10',
-      contractTotalMinor: 153_750,
-      firstInstallmentMinor: 5_500,
-      regularInstallmentMinor: 3_075,
+      contractTotalMinor: 15_375_000,
+      firstInstallmentMinor: 550_000,
+      regularInstallmentMinor: 307_500,
     });
     expect(await screen.findByText(/Contract MKD 153,750 · 50 installments/)).toBeTruthy();
   });
@@ -1218,8 +1218,8 @@ describe('ObligationsPage: groups', () => {
   it('shows a group with its lines apart from stand-alone bills', async () => {
     fakeApi(
       [
-        line({ id: 'n1', name: 'Netflix', expectedAmountMinor: 600, groupId: 'g1' }),
-        line({ id: 'd1', name: 'Disney', expectedAmountMinor: 300, groupId: 'g1' }),
+        line({ id: 'n1', name: 'Netflix', expectedAmountMinor: 60_000, groupId: 'g1' }),
+        line({ id: 'd1', name: 'Disney', expectedAmountMinor: 30_000, groupId: 'g1' }),
         line({ id: 'w1', name: 'Water', groupId: null }),
       ],
       [streaming],

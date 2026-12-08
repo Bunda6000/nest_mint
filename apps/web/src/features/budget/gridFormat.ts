@@ -2,15 +2,20 @@ import type { BudgetCellResponse } from '@nestmint/shared';
 import { currentLocale } from '../../i18n/language';
 
 const MINUS = '−';
-const whole = () => new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 0 });
+const plain = () =>
+  new Intl.NumberFormat(currentLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    trailingZeroDisplay: 'stripIfInteger',
+  });
 
 /**
- * An amount for a grid cell: whole numbers without a unit (the currency is named above the grid),
+ * An amount for a grid cell (hundredths in, plain number out) without a unit (the currency is named above the grid),
  * "–" for nothing.
  */
 export function gridAmount(amount: number): string {
   if (amount === 0) return '–';
-  const text = whole().format(Math.abs(amount));
+  const text = plain().format(Math.abs(amount) / 100);
   return amount < 0 ? `${MINUS}${text}` : text;
 }
 

@@ -18,9 +18,9 @@ interface Summary {
 
 const summary = (month: string, income: number, expenses: number): Summary => ({
   month,
-  incomeMinor: income,
-  expensesMinor: expenses,
-  netMinor: income - expenses,
+  incomeMinor: income * 100,
+  expensesMinor: expenses * 100,
+  netMinor: (income - expenses) * 100,
   savingsRate: income === 0 ? null : (income - expenses) / income,
 });
 
@@ -37,14 +37,14 @@ const breakdownFor = (month: string) => ({
       categoryName: 'Groceries',
       groupId: 'g1',
       groupName: 'Food',
-      amountMinor: month === '2026-11' ? 61_500 : 30_750,
+      amountMinor: month === '2026-11' ? 6_150_000 : 3_075_000,
     },
     {
       categoryId: 'c2',
       categoryName: 'Mortgage',
       groupId: 'g2',
       groupName: 'Banks',
-      amountMinor: 15_375,
+      amountMinor: 1_537_500,
     },
   ],
   top: [
@@ -53,7 +53,7 @@ const breakdownFor = (month: string) => ({
       kind: 'expense',
       categoryId: 'c1',
       categoryName: 'Groceries',
-      amountMinor: 30_750,
+      amountMinor: 3_075_000,
       occurredOn: `${month}-02`,
       note: 'Weekly shop',
     },
@@ -63,10 +63,10 @@ const breakdownFor = (month: string) => ({
 const historyFor = (month: string) => ({
   months: Array.from({ length: 12 }, (_, i) => ({
     month: shiftMonth(month, i - 11),
-    incomeMinor: 100_000,
-    expensesMinor: 60_000,
-    netMinor: 40_000,
-    cumulativeNetMinor: (i + 1) * 40_000,
+    incomeMinor: 10_000_000,
+    expensesMinor: 6_000_000,
+    netMinor: 4_000_000,
+    cumulativeNetMinor: (i + 1) * 4_000_000,
     savingsRate: 0.4,
   })),
 });
@@ -76,7 +76,7 @@ const bill = (
   name: string,
   dueDate: string,
   status: 'due' | 'overdue' = 'due',
-  amountMinor = 6_150,
+  amountMinor = 615_000,
 ): BillResponse => ({
   id,
   obligationId: `o-${id}`,
@@ -99,7 +99,7 @@ const bill = (
 const budgetGrid = (year: string) => {
   const empty = { plannedMinor: null, actualMinor: 0 };
   const expenses = Array.from({ length: 12 }, (_, i) =>
-    i === 10 ? { plannedMinor: 100_000, actualMinor: 40_000 } : empty,
+    i === 10 ? { plannedMinor: 10_000_000, actualMinor: 4_000_000 } : empty,
   );
   return {
     year: Number(year),

@@ -8,7 +8,7 @@ const base: ObligationResponse = {
   payee: 'EVN',
   categoryId: 'c1',
   categoryName: 'Electricity',
-  expectedAmountMinor: 4_500,
+  expectedAmountMinor: 450_000,
   dueDay: 15,
   recurrence: 'monthly',
   everyNMonths: null,

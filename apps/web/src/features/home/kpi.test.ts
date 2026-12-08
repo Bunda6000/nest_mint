@@ -20,12 +20,12 @@ describe('amountChangeView', () => {
   const eur = (mkd: number, ratio: number | null) => ({ amount: mkd, ratio });
 
   it('shows amount and percentage with a sign, in denars', () => {
-    expect(amountChangeView('income', eur(30_000, 0.3)).text).toBe('+MKD 30,000 (+30%)');
-    expect(amountChangeView('income', eur(-10_000, -0.2)).text).toBe('−MKD 10,000 (−20%)');
+    expect(amountChangeView('income', eur(3_000_000, 0.3)).text).toBe('+MKD 30,000 (+30%)');
+    expect(amountChangeView('income', eur(-1_000_000, -0.2)).text).toBe('−MKD 10,000 (−20%)');
   });
 
   it('leaves out the percentage when there is nothing to compare with', () => {
-    expect(amountChangeView('income', eur(100_000, null)).text).toBe('+MKD 100,000');
+    expect(amountChangeView('income', eur(10_000_000, null)).text).toBe('+MKD 100,000');
   });
 
   it('says "No change" for an equal amount', () => {

@@ -80,15 +80,15 @@ describe('bank statements', () => {
   it('turns debit into spending and credit into income', () => {
     const rows = readBankRows(withHeader, detectColumns(withHeader)!);
     expect(rows.map((r) => [r.date, r.amount, r.key])).toEqual([
-      ['2026-11-05', -1200, 'tinex market'],
-      ['2026-11-06', 60000, 'плата acme'],
+      ['2026-11-05', -120000, 'tinex market'],
+      ['2026-11-06', 6000000, 'плата acme'],
     ]);
   });
 
   it('reads one signed amount column', () => {
     const rows = parseCsv('Date,Description,Amount\n2026-11-05,Coffee,-3.50\n2026-11-06,Refund,10');
     const read = readBankRows(rows, detectColumns(rows)!);
-    expect(read.map((r) => r.amount)).toEqual([-3.5, 10]);
+    expect(read.map((r) => r.amount)).toEqual([-350, 1000]);
   });
 
   it('guesses columns when there is no header', () => {
@@ -102,7 +102,7 @@ describe('bank statements', () => {
     const rows = parseCsv('Date,Description,Amount\n2026-11-05,Coffee,100');
     const map = detectColumns(rows)!;
     expect(hasNoSigns(readBankRows(rows, map))).toBe(true);
-    expect(readBankRows(rows, map, true)[0]!.amount).toBe(-100);
+    expect(readBankRows(rows, map, true)[0]!.amount).toBe(-10000);
   });
 });
 

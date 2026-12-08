@@ -101,7 +101,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
         ['negative', { ...base, amountMinor: -5 }, 'amountMinor'],
         ['decimal', { ...base, amountMinor: 12.5 }, 'amountMinor'],
         ['text', { ...base, amountMinor: '450' }, 'amountMinor'],
-        ['too large', { ...base, amountMinor: 100_000_001 }, 'amountMinor'],
+        ['too large', { ...base, amountMinor: 10_000_000_001 }, 'amountMinor'],
         ['missing amount', { categoryId: category, occurredOn: today() }, 'amountMinor'],
         ['bad category id', { ...base, categoryId: 'nope' }, 'categoryId'],
         ['impossible date', { ...base, occurredOn: '2026-02-30' }, 'occurredOn'],
@@ -253,7 +253,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const user = await e2e.newUser();
       await expect(insert(user, { amountMinor: 0 })).rejects.toThrow();
       await expect(insert(user, { amountMinor: -1 })).rejects.toThrow();
-      await expect(insert(user, { amountMinor: 100_000_001 })).rejects.toThrow();
+      await expect(insert(user, { amountMinor: 10_000_000_001 })).rejects.toThrow();
       await expect(insert(user, { amountMinor: 100_000_000 })).resolves.toBeDefined();
     });
 
@@ -481,7 +481,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
         ['nothing to change', {}, 'form'],
         ['zero', { amountMinor: 0 }, 'amountMinor'],
         ['decimal', { amountMinor: 1.5 }, 'amountMinor'],
-        ['too large', { amountMinor: 100_000_001 }, 'amountMinor'],
+        ['too large', { amountMinor: 10_000_000_001 }, 'amountMinor'],
         ['impossible date', { occurredOn: '2025-02-30' }, 'occurredOn'],
         ['bad category id', { categoryId: 'nope' }, 'categoryId'],
         ['long note', { note: 'x'.repeat(201) }, 'note'],

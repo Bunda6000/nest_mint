@@ -27,7 +27,7 @@ describe.skipIf(!process.env.DATABASE_URL)('budget import preview', () => {
 
     const ok = await upload('2025', await sampleWorkbook()).expect(200);
     const preview = ok.body as BudgetImportPreviewResponse;
-    expect(preview).toMatchObject({ year: 2025, incomeTotalMinor: 400_484, warnings: [] });
+    expect(preview).toMatchObject({ year: 2025, incomeTotalMinor: 40_048_400, warnings: [] });
     expect(preview.expenses.map((l) => l.name)).toEqual(['Станбен', 'Кеш', 'Гориво']);
 
     await upload('2025', null).expect(400);
@@ -68,14 +68,14 @@ describe.skipIf(!process.env.DATABASE_URL)('budget import preview', () => {
     expect(ok.body).toMatchObject({
       incomeCreated: 2,
       expensesCreated: 4,
-      incomeTotalMinor: 400_484,
-      expensesTotalMinor: 15_437 + 15_400 + 15_500 + 4_200,
+      incomeTotalMinor: 40_048_400,
+      expensesTotalMinor: 1_543_700 + 15_400 + 1_550_000 + 420_000,
     });
     const march = (await e2e.get('/summary?month=2025-03', user).expect(200)).body as {
       incomeMinor: number;
       expensesMinor: number;
     };
-    expect(march).toMatchObject({ incomeMinor: 127_088 + 0, expensesMinor: 15_500 });
+    expect(march).toMatchObject({ incomeMinor: 12_708_800, expensesMinor: 1_550_000 });
     expect((await commit(decisions)).status).toBe(409);
   });
 });

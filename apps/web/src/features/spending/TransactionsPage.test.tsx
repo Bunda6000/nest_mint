@@ -59,7 +59,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C1,
     categoryName: 'Groceries',
-    amountMinor: 450,
+    amountMinor: 45_000,
     occurredOn: '2026-11-07',
     note: 'Vero',
   },
@@ -68,7 +68,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C2,
     categoryName: 'Restaurants',
-    amountMinor: 300,
+    amountMinor: 30_000,
     occurredOn: '2026-11-03',
     note: null,
   },
@@ -77,7 +77,7 @@ const rows = (): Tx[] => [
     kind: 'cash_withdrawal',
     categoryId: C5,
     categoryName: 'Cash withdrawal',
-    amountMinor: 5000,
+    amountMinor: 500_000,
     occurredOn: '2026-11-05',
     note: null,
   },
@@ -86,7 +86,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C3,
     categoryName: 'Water',
-    amountMinor: 640,
+    amountMinor: 64_000,
     occurredOn: '2026-10-20',
     note: 'Oct bill',
   },
@@ -95,7 +95,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C4,
     categoryName: 'Old bill',
-    amountMinor: 100,
+    amountMinor: 10_000,
     occurredOn: '2026-11-02',
     note: null,
   },
@@ -405,7 +405,7 @@ describe('editing', () => {
       {
         method: 'PATCH',
         path: '/transactions/t1',
-        body: { categoryId: C1, amountMinor: 500, occurredOn: '2026-11-07', note: 'Vero' },
+        body: { categoryId: C1, amountMinor: 50_000, occurredOn: '2026-11-07', note: 'Vero' },
       },
     ]);
   });
@@ -423,7 +423,7 @@ describe('editing', () => {
     await waitFor(() => expect(screen.queryByText('Edit expense')).toBeNull());
     expect(api.sent('PATCH')[0]!.body).toEqual({
       categoryId: C2,
-      amountMinor: 450,
+      amountMinor: 45_000,
       occurredOn: '2026-11-06',
       note: 'dinner',
     });
@@ -464,7 +464,7 @@ describe('editing', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByText('Edit expense')).toBeNull());
-    expect(api.sent('PATCH')[0]!.body).toMatchObject({ categoryId: C4, amountMinor: 120 });
+    expect(api.sent('PATCH')[0]!.body).toMatchObject({ categoryId: C4, amountMinor: 12_000 });
   });
 
   it('checks the values before sending', async () => {

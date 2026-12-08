@@ -127,7 +127,7 @@ export function BankImportPage() {
   const known = (group: Group) => answers[group.id] === undefined && learned(group) !== '';
   const open = groups.filter((g) => answerOf(g) === '');
 
-  const toMinor = (amount: number) => Math.max(1, Math.round(Math.abs(amount)));
+  const toMinor = (amount: number) => Math.max(1, Math.abs(amount));
 
   async function save() {
     if (data.status !== 'ready' || open.length > 0) return;
@@ -319,8 +319,8 @@ export function BankImportPage() {
             <p className="mt-3 text-sm text-gray-600">
               {t('bank.summary', {
                 count: inPeriod.length,
-                spending: formatMoney(Math.round(spendingTotal)),
-                income: formatMoney(Math.round(incomeTotal)),
+                spending: formatMoney(spendingTotal),
+                income: formatMoney(incomeTotal),
               })}
             </p>
           </div>
@@ -344,7 +344,7 @@ export function BankImportPage() {
                         </p>
                         <p className="shrink-0 text-sm tabular-nums">
                           {group.type === 'income' ? '+' : '−'}
-                          {formatMoney(Math.round(total))}
+                          {formatMoney(total)}
                         </p>
                       </div>
                       <p className="text-xs text-gray-500">

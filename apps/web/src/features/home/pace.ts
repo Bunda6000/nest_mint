@@ -25,7 +25,7 @@ export function monthShare(month: string, today: Date): number {
   return today.getDate() / days;
 }
 
-/** Null when nothing is planned: there is no pace to judge against. Amounts are whole denars. */
+/** Null when nothing is planned: there is no pace to judge against. Amounts are in hundredths. */
 export function spendPace(
   plannedMinor: number | null,
   spentMinor: number,

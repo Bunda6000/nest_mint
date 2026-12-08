@@ -1,3 +1,4 @@
+import { parseMinor } from '../spending/amount';
 import type { CreateGoalData, GoalKind } from '@nestmint/shared';
 import { useState, type FormEvent } from 'react';
 import type { MessageKey } from '../../i18n/messages';
@@ -15,7 +16,7 @@ const KINDS: { kind: GoalKind; title: MessageKey; text: MessageKey }[] = [
   { kind: 'monthly', title: 'goals.form.monthly', text: 'goals.form.monthlyText' },
 ];
 
-const num = (value: string): number => Number(value.replace(/[ ,]/g, ''));
+const num = (value: string): number => parseMinor(value) ?? 0;
 
 /** The form for a new goal; which amounts it asks for depends on the kind. */
 export function NewGoalForm({ busy, onCreate, onCancel }: Props) {

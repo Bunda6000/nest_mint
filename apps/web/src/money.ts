@@ -12,13 +12,15 @@ export function setCurrency(currency: CurrencyCode): void {
 export const getCurrency = (): CurrencyCode => current;
 
 /**
- * An amount in the user's currency, e.g. 127088 → "$127,088" or "127.088 ден." depending on the
- * currency and language. The number is never converted: only the currency label differs.
+ * An amount in the user's currency. `minor` is in hundredths, as the API sends it: 127088 → "$1,270.88".
+ * Whole amounts drop the cents ("$1,250"). The number is never converted: only the label differs.
  */
-export function formatMoney(amount: number, locale = currentLocale()): string {
+export function formatMoney(minor: number, locale = currentLocale()): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: current,
-    maximumFractionDigits: 0,
-  }).format(amount);
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    trailingZeroDisplay: 'stripIfInteger',
+  }).format(minor / 100);
 }

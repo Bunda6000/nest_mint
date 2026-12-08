@@ -4,7 +4,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { errorKey } from '../../api/errorMessage';
 import { formatMoney } from '../../money';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 
 export interface BillDetailsValues {
   /** `null` takes the actual amount away again. */
@@ -27,7 +27,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
   const { t } = useT();
   const id = useId();
   const [amountText, setAmountText] = useState(
-    props.actualAmountMinor === null ? '' : String(props.actualAmountMinor),
+    props.actualAmountMinor === null ? '' : editableAmount(props.actualAmountMinor),
   );
   const [ref, setRef] = useState(props.invoiceRef ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});

@@ -7,12 +7,12 @@ import {
 } from './installmentText';
 
 const kirby: InstallmentDetails = {
-  contractTotalMinor: 153_750,
-  firstInstallmentMinor: 5_500,
+  contractTotalMinor: 15_375_000,
+  firstInstallmentMinor: 550_000,
   installmentCount: 50,
   paidCount: 28,
-  paidMinor: 88_525,
-  remainingMinor: 65_225,
+  paidMinor: 8_852_500,
+  remainingMinor: 6_522_500,
   installmentsLeft: 22,
 };
 
@@ -48,7 +48,7 @@ describe('describeInstallmentProgress', () => {
 
 describe('previewInstallmentPlan', () => {
   it('shows the count, the smaller last installment and the last month', () => {
-    expect(previewInstallmentPlan(153_750, 5_500, 3_075, '2023-10')).toBe(
+    expect(previewInstallmentPlan(15_375_000, 550_000, 307_500, '2023-10')).toBe(
       '50 installments, the last one MKD 650, until November 2027',
     );
   });

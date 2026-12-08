@@ -11,7 +11,7 @@ import {
 import { type FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
-import { parseAmount } from '../spending/amount';
+import { editableAmount, parseAmount } from '../spending/amount';
 
 interface IncomeFormProps {
   /** Editing: the income to start from. The type cannot be changed then. */
@@ -39,7 +39,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
   const today = localDay();
   const [recurrence, setRecurrence] = useState<IncomeRecurrence>(initial?.recurrence ?? 'monthly');
   const [name, setName] = useState(initial?.name ?? '');
-  const [amountText, setAmountText] = useState(initial ? String(initial.amountMinor) : '');
+  const [amountText, setAmountText] = useState(initial ? editableAmount(initial.amountMinor) : '');
   const [payDay, setPayDay] = useState(initial?.payDay ? String(initial.payDay) : '');
   const [startMonth, setStartMonth] = useState(initial?.startMonth ?? today.slice(0, 7));
   const [endMonth, setEndMonth] = useState(initial?.endMonth ?? '');

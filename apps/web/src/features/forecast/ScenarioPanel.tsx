@@ -10,13 +10,10 @@ import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { formatMonthYear } from '../goals/goalText';
 import { formatMoney } from '../../money';
+import { editableAmount, parseMinor } from '../spending/amount';
 import type { IdeaPreset } from './SavingsIdeas';
 
-const parseInt10 = (value: string): number | null => {
-  const cleaned = value.replace(/[ ,]/g, '');
-  if (cleaned === '' || !/^-?\d+$/.test(cleaned)) return null;
-  return Number(cleaned);
-};
+const parseMoney = (value: string): number | null => parseMinor(value, true);
 
 interface CutRow {
   categoryId: string;
@@ -31,7 +28,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
   const [incomePercent, setIncomePercent] = useState('');
   const [expenseChange, setExpenseChange] = useState('');
   const [cutRows, setCutRows] = useState<CutRow[]>([
-    { categoryId: preset?.categoryId ?? '', amount: preset ? String(preset.amountMinor) : '' },
+    { categoryId: preset?.categoryId ?? '', amount: preset ? editableAmount(preset.amountMinor) : '' },
   ]);
   const changeRow = (index: number, change: Partial<CutRow>) =>
     setCutRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
@@ -64,7 +61,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
       body.incomeChangePercent = value;
     }
     if (expenseChange.trim() !== '') {
-      const value = parseInt10(expenseChange);
+      const value = parseMoney(expenseChange);
       if (value === null) return setProblem(t('forecast.errSpending'));
       body.expenseChangeMinor = value;
     }
@@ -74,7 +71,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
     if (picked.length > 0) {
       const cuts: NonNullable<ScenarioData['cuts']> = [];
       for (const row of picked) {
-        const amount = parseInt10(row.amount);
+        const amount = parseMoney(row.amount);
         if (amount === null || amount <= 0) return setProblem(t('forecast.errCut'));
         cuts.push({ categoryId: row.categoryId, reduceMinor: amount });
       }

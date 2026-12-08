@@ -1,6 +1,6 @@
 import { merchantKey } from './merchant';
 
-/** A bank line: signed amount (spending is negative) in the file's own currency. */
+/** A bank line: signed amount in hundredths (spending is negative). */
 export interface BankRow {
   date: string;
   description: string;
@@ -157,7 +157,7 @@ export function readBankRows(
     }
     if (amount === null || amount === 0) continue;
     const description = (row[map.description] ?? '').replace(/\s+/g, ' ').trim();
-    out.push({ date, description, amount, key: merchantKey(description) });
+    out.push({ date, description, amount: Math.round(amount * 100), key: merchantKey(description) });
   }
   return out;
 }

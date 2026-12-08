@@ -75,8 +75,11 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
   }
   const pay = (user: E2eUser, id: string, body?: unknown) =>
     e2e.post(`/bills/${id}/pay`, user, body);
-  const expensesOf = (user: E2eUser) =>
-    e2e.prisma.transaction.findMany({ where: { userId: user.id } });
+  const expensesOf = async (user: E2eUser) =>
+    (await e2e.prisma.transaction.findMany({ where: { userId: user.id } })).map((t) => ({
+      ...t,
+      amountMinor: Number(t.amountMinor),
+    }));
 
   it('refuses every endpoint without a login', async () => {
     await e2e.http().get(`/api/v1/bills?month=${THIS}`).expect(401);
@@ -398,7 +401,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
         [{ paidOn: future }, 'paidOn'],
         [{ amountMinor: 0 }, 'amountMinor'],
         [{ amountMinor: 10.5 }, 'amountMinor'],
-        [{ amountMinor: 100_000_001 }, 'amountMinor'],
+        [{ amountMinor: 10_000_000_001 }, 'amountMinor'],
       ];
       for (const [body, field] of bad) {
         expect(errorOf((await pay(user, bill.id, body).expect(400)).body).details).toHaveProperty(
@@ -674,7 +677,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
         [{}],
         [{ actualAmountMinor: 0 }, 'actualAmountMinor'],
         [{ actualAmountMinor: 10.5 }, 'actualAmountMinor'],
-        [{ actualAmountMinor: 100_000_001 }, 'actualAmountMinor'],
+        [{ actualAmountMinor: 10_000_000_001 }, 'actualAmountMinor'],
         [{ invoiceRef: 'x'.repeat(61) }, 'invoiceRef'],
         [{ expectedAmountMinor: 10 }],
       ];
@@ -693,7 +696,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const set = (data: Record<string, unknown>) =>
         e2e.prisma.bill.update({ where: { id: bill.id }, data });
       await expect(set({ actualAmountMinor: 0 })).rejects.toThrow();
-      await expect(set({ actualAmountMinor: 100_000_001 })).rejects.toThrow();
+      await expect(set({ actualAmountMinor: 10_000_000_001 })).rejects.toThrow();
       await expect(set({ invoiceRef: '' })).rejects.toThrow();
       await expect(set({ invoiceRef: '   ' })).rejects.toThrow();
       await expect(set({ invoiceRef: 'x'.repeat(61) })).rejects.toThrow();

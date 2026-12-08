@@ -22,7 +22,7 @@ const rows = (): Inc[] => [
   {
     id: 'i1',
     name: 'Salary',
-    amountMinor: 120_000,
+    amountMinor: 12_000_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2026-01',
@@ -32,7 +32,7 @@ const rows = (): Inc[] => [
   {
     id: 'i2',
     name: 'Bonus',
-    amountMinor: 30_000,
+    amountMinor: 3_000_000,
     recurrence: 'one_off',
     receivedOn: '2026-11-03',
     startMonth: null,
@@ -42,7 +42,7 @@ const rows = (): Inc[] => [
   {
     id: 'i3',
     name: 'Old job',
-    amountMinor: 90_000,
+    amountMinor: 9_000_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2024-03',
@@ -302,7 +302,7 @@ describe('adding a monthly salary', () => {
         body: {
           recurrence: 'monthly',
           name: 'Salary',
-          amountMinor: 120_000,
+          amountMinor: 12_000_000,
           startMonth: '2026-01',
           endMonth: null,
           payDay: 25,
@@ -347,7 +347,7 @@ describe('adding one-off income', () => {
     expect(api.sent('POST')[0]!.body).toEqual({
       recurrence: 'one_off',
       name: 'Bonus',
-      amountMinor: 30_000,
+      amountMinor: 3_000_000,
       receivedOn: '2026-11-03',
     });
   });
@@ -386,8 +386,8 @@ describe('checking before sending', () => {
 
   it.each([
     ['0', 'Enter an amount above 0'],
-    ['12.5', 'Enter whole denars, for example 1250'],
-    ['abc', 'Use digits only, for example 1250'],
+    ['12.3456', 'Use digits only, for example 1250.50'],
+    ['abc', 'Use digits only, for example 1250.50'],
     ['100000001', 'Amount must be at most 100,000,000'],
   ])('refuses an amount of %j', async (typed, message) => {
     const { user, api } = setup([]);
@@ -552,7 +552,7 @@ describe('editing', () => {
         path: '/income/i1',
         body: {
           name: 'Salary',
-          amountMinor: 130_000,
+          amountMinor: 13_000_000,
           startMonth: '2026-01',
           endMonth: null,
           payDay: 25,
@@ -594,7 +594,7 @@ describe('editing', () => {
     );
     expect(api.sent('PATCH')[0]!.body).toEqual({
       name: 'Bonus',
-      amountMinor: 30_000,
+      amountMinor: 3_000_000,
       receivedOn: '2026-11-05',
     });
   });

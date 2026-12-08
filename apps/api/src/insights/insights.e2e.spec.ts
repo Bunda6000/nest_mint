@@ -344,13 +344,13 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
 
     it("suggests a trim from the user's own past spending, with its calculation", async () => {
       const user = await e2e.newUser();
-      await spend(user, 10_000, '2026-09-10', 'Restaurants');
-      await spend(user, 10_000, '2026-10-10', 'Restaurants');
+      await spend(user, 1_000_000, '2026-09-10', 'Restaurants');
+      await spend(user, 1_000_000, '2026-10-10', 'Restaurants');
       const body = (await e2e.get('/insights/ideas?month=2026-11', user).expect(200))
         .body as SavingsIdeasResponse;
       expect(body.months).toEqual(['2026-09', '2026-10']);
       const trim = body.ideas.find((i) => i.kind === 'trim')!;
-      expect(trim).toMatchObject({ categoryName: 'Restaurants', monthlyImpactMinor: 1_500 });
+      expect(trim).toMatchObject({ categoryName: 'Restaurants', monthlyImpactMinor: 150_000 });
       expect(trim.method).toContain('15% of 10,000 = 1,500');
       expect(body.totalYearlyMinor).toBe(body.totalMonthlyMinor * 12);
 

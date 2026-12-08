@@ -6,24 +6,25 @@ describe('gridAmount', () => {
     expect(gridAmount(0)).toBe('–');
   });
 
-  it('shows whole numbers with thousands separators and no unit', () => {
-    expect(gridAmount(127_088)).toBe('127,088');
+  it('shows numbers with thousands separators, and cents only when there are any and no unit', () => {
+    expect(gridAmount(12_708_800)).toBe('127,088');
+    expect(gridAmount(12_708_850)).toBe('127,088.50');
   });
 
   it('uses a real minus sign for negative amounts', () => {
-    expect(gridAmount(-6_150)).toBe('−6,150');
+    expect(gridAmount(-615_000)).toBe('−6,150');
   });
 });
 
 describe('isOverPlan', () => {
   it('is true only when something was planned and more was spent', () => {
-    expect(isOverPlan({ plannedMinor: 100, actualMinor: 101 })).toBe(true);
-    expect(isOverPlan({ plannedMinor: 100, actualMinor: 100 })).toBe(false);
-    expect(isOverPlan({ plannedMinor: 100, actualMinor: 0 })).toBe(false);
-    expect(isOverPlan({ plannedMinor: 0, actualMinor: 1 })).toBe(true);
+    expect(isOverPlan({ plannedMinor: 10_000, actualMinor: 10_100 })).toBe(true);
+    expect(isOverPlan({ plannedMinor: 10_000, actualMinor: 10_000 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: 10_000, actualMinor: 0 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: 0, actualMinor: 100 })).toBe(true);
   });
 
   it('is never true without a plan', () => {
-    expect(isOverPlan({ plannedMinor: null, actualMinor: 1_000_000 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: null, actualMinor: 100_000_000 })).toBe(false);
   });
 });

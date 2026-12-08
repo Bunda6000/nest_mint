@@ -281,9 +281,24 @@ describe('saving', () => {
       {
         method: 'POST',
         path: '/transactions',
-        body: { categoryId: C1, amountMinor: 450, occurredOn: '2026-11-08' },
+        body: { categoryId: C1, amountMinor: 45_000, occurredOn: '2026-11-08' },
       },
     ]);
+  });
+
+  it('accepts cents, in either decimal style, and sends hundredths', async () => {
+    const { user, api } = setup();
+    await ready();
+
+    await user.type(amountBox(), '1.250,75');
+    await pickCategory(user, 'Groceries');
+    await user.click(saveButton());
+
+    expect(await screen.findByRole('status')).toHaveProperty(
+      'textContent',
+      'Saved: MKD\u00a01,250.75 · Groceries',
+    );
+    expect(api.posts()[0]!.body).toMatchObject({ amountMinor: 125_075 });
   });
 
   it('clears the amount and note, keeps category and date, and puts the cursor back on the amount', async () => {
@@ -315,7 +330,7 @@ describe('saving', () => {
 
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C3,
-      amountMinor: 1250,
+      amountMinor: 125_000,
       occurredOn: '2026-11-01',
       note: 'weekly shop',
     });
@@ -384,10 +399,9 @@ describe('checking before sending', () => {
   });
 
   it.each([
-    ['12.5', 'Enter whole denars, for example 1250'],
-    ['1.250', 'Enter whole denars, for example 1250'],
+    ['12.3456', 'Use digits only, for example 1250.50'],
     ['0', 'Enter an amount above 0'],
-    ['abc', 'Use digits only, for example 1250'],
+    ['abc', 'Use digits only, for example 1250.50'],
     ['100000001', 'Amount must be at most 100,000,000'],
   ])('refuses an amount of %j', async (typed, message) => {
     const { user, api } = setup();
@@ -497,7 +511,7 @@ describe('loading', () => {
         kind: 'expense',
         categoryId: C1,
         categoryName: 'Groceries',
-        amountMinor: 100,
+        amountMinor: 10_000,
         occurredOn: '2026-11-01',
         note: null,
       },
@@ -506,7 +520,7 @@ describe('loading', () => {
         kind: 'expense',
         categoryId: C3,
         categoryName: 'Water',
-        amountMinor: 640,
+        amountMinor: 64_000,
         occurredOn: '2026-11-05',
         note: 'Oct bill',
       },
@@ -598,7 +612,7 @@ describe('withdrawing cash', () => {
 
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C4,
-      amountMinor: 5000,
+      amountMinor: 500_000,
       occurredOn: '2026-11-08',
       kind: 'cash_withdrawal',
     });
@@ -622,7 +636,7 @@ describe('withdrawing cash', () => {
     await screen.findByRole('status');
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C1,
-      amountMinor: 700,
+      amountMinor: 70_000,
       occurredOn: '2026-11-08',
     });
   });

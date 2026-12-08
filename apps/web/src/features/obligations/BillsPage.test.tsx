@@ -68,10 +68,10 @@ function fakeApi(initial: FakeBill[]) {
     categoryName: 'Electricity',
     period: b.dueDate.slice(0, 7),
     dueDate: b.dueDate,
-    expectedAmountMinor: b.expected,
-    actualAmountMinor: b.actual ?? null,
+    expectedAmountMinor: b.expected * 100,
+    actualAmountMinor: b.actual == null ? null : b.actual * 100,
     invoiceRef: b.ref ?? null,
-    amountMinor: amountOf(b),
+    amountMinor: amountOf(b) * 100,
     status: b.paid ? 'paid' : b.dueDate < asOf ? 'overdue' : 'due',
     paidOn: b.paid?.on ?? null,
     transactionId: b.paid ? `tx-${b.id}` : null,
@@ -153,7 +153,7 @@ function fakeApi(initial: FakeBill[]) {
       if (method === 'POST' && one[2] === '/pay') {
         b.paid = {
           on: String(body?.paidOn ?? TODAY),
-          amount: (body?.amountMinor as number | undefined) ?? b.actual ?? b.expected,
+          amount: body?.amountMinor === undefined ? (b.actual ?? b.expected) : Number(body.amountMinor) / 100,
         };
         return reply(200, response(b));
       }
@@ -162,7 +162,8 @@ function fakeApi(initial: FakeBill[]) {
         return reply(200, response(b));
       }
       if (method === 'PATCH') {
-        if (body && 'actualAmountMinor' in body) b.actual = body.actualAmountMinor as number | null;
+        if (body && 'actualAmountMinor' in body)
+          b.actual = body.actualAmountMinor === null ? null : Number(body.actualAmountMinor) / 100;
         if (body && 'invoiceRef' in body) b.ref = body.invoiceRef as string | null;
         return reply(200, response(b));
       }
@@ -406,7 +407,7 @@ describe('BillsPage: paying one bill', () => {
     expect(api.writes()[0]).toMatchObject({
       method: 'POST',
       path: '/bills/b1/pay',
-      body: { paidOn: TODAY, amountMinor: 4_500 },
+      body: { paidOn: TODAY, amountMinor: 450_000 },
     });
     await waitFor(() => expect(screen.queryByText('Electricity')).toBeNull());
     expect(tabButton(/^Due \(1\)$/)).toBeTruthy();
@@ -426,7 +427,7 @@ describe('BillsPage: paying one bill', () => {
     await user.type(date, day(-1));
     await user.click(screen.getByRole('button', { name: 'Mark as paid' }));
     await waitFor(() => expect(api.writes()).toHaveLength(1));
-    expect(api.writes()[0]!.body).toEqual({ paidOn: day(-1), amountMinor: 4_380 });
+    expect(api.writes()[0]!.body).toEqual({ paidOn: day(-1), amountMinor: 438_000 });
   });
 
   it('shows the paid bill on the Paid tab with its day and amount', async () => {
@@ -458,9 +459,9 @@ describe('BillsPage: paying one bill', () => {
     await submit();
     expect(screen.getAllByRole('alert')[0]!.textContent).toMatch(/Enter an amount/);
 
-    await typeInto(user, /Amount paid/, '12.5');
+    await typeInto(user, /Amount paid/, '12.3456');
     await submit();
-    expect(screen.getAllByRole('alert')[0]!.textContent).toMatch(/whole denars/);
+    expect(screen.getAllByRole('alert')[0]!.textContent).toMatch(/digits only/);
 
     await typeInto(user, /Amount paid/, '0');
     await submit();
@@ -580,7 +581,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
     expect(api.writes()[0]).toMatchObject({
       method: 'PATCH',
       path: '/bills/b1',
-      body: { actualAmountMinor: 4_820, invoiceRef: 'INV-2026/118' },
+      body: { actualAmountMinor: 482_000, invoiceRef: 'INV-2026/118' },
     });
     await waitFor(() => expect(screen.queryByLabelText(/Actual amount/)).toBeNull());
     const row = within(rowOf('Electricity'));
@@ -624,9 +625,9 @@ describe('BillsPage: actual amount and invoice reference', () => {
     await loaded();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Enter invoice details for Electricity' }));
-    await typeInto(user, /Actual amount/, '12.5');
+    await typeInto(user, /Actual amount/, '12.3456');
     await user.click(screen.getByRole('button', { name: 'Save details' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/whole denars/);
+    expect(screen.getByRole('alert').textContent).toMatch(/digits only/);
     await typeInto(user, /Actual amount/, '0');
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     expect(screen.getByRole('alert').textContent).toMatch(/above 0/);

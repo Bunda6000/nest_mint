@@ -14,7 +14,7 @@ const barClass: Record<PaceStatus, string> = {
 
 interface HomeHeroProps {
   month: string;
-  /** The month's net (income − expenses) in whole denars, once loaded. */
+  /** The month's net (income − expenses) in hundredths, once loaded. */
   netMinor: number | null;
 }
 
