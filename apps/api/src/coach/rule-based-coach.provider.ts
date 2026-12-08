@@ -73,7 +73,7 @@ export class RuleBasedCoachProvider implements CoachProvider {
         ...base,
         answer:
           `The best place to start: ${facts.ideas[0]!.text} ` +
-          `All ideas together could free about ${facts.savingsPerYearMkd.toLocaleString('en-US')} MKD a year.`,
+          `All ideas together could free about ${facts.savingsPerYearMkd.toLocaleString('en-US')} a year.`,
         why: 'Ideas are ranked by how much they save in a year, each with its calculation.',
         facts: facts.ideas,
       };

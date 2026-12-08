@@ -49,8 +49,8 @@ export class CoachService {
         source: 'goals' as const,
         text:
           g.achievability === null
-            ? `${g.name}: ${g.savedMkd.toLocaleString('en-US')} MKD saved, pace ${g.paceMkd.toLocaleString('en-US')} MKD a month.`
-            : `${g.name}: ${g.achievability}% achievable at your pace of ${g.paceMkd.toLocaleString('en-US')} MKD a month (needs ${(g.requiredMonthlyMkd ?? 0).toLocaleString('en-US')}).`,
+            ? `${g.name}: ${g.savedMkd.toLocaleString('en-US')} saved, pace ${g.paceMkd.toLocaleString('en-US')} a month.`
+            : `${g.name}: ${g.achievability}% achievable at your pace of ${g.paceMkd.toLocaleString('en-US')} a month (needs ${(g.requiredMonthlyMkd ?? 0).toLocaleString('en-US')}).`,
       }));
 
     return this.provider.answer({

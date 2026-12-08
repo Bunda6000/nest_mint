@@ -28,7 +28,7 @@ describe('RuleBasedCoachProvider', () => {
   it('leads with the best saving idea and the yearly total', async () => {
     const a = await provider.answer(facts('Where can I cut spending?'));
     expect(a.answer).toContain('Restaurants');
-    expect(a.answer).toContain('18,000 MKD a year');
+    expect(a.answer).toContain('18,000 a year');
   });
 
   it('answers goal questions from goal facts', async () => {
