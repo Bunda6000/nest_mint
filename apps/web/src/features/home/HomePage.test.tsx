@@ -567,8 +567,8 @@ describe('the rest of the page', () => {
     await ready();
     expect(screen.getByRole('heading', { name: /Filip/ })).toBeTruthy();
     expect(
-      (screen.getByRole('link', { name: 'Add expense' }) as HTMLAnchorElement).getAttribute('href'),
-    ).toBe('/expenses/new');
+      (screen.getByRole('link', { name: 'Scan a bill' }) as HTMLAnchorElement).getAttribute('href'),
+    ).toBe('/bills/scan');
     for (const [name, href] of [
       ['Income', '/income'],
       ['Categories', '/categories'],
@@ -586,7 +586,7 @@ describe('the rest of the page', () => {
         <RouterProvider router={router} />
       </AuthProvider>,
     );
-    expect(await screen.findByRole('link', { name: 'Add expense' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Scan a bill' })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('Loading…');
   });
 

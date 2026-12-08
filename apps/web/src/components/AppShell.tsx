@@ -269,14 +269,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Toaster />
       {showAdd && !open && (
         <Link
-          to="/expenses/new"
-          aria-label={t('home.addExpense')}
-          className="fixed right-4 bottom-[68px] z-30 flex min-h-12 items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
+          to="/bills/scan"
+          aria-label={t('scan.fab')}
+          className="fixed right-4 bottom-[68px] z-30 flex size-[70px] items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
         >
-          <span aria-hidden="true" className="text-xl leading-none">
-            +
-          </span>
-          <span className="hidden sm:inline">{t('home.addExpense')}</span>
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z" />
+          </svg>
         </Link>
       )}
 

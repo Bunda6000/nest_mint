@@ -123,10 +123,10 @@ describe('AppShell', () => {
     expect(more.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('offers Add expense on every screen except the add screen itself', () => {
+  it('offers the camera on every screen except the add and scan screens themselves', () => {
     renderShell();
-    expect(screen.getByRole('link', { name: 'Add expense' }).getAttribute('href')).toBe(
-      '/expenses/new',
+    expect(screen.getByRole('link', { name: 'Scan a bill' }).getAttribute('href')).toBe(
+      '/bills/scan',
     );
     cleanup();
     render(
@@ -136,7 +136,7 @@ describe('AppShell', () => {
         </AppShell>
       </MemoryRouter>,
     );
-    expect(screen.queryByRole('link', { name: 'Add expense' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Scan a bill' })).toBeNull();
   });
 
   it('logs out', async () => {

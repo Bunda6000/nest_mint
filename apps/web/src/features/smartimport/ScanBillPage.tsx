@@ -1,34 +1,45 @@
 import type { CommitImportResponse } from '@pennypeak/shared';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { UndoToast, useUndoable } from '../../components/useUndoable';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
+import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
 import { parseMinor } from '../spending/amount';
 import { readInvoiceText } from './invoiceText';
 import { readPdf } from './readPdf';
 import { readPhoto } from './readPhoto';
 import { CategorySelect } from './CategorySelect';
+import { LiveCamera, liveCameraSupported } from './LiveCamera';
 import { merchantKey } from './merchant';
 import { useSmartData } from './useSmartData';
 
-type Step =
-  | { name: 'pick' }
-  | { name: 'reading' }
-  | { name: 'review'; readFailed: boolean }
-  | { name: 'done'; result: CommitImportResponse };
+type Step = { name: 'pick' } | { name: 'reading' } | { name: 'review'; readFailed: boolean };
 
 const input = 'mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2';
 const primary =
   'min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50';
 
 /**
- * Scan a bill: the photo is read on this device and never uploaded. The person checks what was
- * read, answers which category it belongs to, and only the confirmed expense is saved.
+ * Scan a bill: the photo is read on this device and never uploaded. The camera opens at once; when
+ * the merchant is known (its category remembered) one tap on Save is all it takes, otherwise the
+ * person checks the details first. Only the confirmed expense is saved, a few seconds after the tap
+ * so it can be taken back, and the camera stays open for the next bill.
  */
 export function ScanBillPage() {
   const { authedSend } = useAuth();
   const { t } = useT();
+  const navigate = useNavigate();
+  const undoable = useUndoable();
+  const [saved, setSaved] = useState(0);
+  const [lastSaved, setLastSaved] = useState('');
+  const [lost, setLost] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [cameraFailed, setCameraFailed] = useState(false);
+  const shutter = useRef<(() => void) | null>(null);
+  const nextSave = useRef(0);
+  const onCameraUnavailable = useCallback(() => setCameraFailed(true), []);
   const data = useSmartData();
   const [step, setStep] = useState<Step>({ name: 'pick' });
   const [preview, setPreview] = useState<string | null>(null);
@@ -43,7 +54,6 @@ export function ScanBillPage() {
   const [picked, setPicked] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const previewRef = useRef<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -80,6 +90,7 @@ export function ScanBillPage() {
       setPreview(url);
     }
     setInvoice(null);
+    setEditing(false);
     setStep({ name: 'reading' });
     try {
       const bill = readInvoiceText(await (isPdf ? readPdf(file) : readPhoto(file)));
@@ -94,41 +105,94 @@ export function ScanBillPage() {
     }
   }
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  /** Queues the expense; it is sent after a few seconds unless the person takes it back. */
+  function queueSave(): boolean {
     const minor = parseMinor(amount);
-    if (minor === null || minor < 1) return setError(t('scan.errAmount'));
-    if (!categoryId) return setError(t('scan.errCategory'));
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await authedSend<CommitImportResponse>('POST', '/smart-import/commit', {
-        expenses: [
-          {
-            categoryId,
-            amountMinor: minor,
-            occurredOn: day,
-            note: [merchant.trim(), invoice?.reference].filter(Boolean).join(' · ').slice(0, 200),
-          },
-        ],
-        rules: remember && key.length >= 2 ? [{ key, type: 'expense', categoryId }] : [],
-      });
-      discard();
-      setStep({ name: 'done', result });
-    } catch {
-      setError(t('scan.errSave'));
-    } finally {
-      setSaving(false);
+    if (minor === null || minor < 1) {
+      setError(t('scan.errAmount'));
+      return false;
     }
+    if (!categoryId) {
+      setError(t('scan.errCategory'));
+      return false;
+    }
+    setError(null);
+    setLost(false);
+    const payload = {
+      expenses: [
+        {
+          categoryId,
+          amountMinor: minor,
+          occurredOn: day,
+          note: [merchant.trim(), invoice?.reference].filter(Boolean).join(' · ').slice(0, 200),
+        },
+      ],
+      rules: remember && key.length >= 2 ? [{ key, type: 'expense', categoryId }] : [],
+    };
+    const what = [merchant.trim() || t('scan.billFallback'), formatMoney(minor)].join(' · ');
+    nextSave.current += 1;
+    setLastSaved(t('scan.saved', { what }));
+    undoable.defer({
+      id: String(nextSave.current),
+      message: t('scan.saved', { what }),
+      commit: async () => {
+        try {
+          await authedSend<CommitImportResponse>('POST', '/smart-import/commit', payload);
+        } catch {
+          setLost(true);
+          setSaved((count) => Math.max(0, count - 1));
+        }
+      },
+    });
+    setSaved((count) => count + 1);
+    again();
+    return true;
   }
+
+  function save(event: FormEvent) {
+    event.preventDefault();
+    queueSave();
+  }
+
+  function takeBack() {
+    undoable.undo();
+    setSaved((count) => Math.max(0, count - 1));
+  }
+
+  /** Back to where the person came from. Anything waiting to be saved is sent as the page closes. */
+  function leave() {
+    const history = window.history.state as { idx?: number } | null;
+    if (history?.idx && history.idx > 0) void navigate(-1);
+    else void navigate('/');
+  }
+
+  const categoryName = (id: string) =>
+    data.status === 'ready'
+      ? (data.groups.flatMap((group) => group.categories).find((item) => item.id === id)?.name ??
+        '')
+      : '';
 
   function again() {
     discard();
     setMerchant('');
     setAmount('');
     setPicked(null);
+    setEditing(false);
     setStep({ name: 'pick' });
   }
+
+  const minor = parseMinor(amount);
+  const quick =
+    step.name === 'review' &&
+    !step.readFailed &&
+    !editing &&
+    merchant.trim() !== '' &&
+    minor !== null &&
+    minor >= 1 &&
+    categoryId !== '';
+  const liveCamera = liveCameraSupported() && !cameraFailed;
+  const bar = 'absolute inset-x-0 top-0 flex h-16 items-center justify-between px-2';
+  const barButton = 'flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-white';
 
   return (
     <section className="mx-auto max-w-md p-4 md:p-6">
@@ -144,12 +208,25 @@ export function ScanBillPage() {
         </p>
       )}
       {data.status === 'error' && (
-        <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          {t('scan.errLoad')}
+        <>
+          <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {t('scan.errLoad')}
+          </p>
+          <Link
+            to="/expenses/new"
+            className="mt-2 inline-flex min-h-11 items-center text-sm text-emerald-800 underline"
+          >
+            {t('scan.typeIt')}
+          </Link>
+        </>
+      )}
+      {lost && (
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          {t('scan.lostSave')}
         </p>
       )}
 
-      {data.status === 'ready' && step.name === 'pick' && (
+      {data.status === 'ready' && step.name === 'pick' && !liveCamera && (
         <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm font-medium text-gray-700">{t('scan.choose')}</p>
           <input
@@ -199,16 +276,161 @@ export function ScanBillPage() {
             </button>
           </div>
           <p className="mt-3 text-xs text-gray-600">{t('scan.hint')}</p>
+          <Link
+            to="/expenses/new"
+            className="mt-2 inline-flex min-h-11 items-center text-sm text-emerald-800 underline"
+          >
+            {t('scan.typeIt')}
+          </Link>
         </div>
       )}
 
-      {step.name === 'reading' && (
-        <p className="mt-6 text-gray-600" role="status">
-          {t('scan.reading')}
-        </p>
+      {data.status === 'ready' && step.name === 'pick' && liveCamera && (
+        <LiveCamera
+          onCapture={(file) => void onFile(file)}
+          onUnavailable={onCameraUnavailable}
+          shutterRef={shutter}
+        >
+          <div className={bar}>
+            <button
+              type="button"
+              aria-label={t('scan.close')}
+              onClick={leave}
+              className={barButton}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <span className="font-display font-semibold">{t('scan.fab')}</span>
+            {saved > 0 ? (
+              <button type="button" onClick={leave} className={`${barButton} font-medium`}>
+                {t('scan.done')}
+              </button>
+            ) : (
+              <span className="w-12" />
+            )}
+          </div>
+          {saved > 0 && (
+            <p className="absolute inset-x-0 top-16 text-center">
+              <span className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-black">
+                {t('scan.savedCount', { n: saved })}
+              </span>
+            </p>
+          )}
+          <p className="absolute inset-x-0 bottom-44 flex justify-center px-6">
+            <span className="rounded-full bg-black/60 px-4 py-2 text-center text-sm">
+              {t('scan.frameHint')}
+            </span>
+          </p>
+          <div className="absolute inset-x-0 bottom-0 flex h-40 items-center justify-between px-6">
+            <div className="flex min-w-28 flex-col text-sm font-medium">
+              <button
+                type="button"
+                onClick={() => galleryInput.current?.click()}
+                className="flex min-h-12 items-center text-left"
+              >
+                {t('scan.fromGalleryShort')}
+              </button>
+              <Link to="/expenses/new" className="flex min-h-12 items-center text-emerald-500">
+                {t('scan.typeIt')}
+              </Link>
+            </div>
+            <button
+              type="button"
+              aria-label={t('scan.shutter')}
+              onClick={() => shutter.current?.()}
+              className="flex size-[76px] items-center justify-center rounded-full border-4 border-white"
+            >
+              <span className="size-14 rounded-full bg-white" />
+            </button>
+            <span className="min-w-28" />
+          </div>
+        </LiveCamera>
+      )}
+      {data.status === 'ready' && step.name === 'pick' && liveCamera && (
+        <input
+          ref={galleryInput}
+          type="file"
+          accept="image/*,application/pdf"
+          hidden
+          data-testid="bill-gallery"
+          onChange={(event) => void onFile(event.target.files?.[0])}
+        />
       )}
 
-      {data.status === 'ready' && step.name === 'review' && (
+      {step.name === 'reading' && (
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black px-8 text-center text-white">
+          {preview && (
+            <img
+              src={preview}
+              alt=""
+              className="absolute inset-0 size-full object-contain opacity-50"
+            />
+          )}
+          <p role="status" className="relative rounded-full bg-black/70 px-5 py-3 font-medium">
+            {t('scan.reading')}
+          </p>
+        </div>
+      )}
+
+      {data.status === 'ready' && quick && (
+        <div className="fixed inset-0 z-40 bg-black">
+          {preview && (
+            <img
+              src={preview}
+              alt=""
+              className="absolute inset-0 size-full object-contain opacity-40"
+            />
+          )}
+          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-md rounded-t-3xl border-t border-gray-200 bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+            <p className="text-sm text-gray-600">{t('scan.readFromBill')}</p>
+            <p className="mt-1 font-display text-xl font-semibold">{merchant.trim()}</p>
+            <p className="mt-1 font-display text-4xl font-bold">{formatMoney(minor ?? 0)}</p>
+            <dl className="mt-3 text-sm">
+              {invoice?.dueDate && (
+                <div className="flex min-h-10 items-center justify-between border-t border-gray-200">
+                  <dt className="text-gray-600">{t('scan.due')}</dt>
+                  <dd className="font-medium">{invoice.dueDate}</dd>
+                </div>
+              )}
+              <div className="flex min-h-10 items-center justify-between border-t border-gray-200">
+                <dt className="text-gray-600">{t('scan.category')}</dt>
+                <dd className="font-medium">
+                  {remembered
+                    ? t('scan.categoryRemembered', { name: categoryName(categoryId) })
+                    : categoryName(categoryId)}
+                </dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              onClick={() => queueSave()}
+              className="mt-3 min-h-[52px] w-full rounded-2xl bg-emerald-700 font-semibold text-white"
+            >
+              {t('scan.saveOne')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="mt-1 min-h-11 w-full text-sm text-emerald-800 underline"
+            >
+              {t('scan.editDetails')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {data.status === 'ready' && step.name === 'review' && !quick && (
         <form
           onSubmit={save}
           className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
@@ -312,8 +534,8 @@ export function ScanBillPage() {
             </p>
           )}
           <div className="mt-4 flex gap-2">
-            <button type="submit" disabled={saving} className={primary}>
-              {saving ? t('scan.saving') : t('scan.save')}
+            <button type="submit" className={primary}>
+              {t('scan.save')}
             </button>
             <button
               type="button"
@@ -326,28 +548,7 @@ export function ScanBillPage() {
         </form>
       )}
 
-      {step.name === 'done' && (
-        <div
-          role="status"
-          className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900"
-        >
-          <p className="font-medium">
-            {step.result.expensesAdded > 0 ? t('scan.doneAdded') : t('scan.doneDuplicate')}
-          </p>
-          <p className="mt-1">{t('scan.doneDiscarded')}</p>
-          <div className="mt-4 flex gap-2">
-            <button type="button" onClick={again} className={primary}>
-              {t('scan.another')}
-            </button>
-            <Link
-              to="/bills?tab=expenses"
-              className="inline-flex min-h-11 items-center rounded-xl border border-gray-300 bg-white px-4"
-            >
-              {t('scan.toBills')}
-            </Link>
-          </div>
-        </div>
-      )}
+      {undoable.hiddenId !== null && <UndoToast message={lastSaved} onUndo={takeBack} />}
     </section>
   );
 }

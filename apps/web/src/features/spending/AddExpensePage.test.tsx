@@ -576,9 +576,10 @@ describe('loading', () => {
 });
 
 describe('getting there', () => {
-  it('is reachable from the home page', async () => {
+  it('is reachable from the home page, through the camera screen', async () => {
     const { user, router } = setup([], '/');
-    await user.click(await screen.findByRole('link', { name: 'Add expense' }));
+    await user.click(await screen.findByRole('link', { name: 'Scan a bill' }));
+    await user.click(await screen.findByRole('link', { name: 'Type it in' }));
 
     expect(router.state.location.pathname).toBe('/expenses/new');
     await ready();
