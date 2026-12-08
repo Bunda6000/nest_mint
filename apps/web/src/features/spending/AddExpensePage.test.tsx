@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
+import { chosenCategory, pickCategory } from '../../testing/categoryPicker';
 import { AuthProvider } from '../auth/AuthContext';
 
 // Real category ids are UUIDs and the form checks that, so the fake data must look like them.
@@ -183,7 +184,6 @@ function setup(initial: Tx[] = [], path = '/expenses/new', categoryTree: typeof 
 const amountBox = () => screen.getByLabelText('Amount (MKD)') as HTMLInputElement;
 const dayBox = () => screen.getByLabelText('Date') as HTMLInputElement;
 const noteBox = () => screen.getByLabelText('Note (optional)') as HTMLInputElement;
-const chip = (name: string) => screen.getByRole('radio', { name });
 const saveButton = () => screen.getByRole('button', { name: 'Save expense' });
 
 async function ready() {
@@ -197,8 +197,9 @@ describe('in Macedonian', () => {
     await screen.findByLabelText('Износ (МКД)');
     expect(screen.getByRole('heading', { name: 'Додај трошок' })).toBeTruthy();
     expect(screen.getByLabelText('Датум')).toBeTruthy();
+    expect(screen.getByLabelText('Категорија')).toBeTruthy();
+    expect(screen.getByLabelText('Поткатегорија')).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Подигање готовина' })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Намирници' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Зачувај трошок' })).toBeTruthy();
   });
 });
@@ -211,7 +212,8 @@ describe('the form', () => {
     expect(document.activeElement).toBe(amountBox());
     expect(dayBox().value).toBe('2026-11-08');
     expect(noteBox().value).toBe('');
-    for (const name of ['Groceries', 'Restaurants', 'Water']) expect(chip(name)).toBeTruthy();
+    const user = userEvent.setup();
+    for (const name of ['Groceries', 'Restaurants', 'Water']) await pickCategory(user, name);
     expect(screen.getByText('Food')).toBeTruthy();
     expect(screen.getAllByText('Home').length).toBeGreaterThan(0);
     // A group with nothing to pick is not shown.
@@ -254,13 +256,42 @@ describe('the form', () => {
   });
 });
 
+describe('category dropdowns', () => {
+  it('keeps the subcategory dropdown off until a category is chosen, then lists only its items', async () => {
+    const { user } = setup();
+    await ready();
+    const group = screen.getByLabelText('Category') as HTMLSelectElement;
+    const item = screen.getByLabelText('Subcategory') as HTMLSelectElement;
+    expect(item.disabled).toBe(true);
+
+    await user.selectOptions(group, 'Food');
+    expect(item.disabled).toBe(false);
+    expect(Array.from(item.options).map((o) => o.textContent)).toEqual([
+      'Choose…',
+      'Groceries',
+      'Restaurants',
+    ]);
+    expect(item.value).toBe('');
+  });
+
+  it('selects the only subcategory of a category by itself, and leaves out empty categories', async () => {
+    const { user } = setup();
+    await ready();
+    const group = screen.getByLabelText('Category') as HTMLSelectElement;
+    expect(Array.from(group.options).map((o) => o.textContent)).not.toContain('Pets');
+
+    await user.selectOptions(group, 'Home');
+    expect(chosenCategory()).toBe('Water');
+  });
+});
+
 describe('saving', () => {
   it('saves in three steps: amount, category, Save', async () => {
     const { user, api } = setup();
     await ready();
 
     await user.type(amountBox(), '450');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
 
     expect(await screen.findByRole('status')).toHaveProperty(
@@ -281,14 +312,14 @@ describe('saving', () => {
     await ready();
     await user.type(amountBox(), '450');
     await user.type(noteBox(), 'Vero');
-    await user.click(chip('Restaurants'));
+    await pickCategory(user, 'Restaurants');
     fireEvent.change(dayBox(), { target: { value: '2026-11-05' } });
     await user.click(saveButton());
     await screen.findByRole('status');
 
     expect(amountBox().value).toBe('');
     expect(noteBox().value).toBe('');
-    expect((chip('Restaurants') as HTMLInputElement).checked).toBe(true);
+    expect(chosenCategory()).toBe('Restaurants');
     expect(dayBox().value).toBe('2026-11-05');
     expect(document.activeElement).toBe(amountBox());
   });
@@ -298,7 +329,7 @@ describe('saving', () => {
     await ready();
     await user.type(amountBox(), '1,250');
     await user.type(noteBox(), '  weekly shop  ');
-    await user.click(chip('Water'));
+    await pickCategory(user, 'Water');
     fireEvent.change(dayBox(), { target: { value: '2026-11-01' } });
     await user.click(saveButton());
     await screen.findByRole('status');
@@ -318,7 +349,7 @@ describe('saving', () => {
 
     await user.type(amountBox(), '1230');
     await user.type(noteBox(), 'Vero');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
 
     const list = await screen.findByRole('list');
@@ -334,7 +365,7 @@ describe('saving', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), '99');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     const release = api.holdNextPost();
 
     await user.click(saveButton());
@@ -352,7 +383,7 @@ describe('saving', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), '75');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     api.expireLoginOnce();
     await user.click(saveButton());
 
@@ -384,7 +415,7 @@ describe('checking before sending', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), typed);
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
 
     expect(screen.getByText(message)).toBeTruthy();
@@ -396,7 +427,7 @@ describe('checking before sending', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), '50');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     fireEvent.change(dayBox(), { target: { value: '' } });
     await user.click(saveButton());
 
@@ -411,7 +442,7 @@ describe('checking before sending', () => {
     expect(screen.getByText('Enter an amount')).toBeTruthy();
 
     await user.type(amountBox(), '50');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
 
     await screen.findByRole('status');
@@ -426,7 +457,7 @@ describe('when the server says no', () => {
     await ready();
     await user.type(amountBox(), '450');
     await user.type(noteBox(), 'keep me');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     api.failNextPostWith(400, {
       code: 'VALIDATION_FAILED',
       message: 'Some fields are invalid.',
@@ -444,7 +475,7 @@ describe('when the server says no', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), '450');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     const before = api.count('/categories');
     api.failNextPostWith(409, {
       code: 'CONFLICT',
@@ -454,7 +485,7 @@ describe('when the server says no', () => {
 
     expect(await screen.findByText('This category is archived. Pick another one.')).toBeTruthy();
     await waitFor(() => expect(api.count('/categories')).toBeGreaterThan(before));
-    await waitFor(() => expect((chip('Groceries') as HTMLInputElement).checked).toBe(false));
+    await waitFor(() => expect(chosenCategory()).not.toBe('Groceries'));
     expect(amountBox().value).toBe('450');
   });
 
@@ -462,7 +493,7 @@ describe('when the server says no', () => {
     const { user, api } = setup();
     await ready();
     await user.type(amountBox(), '450');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     api.failNextPostWith(500, {
       code: 'INTERNAL_ERROR',
       message: 'Something went wrong. Please try again.',
@@ -529,7 +560,7 @@ describe('loading', () => {
     expect(screen.queryByLabelText('Amount (MKD)')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await ready();
-    expect(chip('Groceries')).toBeTruthy();
+    await pickCategory(user, 'Groceries');
   });
 
   it('still lets you add an expense when the recent list cannot be loaded', async () => {
@@ -546,7 +577,7 @@ describe('loading', () => {
 
     expect(await screen.findByText(/Could not load recent expenses/)).toBeTruthy();
     await user.type(amountBox(), '30');
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
     await screen.findByRole('status');
     expect(api.posts()).toHaveLength(1);
@@ -571,7 +602,7 @@ describe('withdrawing cash', () => {
     await ready();
     expect(kindRadio('Expense').checked).toBe(true);
     expect(kindRadio('Withdraw cash').checked).toBe(false);
-    expect((chip('Cash withdrawal') as HTMLInputElement).checked).toBe(false);
+    expect(chosenCategory()).not.toBe('Cash withdrawal');
   });
 
   it('selects the Cash withdrawal category, explains itself, and saves as a cash withdrawal', async () => {
@@ -579,7 +610,7 @@ describe('withdrawing cash', () => {
     await ready();
     await user.click(kindRadio('Withdraw cash'));
 
-    expect((chip('Cash withdrawal') as HTMLInputElement).checked).toBe(true);
+    expect(chosenCategory()).toBe('Cash withdrawal');
     expect(
       screen.getByText('Money taken out of the bank account. It counts as an expense.'),
     ).toBeTruthy();
@@ -602,14 +633,14 @@ describe('withdrawing cash', () => {
     await user.type(amountBox(), '700');
     await user.click(kindRadio('Withdraw cash'));
     expect(amountBox().value).toBe('700');
-    expect((chip('Cash withdrawal') as HTMLInputElement).checked).toBe(true);
+    expect(chosenCategory()).toBe('Cash withdrawal');
 
     await user.click(kindRadio('Expense'));
     expect(amountBox().value).toBe('700');
-    expect((chip('Cash withdrawal') as HTMLInputElement).checked).toBe(false);
+    expect(chosenCategory()).not.toBe('Cash withdrawal');
     expect(screen.queryByText(/Money taken out of the bank account/)).toBeNull();
 
-    await user.click(chip('Groceries'));
+    await pickCategory(user, 'Groceries');
     await user.click(saveButton());
     await screen.findByRole('status');
     expect(api.posts()[0]!.body).toEqual({
@@ -623,7 +654,7 @@ describe('withdrawing cash', () => {
     const { user, api } = setup();
     await ready();
     await user.click(kindRadio('Withdraw cash'));
-    await user.click(chip('Water'));
+    await pickCategory(user, 'Water');
     await user.type(amountBox(), '100');
     await user.click(saveButton());
     await screen.findByRole('status');

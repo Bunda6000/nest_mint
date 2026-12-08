@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
+import { chosenCategory, pickCategory } from '../../testing/categoryPicker';
 import { AuthProvider } from '../auth/AuthContext';
 
 const C1 = '11111111-1111-4111-8111-111111111111';
@@ -246,7 +247,6 @@ const editButton = (name: RegExp) => screen.getByRole('button', { name });
 const amountBox = () => screen.getByLabelText('Amount (MKD)') as HTMLInputElement;
 const noteBox = () => screen.getByLabelText('Note (optional)') as HTMLInputElement;
 const dayBox = () => screen.getByLabelText('Date') as HTMLInputElement;
-const chip = (name: string) => screen.getByRole('radio', { name }) as HTMLInputElement;
 
 async function ready() {
   await screen.findByTestId('month-total');
@@ -387,7 +387,7 @@ describe('editing', () => {
 
     expect(screen.getByText('Edit expense')).toBeTruthy();
     expect(amountBox().value).toBe('450');
-    expect(chip('Groceries').checked).toBe(true);
+    expect(chosenCategory()).toBe('Groceries');
     expect(dayBox().value).toBe('2026-11-07');
     expect(noteBox().value).toBe('Vero');
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
@@ -417,7 +417,7 @@ describe('editing', () => {
     const { user, api } = setup();
     await ready();
     await user.click(editButton(/^Edit Groceries/));
-    await user.click(chip('Restaurants'));
+    await pickCategory(user, 'Restaurants');
     fireEvent.change(dayBox(), { target: { value: '2026-11-06' } });
     await user.clear(noteBox());
     await user.type(noteBox(), 'dinner');
@@ -460,8 +460,8 @@ describe('editing', () => {
     await ready();
     await user.click(editButton(/^Edit Old bill/));
 
-    expect(chip('Old bill (archived)').checked).toBe(true);
-    expect(screen.queryByRole('radio', { name: 'Old bill' })).toBeNull();
+    expect(chosenCategory()).toBe('Old bill (archived)');
+    expect(screen.queryByRole('option', { name: 'Old bill' })).toBeNull();
     await user.clear(amountBox());
     await user.type(amountBox(), '120');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -538,7 +538,7 @@ describe('editing', () => {
     const { user, api } = setup();
     await ready();
     await user.click(editButton(/^Edit Groceries/));
-    await user.click(chip('Restaurants'));
+    await pickCategory(user, 'Restaurants');
     const before = api.gets('/categories').length;
     api.failPatchWith(409, {
       code: 'CONFLICT',
@@ -548,7 +548,7 @@ describe('editing', () => {
 
     expect(await screen.findByText('This category is archived. Pick another one.')).toBeTruthy();
     await waitFor(() => expect(api.gets('/categories').length).toBeGreaterThan(before));
-    expect(chip('Restaurants').checked).toBe(false);
+    expect(chosenCategory()).not.toBe('Restaurants');
   });
 
   it('renews an expired login and saves once', async () => {

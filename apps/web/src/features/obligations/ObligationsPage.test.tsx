@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetLanguage, setLanguage } from '../../i18n/language';
 import { routes } from '../../routes';
 import { session } from '../../testing/mock-api';
+import { pickCategory } from '../../testing/categoryPicker';
 import { AuthProvider } from '../auth/AuthContext';
 
 // Real category ids are UUIDs, and the form refuses anything else.
@@ -355,7 +356,7 @@ async function fillBasics(
   { name = 'Water', amount = '1200', day = '10', category = 'Water' } = {},
 ) {
   await user.type(screen.getByLabelText('Name'), name);
-  await user.click(screen.getByLabelText(category));
+  await pickCategory(user, category);
   await user.type(screen.getByLabelText(/Usual amount/), amount);
   await user.type(screen.getByLabelText(/Due day/), day);
 }
@@ -705,7 +706,7 @@ describe('ObligationsPage: loans', () => {
   ) {
     await user.type(screen.getByLabelText('Name'), 'Mortgage');
     await user.type(screen.getByLabelText('Lender'), 'Komercijalna Banka');
-    await user.click(screen.getByLabelText('Water'));
+    await pickCategory(user, 'Water');
     await user.type(screen.getByLabelText(/Amount borrowed/), principal);
     await user.type(screen.getByLabelText(/Yearly interest/), rate);
     fireEvent.change(screen.getByLabelText(/First payment month/), {
@@ -1172,7 +1173,7 @@ describe('ObligationsPage: installment plans', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Add an installment plan' }));
     await user.type(screen.getByLabelText('Name'), 'Kirby');
-    await user.click(screen.getByLabelText('Water'));
+    await pickCategory(user, 'Water');
     await user.type(screen.getByLabelText(/Contract total/), '153750');
     await user.type(screen.getByLabelText(/First installment \(MKD\)/), '5500');
     await user.type(screen.getByLabelText(/Regular installment/), '3075');
@@ -1264,7 +1265,7 @@ describe('ObligationsPage: groups', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Add a line to Streaming' }));
     await user.type(screen.getByLabelText('Name'), 'Netflix');
-    await user.click(screen.getByLabelText('Water'));
+    await pickCategory(user, 'Water');
     await user.type(screen.getByLabelText(/Usual amount/), '600');
     await user.type(screen.getByLabelText(/Due day/), '5');
     await user.click(screen.getByRole('button', { name: 'Save line' }));
