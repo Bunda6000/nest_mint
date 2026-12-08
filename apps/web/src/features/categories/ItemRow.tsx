@@ -20,7 +20,7 @@ interface ItemRowProps {
   onRestore: () => void;
   /** A drag handle, shown before the name. */
   handle?: ReactNode;
-  /** Extra buttons next to Rename (move to group, merge). */
+  /** Extra buttons next to Archive (move to group, merge). */
   children?: ReactNode;
 }
 
@@ -62,7 +62,7 @@ export function ItemRow(props: ItemRowProps) {
       <div className="flex items-center gap-2">
         {!archived && props.handle}
         <Name
-          className={`mr-auto min-w-0 break-words ${
+          className={`min-w-0 break-words ${showActions ? '' : 'mr-auto'} ${
             props.heading ? 'font-display text-lg font-semibold text-emerald-900' : 'font-medium'
           } ${archived ? 'text-gray-400 line-through' : ''}`}
         >
@@ -73,6 +73,31 @@ export function ItemRow(props: ItemRowProps) {
             </span>
           )}
         </Name>
+
+        {showActions && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setRenaming(true)}
+            aria-label={t('cat.renameName', { name })}
+            className="-ml-1 mr-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 disabled:opacity-40"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+            </svg>
+          </button>
+        )}
 
         {archived && props.canRestore && (
           <button
@@ -137,15 +162,6 @@ export function ItemRow(props: ItemRowProps) {
 
       {showActions && (
         <div className={`flex flex-wrap items-center gap-2 ${expanded ? '' : 'hidden'}`}>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setRenaming(true)}
-            aria-label={t('cat.renameName', { name })}
-            className={smallButton}
-          >
-            {t('cat.rename')}
-          </button>
           {props.children}
           <button
             type="button"
