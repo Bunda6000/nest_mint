@@ -189,3 +189,28 @@ describe('readBillText on a noisy read of a real receipt', () => {
     expect(bill.merchant).toContain('КОТОН');
   });
 });
+
+describe('readBillText on a dot-matrix fiscal receipt', () => {
+  const garbled = [
+    'Фвискелне СпПЕТ КА',
+    '#008',
+    'ГРИПБАР Д.0.0.Е.0. СКОПЈЕ',
+    'БУЛЕВАР ЈАНЕ САНДАНСКИ 49',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР. 698,88',
+    'ВКУПЕН ПРОНЕТ 28,8',
+    'ВО ГОТОВО 2550,80',
+  ].join('\n');
+
+  it('names the shop without its legal form and city, and takes the total from the cash line', () => {
+    const bill = readBillText(garbled);
+    expect(bill.merchant).toBe('ГРИПБАР');
+    expect(bill.amount).toBe(2550);
+  });
+
+  it('skips lines of OCR noise when looking for the shop', () => {
+    const bill = readBillText(
+      'aE NY ov I oF Sa TR: LL ER.\nГРИЛБАР Д.О.О.Е.Л. СКОПЈЕ\nВО ГОТОВО 2550,00',
+    );
+    expect(bill.merchant).toBe('ГРИЛБАР');
+  });
+});

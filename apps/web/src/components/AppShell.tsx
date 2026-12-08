@@ -36,6 +36,9 @@ const MORE: NavItem[] = [
   { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ];
 
+/** Screens where the floating add button is hidden. */
+const NO_ADD_BUTTON = ['/expenses/new', '/bills/scan', '/bills/import', '/import', '/settings'];
+
 const tabClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-[52px] flex-col items-center justify-center gap-[3px] px-1 text-center text-[11px] ${
     isActive ? 'font-semibold text-emerald-700' : 'font-medium text-gray-600'
@@ -55,7 +58,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const showAdd = !pathname.startsWith('/expenses/new');
+  // Not on the screens that are forms themselves, where the button would sit on top of the fields.
+  const showAdd = !NO_ADD_BUTTON.some((prefix) => pathname.startsWith(prefix));
 
   useEffect(() => {
     if (!open) return;

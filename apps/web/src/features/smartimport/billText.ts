@@ -14,6 +14,9 @@ const TOTAL =
 /** Lines every fiscal receipt starts with, which say nothing about who sold. */
 const GENERIC = /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]/i;
 const COMPANY = /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh/i;
+/** "Д.О.О.Е.Л." as printed with dots, and as OCR often misreads its letters as zeros. */
+const LEGAL_FORM = /\s+д\.\s?[о0]\.\s?[о0]\.\s?е\.\s?[л0n]\.?(?=\s|$).*$/iu;
+const PAYMENT = /картич|готов[оа]|kartic|gotov|card|cash/i;
 const NUMBER = /\d[\d.,\s]*\d|\d/g;
 
 /** The amounts on a line, ignoring dates and things like tax percentages. */
@@ -57,12 +60,20 @@ export function readBillText(text: string): ReadBill {
   // the cents, one of them was misread; whole denars are what shops almost always charge.
   if (amount !== null) {
     for (const line of lines) {
-      if (!/картич|готовин|kartic|gotovin|card|cash/i.test(line)) continue;
+      if (!PAYMENT.test(line)) continue;
       for (const other of amountsIn(line)) {
         if (Math.trunc(other) === Math.trunc(amount) && other !== amount && other % 1 === 0) {
           amount = other;
         }
       }
+    }
+  }
+  if (amount === null) {
+    // The total line was unreadable, but how it was paid (cash, card) repeats the total.
+    for (const line of lines) {
+      if (!PAYMENT.test(line)) continue;
+      const found = amountsIn(line);
+      if (found.length) amount = Math.max(...found);
     }
   }
   if (amount === null) {
@@ -95,9 +106,19 @@ export function readBillText(text: string): ReadBill {
     if (date) break;
   }
 
-  const usable = (l: string) => {
+  /** OCR noise reads like "aE NY ov I oF": mostly one or two letter scraps, or capitals inside words. */
+  const readable = (l: string) => {
+    const words = l.match(/\p{L}+/gu) ?? [];
+    if (!words.length) return false;
+    const real = words.filter((w) => w.length >= 3).length;
+    const jumbled = words.filter((w) => /\p{Ll}\p{Lu}/u.test(w)).length;
+    return real / words.length >= 0.5 && jumbled <= 1;
+  };
+  const usable = (raw: string) => {
+    const l = raw.replace(LEGAL_FORM, '');
     const letters = l.match(/\p{L}/gu)?.length ?? 0;
     return (
+      readable(l) &&
       letters >= 3 &&
       letters / l.replace(/\s/g, '').length > 0.6 &&
       !/^\d/.test(l) &&
@@ -107,8 +128,9 @@ export function readBillText(text: string): ReadBill {
   };
   const top = lines.slice(0, 8);
   // A company line (ДООЕЛ, ДОО, АД, d.o.o.) names the seller better than a bare first line does.
-  const merchantLine = top.find((l) => usable(l) && COMPANY.test(l)) ?? top.find(usable) ?? '';
-  const merchant = merchantLine.replace(/\s+/g, ' ').slice(0, 60);
+  const isCompany = (l: string) => COMPANY.test(l) || LEGAL_FORM.test(l);
+  const merchantLine = top.find((l) => usable(l) && isCompany(l)) ?? top.find(usable) ?? '';
+  const merchant = merchantLine.replace(/\s+/g, ' ').replace(LEGAL_FORM, '').trim().slice(0, 60);
 
   return { merchant, amount, currency, date };
 }

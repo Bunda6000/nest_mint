@@ -1,5 +1,13 @@
-/** Longest side the photo is scaled to before reading: sharp enough for small print, small enough to be quick. */
+import { type Area, findPaper } from './paper';
+
+/** Longest side a whole photo is scaled to before reading: sharp enough for small print, small enough to be quick. */
 const MAX_SIDE = 2000;
+/** When only the paper is cut out, its short side is scaled to about this: print is then big enough to read. */
+const PAPER_SHORT_SIDE = 1100;
+/** ...and its long side is never taller than this, so a long receipt stays within what a phone can handle. */
+const PAPER_LONG_SIDE = 3600;
+const MAX_UPSCALE = 2.5;
+const WHOLE: Area = { x0: 0, y0: 0, x1: 1, y1: 1 };
 /** The side used to tell which way up the photo is: only the amount of readable text matters there. */
 const PROBE_SIDE = 1400;
 /** Below this, a pass found hardly any readable words. */
@@ -13,11 +21,40 @@ async function load(file: Blob): Promise<ImageBitmap> {
   }
 }
 
-/** The photo as grey, contrast-stretched pixels on a canvas, turned `quarter` × 90° clockwise. */
-function draw(bitmap: ImageBitmap, side: number, quarter: number): HTMLCanvasElement {
-  const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
-  const w = Math.round(bitmap.width * scale);
-  const h = Math.round(bitmap.height * scale);
+/** How much to scale an area of the photo (in photo pixels) before reading it. */
+function scaleFor(width: number, height: number, cut: boolean, longest: number): number {
+  const long = Math.max(width, height);
+  if (!cut) return Math.min(1, longest / long);
+  return Math.min(PAPER_SHORT_SIDE / Math.min(width, height), longest / long, MAX_UPSCALE);
+}
+
+/** Looks for the paper of the bill in the photo; the whole photo when it is mostly paper already. */
+function paperOf(bitmap: ImageBitmap): { area: Area; cut: boolean } {
+  const scale = 300 / Math.max(bitmap.width, bitmap.height);
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const grey = new Float32Array(w * h);
+  for (let i = 0; i < grey.length; i++) {
+    grey[i] = (px[i * 4]! * 299 + px[i * 4 + 1]! * 587 + px[i * 4 + 2]! * 114) / 1000;
+  }
+  const area = findPaper(grey, w, h);
+  return area ? { area, cut: true } : { area: WHOLE, cut: false };
+}
+
+/** The `area` of the photo as grey, contrast-stretched pixels on a canvas, turned `quarter` × 90° clockwise. */
+function draw(bitmap: ImageBitmap, area: Area, scale: number, quarter: number): HTMLCanvasElement {
+  const sx = area.x0 * bitmap.width;
+  const sy = area.y0 * bitmap.height;
+  const sw = (area.x1 - area.x0) * bitmap.width;
+  const sh = (area.y1 - area.y0) * bitmap.height;
+  const w = Math.round(sw * scale);
+  const h = Math.round(sh * scale);
   const turned = quarter % 2 === 1;
   const canvas = document.createElement('canvas');
   canvas.width = turned ? h : w;
@@ -25,7 +62,7 @@ function draw(bitmap: ImageBitmap, side: number, quarter: number): HTMLCanvasEle
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate((quarter * Math.PI) / 2);
-  ctx.drawImage(bitmap, -w / 2, -h / 2, w, h);
+  ctx.drawImage(bitmap, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -72,8 +109,10 @@ function draw(bitmap: ImageBitmap, side: number, quarter: number): HTMLCanvasEle
  * Which way the lines of text run, from the photo alone. Text lines make the edge strength jump up
  * and down from row to row (when horizontal) or from column to column (when vertical).
  */
-function textRunsVertically(bitmap: ImageBitmap): boolean {
-  const canvas = draw(bitmap, 480, 0);
+function textRunsVertically(bitmap: ImageBitmap, area: Area, cut: boolean): boolean {
+  const sw = (area.x1 - area.x0) * bitmap.width;
+  const sh = (area.y1 - area.y0) * bitmap.height;
+  const canvas = draw(bitmap, area, scaleFor(sw, sh, cut, 480), 0);
   const { width, height } = canvas;
   const { data } = canvas
     .getContext('2d', { willReadFrequently: true })!
@@ -119,14 +158,20 @@ export async function readPhoto(file: Blob): Promise<string> {
   const worker = (await createWorker('mkd+eng')) as unknown as Worker;
   try {
     const bitmap = await load(file);
+    // A bill photographed on a table is a thin strip of paper in the frame; cut the paper out first.
+    const { area, cut } = paperOf(bitmap);
+    const sw = (area.x1 - area.x0) * bitmap.width;
+    const sh = (area.y1 - area.y0) * bitmap.height;
     let best = 0;
     let bestScore = -1;
     // Only the two turns that put the lines level are tried; they differ by upside-down.
-    const likely = textRunsVertically(bitmap) ? [1, 3] : [0, 2];
+    const likely = textRunsVertically(bitmap, area, cut) ? [1, 3] : [0, 2];
     const unlikely = [0, 1, 2, 3].filter((q) => !likely.includes(q));
     const tryTurns = async (turns: number[]) => {
       for (const quarter of turns) {
-        const { data } = await worker.recognize(draw(bitmap, PROBE_SIDE, quarter));
+        const { data } = await worker.recognize(
+          draw(bitmap, area, scaleFor(sw, sh, cut, PROBE_SIDE), quarter),
+        );
         const s = score(data.text, data.confidence);
         if (s > bestScore) {
           bestScore = s;
@@ -137,7 +182,9 @@ export async function readPhoto(file: Blob): Promise<string> {
     await tryTurns(likely);
     // Little readable text: the line direction guess was probably wrong, so try the other turns too.
     if (bestScore < MIN_SCORE) await tryTurns(unlikely);
-    const { data } = await worker.recognize(draw(bitmap, MAX_SIDE, best));
+    const { data } = await worker.recognize(
+      draw(bitmap, area, scaleFor(sw, sh, cut, cut ? PAPER_LONG_SIDE : MAX_SIDE), best),
+    );
     bitmap.close();
     return data.text;
   } finally {
