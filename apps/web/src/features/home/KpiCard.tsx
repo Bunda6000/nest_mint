@@ -4,7 +4,7 @@ import type { ChangeView, Tone } from './kpi';
 const toneClass: Record<Tone, string> = {
   good: 'text-emerald-700',
   bad: 'text-red-700',
-  neutral: 'text-gray-500',
+  neutral: 'text-gray-600',
 };
 
 interface KpiCardProps {
@@ -23,7 +23,7 @@ export function KpiCard({ label, value, change }: KpiCardProps) {
       aria-label={label}
       className="rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
     >
-      <p className="text-sm text-gray-500">{label}</p>
+      <p className="text-sm text-gray-600">{label}</p>
       <p className="text-lg font-semibold">{value}</p>
       {change && (
         <p

@@ -92,7 +92,7 @@ export function BillPayForm({ amountMinor, onPay, onCancel }: BillPayFormProps) 
           <input
             id={`${id}-amount`}
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}

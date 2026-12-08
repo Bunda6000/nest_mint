@@ -35,7 +35,7 @@ export function SplashScreen() {
         ))}
       </div>
       <p className="sr-only">{t('home.loading')}</p>
-      {slow && <p className="text-sm text-gray-500">{t('state.slow')}</p>}
+      {slow && <p className="text-sm text-gray-600">{t('state.slow')}</p>}
     </div>
   );
 }

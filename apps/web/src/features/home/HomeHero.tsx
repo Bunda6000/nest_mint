@@ -64,7 +64,10 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
 
   let summary: string;
   if (closed) {
-    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMinor), planned: fmt(pace.plannedMinor) });
+    summary = t('home.hero.spentOf', {
+      spent: fmt(pace.spentMinor),
+      planned: fmt(pace.plannedMinor),
+    });
   } else if (left < 0) {
     summary = t('home.hero.overBy', {
       spent: fmt(pace.spentMinor),
@@ -72,9 +75,15 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
       planned: fmt(pace.plannedMinor),
     });
   } else if (projected !== null) {
-    summary = t('home.hero.project', { projected: fmt(projected), planned: fmt(pace.plannedMinor) });
+    summary = t('home.hero.project', {
+      projected: fmt(projected),
+      planned: fmt(pace.plannedMinor),
+    });
   } else {
-    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMinor), planned: fmt(pace.plannedMinor) });
+    summary = t('home.hero.spentOf', {
+      spent: fmt(pace.spentMinor),
+      planned: fmt(pace.plannedMinor),
+    });
   }
 
   return (

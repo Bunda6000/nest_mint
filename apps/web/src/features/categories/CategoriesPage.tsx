@@ -135,7 +135,7 @@ export function CategoriesPage() {
       </div>
 
       {load.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('cat.loading')}
         </p>
       )}

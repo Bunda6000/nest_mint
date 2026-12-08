@@ -52,7 +52,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium">{income.name}</p>
-          <p className="text-xs text-gray-500">{describeIncome(income)}</p>
+          <p className="text-xs text-gray-600">{describeIncome(income)}</p>
         </div>
         <div className="shrink-0 text-right">
           <p className="font-medium">{formatMoney(income.amountMinor)}</p>

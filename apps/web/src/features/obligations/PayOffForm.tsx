@@ -96,7 +96,7 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
           <input
             id="payoff-amount"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             autoFocus
             value={amountText}
@@ -108,11 +108,11 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
         </div>
       </div>
       {estimate !== null && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           {t('pof.estimate', { amount: formatMoney(estimate) })}
         </p>
       )}
-      <p className="text-sm text-gray-500">{t('pof.note')}</p>
+      <p className="text-sm text-gray-600">{t('pof.note')}</p>
       {errors.form && (
         <p role="alert" className="text-sm text-red-700">
           {errors.form}

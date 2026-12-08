@@ -60,7 +60,7 @@ export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
 
       <p className="mt-2 text-sm text-gray-600">{goalAdvice(goal, money, t)}</p>
       {goal.achievability !== null && goal.status !== 'done' && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-gray-600">
           {t('goals.chance', { percent: goal.achievability })}
         </p>
       )}
@@ -70,7 +70,7 @@ export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
           <label className="text-sm">
             <span className="sr-only">{t('goals.amountFor', { name: goal.name })}</span>
             <input
-              inputMode="numeric"
+              inputMode="decimal"
               placeholder={t('goals.amountPlaceholder')}
               aria-label={t('goals.amountFor', { name: goal.name })}
               value={amount}

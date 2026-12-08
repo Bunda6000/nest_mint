@@ -41,7 +41,7 @@ export function BudgetGridPage() {
       <header className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold">{t('grid.title')}</h1>
-          <p className="mt-1 text-sm text-gray-500">{t('grid.intro')}</p>
+          <p className="mt-1 text-sm text-gray-600">{t('grid.intro')}</p>
         </div>
         <Link to="/" className="text-sm text-emerald-700 underline">
           {t('grid.home')}
@@ -75,7 +75,7 @@ export function BudgetGridPage() {
       </div>
 
       {load.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -101,7 +101,7 @@ export function BudgetGridPage() {
       {load.status === 'ready' && (
         <>
           <GridTable grid={load.grid} />
-          <p className="mt-3 text-xs text-gray-500">{t('grid.note', { unit: getCurrency() })}</p>
+          <p className="mt-3 text-xs text-gray-600">{t('grid.note', { unit: getCurrency() })}</p>
         </>
       )}
     </section>

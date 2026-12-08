@@ -77,7 +77,7 @@ export function BillRow(props: BillRowProps) {
           className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-gray-100 leading-none"
         >
           <span className="text-base font-semibold">{Number(bill.dueDate.slice(8))}</span>
-          <span className="mt-0.5 text-[10px] uppercase text-gray-500">
+          <span className="mt-0.5 text-[10px] uppercase text-gray-600">
             {new Intl.DateTimeFormat(currentLocale(), { month: 'short', timeZone: 'UTC' }).format(
               new Date(`${bill.dueDate}T00:00:00Z`),
             )}
@@ -85,7 +85,7 @@ export function BillRow(props: BillRowProps) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-medium">{bill.obligationName}</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-600">
             {paid
               ? t('bills.paidOn', { date: formatDay(bill.paidOn!) })
               : t('bills.dueOn', { date: formatDueDate(bill) })}
@@ -97,10 +97,10 @@ export function BillRow(props: BillRowProps) {
             </p>
           )}
           {bill.invoiceRef && (
-            <p className="text-xs text-gray-500">{t('bills.invoice', { ref: bill.invoiceRef })}</p>
+            <p className="text-xs text-gray-600">{t('bills.invoice', { ref: bill.invoiceRef })}</p>
           )}
           {!paid && bill.actualAmountMinor !== null && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600">
               {t('bills.actualNote', { amount: formatMoney(bill.expectedAmountMinor) })}
             </p>
           )}

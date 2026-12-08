@@ -105,7 +105,14 @@ describe('ForecastPage', () => {
       scenario: totals(756_000, null),
       extraSavedMinor: 3_600_000,
       extraPerMonthMinor: 300_000,
-      cuts: [{ categoryId: 'c1', categoryName: 'Restaurants', reduceMinor: 300_000, usualMinor: 1_000_000 }],
+      cuts: [
+        {
+          categoryId: 'c1',
+          categoryName: 'Restaurants',
+          reduceMinor: 300_000,
+          usualMinor: 1_000_000,
+        },
+      ],
       goals: [
         {
           goalId: 'g1',

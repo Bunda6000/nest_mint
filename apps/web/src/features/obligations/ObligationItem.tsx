@@ -175,38 +175,38 @@ export function ObligationItem({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium">{obligation.name}</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-600">
             {[obligation.payee, obligation.categoryName].filter(Boolean).join(' · ')}
           </p>
           {obligation.kind === 'loan' && obligation.loan && (
-            <p className="text-xs text-gray-500">{describeLoan(obligation.loan)}</p>
+            <p className="text-xs text-gray-600">{describeLoan(obligation.loan)}</p>
           )}
           {obligation.loan?.extraPayments.map((payment) => (
-            <p key={payment.id} className="text-xs text-gray-500">
+            <p key={payment.id} className="text-xs text-gray-600">
               {describeExtraPayment(payment)}
             </p>
           ))}
           {obligation.installment && (
             <>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 {describeInstallmentPlan(obligation.installment)}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 {describeInstallmentProgress(obligation.installment)}
               </p>
             </>
           )}
           {stillOwed !== null && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600">
               {t('itm.stillOwed', { amount: formatMoney(stillOwed) })}
             </p>
           )}
           {obligation.loan?.rateChanges.map((change) => (
-            <p key={change.effectiveMonth} className="text-xs text-gray-500">
+            <p key={change.effectiveMonth} className="text-xs text-gray-600">
               {describeRateChange(change)}
             </p>
           ))}
-          <p className="text-xs text-gray-500">{describeObligation(obligation)}</p>
+          <p className="text-xs text-gray-600">{describeObligation(obligation)}</p>
         </div>
         <div className="shrink-0 text-right">
           <p className="font-medium">{formatMoney(payment)}</p>

@@ -203,10 +203,10 @@ export function BankImportPage() {
         {t('exp.backBills')}
       </Link>
       <h1 className="mt-3 font-display text-2xl font-bold">{t('bank.title')}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t('bank.privacy')}</p>
+      <p className="mt-1 text-sm text-gray-600">{t('bank.privacy')}</p>
 
       {data.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -249,7 +249,7 @@ export function BankImportPage() {
             onChange={(event) => void onFile(event.target.files?.[0])}
             className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-emerald-700 file:px-4 file:text-white"
           />
-          <p className="mt-3 text-xs text-gray-500">{t('bank.hint')}</p>
+          <p className="mt-3 text-xs text-gray-600">{t('bank.hint')}</p>
         </div>
       )}
 
@@ -325,7 +325,7 @@ export function BankImportPage() {
             </p>
           </div>
 
-          {groups.length === 0 && <p className="text-sm text-gray-500">{t('bank.nothing')}</p>}
+          {groups.length === 0 && <p className="text-sm text-gray-600">{t('bank.nothing')}</p>}
 
           {groups.length > 0 && (
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -347,7 +347,7 @@ export function BankImportPage() {
                           {formatMoney(total)}
                         </p>
                       </div>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-600">
                         {t('bank.lines', { n: group.rows.length })} · {formatDay(first.date)}
                         {known(group) ? ` · ${t('scan.remembered')}` : ''}
                       </p>

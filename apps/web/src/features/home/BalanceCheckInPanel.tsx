@@ -178,7 +178,7 @@ export function BalanceCheckInPanel({ month }: Props) {
             <label className="block">
               <span className="text-gray-700">{t('bal.opening')}</span>
               <input
-                inputMode="numeric"
+                inputMode="decimal"
                 value={opening}
                 onChange={(e) => setOpening(e.target.value)}
                 className="mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
@@ -188,7 +188,7 @@ export function BalanceCheckInPanel({ month }: Props) {
           <label className="block">
             <span className="text-gray-700">{t('bal.closing')}</span>
             <input
-              inputMode="numeric"
+              inputMode="decimal"
               value={closing}
               onChange={(e) => setClosing(e.target.value)}
               className="mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2"

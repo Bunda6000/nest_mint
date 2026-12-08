@@ -46,7 +46,11 @@ export function previewInstallmentPlan(
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(startMonth)) return null;
   if (firstInstallmentMinor > contractTotalMinor) return null;
   try {
-    const plan = installmentPlan(contractTotalMinor, firstInstallmentMinor, regularInstallmentMinor);
+    const plan = installmentPlan(
+      contractTotalMinor,
+      firstInstallmentMinor,
+      regularInstallmentMinor,
+    );
     const count = plan.amounts.length;
     const last = plan.amounts[count - 1]!;
     const lastText =

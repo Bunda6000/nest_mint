@@ -58,6 +58,17 @@ export function AddExpensePage() {
     return found?.id ?? '';
   }, [kind, categories]);
 
+  /** The last few different categories used, newest first, so the usual ones are one tap away. */
+  const quickCategories = useMemo(() => {
+    if (recent.status !== 'ready') return [];
+    const seen = new Map<string, string>();
+    for (const item of recent.data.transactions) {
+      if (!seen.has(item.categoryId)) seen.set(item.categoryId, label(item.categoryName));
+      if (seen.size === 4) break;
+    }
+    return [...seen].map(([id, name]) => ({ id, name }));
+  }, [recent, label]);
+
   async function save(values: ExpenseValues) {
     const expense = await authedSend<TransactionResponse>('POST', '/transactions', {
       ...values,
@@ -77,7 +88,7 @@ export function AddExpensePage() {
       <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.addTitle')}</h1>
 
       {categories.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('exp.loadingCategories')}
         </p>
       )}
@@ -128,7 +139,7 @@ export function AddExpensePage() {
               ))}
             </div>
             {kind === 'cash_withdrawal' && (
-              <p className="mt-2 text-sm text-gray-500">{t('exp.cashNote')}</p>
+              <p className="mt-2 text-sm text-gray-600">{t('exp.cashNote')}</p>
             )}
           </fieldset>
 
@@ -136,6 +147,7 @@ export function AddExpensePage() {
             groups={categories.data.groups}
             submitLabel={t('exp.save')}
             clearAfterSave
+            quickCategories={quickCategories}
             preferredCategoryId={preferredCategoryId}
             onAttempt={() => setSaved(null)}
             onSave={save}
@@ -155,7 +167,7 @@ export function AddExpensePage() {
 
       <h2 className="mt-8 font-display text-lg font-semibold">{t('exp.recent')}</h2>
       {recent.status === 'loading' && (
-        <p className="mt-3 text-sm text-gray-500">{t('exp.loadingRecent')}</p>
+        <p className="mt-3 text-sm text-gray-600">{t('exp.loadingRecent')}</p>
       )}
       {recent.status === 'error' && (
         <p className="mt-3 text-sm text-red-700">

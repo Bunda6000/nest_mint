@@ -67,7 +67,7 @@ export function AskCoach({ suggestions = [] }: { suggestions?: string[] }) {
           <p>{answer.answer}</p>
           <p className="mt-1 text-gray-600">{t('forecast.coach.why', { why: answer.why })}</p>
           {answer.facts.length > 0 && (
-            <ul className="mt-1 list-disc pl-5 text-gray-500">
+            <ul className="mt-1 list-disc pl-5 text-gray-600">
               {answer.facts.map((f) => (
                 <li key={f.text}>{f.text}</li>
               ))}

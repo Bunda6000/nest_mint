@@ -62,7 +62,9 @@ export function ObligationForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [payee, setPayee] = useState(initial?.payee ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
-  const [amountText, setAmountText] = useState(initial ? editableAmount(initial.expectedAmountMinor) : '');
+  const [amountText, setAmountText] = useState(
+    initial ? editableAmount(initial.expectedAmountMinor) : '',
+  );
   const [dueDay, setDueDay] = useState(initial ? String(initial.dueDay) : '');
   const [everyN, setEveryN] = useState(initial?.everyNMonths ?? 3);
   const [months, setMonths] = useState<number[]>(initial?.months ?? []);
@@ -122,7 +124,7 @@ export function ObligationForm({
   return (
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       {initial ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           {t(RECURRENCES.find(([value]) => value === recurrence)![1])}
         </p>
       ) : (
@@ -196,7 +198,7 @@ export function ObligationForm({
         <input
           id="obligation-amount"
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}

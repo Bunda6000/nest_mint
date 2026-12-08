@@ -44,7 +44,7 @@ function LineRow({
     <li className="flex flex-wrap items-center gap-2 p-2">
       <span className="min-w-0 flex-1">
         <span className="block truncate text-gray-900">{line.name}</span>
-        <span className="block text-xs text-gray-500">
+        <span className="block text-xs text-gray-600">
           {line.section} ·{' '}
           {Object.keys(line.amountsMinor)
             .map((m) => shortMonth(m))
@@ -275,7 +275,7 @@ export function ImportPage() {
                           name: a.name,
                           month: formatMonth(a.month),
                         })}
-                        inputMode="numeric"
+                        inputMode="decimal"
                         value={value ?? ''}
                         onChange={(e) =>
                           setFixes((f) => ({ ...f, [fixKey(a.lineKey, a.month)]: e.target.value }))

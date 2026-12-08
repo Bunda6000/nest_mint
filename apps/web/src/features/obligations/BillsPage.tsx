@@ -204,7 +204,7 @@ export function BillsPage() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-600">
             {new Intl.DateTimeFormat(language === 'mk' ? 'mk' : 'en', {
               month: 'long',
               year: 'numeric',
@@ -248,11 +248,11 @@ export function BillsPage() {
             ] as const
           ).map(([status, label]) => (
             <div key={status} className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
-              <dt className="text-xs uppercase tracking-wide text-gray-500">{t(label)}</dt>
+              <dt className="text-xs uppercase tracking-wide text-gray-600">{t(label)}</dt>
               <dd className="mt-1 font-display text-lg font-semibold">
                 {formatMoney(sumOf(status))}
               </dd>
-              <dd className="text-xs text-gray-500">
+              <dd className="text-xs text-gray-600">
                 {t('bills.metric.bills', { n: counts?.[status] ?? 0 })}
               </dd>
             </div>
@@ -321,7 +321,7 @@ export function BillsPage() {
             )}
 
             {load.status === 'loading' && (
-              <p className="mt-6 text-gray-500" role="status">
+              <p className="mt-6 text-gray-600" role="status">
                 {t('home.loading')}
               </p>
             )}
@@ -345,7 +345,7 @@ export function BillsPage() {
             )}
 
             {load.status === 'ready' && bills.length === 0 && (
-              <p className="mt-6 text-sm text-gray-500">{t(EMPTY[tab])}</p>
+              <p className="mt-6 text-sm text-gray-600">{t(EMPTY[tab])}</p>
             )}
 
             {load.status === 'ready' && bills.length > 0 && (

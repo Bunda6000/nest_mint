@@ -57,7 +57,10 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
         principalMinor: details.principalMinor,
         startMonth: loan.startMonth,
         endMonth: loan.endMonth,
-        initial: { annualRateBp: details.annualRateBp, monthlyPaymentMinor: loan.expectedAmountMinor },
+        initial: {
+          annualRateBp: details.annualRateBp,
+          monthlyPaymentMinor: loan.expectedAmountMinor,
+        },
         changes: details.rateChanges,
       },
       effectiveMonth,
@@ -142,7 +145,7 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
           <input
             id="rate-new-payment"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             value={paymentText}
             onChange={(event) => setPaymentText(event.target.value)}
@@ -153,12 +156,12 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
           <FieldError message={errors.monthlyPaymentMinor} />
         </div>
       </div>
-      <p id="rate-payment-hint" aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">
+      <p id="rate-payment-hint" aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-600">
         {suggestion === null
           ? t('rcf.hintEmpty')
           : t('rcf.hint', { amount: formatMoney(suggestion) })}
       </p>
-      <p className="text-sm text-gray-500">{t('rcf.note')}</p>
+      <p className="text-sm text-gray-600">{t('rcf.note')}</p>
 
       {errors.form && (
         <p role="alert" className="text-sm text-red-700">

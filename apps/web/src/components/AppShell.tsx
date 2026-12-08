@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from 'react';
-import { NavLink } from 'react-router';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
@@ -15,7 +15,7 @@ interface NavItem {
   end?: boolean;
 }
 
-/** The five screens used most, always one tap away on phones. */
+/** The main screens. On phones four of them sit in the bottom bar, the rest are under "More". */
 const TABS: NavItem[] = [
   { to: '/', label: 'nav.home', icon: 'home', end: true },
   { to: '/bills', label: 'nav.bills', icon: 'bills' },
@@ -23,6 +23,9 @@ const TABS: NavItem[] = [
   { to: '/forecast', label: 'nav.forecast', icon: 'forecast' },
   { to: '/coach', label: 'nav.coach', icon: 'coach' },
 ];
+
+/** The four screens on the phone bar; the fifth slot is "More", which opens the full list. */
+const BAR: NavItem[] = [TABS[0]!, TABS[1]!, TABS[2]!, TABS[4]!];
 
 /** Less frequent screens, grouped under "More" in the side and phone menus. */
 const MORE: NavItem[] = [
@@ -51,6 +54,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { state, logout } = useAuth();
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const showAdd = !pathname.startsWith('/expenses/new');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
   return (
@@ -68,15 +80,34 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-expanded={open}
           aria-controls="main-menu"
           onClick={() => setOpen((value) => !value)}
-          className="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm"
+          aria-label={t(open ? 'nav.closeMenu' : 'nav.menu')}
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-300 bg-white"
         >
-          {t(open ? 'nav.closeMenu' : 'nav.menu')}
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+          </svg>
         </button>
       </header>
 
+      {open && (
+        <div
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+        />
+      )}
       <aside
         id="main-menu"
-        className={`${open ? 'block' : 'hidden'} border-b bg-white px-4 py-3 lg:fixed lg:inset-y-0 lg:left-0 lg:z-10 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-b-0 lg:px-4 lg:py-6`}
+        className={`${open ? 'fixed inset-x-0 bottom-0 z-40 max-h-[80vh] overflow-y-auto rounded-t-2xl shadow-2xl' : 'hidden'} border-t bg-white px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:max-h-none lg:overflow-visible lg:rounded-none lg:shadow-none lg:border-t-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-10 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-b-0 lg:px-4 lg:py-6`}
       >
         <p className="hidden items-center gap-2.5 px-2 lg:flex">
           <Logo size={34} />
@@ -95,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {t(link.label)}
             </NavLink>
           ))}
-          <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-500 uppercase">
+          <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-600 uppercase">
             {t('nav.more')}
           </p>
           {MORE.map((link) => (
@@ -111,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="mt-4 flex flex-col gap-3 border-t pt-4 lg:mt-auto">
-          <p className="truncate px-3 text-xs text-gray-500">{name}</p>
+          <p className="truncate px-3 text-xs text-gray-600">{name}</p>
           <div className="flex items-center justify-between gap-2 px-3">
             <button
               type="button"
@@ -125,19 +156,41 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="pb-20 lg:pb-0 lg:pl-60">{children}</main>
+      <main className="pb-36 lg:pb-0 lg:pl-60">{children}</main>
       <Toaster />
+      {showAdd && !open && (
+        <Link
+          to="/expenses/new"
+          aria-label={t('home.addExpense')}
+          className="fixed right-4 bottom-20 z-30 flex min-h-12 items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
+        >
+          <span aria-hidden="true" className="text-xl leading-none">
+            +
+          </span>
+          <span className="hidden sm:inline">{t('home.addExpense')}</span>
+        </Link>
+      )}
 
       <nav
         aria-label={t('nav.quick')}
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white px-1 pt-1 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
       >
-        {TABS.map((tab) => (
+        {BAR.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end={tab.end} className={tabClass}>
             <NavIcon name={tab.icon} />
             <span>{t(tab.label)}</span>
           </NavLink>
         ))}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="main-menu"
+          onClick={() => setOpen((value) => !value)}
+          className={tabClass({ isActive: open })}
+        >
+          <NavIcon name="settings" />
+          <span>{t('nav.more')}</span>
+        </button>
       </nav>
     </div>
   );

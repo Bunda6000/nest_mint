@@ -40,13 +40,13 @@ export function LedgerPage() {
       </Link>
       <h1 className="mt-3 font-display text-2xl font-bold">{data ? data.name : t('led.title')}</h1>
       {data && (
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-600">
           {[data.payee, data.categoryName].filter(Boolean).join(' · ')}
         </p>
       )}
 
       {state.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -88,14 +88,14 @@ export function LedgerPage() {
           </div>
 
           {data.rows.length === 0 ? (
-            <p className="mt-4 text-sm text-gray-500">{t('led.none', { year: data.year })}</p>
+            <p className="mt-4 text-sm text-gray-600">{t('led.none', { year: data.year })}</p>
           ) : (
             <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
               {data.rows.map((row) => (
                 <li key={row.billId} className="flex items-start justify-between gap-4 p-3">
                   <div className="min-w-0">
                     <p className="font-medium">{formatMonth(row.period)}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-600">
                       {row.paidOn
                         ? t('led.paid', { day: formatDay(row.paidOn) })
                         : t('led.notPaid')}

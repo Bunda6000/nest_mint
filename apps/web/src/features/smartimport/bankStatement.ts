@@ -157,7 +157,12 @@ export function readBankRows(
     }
     if (amount === null || amount === 0) continue;
     const description = (row[map.description] ?? '').replace(/\s+/g, ' ').trim();
-    out.push({ date, description, amount: Math.round(amount * 100), key: merchantKey(description) });
+    out.push({
+      date,
+      description,
+      amount: Math.round(amount * 100),
+      key: merchantKey(description),
+    });
   }
   return out;
 }

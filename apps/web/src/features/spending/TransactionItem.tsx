@@ -67,7 +67,7 @@ export function TransactionItem(props: TransactionItemProps) {
             <p className="text-xs font-medium text-emerald-700">{tr('exp.cashWithdrawal')}</p>
           )}
           {t.note && <p className="truncate text-sm text-gray-600">{t.note}</p>}
-          <p className="text-xs text-gray-500">{formatDay(t.occurredOn)}</p>
+          <p className="text-xs text-gray-600">{formatDay(t.occurredOn)}</p>
         </div>
         <div className="shrink-0 text-right">
           <p className="font-medium">{formatMoney(t.amountMinor)}</p>

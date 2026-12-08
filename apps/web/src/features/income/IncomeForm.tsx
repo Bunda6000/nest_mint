@@ -95,7 +95,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
   return (
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="flex flex-col gap-4">
       {initial ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           {recurrence === 'monthly' ? t('inc.monthlySalary') : t('inc.oneOff')}
         </p>
       ) : (
@@ -154,7 +154,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
         <input
           id="income-amount"
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
@@ -211,7 +211,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
               aria-describedby="income-end-hint"
               className={input}
             />
-            <p id="income-end-hint" className="mt-1 text-sm text-gray-500">
+            <p id="income-end-hint" className="mt-1 text-sm text-gray-600">
               {t('inc.endHint')}
             </p>
             <FieldError message={errors.endMonth} />

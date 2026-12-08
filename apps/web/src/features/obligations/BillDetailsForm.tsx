@@ -89,7 +89,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
         <input
           id={`${id}-actual`}
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
@@ -97,7 +97,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           aria-describedby={`${id}-hint`}
           className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
-        <p id={`${id}-hint`} className="mt-1 text-sm text-gray-500">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-gray-600">
           {t('bills.expectedHint', { amount: formatMoney(props.expectedAmountMinor) })}
         </p>
         {errors.actualAmountMinor && (

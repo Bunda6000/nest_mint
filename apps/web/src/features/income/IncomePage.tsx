@@ -101,7 +101,7 @@ export function IncomePage() {
       )}
 
       {list.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -126,7 +126,7 @@ export function IncomePage() {
 
       {list.status === 'ready' &&
         (list.data.incomes.length === 0 ? (
-          <p className="mt-6 text-sm text-gray-500">{t('inc.empty')}</p>
+          <p className="mt-6 text-sm text-gray-600">{t('inc.empty')}</p>
         ) : (
           <ul className="mt-6 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
             {list.data.incomes.map((income) => (

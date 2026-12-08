@@ -42,6 +42,8 @@ interface ExpenseFormProps {
   preferredCategoryId?: string;
   /** Adding: after a save the amount and note are cleared, the cursor goes back to the amount. */
   clearAfterSave?: boolean;
+  /** Recently used categories, shown as one-tap chips above the picker (adding only). */
+  quickCategories?: { id: string; name: string }[];
   onCancel?: () => void;
 }
 
@@ -130,7 +132,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
           id="amount"
           ref={amountInput}
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
           autoFocus
           value={amountText}
@@ -144,6 +146,25 @@ export function ExpenseForm(props: ExpenseFormProps) {
           </p>
         )}
       </div>
+
+      {props.quickCategories && props.quickCategories.length > 0 && (
+        <div>
+          <p className="text-sm font-medium text-gray-700">{t('exp.quick')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {props.quickCategories.map((quick) => (
+              <button
+                key={quick.id}
+                type="button"
+                aria-pressed={categoryId === quick.id}
+                onClick={() => setCategoryId(quick.id)}
+                className="min-h-9 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
+              >
+                {quick.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <CategoryPicker
         groups={groups}

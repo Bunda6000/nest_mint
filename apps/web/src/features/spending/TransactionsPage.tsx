@@ -173,7 +173,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
       )}
 
       {list.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -198,7 +198,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
 
       {list.status === 'ready' && (
         <>
-          <p className="mt-6 text-sm text-gray-500">
+          <p className="mt-6 text-sm text-gray-600">
             {categoryId ? t('exp.totalCategory') : t('exp.total')}
           </p>
           <p className="text-xl font-semibold" data-testid="month-total">
@@ -206,7 +206,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
           </p>
 
           {list.data.transactions.length === 0 ? (
-            <p className="mt-4 text-sm text-gray-500">
+            <p className="mt-4 text-sm text-gray-600">
               {t('exp.noneIn', { month: formatMonth(list.data.month) })}
             </p>
           ) : (

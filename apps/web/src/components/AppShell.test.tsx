@@ -48,7 +48,7 @@ describe('AppShell', () => {
     for (const link of menuLinks) expect(link.querySelector('svg path')).toBeTruthy();
   });
 
-  it('has a bar of the five main screens for phones, marking the current one', () => {
+  it('has a bar of four main screens and a More button for phones, marking the current one', () => {
     renderShell();
     const bar = screen.getByRole('navigation', { name: 'Quick menu' });
     const links = within(bar).getAllByRole('link');
@@ -56,9 +56,9 @@ describe('AppShell', () => {
       'Home',
       'Bills',
       'Goals',
-      'Forecast',
       'Coach',
     ]);
+    expect(within(bar).getByRole('button', { name: 'More' })).toBeTruthy();
     expect(within(bar).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
       'page',
     );
@@ -72,6 +72,30 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Close' }).getAttribute('aria-expanded')).toBe(
       'true',
     );
+  });
+
+  it('opens the full list from the More button', async () => {
+    renderShell();
+    const more = screen.getByRole('button', { name: 'More' });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(more);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('offers Add expense on every screen except the add screen itself', () => {
+    renderShell();
+    expect(screen.getByRole('link', { name: 'Add expense' }).getAttribute('href')).toBe(
+      '/expenses/new',
+    );
+    cleanup();
+    render(
+      <MemoryRouter initialEntries={['/expenses/new']}>
+        <AppShell>
+          <p>x</p>
+        </AppShell>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: 'Add expense' })).toBeNull();
   });
 
   it('logs out', async () => {

@@ -77,7 +77,7 @@ export function ForecastPage() {
       </div>
 
       {load.status === 'loading' && (
-        <p role="status" className="mt-4 text-gray-500">
+        <p role="status" className="mt-4 text-gray-600">
           {t('forecast.calculating')}
         </p>
       )}

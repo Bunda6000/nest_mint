@@ -15,7 +15,7 @@ export function TopExpenses({ transactions, month }: Props) {
   const { t: tr, category } = useT();
   if (transactions.length === 0) {
     return (
-      <p className="text-sm text-gray-500">{tr('ch.noSpending', { month: formatMonth(month) })}</p>
+      <p className="text-sm text-gray-600">{tr('ch.noSpending', { month: formatMonth(month) })}</p>
     );
   }
   return (
@@ -27,7 +27,7 @@ export function TopExpenses({ transactions, month }: Props) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate">{t.note || category(t.categoryName)}</span>
-            <span className="block text-xs text-gray-500">
+            <span className="block text-xs text-gray-600">
               {t.note ? `${category(t.categoryName)} · ` : ''}
               {formatDay(t.occurredOn)}
               {t.kind === 'cash_withdrawal' ? tr('ch.cash') : ''}

@@ -111,7 +111,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
           <input
             id="extra-amount"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             autoFocus
             value={amountText}
@@ -153,7 +153,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
           <input
             id="extra-new-payment"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             value={newPaymentText}
             onChange={(event) => setNewPaymentText(event.target.value)}
@@ -164,7 +164,7 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
         </div>
       )}
 
-      <p className="text-sm text-gray-500">{t('exf.note', { category: loan.categoryName })}</p>
+      <p className="text-sm text-gray-600">{t('exf.note', { category: loan.categoryName })}</p>
 
       {errors.form && (
         <p role="alert" className="text-sm text-red-700">

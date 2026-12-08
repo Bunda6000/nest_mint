@@ -49,7 +49,7 @@ export function ChartsSection({ month }: Props) {
 
   if (load.status === 'loading') {
     return (
-      <p className="mt-6 text-sm text-gray-500" aria-live="polite">
+      <p className="mt-6 text-sm text-gray-600" aria-live="polite">
         {t('ch.loading')}
       </p>
     );

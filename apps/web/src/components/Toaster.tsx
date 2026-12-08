@@ -13,6 +13,8 @@ export function Toaster() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     function onMutated(event: Event) {
+      // A tiny buzz on phones that support it, so a save is felt as well as seen.
+      if (typeof navigator.vibrate === 'function') navigator.vibrate(12);
       setMessage((event as CustomEvent<MutatedDetail>).detail.message);
       clearTimeout(timer);
       timer = setTimeout(() => setMessage(null), SHOW_MS);

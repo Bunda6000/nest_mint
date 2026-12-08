@@ -57,7 +57,7 @@ export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void })
           <li key={idea.id} className="rounded-xl bg-gray-50 p-3">
             <p className="font-medium">{idea.title}</p>
             <p className="mt-1 text-gray-700">{idea.why}</p>
-            <p className="mt-1 text-gray-500">
+            <p className="mt-1 text-gray-600">
               {t('forecast.ideas.calculation', { method: idea.method })}
             </p>
             {idea.monthlyImpactMinor > 0 && (

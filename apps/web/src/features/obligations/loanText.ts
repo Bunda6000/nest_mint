@@ -99,7 +99,10 @@ export function loanDefinitionOf(
     principalMinor: loan.principalMinor,
     startMonth: obligation.startMonth,
     endMonth,
-    initial: { annualRateBp: loan.annualRateBp, monthlyPaymentMinor: obligation.expectedAmountMinor },
+    initial: {
+      annualRateBp: loan.annualRateBp,
+      monthlyPaymentMinor: obligation.expectedAmountMinor,
+    },
     changes: loan.rateChanges,
     extras: loan.extraPayments.map((e) => ({
       month: e.paidOn.slice(0, 7),

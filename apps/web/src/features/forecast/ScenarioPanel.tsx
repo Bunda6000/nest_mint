@@ -28,7 +28,10 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
   const [incomePercent, setIncomePercent] = useState('');
   const [expenseChange, setExpenseChange] = useState('');
   const [cutRows, setCutRows] = useState<CutRow[]>([
-    { categoryId: preset?.categoryId ?? '', amount: preset ? editableAmount(preset.amountMinor) : '' },
+    {
+      categoryId: preset?.categoryId ?? '',
+      amount: preset ? editableAmount(preset.amountMinor) : '',
+    },
   ]);
   const changeRow = (index: number, change: Partial<CutRow>) =>
     setCutRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
@@ -114,7 +117,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
         <label>
           {t('forecast.spending')}
           <input
-            inputMode="numeric"
+            inputMode="decimal"
             placeholder={t('forecast.spendingPh')}
             value={expenseChange}
             onChange={(e) => setExpenseChange(e.target.value)}
@@ -145,7 +148,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
             <label className="w-32">
               {index === 0 ? t('forecast.by') : t('forecast.byN', { n: index + 1 })}
               <input
-                inputMode="numeric"
+                inputMode="decimal"
                 value={row.amount}
                 onChange={(e) => changeRow(index, { amount: e.target.value })}
                 className={field}

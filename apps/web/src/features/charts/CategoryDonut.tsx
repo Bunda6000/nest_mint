@@ -25,7 +25,7 @@ export function CategoryDonut({ categories, month }: CategoryDonutProps) {
   );
   if (slices.length === 0) {
     return (
-      <p className="text-sm text-gray-500">{t('ch.noSpending', { month: formatMonth(month) })}</p>
+      <p className="text-sm text-gray-600">{t('ch.noSpending', { month: formatMonth(month) })}</p>
     );
   }
   const total = slices.reduce((sum, s) => sum + s.amount, 0);
@@ -64,7 +64,7 @@ export function CategoryDonut({ categories, month }: CategoryDonutProps) {
             />
             <span className="flex-1">{category(slice.label)}</span>
             <span>{formatMoney(slice.amount)}</span>
-            <span className="w-10 text-right text-gray-500">{formatShare(slice.share)}</span>
+            <span className="w-10 text-right text-gray-600">{formatShare(slice.share)}</span>
           </li>
         ))}
       </ul>

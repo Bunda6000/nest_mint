@@ -190,10 +190,10 @@ export function ObligationsPage({ embedded = false }: { embedded?: boolean } = {
           <h1 className="mt-3 font-display text-2xl font-bold">{t('obl.title')}</h1>
         </>
       )}
-      <p className={`${embedded ? 'mt-4' : 'mt-1'} text-sm text-gray-500`}>{t('obl.intro')}</p>
+      <p className={`${embedded ? 'mt-4' : 'mt-1'} text-sm text-gray-600`}>{t('obl.intro')}</p>
 
       {page.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -310,7 +310,7 @@ export function ObligationsPage({ embedded = false }: { embedded?: boolean } = {
           ))}
 
           {all.length === 0 && lineGroups.length === 0 ? (
-            <p className="mt-4 text-sm text-gray-500">{t('obl.empty')}</p>
+            <p className="mt-4 text-sm text-gray-600">{t('obl.empty')}</p>
           ) : (
             standAlone.length > 0 && (
               <ul className="mt-4 flex flex-col divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">

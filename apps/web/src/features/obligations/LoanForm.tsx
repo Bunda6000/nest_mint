@@ -211,7 +211,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
           <input
             id="loan-principal"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             value={principalText}
             onChange={(event) => setPrincipalText(event.target.value)}
@@ -296,7 +296,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
             <input
               id="loan-payment"
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               autoComplete="off"
               value={paymentText}
               onChange={(event) => setPaymentText(event.target.value)}
@@ -312,7 +312,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
         <p
           id="loan-payment-hint"
           aria-live="polite"
-          className="-mt-2 min-h-5 text-sm text-gray-500"
+          className="-mt-2 min-h-5 text-sm text-gray-600"
         >
           {shownPayment === null
             ? t('lnf.hintEmpty')

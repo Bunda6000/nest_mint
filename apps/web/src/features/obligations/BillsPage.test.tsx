@@ -153,7 +153,10 @@ function fakeApi(initial: FakeBill[]) {
       if (method === 'POST' && one[2] === '/pay') {
         b.paid = {
           on: String(body?.paidOn ?? TODAY),
-          amount: body?.amountMinor === undefined ? (b.actual ?? b.expected) : Number(body.amountMinor) / 100,
+          amount:
+            body?.amountMinor === undefined
+              ? (b.actual ?? b.expected)
+              : Number(body.amountMinor) / 100,
         };
         return reply(200, response(b));
       }

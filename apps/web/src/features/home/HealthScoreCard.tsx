@@ -148,7 +148,7 @@ export function HealthScoreCard() {
               <div className="flex justify-between">
                 <span>
                   {t(FACTOR_KEY[f.key])}{' '}
-                  <span className="text-gray-500">{t('hs.weight', { w: f.weight })}</span>
+                  <span className="text-gray-600">{t('hs.weight', { w: f.weight })}</span>
                 </span>
                 <span>{f.score}/100</span>
               </div>

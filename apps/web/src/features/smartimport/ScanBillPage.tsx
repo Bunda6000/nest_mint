@@ -115,10 +115,10 @@ export function ScanBillPage() {
         {t('exp.backBills')}
       </Link>
       <h1 className="mt-3 font-display text-2xl font-bold">{t('scan.title')}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t('scan.privacy')}</p>
+      <p className="mt-1 text-sm text-gray-600">{t('scan.privacy')}</p>
 
       {data.status === 'loading' && (
-        <p className="mt-6 text-gray-500" role="status">
+        <p className="mt-6 text-gray-600" role="status">
           {t('home.loading')}
         </p>
       )}
@@ -177,7 +177,7 @@ export function ScanBillPage() {
               {t('scan.fromGallery')}
             </button>
           </div>
-          <p className="mt-3 text-xs text-gray-500">{t('scan.hint')}</p>
+          <p className="mt-3 text-xs text-gray-600">{t('scan.hint')}</p>
         </div>
       )}
 

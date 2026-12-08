@@ -45,7 +45,7 @@ export function BillsCalendar({
           ))}
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs text-gray-500" aria-hidden>
+      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs text-gray-600" aria-hidden>
         {weekdays.map((name) => (
           <span key={name}>{name}</span>
         ))}

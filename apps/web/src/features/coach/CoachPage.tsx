@@ -64,7 +64,7 @@ export function CoachPage() {
       <p className="text-sm text-gray-600">{t('coach.subtitle')}</p>
 
       {load.status === 'loading' && (
-        <p role="status" className="mt-4 text-gray-500">
+        <p role="status" className="mt-4 text-gray-600">
           {t('home.loading')}
         </p>
       )}
@@ -170,7 +170,7 @@ export function CoachPage() {
         </>
       )}
 
-      <p className="mt-6 text-xs text-gray-500">{t('coach.disclaimer')}</p>
+      <p className="mt-6 text-xs text-gray-600">{t('coach.disclaimer')}</p>
       <AskCoach suggestions={suggestions} />
     </section>
   );

@@ -74,7 +74,7 @@ export function ObligationGroupCard({
       <div className="flex items-start justify-between gap-3 border-b bg-gray-50 p-3">
         <div className="min-w-0">
           <h2 className="font-display text-base font-semibold">{group.name}</h2>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-600">
             {lines.length === 1 ? t('obl.lineOne') : t('obl.lineMany', { n: lines.length })}
             {monthly > 0 ? t('obl.everyMonth', { amount: formatMoney(monthly) }) : ''}
           </p>
@@ -146,7 +146,7 @@ export function ObligationGroupCard({
         </div>
       )}
       {lines.length === 0 ? (
-        <p className="p-3 text-sm text-gray-500">{t('obl.noLines')}</p>
+        <p className="p-3 text-sm text-gray-600">{t('obl.noLines')}</p>
       ) : (
         <ul className="flex flex-col divide-y">{children}</ul>
       )}

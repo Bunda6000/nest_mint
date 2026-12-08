@@ -75,7 +75,7 @@ export function GoalsPage() {
       )}
 
       {load.status === 'loading' && (
-        <p role="status" className="mt-4 text-gray-500">
+        <p role="status" className="mt-4 text-gray-600">
           {t('goals.loading')}
         </p>
       )}

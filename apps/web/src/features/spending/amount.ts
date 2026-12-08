@@ -16,7 +16,8 @@ export function readDecimal(text: string): { units: number; fraction: string } |
   if (mark >= 0) {
     const head = s.slice(0, mark);
     const tail = s.slice(mark + 1);
-    if (tail.length === 3 || head.includes(s[mark]!)) intPart = s; // thousands separators
+    if (tail.length === 3 || head.includes(s[mark]!))
+      intPart = s; // thousands separators
     else if (tail.length <= 2) {
       intPart = head === '' ? '0' : head;
       fraction = tail;

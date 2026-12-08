@@ -86,7 +86,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
         <label>
           {t('goals.form.targetAmount')}
           <input
-            inputMode="numeric"
+            inputMode="decimal"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             className={field}
@@ -108,7 +108,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
         <label>
           {t('goals.form.everyMonth')}
           <input
-            inputMode="numeric"
+            inputMode="decimal"
             value={monthly}
             onChange={(e) => setMonthly(e.target.value)}
             className={field}
@@ -118,7 +118,7 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
       <label>
         {t('goals.form.saved')}
         <input
-          inputMode="numeric"
+          inputMode="decimal"
           value={starting}
           onChange={(e) => setStarting(e.target.value)}
           className={field}

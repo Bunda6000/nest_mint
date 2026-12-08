@@ -551,7 +551,11 @@ describe('ObligationsPage: editing', () => {
     await waitFor(() => expect(api.patches()).toHaveLength(1));
     const patch = api.patches()[0]!;
     expect(patch.path).toBe('/obligations/o1');
-    expect(patch.body).toMatchObject({ expectedAmountMinor: 520_000, name: 'Electricity', dueDay: 15 });
+    expect(patch.body).toMatchObject({
+      expectedAmountMinor: 520_000,
+      name: 'Electricity',
+      dueDay: 15,
+    });
     for (const field of ['recurrence', 'months', 'everyNMonths']) {
       expect(patch.body).not.toHaveProperty(field);
     }

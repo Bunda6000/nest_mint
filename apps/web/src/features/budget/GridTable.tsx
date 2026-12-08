@@ -1,5 +1,5 @@
 import type { BudgetCellResponse, BudgetGridResponse } from '@nestmint/shared';
-import { formatRate } from '../../format';
+import { formatRate, localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { shortMonth } from '../spending/months';
 import { gridAmount, isOverPlan } from './gridFormat';
@@ -8,7 +8,7 @@ interface GridTableProps {
   grid: BudgetGridResponse;
 }
 
-const head = 'px-2 py-2 text-right text-xs font-medium text-gray-500';
+const head = 'px-2 py-2 text-right text-xs font-medium text-gray-600';
 const num = 'px-2 py-1.5 text-right tabular-nums';
 const label = 'sticky left-0 z-10 bg-white px-2 py-1.5 text-left font-medium';
 const yearColumn = 'border-l border-gray-200 font-medium';
@@ -24,7 +24,7 @@ function Spending({ cell }: { cell: BudgetCellResponse }) {
         {over && <span className="sr-only">{t('grid.overPlan')}</span>}
       </span>
       {cell.plannedMinor !== null && (
-        <span className="block text-xs text-gray-500">
+        <span className="block text-xs text-gray-600">
           {t('grid.plan', { amount: gridAmount(cell.plannedMinor) })}
         </span>
       )}
@@ -32,9 +32,68 @@ function Spending({ cell }: { cell: BudgetCellResponse }) {
   );
 }
 
+/** A phone is narrower than the sheet's twelve columns, so it gets one card per month instead. */
+const isPhone = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches === true;
+
+/** One month as a card: income, each group's spending, expenses, net and savings rate. */
+function MonthCards({ grid }: GridTableProps) {
+  const { t } = useT();
+  const now = localDay().slice(0, 7);
+  const row = 'flex items-baseline justify-between gap-3 py-1.5 text-sm';
+  return (
+    <div className="mt-4 flex flex-col gap-2" aria-label={t('grid.monthCards')}>
+      {grid.months.map((month, i) => (
+        <details
+          key={month}
+          open={month === now}
+          className="rounded-xl border border-gray-200 bg-white px-3"
+        >
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">
+            <span>{shortMonth(month)}</span>
+            <span className={`tabular-nums ${(grid.netMinor[i] ?? 0) < 0 ? 'text-red-700' : ''}`}>
+              {gridAmount(grid.netMinor[i] ?? 0)}
+            </span>
+          </summary>
+          <div className="divide-y divide-gray-100 border-t border-gray-100 pb-2">
+            <p className={row}>
+              <span>{t('grid.income')}</span>
+              <span className="tabular-nums">{gridAmount(grid.incomeMinor[i] ?? 0)}</span>
+            </p>
+            {grid.groups.map((group) => {
+              const cell = group.months[i];
+              return cell ? (
+                <p key={group.groupId} className={row}>
+                  <span>{group.groupName}</span>
+                  <span className="text-right tabular-nums">
+                    <Spending cell={cell} />
+                  </span>
+                </p>
+              ) : null;
+            })}
+            <p className={`${row} font-medium`}>
+              <span>{t('grid.expenses')}</span>
+              <span className="tabular-nums">{gridAmount(grid.expenses[i]?.actualMinor ?? 0)}</span>
+            </p>
+            <p className={`${row} font-medium`}>
+              <span>{t('grid.net')}</span>
+              <span className="tabular-nums">{gridAmount(grid.netMinor[i] ?? 0)}</span>
+            </p>
+            <p className={`${row} text-gray-600`}>
+              <span>{t('grid.savingsRate')}</span>
+              <span className="tabular-nums">{formatRate(grid.savingsRate[i] ?? 0)}</span>
+            </p>
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 /** The Буџет sheet: income, a row per group, the expense total, net and savings rate, by month. */
 export function GridTable({ grid }: GridTableProps) {
   const { t } = useT();
+  if (isPhone()) return <MonthCards grid={grid} />;
   return (
     <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200">
       <table className="min-w-[56rem] border-collapse text-sm">

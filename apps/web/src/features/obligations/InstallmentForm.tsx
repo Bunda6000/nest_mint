@@ -49,7 +49,7 @@ function AmountField({ id, title, value, onChange, error }: AmountFieldProps) {
       <input
         id={id}
         type="text"
-        inputMode="numeric"
+        inputMode="decimal"
         autoComplete="off"
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -230,7 +230,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
           <FieldError message={errors.dueDay} />
         </div>
       </div>
-      <p aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">
+      <p aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-600">
         {preview ?? t('isf.lastHint')}
       </p>
 

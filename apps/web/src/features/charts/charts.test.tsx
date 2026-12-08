@@ -141,7 +141,9 @@ describe('IncomeExpensesChart', () => {
   it('draws the biggest value at full height and others in proportion', () => {
     const { container } = render(
       <IncomeExpensesChart
-        months={twelveMonths((i) => (i === 0 ? { incomeMinor: 20_000_000, expensesMinor: 5_000_000 } : {}))}
+        months={twelveMonths((i) =>
+          i === 0 ? { incomeMinor: 20_000_000, expensesMinor: 5_000_000 } : {},
+        )}
         month="2026-11"
       />,
     );
