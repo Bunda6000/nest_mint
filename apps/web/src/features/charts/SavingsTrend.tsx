@@ -46,17 +46,17 @@ export function SavingsTrend({ months, month }: Props) {
           x2={WIDTH}
           y1={shape.zeroY}
           y2={shape.zeroY}
-          stroke="#9ca3af"
+          stroke="var(--chart-axis)"
           strokeWidth="1"
         />
         {shape.bars.map((bar, i) => (
           <rect
             key={months[i]!.month}
             {...bar}
-            fill={months[i]!.netMinor >= 0 ? '#0F5F46' : '#dc2626'}
+            fill={months[i]!.netMinor >= 0 ? 'var(--chart-income)' : 'var(--chart-neg)'}
           />
         ))}
-        <polyline points={shape.line} fill="none" stroke="#1f2937" strokeWidth="2" />
+        <polyline points={shape.line} fill="none" stroke="var(--chart-line)" strokeWidth="2" />
         <MonthLabels months={months.map((m) => m.month)} centers={centers} y={PLOT_HEIGHT + 13} />
       </svg>
       <p className="mt-1 flex gap-4 text-xs text-gray-600">

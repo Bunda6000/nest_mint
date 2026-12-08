@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="lg:pl-60">
         <OfflineBanner />
       </div>

@@ -17,7 +17,7 @@ export function SplashScreen() {
   return (
     <div
       role="status"
-      className="fixed inset-0 flex flex-col items-center justify-center gap-5 bg-white text-emerald-900"
+      className="fixed inset-0 flex flex-col items-center justify-center gap-5 bg-gray-50 text-emerald-900"
     >
       <div className="relative h-16 w-16">
         <div className="absolute inset-0 rounded-full border-4 border-emerald-100" />

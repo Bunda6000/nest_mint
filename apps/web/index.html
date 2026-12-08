@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NestMint</title>
+    <meta name="theme-color" content="#faf6ea" />
+    <script>
+      // Sets the saved theme before the first paint, so there is no flash of the wrong one.
+      (function () {
+        try {
+          var saved = localStorage.getItem('nestmint-theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (dark)
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,17 +26,56 @@
       rel="stylesheet"
     />
     <style>
-      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-        justify-content: center; gap: 16px; background: #fff; color: #0f5f46;
-        font: 600 22px/1 'Space Grotesk', system-ui, sans-serif; }
-      #boot .ring { width: 56px; height: 56px; border-radius: 50%; border: 5px solid #d7ebe2;
-        border-top-color: #0f5f46; animation: boot-spin 0.9s linear infinite; }
-      @keyframes boot-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { #boot .ring { animation-duration: 3s; } }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #faf6ea;
+        color: #14110a;
+        font:
+          600 22px/1 'Space Grotesk',
+          system-ui,
+          sans-serif;
+      }
+      #boot .ring {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        border: 5px solid #e6ddc4;
+        border-top-color: #14110a;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      :root[data-theme='dark'] #boot {
+        background: #000;
+        color: #f2c14e;
+      }
+      :root[data-theme='dark'] #boot .ring {
+        border-color: #2a2a2a;
+        border-top-color: #f2c14e;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot .ring {
+          animation-duration: 3s;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="root"><div id="boot" role="status"><div class="ring"></div>NestMint</div></div>
+    <div id="root">
+      <div id="boot" role="status">
+        <div class="ring"></div>
+        NestMint
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -7,8 +7,8 @@ import { formatShare } from './format';
 import { donutPaths } from './geometry';
 
 const MAX_SLICES = 6;
-const COLORS = ['#0F5F46', '#0284c7', '#d97706', '#7c3aed', '#dc2626', '#0d9488'];
-const OTHER_COLOR = '#9ca3af';
+const COLORS = [1, 2, 3, 4, 5, 6].map((n) => `var(--chart-${n})`);
+const OTHER_COLOR = 'var(--chart-other)';
 
 interface CategoryDonutProps {
   categories: readonly CategoryTotalResponse[];

@@ -31,8 +31,8 @@ export function IncomeExpensesChart({ months, month }: Props) {
       >
         {bars.map((pair, i) => (
           <g key={months[i]!.month}>
-            <rect {...pair.a} fill="#0F5F46" />
-            <rect {...pair.b} fill="#F6C453" />
+            <rect {...pair.a} fill="var(--chart-income)" />
+            <rect {...pair.b} fill="var(--chart-spend)" />
           </g>
         ))}
         <MonthLabels

@@ -5,24 +5,124 @@
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
 
-  --color-gray-50: #f5f6f2;
-  --color-gray-100: #e9ece5;
-  --color-gray-200: #e3e6df;
-  --color-gray-500: #5b665f;
-  --color-gray-600: #5b665f;
-  --color-gray-900: #15201b;
+  /* Ink & Gold, light: warm ivory, black ink, gold. "emerald" is the brand colour's old name. */
+  --color-gray-50: #faf6ea;
+  --color-gray-100: #f3ecd8;
+  --color-gray-200: #e6ddc4;
+  --color-gray-300: #d6caa8;
+  --color-gray-400: #8f8870;
+  --color-gray-500: #5e5846;
+  --color-gray-600: #5e5846;
+  --color-gray-700: #3f3a2c;
+  --color-gray-800: #2a2518;
+  --color-gray-900: #14110a;
 
-  --color-emerald-50: #dcf1e5;
-  --color-emerald-600: #0f6b4f;
-  --color-emerald-700: #0f5f46;
-  --color-emerald-800: #0a4a36;
-  --color-emerald-900: #0a4a36;
+  --color-emerald-50: #f6e8bf;
+  --color-emerald-100: #f0dfa8;
+  --color-emerald-200: #e6ce86;
+  --color-emerald-300: #d9b85a;
+  --color-emerald-500: #c99a2e;
+  --color-emerald-600: #2a2418;
+  --color-emerald-700: #14110a;
+  --color-emerald-800: #2b2515;
+  --color-emerald-900: #14110a;
+}
+
+/* Ink & Gold, dark: true black, charcoal cards, gold as the main colour. Overrides the palette. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-white: #141414;
+  --color-gray-50: #000000;
+  --color-gray-100: #1c1c1c;
+  --color-gray-200: #2a2a2a;
+  --color-gray-300: #3a3a3a;
+  --color-gray-400: #7a7568;
+  --color-gray-500: #a8a294;
+  --color-gray-600: #a8a294;
+  --color-gray-700: #cfc9b8;
+  --color-gray-800: #e6e0d0;
+  --color-gray-900: #f5f1e6;
+
+  --color-emerald-50: #2a2210;
+  --color-emerald-100: #3a2f14;
+  --color-emerald-200: #54421a;
+  --color-emerald-300: #8a6c22;
+  --color-emerald-500: #f2c14e;
+  --color-emerald-600: #e0ae35;
+  --color-emerald-700: #f2c14e;
+  --color-emerald-800: #f7d98b;
+  --color-emerald-900: #f7d98b;
+
+  --color-red-50: #2b1411;
+  --color-red-100: #3a1b17;
+  --color-red-200: #5a2a24;
+  --color-red-300: #7a3a32;
+  --color-red-500: #ff8f80;
+  --color-red-600: #ff8f80;
+  --color-red-700: #ff9d90;
+  --color-red-800: #ffb4a8;
+
+  --color-amber-50: #2b2210;
+  --color-amber-100: #3a2d12;
+  --color-amber-200: #54421a;
+  --color-amber-300: #8a6c22;
+  --color-amber-500: #f2c14e;
+  --color-amber-700: #f2c14e;
+  --color-amber-800: #f7d98b;
+  --color-amber-900: #fbe5a8;
+
+  --color-sky-100: #14232b;
+  --color-sky-800: #9fd4ec;
+  --color-orange-600: #ff9d5c;
+}
+
+/* Charts, logo and the background tile read these, so they follow the theme. */
+:root {
+  --chart-1: #14110a;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #7c3aed;
+  --chart-5: #dc2626;
+  --chart-6: #db2777;
+  --chart-other: #9ca3af;
+  --chart-income: #14110a;
+  --chart-spend: #e0a526;
+  --chart-line: #5e5846;
+  --chart-axis: #9ca3af;
+  --chart-neg: #dc2626;
+  --logo-bg: #14110a;
+  --logo-house: #f5f1e6;
+  --logo-door: #f2c14e;
+  --tile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%2314110a' stroke-opacity='0.07' stroke-width='1.5'%3E%3Ccircle cx='48' cy='48' r='30'/%3E%3Ccircle cx='48' cy='48' r='19'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0v9M48 87v9M0 48h9M87 48h9'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='96' cy='0' r='9'/%3E%3Ccircle cx='0' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root[data-theme='dark'] {
+  --chart-1: #f2c14e;
+  --chart-2: #38bdf8;
+  --chart-3: #fb923c;
+  --chart-4: #a78bfa;
+  --chart-5: #ff8f80;
+  --chart-6: #f472b6;
+  --chart-other: #8a8575;
+  --chart-income: #f2c14e;
+  --chart-spend: #f5f1e6;
+  --chart-line: #f5f1e6;
+  --chart-axis: #7a7568;
+  --chart-neg: #ff8f80;
+  --logo-bg: #f2c14e;
+  --logo-house: #14110a;
+  --logo-door: #14110a;
+  --tile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%23f2c14e' stroke-opacity='0.1' stroke-width='1.5'%3E%3Ccircle cx='48' cy='48' r='30'/%3E%3Ccircle cx='48' cy='48' r='19'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0v9M48 87v9M0 48h9M87 48h9'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='96' cy='0' r='9'/%3E%3Ccircle cx='0' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @layer base {
+  html {
+    background: var(--color-gray-50);
+  }
+  /* One 96px tile of coin rings repeats in every direction behind everything. */
   body {
     color: var(--color-gray-900);
-    background: var(--color-gray-50);
+    background-color: var(--color-gray-50);
+    background-image: var(--tile-image);
   }
   h1,
   h2 {

@@ -1,9 +1,11 @@
 import { CURRENCY_CODES, type CurrencyCode } from '@nestmint/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import type { MessageKey } from '../../i18n/messages';
 import { currentLocale } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
 import { getCurrency } from '../../money';
+import { type ThemePreference, useThemePreference } from '../../theme';
 import { useAuth } from '../auth/AuthContext';
 
 /** "USD – US Dollar", named in the app's language. */
@@ -16,6 +18,12 @@ function currencyName(code: CurrencyCode): string {
   }
 }
 
+const THEMES: { value: ThemePreference; label: MessageKey; text: MessageKey }[] = [
+  { value: 'light', label: 'set.themeLight', text: 'set.themeLightText' },
+  { value: 'dark', label: 'set.themeDark', text: 'set.themeDarkText' },
+  { value: 'system', label: 'set.themeSystem', text: 'set.themeSystemText' },
+];
+
 /** Currency (ADR-038): which currency amounts are shown in. Never converts anything. */
 export function SettingsPage() {
   const { changeCurrency, logoutEverywhere } = useAuth();
@@ -25,6 +33,7 @@ export function SettingsPage() {
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const currency = getCurrency();
+  const [theme, setTheme] = useThemePreference();
 
   async function pick(next: CurrencyCode) {
     if (saving || next === currency) return;
@@ -69,6 +78,34 @@ export function SettingsPage() {
       >
         {message?.text ?? ''}
       </p>
+
+      <fieldset className="mt-6">
+        <legend className="font-display text-xl font-semibold text-gray-900">
+          {t('set.appearance')}
+        </legend>
+        <div className="mt-3 flex flex-col gap-2">
+          {THEMES.map((option) => (
+            <label
+              key={option.value}
+              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-gray-200 bg-white px-4 has-checked:border-emerald-700 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
+            >
+              <input
+                type="radio"
+                name="theme"
+                value={option.value}
+                checked={theme === option.value}
+                onChange={() => setTheme(option.value)}
+                className="size-5 accent-emerald-700"
+              />
+              <span>
+                <span className="block font-medium text-gray-900">{t(option.label)}</span>
+                <span className="block text-sm text-gray-600">{t(option.text)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-gray-600">{t('set.themeNote')}</p>
+      </fieldset>
 
       <h2 className="mt-8 font-display text-xl font-semibold text-gray-900">{t('set.security')}</h2>
       <p className="mt-1 text-sm text-gray-600">{t('set.securityText')}</p>

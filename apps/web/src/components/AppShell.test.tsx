@@ -52,12 +52,7 @@ describe('AppShell', () => {
     renderShell();
     const bar = screen.getByRole('navigation', { name: 'Quick menu' });
     const links = within(bar).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual([
-      'Home',
-      'Bills',
-      'Goals',
-      'Coach',
-    ]);
+    expect(links.map((link) => link.textContent)).toEqual(['Home', 'Bills', 'Goals', 'Coach']);
     expect(within(bar).getByRole('button', { name: 'More' })).toBeTruthy();
     expect(within(bar).getByRole('link', { name: 'Goals' }).getAttribute('aria-current')).toBe(
       'page',

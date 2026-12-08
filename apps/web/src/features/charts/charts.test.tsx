@@ -84,8 +84,8 @@ describe('CategoryDonut', () => {
       />,
     );
     const fills = [...container.querySelectorAll('path')].map((p) => p.getAttribute('fill'));
-    expect(fills.at(-1)).toBe('#9ca3af');
-    expect(fills.slice(0, -1)).not.toContain('#9ca3af');
+    expect(fills.at(-1)).toBe('var(--chart-other)');
+    expect(fills.slice(0, -1)).not.toContain('var(--chart-other)');
   });
 
   it('draws one group as a whole ring at 100%', () => {
@@ -164,11 +164,11 @@ describe('IncomeExpensesChart', () => {
     expect(Number(labels.at(-1)!.getAttribute('x'))).toBe(345);
   });
 
-  it('colours income green and expenses amber', () => {
+  it('colours income and expenses with the theme colours', () => {
     const { container } = render(<IncomeExpensesChart months={twelveMonths()} month="2026-11" />);
     const rects = container.querySelectorAll('svg rect');
-    expect(rects[0]!.getAttribute('fill')).toBe('#0F5F46');
-    expect(rects[1]!.getAttribute('fill')).toBe('#F6C453');
+    expect(rects[0]!.getAttribute('fill')).toBe('var(--chart-income)');
+    expect(rects[1]!.getAttribute('fill')).toBe('var(--chart-spend)');
   });
 
   it('copes with a year of nothing', () => {
@@ -188,7 +188,7 @@ describe('SavingsTrend', () => {
     expect(screen.getByText(/Running total:/).textContent).toBe('Running total: MKD 480,000');
   });
 
-  it('colours a month that gained green and a month that lost red', () => {
+  it('colours a month that gained and a month that lost', () => {
     const { container } = render(
       <SavingsTrend
         months={twelveMonths((i) => (i === 3 ? { expensesMinor: 15_000_000 } : {}))}
@@ -197,8 +197,8 @@ describe('SavingsTrend', () => {
     );
     const fills = [...container.querySelectorAll('svg rect')].map((r) => r.getAttribute('fill'));
     expect(fills).toHaveLength(12);
-    expect(fills[3]).toBe('#dc2626');
-    expect(fills.filter((f) => f === '#0F5F46')).toHaveLength(11);
+    expect(fills[3]).toBe('var(--chart-neg)');
+    expect(fills.filter((f) => f === 'var(--chart-income)')).toHaveLength(11);
   });
 
   it('writes each month name under the middle of its bar, oldest on the left', () => {

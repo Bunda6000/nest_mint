@@ -46,15 +46,21 @@ export function Logo({ size = 32 }: { size?: number }) {
       aria-label="NestMint"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="10" fill="#0F5F46" />
+      <rect width="32" height="32" rx="10" style={{ fill: 'var(--logo-bg)' }} />
       <path
         d="M8 21v-9l8-5 8 5v9"
         fill="none"
-        stroke="#fff"
+        style={{ stroke: 'var(--logo-house)' }}
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path d="M12 21v-5h8v5" fill="none" stroke="#9EE0BD" strokeWidth="2" strokeLinejoin="round" />
+      <path
+        d="M12 21v-5h8v5"
+        fill="none"
+        style={{ stroke: 'var(--logo-door)' }}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
