@@ -27,8 +27,8 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="font-display text-2xl font-bold">{t('auth.forgotTitle')}</h1>
+    <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('auth.forgotTitle')}</h1>
       {sent ? (
         <p className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
           {t('auth.linkSent')}

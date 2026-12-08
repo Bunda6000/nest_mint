@@ -34,11 +34,13 @@ export function LedgerPage() {
   const data = state.status === 'ready' ? state.data : null;
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
+    <section className="mx-auto max-w-md md:max-w-3xl p-4 md:p-6">
       <Link to="/bills?tab=recurring" className="text-sm text-emerald-700 underline">
         {t('led.back')}
       </Link>
-      <h1 className="mt-3 font-display text-2xl font-bold">{data ? data.name : t('led.title')}</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">
+        {data ? data.name : t('led.title')}
+      </h1>
       {data && (
         <p className="mt-1 text-sm text-gray-600">
           {[data.payee, data.categoryName].filter(Boolean).join(' · ')}

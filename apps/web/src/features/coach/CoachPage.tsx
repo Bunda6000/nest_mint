@@ -60,7 +60,7 @@ export function CoachPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 font-display text-2xl font-bold">{t('coach.title')}</h1>
+      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl">{t('coach.title')}</h1>
       <p className="text-sm text-gray-600">{t('coach.subtitle')}</p>
 
       {load.status === 'loading' && (

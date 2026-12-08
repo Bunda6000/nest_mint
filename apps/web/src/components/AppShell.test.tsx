@@ -59,16 +59,6 @@ describe('AppShell', () => {
     );
   });
 
-  it('opens and closes the menu on small screens', async () => {
-    renderShell();
-    const toggle = screen.getByRole('button', { name: 'Menu' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    await userEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('aria-expanded')).toBe(
-      'true',
-    );
-  });
-
   it('opens the full list from the More button', async () => {
     renderShell();
     const more = screen.getByRole('button', { name: 'More' });

@@ -200,10 +200,10 @@ export function BillsPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md p-6 md:max-w-3xl lg:max-w-6xl">
+    <section className="mx-auto max-w-md p-4 md:p-6 md:max-w-3xl lg:max-w-6xl">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">{t('bills.title')}</h1>
+          <h1 className="font-display text-xl font-bold sm:text-2xl">{t('bills.title')}</h1>
           <p className="mt-1 text-sm text-gray-600">
             {new Intl.DateTimeFormat(language === 'mk' ? 'mk' : 'en', {
               month: 'long',

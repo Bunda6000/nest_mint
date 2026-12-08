@@ -44,10 +44,10 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
     return (
       <div
         data-testid="home-hero"
-        className="rounded-2xl bg-emerald-900 p-5 text-white shadow-sm lg:col-span-1"
+        className="rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm lg:col-span-1"
       >
         <p className="text-sm text-emerald-50/80">{t('home.netMonth')}</p>
-        <p className="font-display mt-1 text-4xl font-bold">{formatMoney(netMinor)}</p>
+        <p className="font-display mt-1 text-3xl font-bold sm:text-4xl">{formatMoney(netMinor)}</p>
       </div>
     );
   }
@@ -91,12 +91,12 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
       role="group"
       aria-label={t('home.pace')}
       data-testid="home-hero"
-      className="rounded-2xl bg-emerald-900 p-5 text-white shadow-sm"
+      className="rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm"
     >
       <p className="text-sm text-emerald-50/80">
         {!closed && left < 0 ? t('home.leftOver') : label}
       </p>
-      {big !== null && <p className="font-display mt-1 text-4xl font-bold">{big}</p>}
+      {big !== null && <p className="font-display mt-1 text-3xl font-bold sm:text-4xl">{big}</p>}
       <div className="relative mt-4 h-2.5 rounded-full bg-white/20">
         <div
           role="progressbar"

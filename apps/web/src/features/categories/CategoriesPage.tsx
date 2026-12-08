@@ -109,12 +109,12 @@ export function CategoriesPage() {
   };
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
+    <section className="mx-auto max-w-md md:max-w-3xl p-4 md:p-6">
       <Link to="/" className="text-sm text-emerald-700 underline">
         {t('inc.back')}
       </Link>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold">{t('cat.title')}</h1>
+        <h1 className="font-display text-xl font-bold sm:text-2xl">{t('cat.title')}</h1>
         {load.status === 'ready' && (
           <button
             type="button"

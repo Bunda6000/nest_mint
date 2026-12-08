@@ -5,8 +5,8 @@ import { useT } from '../i18n/translate';
 export function RouteError() {
   const { t } = useT();
   return (
-    <section role="alert" className="mx-auto max-w-md p-6 text-center md:mt-24">
-      <h1 className="font-display text-2xl font-bold">{t('state.crashTitle')}</h1>
+    <section role="alert" className="mx-auto max-w-md p-4 md:p-6 text-center md:mt-24">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('state.crashTitle')}</h1>
       <p className="mt-3 text-gray-600">{t('state.crashBody')}</p>
       <div className="mt-6 flex justify-center gap-3">
         <button
@@ -27,8 +27,8 @@ export function RouteError() {
 export function NotFoundPage() {
   const { t } = useT();
   return (
-    <section className="mx-auto max-w-md p-6 text-center md:mt-24">
-      <h1 className="font-display text-2xl font-bold">{t('state.notFoundTitle')}</h1>
+    <section className="mx-auto max-w-md p-4 md:p-6 text-center md:mt-24">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('state.notFoundTitle')}</h1>
       <p className="mt-3 text-gray-600">{t('state.notFoundBody')}</p>
       <Link
         to="/"

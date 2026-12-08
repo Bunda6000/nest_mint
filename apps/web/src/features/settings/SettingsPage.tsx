@@ -107,7 +107,7 @@ export function SettingsPage() {
         <p className="mt-2 text-sm text-gray-600">{t('set.themeNote')}</p>
       </fieldset>
 
-      <h2 className="mt-8 font-display text-xl font-semibold text-gray-900">{t('set.security')}</h2>
+      <h2 className="mt-6 font-display text-xl font-semibold text-gray-900">{t('set.security')}</h2>
       <p className="mt-1 text-sm text-gray-600">{t('set.securityText')}</p>
       {problem && (
         <p role="alert" className="mt-2 text-sm text-red-700">

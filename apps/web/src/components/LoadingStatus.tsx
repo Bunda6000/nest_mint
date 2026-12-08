@@ -4,7 +4,7 @@ import { useT } from '../i18n/translate';
 const SLOW_AFTER_MS = 6000;
 
 /** "Loading…", plus a reassurance once it has taken suspiciously long (slow network). */
-export function LoadingStatus({ className = 'p-6 text-gray-600' }: { className?: string }) {
+export function LoadingStatus({ className = 'p-4 md:p-6 text-gray-600' }: { className?: string }) {
   const { t } = useT();
   const [slow, setSlow] = useState(false);
   useEffect(() => {

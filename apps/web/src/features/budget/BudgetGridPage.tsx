@@ -40,7 +40,7 @@ export function BudgetGridPage() {
     <section className="mx-auto max-w-6xl p-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">{t('grid.title')}</h1>
+          <h1 className="font-display text-xl font-bold sm:text-2xl">{t('grid.title')}</h1>
           <p className="mt-1 text-sm text-gray-600">{t('grid.intro')}</p>
         </div>
         <Link to="/" className="text-sm text-emerald-700 underline">

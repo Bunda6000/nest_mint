@@ -114,7 +114,7 @@ export function ScanBillPage() {
       <Link to="/bills?tab=expenses" className="text-sm text-emerald-700 underline">
         {t('exp.backBills')}
       </Link>
-      <h1 className="mt-3 font-display text-2xl font-bold">{t('scan.title')}</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('scan.title')}</h1>
       <p className="mt-1 text-sm text-gray-600">{t('scan.privacy')}</p>
 
       {data.status === 'loading' && (

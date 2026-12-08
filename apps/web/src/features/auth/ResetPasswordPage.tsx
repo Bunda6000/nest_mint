@@ -31,8 +31,8 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="font-display text-2xl font-bold">{t('auth.resetTitle')}</h1>
+    <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('auth.resetTitle')}</h1>
       {done ? (
         <p className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
           {t('auth.passwordChanged')}{' '}

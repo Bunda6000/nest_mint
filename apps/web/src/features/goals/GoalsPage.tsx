@@ -63,7 +63,7 @@ export function GoalsPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('goals.home')}
       </Link>
-      <h1 className="mt-2 font-display text-2xl font-bold">{t('goals.title')}</h1>
+      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl">{t('goals.title')}</h1>
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
           {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {

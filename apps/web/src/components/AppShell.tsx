@@ -40,7 +40,7 @@ const MORE: NavItem[] = [
 const NO_ADD_BUTTON = ['/expenses/new', '/bills/scan', '/bills/import', '/import', '/settings'];
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-[52px] flex-col items-center justify-center gap-[3px] px-1 text-center text-[11px] ${
+  `flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] ${
     isActive ? 'font-semibold text-emerald-700' : 'font-medium text-gray-600'
   }`;
 
@@ -74,32 +74,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-60">
         <OfflineBanner />
       </div>
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-3 lg:hidden">
+      <header className="flex items-center px-4 py-2 lg:hidden">
         <span className="flex items-center gap-2">
-          <Logo />
-          <span className="font-display text-lg font-bold tracking-tight">NestMint</span>
+          <Logo size={28} />
+          <span className="font-display text-base font-bold tracking-tight">NestMint</span>
         </span>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="main-menu"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={t(open ? 'nav.closeMenu' : 'nav.menu')}
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-300 bg-white"
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
-          </svg>
-        </button>
       </header>
 
       {open && (
@@ -160,13 +139,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="pb-36 lg:pb-0 lg:pl-60">{children}</main>
+      <main className="pb-28 lg:pb-0 lg:pl-60">{children}</main>
       <Toaster />
       {showAdd && !open && (
         <Link
           to="/expenses/new"
           aria-label={t('home.addExpense')}
-          className="fixed right-4 bottom-20 z-30 flex min-h-12 items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
+          className="fixed right-4 bottom-[68px] z-30 flex min-h-12 items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 font-medium text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
         >
           <span aria-hidden="true" className="text-xl leading-none">
             +

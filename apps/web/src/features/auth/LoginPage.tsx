@@ -45,8 +45,8 @@ export function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="font-display text-2xl font-bold">{t('auth.logIn')}</h1>
+    <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('auth.logIn')}</h1>
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         {state.status === 'anonymous' && state.expired && !errors.form && (
           <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">

@@ -85,7 +85,7 @@ export function AddExpensePage() {
           {t('exp.backBills')}
         </Link>
       </div>
-      <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.addTitle')}</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('exp.addTitle')}</h1>
 
       {categories.status === 'loading' && (
         <p className="mt-6 text-gray-600" role="status">
@@ -165,7 +165,7 @@ export function AddExpensePage() {
         </div>
       )}
 
-      <h2 className="mt-8 font-display text-lg font-semibold">{t('exp.recent')}</h2>
+      <h2 className="mt-6 font-display text-lg font-semibold">{t('exp.recent')}</h2>
       {recent.status === 'loading' && (
         <p className="mt-3 text-sm text-gray-600">{t('exp.loadingRecent')}</p>
       )}

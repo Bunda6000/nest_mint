@@ -48,8 +48,8 @@ export function RegisterPage() {
 
   if (created) {
     return (
-      <section className="mx-auto max-w-sm p-6 md:mt-20" aria-live="polite">
-        <h1 className="font-display text-2xl font-bold">{t('reg.created')}</h1>
+      <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20" aria-live="polite">
+        <h1 className="font-display text-xl font-bold sm:text-2xl">{t('reg.created')}</h1>
         <p className="mt-2 text-gray-600">
           {t('reg.welcome', {
             name: created.displayName ? `, ${created.displayName}` : '',
@@ -67,8 +67,8 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto max-w-sm p-6 md:mt-20">
-      <h1 className="font-display text-2xl font-bold">{t('reg.title')}</h1>
+    <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20">
+      <h1 className="font-display text-xl font-bold sm:text-2xl">{t('reg.title')}</h1>
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         {errors.form && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">

@@ -29,7 +29,7 @@ export function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 lg:bottom-6 lg:pl-60"
+      className="pointer-events-none fixed inset-x-0 bottom-[72px] z-30 flex justify-center px-4 lg:bottom-6 lg:pl-60"
     >
       {message && (
         <p

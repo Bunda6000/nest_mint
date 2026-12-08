@@ -57,7 +57,7 @@ export function ForecastPage() {
       <Link to="/" className="text-emerald-700 underline">
         {t('forecast.home')}
       </Link>
-      <h1 className="mt-2 font-display text-2xl font-bold">{t('forecast.title')}</h1>
+      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl">{t('forecast.title')}</h1>
 
       <div role="group" aria-label={t('forecast.horizons')} className="mt-3 flex gap-2">
         {HORIZONS.map((h) => (

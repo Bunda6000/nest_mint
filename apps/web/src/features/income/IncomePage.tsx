@@ -72,11 +72,11 @@ export function IncomePage() {
   const busy = adding || editing;
 
   return (
-    <section className="mx-auto max-w-md md:max-w-3xl p-6">
+    <section className="mx-auto max-w-md md:max-w-3xl p-4 md:p-6">
       <Link to="/" className="text-sm text-emerald-700 underline">
         {t('inc.back')}
       </Link>
-      <h1 className="mt-3 font-display text-2xl font-bold">{t('inc.title')}</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('inc.title')}</h1>
 
       {adding ? (
         <div className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4">

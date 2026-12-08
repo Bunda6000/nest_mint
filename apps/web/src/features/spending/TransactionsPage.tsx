@@ -83,7 +83,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
   const groups = categories.status === 'ready' ? categories.data.groups : [];
 
   return (
-    <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-6'}>
+    <section className={embedded ? '' : 'mx-auto max-w-md md:max-w-3xl p-4 md:p-6'}>
       {!embedded && (
         <>
           <div className="flex items-center justify-between">
@@ -94,7 +94,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
               {t('exp.addTitle')}
             </Link>
           </div>
-          <h1 className="mt-3 font-display text-2xl font-bold">{t('exp.title')}</h1>
+          <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('exp.title')}</h1>
         </>
       )}
 
