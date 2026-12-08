@@ -43,21 +43,21 @@ const loan = (over: Record<string, unknown> = {}, user = A) =>
     name: 'Mortgage',
     lender: 'Komercijalna Banka',
     loanType: 'housing',
-    principalMkd: 1_200_000,
+    principalMinor: 1_200_000,
     annualRateBp: 600,
     categoryId: categoryId('Electricity', user),
     dueDay: 5,
     startMonth: '2026-01',
     endMonth: '2027-06',
-    monthlyPaymentMkd: 15_500,
+    monthlyPaymentMinor: 15_500,
     ...over,
   } as never);
 
 const change = (over: Record<string, unknown> = {}) =>
-  ({ effectiveMonth: '2026-10', annualRateBp: 700, monthlyPaymentMkd: 16_000, ...over }) as never;
+  ({ effectiveMonth: '2026-10', annualRateBp: 700, monthlyPaymentMinor: 16_000, ...over }) as never;
 
 const amounts = async (month: string) =>
-  (await billsService.list(A, month)).bills.map((b) => b.expectedAmountMkd);
+  (await billsService.list(A, month)).bills.map((b) => b.expectedAmountMinor);
 
 async function failure(call: Promise<unknown>): Promise<HttpException> {
   try {
@@ -76,10 +76,10 @@ describe('changeRate: the loan', () => {
   it('stores the change on the loan and keeps its first terms', async () => {
     const saved = await loan();
     const updated = await service.changeRate(A, saved.id, change());
-    expect(updated.expectedAmountMkd).toBe(15_500);
+    expect(updated.expectedAmountMinor).toBe(15_500);
     expect(updated.loan).toMatchObject({
       annualRateBp: 600,
-      rateChanges: [{ effectiveMonth: '2026-10', annualRateBp: 700, monthlyPaymentMkd: 16_000 }],
+      rateChanges: [{ effectiveMonth: '2026-10', annualRateBp: 700, monthlyPaymentMinor: 16_000 }],
     });
   });
 
@@ -90,11 +90,11 @@ describe('changeRate: the loan', () => {
     const fixed = await service.changeRate(
       A,
       saved.id,
-      change({ effectiveMonth: '2026-10', annualRateBp: 650, monthlyPaymentMkd: 15_800 }),
+      change({ effectiveMonth: '2026-10', annualRateBp: 650, monthlyPaymentMinor: 15_800 }),
     );
     expect(fixed.loan!.rateChanges).toEqual([
-      { effectiveMonth: '2026-10', annualRateBp: 650, monthlyPaymentMkd: 15_800 },
-      { effectiveMonth: '2027-03', annualRateBp: 700, monthlyPaymentMkd: 16_000 },
+      { effectiveMonth: '2026-10', annualRateBp: 650, monthlyPaymentMinor: 15_800 },
+      { effectiveMonth: '2027-03', annualRateBp: 700, monthlyPaymentMinor: 16_000 },
     ]);
   });
 
@@ -136,12 +136,12 @@ describe('changeRate: the bills', () => {
   it('keeps an invoice amount that was already entered', async () => {
     const saved = await threeBills();
     const november = (await billsService.list(A, '2026-11')).bills[0]!;
-    await billsService.update(A, november.id, { actualAmountMkd: 15_730 });
+    await billsService.update(A, november.id, { actualAmountMinor: 15_730 });
     await service.changeRate(A, saved.id, change({ effectiveMonth: '2026-11' }));
     const after = (await billsService.list(A, '2026-11')).bills[0]!;
-    expect(after.actualAmountMkd).toBe(15_730);
-    expect(after.amountMkd).toBe(15_730);
-    expect(after.expectedAmountMkd).toBe(16_000);
+    expect(after.actualAmountMinor).toBe(15_730);
+    expect(after.amountMinor).toBe(15_730);
+    expect(after.expectedAmountMinor).toBe(16_000);
   });
 
   it('gives each bill the payment in force for its month when there are several changes', async () => {
@@ -149,12 +149,12 @@ describe('changeRate: the bills', () => {
     await service.changeRate(
       A,
       saved.id,
-      change({ effectiveMonth: '2026-12', monthlyPaymentMkd: 17_000 }),
+      change({ effectiveMonth: '2026-12', monthlyPaymentMinor: 17_000 }),
     );
     await service.changeRate(
       A,
       saved.id,
-      change({ effectiveMonth: '2026-10', monthlyPaymentMkd: 16_000 }),
+      change({ effectiveMonth: '2026-10', monthlyPaymentMinor: 16_000 }),
     );
     expect(await amounts('2026-09')).toEqual([15_500]);
     expect(await amounts('2026-10')).toEqual([16_000]);
@@ -182,8 +182,8 @@ describe('changeRate: the bills', () => {
     await service.changeRate(A, mine.id, change({ effectiveMonth: '2026-11' }));
     const forOther = bills.rows.find((r) => r.obligationId === other.id)!;
     const forTheirs = bills.rows.find((r) => r.obligationId === theirs.id)!;
-    expect(forOther.expectedAmountMkd).toBe(15_500);
-    expect(forTheirs.expectedAmountMkd).toBe(15_500);
+    expect(forOther.expectedAmountMinor).toBe(15_500);
+    expect(forTheirs.expectedAmountMinor).toBe(15_500);
   });
 });
 
@@ -200,7 +200,7 @@ describe('changeRate: refusals', () => {
       recurrence: 'monthly',
       name: 'Water',
       categoryId: categoryId('Water'),
-      expectedAmountMkd: 1_200,
+      expectedAmountMinor: 1_200,
       dueDay: 10,
       startMonth: '2026-01',
     } as never);
@@ -222,15 +222,15 @@ describe('extra payments', () => {
   // 120,000 at 0 %: twelve payments of 10,000 in 2026. Easy to follow by hand.
   const simple = (over: Record<string, unknown> = {}) =>
     loan({
-      principalMkd: 120_000,
+      principalMinor: 120_000,
       annualRateBp: 0,
-      monthlyPaymentMkd: 10_000,
+      monthlyPaymentMinor: 10_000,
       startMonth: '2026-01',
       endMonth: '2026-12',
       ...over,
     });
   const extra = (over: Record<string, unknown> = {}) =>
-    ({ paidOn: '2026-05-10', amountMkd: 20_000, effect: 'shorten', ...over }) as never;
+    ({ paidOn: '2026-05-10', amountMinor: 20_000, effect: 'shorten', ...over }) as never;
   const generateFrom = async (months: string[]) => {
     for (const m of months) await billsService.generate(A, m);
   };
@@ -242,9 +242,9 @@ describe('extra payments', () => {
 
     expect(updated.endMonth).toBe('2026-10');
     expect(updated.loan!.extraPayments).toEqual([
-      expect.objectContaining({ paidOn: '2026-05-10', amountMkd: 20_000, kind: 'extra' }),
+      expect.objectContaining({ paidOn: '2026-05-10', amountMinor: 20_000, kind: 'extra' }),
     ]);
-    const expense = transactions.rows.find((t) => t.amountMkd === 20_000)!;
+    const expense = transactions.rows.find((t) => t.amountMinor === 20_000)!;
     expect(expense).toMatchObject({ occurredOn: '2026-05-10', kind: 'expense' });
     expect(expense.note).toBe('Extra payment · Mortgage');
     expect(await amounts('2026-10')).toEqual([10_000]);
@@ -258,7 +258,7 @@ describe('extra payments', () => {
     const september = (await billsService.list(A, '2026-09')).bills[0]!;
     await billsService.pay(A, september.id, {});
     // 15,000 less to pay: Jan–Aug 80,000, owed 40,000 at Sept; with this extra it ends in Sept? no: Oct.
-    const updated = await service.addExtraPayment(A, saved.id, extra({ amountMkd: 25_000 }));
+    const updated = await service.addExtraPayment(A, saved.id, extra({ amountMinor: 25_000 }));
     expect(updated.endMonth).toBe('2026-10');
     expect(await amounts('2026-09')).toEqual([10_000]);
     expect(await amounts('2026-10')).toEqual([5_000]);
@@ -271,11 +271,11 @@ describe('extra payments', () => {
     const updated = await service.addExtraPayment(
       A,
       saved.id,
-      extra({ effect: 'lower_payment', newMonthlyPaymentMkd: 6_000 }),
+      extra({ effect: 'lower_payment', newMonthlyPaymentMinor: 6_000 }),
     );
     expect(updated.endMonth).toBe('2026-12');
     expect(updated.loan!.rateChanges).toEqual([
-      { effectiveMonth: '2026-06', annualRateBp: 0, monthlyPaymentMkd: 6_000 },
+      { effectiveMonth: '2026-06', annualRateBp: 0, monthlyPaymentMinor: 6_000 },
     ]);
     expect(await amounts('2026-09')).toEqual([6_000]);
     expect(await amounts('2026-10')).toEqual([6_000]);
@@ -287,11 +287,11 @@ describe('extra payments', () => {
     const updated = await service.addExtraPayment(
       A,
       saved.id,
-      extra({ effect: 'lower_payment', newMonthlyPaymentMkd: 9_000 }),
+      extra({ effect: 'lower_payment', newMonthlyPaymentMinor: 9_000 }),
     );
     expect(updated.loan!.rateChanges.find((c) => c.effectiveMonth === '2026-06')).toMatchObject({
       annualRateBp: 750,
-      monthlyPaymentMkd: 9_000,
+      monthlyPaymentMinor: 9_000,
     });
   });
 
@@ -307,9 +307,9 @@ describe('extra payments', () => {
 
   it('refuses an amount that pays off everything, saving nothing', async () => {
     const saved = await simple();
-    const error = await failure(service.addExtraPayment(A, saved.id, extra({ amountMkd: 70_000 })));
+    const error = await failure(service.addExtraPayment(A, saved.id, extra({ amountMinor: 70_000 })));
     expect(error.getStatus()).toBe(400);
-    expect(detailsOf(error)).toHaveProperty('amountMkd');
+    expect(detailsOf(error)).toHaveProperty('amountMinor');
     expect(transactions.rows).toHaveLength(0);
     expect((await obligations.find(A, saved.id))!.loan!.extraPayments).toEqual([]);
   });
@@ -334,7 +334,7 @@ describe('extra payments', () => {
       recurrence: 'monthly',
       name: 'Water',
       categoryId: categoryId('Water'),
-      expectedAmountMkd: 1_000,
+      expectedAmountMinor: 1_000,
       dueDay: 3,
       startMonth: '2026-01',
     } as never);
@@ -345,14 +345,14 @@ describe('extra payments', () => {
 describe('payOff', () => {
   const simple = () =>
     loan({
-      principalMkd: 120_000,
+      principalMinor: 120_000,
       annualRateBp: 0,
-      monthlyPaymentMkd: 10_000,
+      monthlyPaymentMinor: 10_000,
       startMonth: '2026-01',
       endMonth: '2026-12',
     });
   const payoff = (over: Record<string, unknown> = {}) =>
-    ({ paidOn: '2026-11-05', amountMkd: 20_000, ...over }) as never;
+    ({ paidOn: '2026-11-05', amountMinor: 20_000, ...over }) as never;
 
   it('saves the expense and the payoff, ends the loan that month and removes unpaid bills from it', async () => {
     const saved = await simple();
@@ -363,9 +363,9 @@ describe('payOff', () => {
     const updated = await service.payOff(A, saved.id, payoff());
     expect(updated.endMonth).toBe('2026-11');
     expect(updated.loan!.extraPayments).toEqual([
-      expect.objectContaining({ paidOn: '2026-11-05', amountMkd: 20_000, kind: 'payoff' }),
+      expect.objectContaining({ paidOn: '2026-11-05', amountMinor: 20_000, kind: 'payoff' }),
     ]);
-    expect(transactions.rows.find((t) => t.amountMkd === 20_000)!.note).toBe(
+    expect(transactions.rows.find((t) => t.amountMinor === 20_000)!.note).toBe(
       'Loan payoff · Mortgage',
     );
     expect(await amounts('2026-09')).toEqual([10_000]);
@@ -392,7 +392,7 @@ describe('payOff', () => {
         await failure(
           service.addExtraPayment(A, saved.id, {
             paidOn: '2026-05-10',
-            amountMkd: 1_000,
+            amountMinor: 1_000,
             effect: 'none',
           } as never),
         )

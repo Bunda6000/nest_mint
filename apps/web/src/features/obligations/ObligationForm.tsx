@@ -62,7 +62,7 @@ export function ObligationForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [payee, setPayee] = useState(initial?.payee ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
-  const [amountText, setAmountText] = useState(initial ? String(initial.expectedAmountMkd) : '');
+  const [amountText, setAmountText] = useState(initial ? String(initial.expectedAmountMinor) : '');
   const [dueDay, setDueDay] = useState(initial ? String(initial.dueDay) : '');
   const [everyN, setEveryN] = useState(initial?.everyNMonths ?? 3);
   const [months, setMonths] = useState<number[]>(initial?.months ?? []);
@@ -88,7 +88,7 @@ export function ObligationForm({
       name,
       payee,
       categoryId: categoryId === '' ? undefined : categoryId,
-      expectedAmountMkd: parsed.status === 'ok' ? parsed.value : undefined,
+      expectedAmountMinor: parsed.status === 'ok' ? parsed.value : undefined,
       dueDay: dueDay.trim() === '' ? undefined : Number(dueDay),
       startMonth,
       endMonth: endMonth === '' ? null : endMonth,
@@ -97,7 +97,7 @@ export function ObligationForm({
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
     // The box holds text, so a typo like "12.5" needs its own, clearer message than "Enter an amount".
-    if (parsed.status === 'invalid') found.expectedAmountMkd = parsed.message;
+    if (parsed.status === 'invalid') found.expectedAmountMinor = parsed.message;
     if (!result.success || parsed.status === 'invalid') {
       setErrors(found);
       return;
@@ -200,10 +200,10 @@ export function ObligationForm({
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
-          aria-invalid={errors.expectedAmountMkd ? true : undefined}
+          aria-invalid={errors.expectedAmountMinor ? true : undefined}
           className={input}
         />
-        <FieldError message={errors.expectedAmountMkd} />
+        <FieldError message={errors.expectedAmountMinor} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">

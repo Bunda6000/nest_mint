@@ -72,7 +72,7 @@ describe('HealthScoreCard', () => {
       months: ['2026-10'],
       factors: [factor('emergency_fund', 20)],
       improvements: [],
-      nextStep: { kind: 'emergency_fund', amountMkd: 6_150, points },
+      nextStep: { kind: 'emergency_fund', amountMinor: 6_150, points },
     }) satisfies HealthScoreResponse;
 
   it('shows the next step with the amount, the points and a way to the goals', async () => {

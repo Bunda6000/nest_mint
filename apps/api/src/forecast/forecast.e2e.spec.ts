@@ -33,20 +33,20 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
       .post('/income', user, {
         recurrence: 'monthly',
         name: 'Salary',
-        amountMkd: 100_000,
+        amountMinor: 100_000,
         startMonth: '2020-01',
         payDay: 1,
       })
       .expect(201);
     const restaurants = await categoryId(user, 'Restaurants');
-    for (const [categoryName, amountMkd] of [
+    for (const [categoryName, amountMinor] of [
       ['Groceries', 30_000],
       ['Restaurants', 10_000],
     ] as const) {
       await e2e
         .post('/transactions', user, {
           categoryId: await categoryId(user, categoryName),
-          amountMkd,
+          amountMinor,
           occurredOn: lastMonthDay(),
         })
         .expect(201);
@@ -62,16 +62,16 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
   it('projects from the usual month and says what it stands on', async () => {
     const { user } = await userWithHistory();
     const body = (await e2e.get('/forecast?months=6', user).expect(200)).body as ForecastResponse;
-    expect(body.usualExpensesMkd).toBe(40_000);
+    expect(body.usualExpensesMinor).toBe(40_000);
     expect(body.basedOnMonths).toHaveLength(1);
-    expect(body.startingBalanceMkd).toBeNull();
+    expect(body.startingBalanceMinor).toBeNull();
     expect(body.forecast.months).toHaveLength(6);
     expect(body.forecast.months[0]).toMatchObject({
-      incomeMkd: 100_000,
-      expensesMkd: 40_000,
-      netMkd: 60_000,
+      incomeMinor: 100_000,
+      expensesMinor: 40_000,
+      netMinor: 60_000,
     });
-    expect(body.forecast.totalNetMkd).toBe(360_000);
+    expect(body.forecast.totalNetMinor).toBe(360_000);
   });
 
   it('starts from the last balance check-in', async () => {
@@ -79,14 +79,14 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
     const month = lastMonthDay().slice(0, 7);
     await e2e
       .put(`/balance-check-ins/${month}`, user, {
-        closingBalanceMkd: 200_000,
-        openingBalanceMkd: 150_000,
+        closingBalanceMinor: 200_000,
+        openingBalanceMinor: 150_000,
       })
       .expect(200);
     const body = (await e2e.get('/forecast?months=3', user).expect(200)).body as ForecastResponse;
-    expect(body.startingBalanceMkd).toBe(200_000);
+    expect(body.startingBalanceMinor).toBe(200_000);
     expect(body.startingBalanceFrom).toBe(month);
-    expect(body.forecast.endBalanceMkd).toBe(200_000 + 3 * 60_000);
+    expect(body.forecast.endBalanceMinor).toBe(200_000 + 3 * 60_000);
   });
 
   it('rejects a bad horizon', async () => {
@@ -100,7 +100,7 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
     const { user, restaurants } = await userWithHistory();
     const goal = (
       await e2e
-        .post('/goals', user, { kind: 'target', name: 'Car', targetMkd: 100_000 })
+        .post('/goals', user, { kind: 'target', name: 'Car', targetMinor: 100_000 })
         .expect(201)
     ).body as GoalResponse;
 
@@ -108,17 +108,17 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
       await e2e
         .post('/forecast/scenario', user, {
           months: 12,
-          cuts: [{ categoryId: restaurants, reduceMkd: 3_000 }],
+          cuts: [{ categoryId: restaurants, reduceMinor: 3_000 }],
         })
         .expect(200)
     ).body as ScenarioResponse;
 
     expect(result.cuts).toEqual([
-      { categoryId: restaurants, categoryName: 'Restaurants', reduceMkd: 3_000, usualMkd: 10_000 },
+      { categoryId: restaurants, categoryName: 'Restaurants', reduceMinor: 3_000, usualMinor: 10_000 },
     ]);
-    expect(result.extraPerMonthMkd).toBe(3_000);
-    expect(result.extraSavedMkd).toBe(36_000);
-    expect(result.scenario.totalNetMkd - result.baseline.totalNetMkd).toBe(36_000);
+    expect(result.extraPerMonthMinor).toBe(3_000);
+    expect(result.extraSavedMinor).toBe(36_000);
+    expect(result.scenario.totalNetMinor - result.baseline.totalNetMinor).toBe(36_000);
     expect(result.goals.map((g) => g.goalId)).toEqual([goal.id]);
     expect(result.healthBefore.score).not.toBeNull();
     expect(result.healthAfter.score!).toBeGreaterThanOrEqual(result.healthBefore.score!);
@@ -131,25 +131,25 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
         .post('/forecast/scenario', user, {
           months: 3,
           incomeChangePercent: 10,
-          expenseChangeMkd: -5_000,
+          expenseChangeMinor: -5_000,
         })
         .expect(200)
     ).body as ScenarioResponse;
-    expect(result.scenario.months[0]).toMatchObject({ incomeMkd: 110_000, expensesMkd: 35_000 });
-    expect(result.extraPerMonthMkd).toBe(15_000);
+    expect(result.scenario.months[0]).toMatchObject({ incomeMinor: 110_000, expensesMinor: 35_000 });
+    expect(result.extraPerMonthMinor).toBe(15_000);
   });
 
   it('refuses cuts bigger than the category costs, repeated, unknown or of other users', async () => {
     const { user, restaurants } = await userWithHistory();
     const other = await userWithHistory();
     const bad = [
-      [{ categoryId: restaurants, reduceMkd: 10_001 }],
+      [{ categoryId: restaurants, reduceMinor: 10_001 }],
       [
-        { categoryId: restaurants, reduceMkd: 1 },
-        { categoryId: restaurants, reduceMkd: 1 },
+        { categoryId: restaurants, reduceMinor: 1 },
+        { categoryId: restaurants, reduceMinor: 1 },
       ],
-      [{ categoryId: randomUUID(), reduceMkd: 1 }],
-      [{ categoryId: other.restaurants, reduceMkd: 1 }],
+      [{ categoryId: randomUUID(), reduceMinor: 1 }],
+      [{ categoryId: other.restaurants, reduceMinor: 1 }],
     ];
     for (const cuts of bad) {
       await e2e.post('/forecast/scenario', user, { months: 3, cuts }).expect(400);
@@ -163,7 +163,7 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
     await userWithHistory();
     const stranger = await e2e.newUser();
     const body = (await e2e.get('/forecast', stranger).expect(200)).body as ForecastResponse;
-    expect(body.usualExpensesMkd).toBe(0);
-    expect(body.forecast.totalIncomeMkd).toBe(0);
+    expect(body.usualExpensesMinor).toBe(0);
+    expect(body.forecast.totalIncomeMinor).toBe(0);
   });
 });

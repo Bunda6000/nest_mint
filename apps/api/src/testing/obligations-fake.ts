@@ -14,7 +14,7 @@ import type {
 type Row = Omit<ObligationResponse, 'installment' | 'groupName'> & {
   userId: string;
   archived: boolean;
-  plan: { contractTotalMkd: number; firstInstallmentMkd: number } | null;
+  plan: { contractTotalMinor: number; firstInstallmentMinor: number } | null;
   /** What each paid installment cost; a test sets it with `setPaidAmounts`. */
   paidAmounts: number[];
 };
@@ -40,7 +40,7 @@ export class InMemoryObligations implements ObligationsRepository {
       categoryId: input.categoryId,
       categoryName: this.categoryName(userId, input.categoryId),
       groupId: input.groupId ?? null,
-      expectedAmountMkd: input.expectedAmountMkd,
+      expectedAmountMinor: input.expectedAmountMinor,
       dueDay: input.dueDay,
       recurrence: input.recurrence,
       everyNMonths: input.everyNMonths,
@@ -90,14 +90,14 @@ export class InMemoryObligations implements ObligationsRepository {
       row.categoryName = this.categoryName(userId, change.categoryId);
     }
     if (change.groupId !== undefined) row.groupId = change.groupId;
-    if (change.expectedAmountMkd !== undefined) row.expectedAmountMkd = change.expectedAmountMkd;
+    if (change.expectedAmountMinor !== undefined) row.expectedAmountMinor = change.expectedAmountMinor;
     if (change.dueDay !== undefined) row.dueDay = change.dueDay;
     if (change.startMonth !== undefined) row.startMonth = change.startMonth;
     if (change.endMonth !== undefined) row.endMonth = change.endMonth;
     if (change.everyNMonths !== undefined) row.everyNMonths = change.everyNMonths;
     if (change.months !== undefined) row.months = [...change.months];
     if (row.loan && change.loanType !== undefined) row.loan.loanType = change.loanType;
-    if (row.loan && change.principalMkd !== undefined) row.loan.principalMkd = change.principalMkd;
+    if (row.loan && change.principalMinor !== undefined) row.loan.principalMinor = change.principalMinor;
     return this.response(row);
   }
 
@@ -118,7 +118,7 @@ export class InMemoryObligations implements ObligationsRepository {
   async addExtraPayment(
     userId: string,
     id: string,
-    payment: { paidOn: string; amountMkd: number; kind: ExtraPaymentKind },
+    payment: { paidOn: string; amountMinor: number; kind: ExtraPaymentKind },
   ): Promise<ObligationResponse | null> {
     const row = this.rows.find((r) => r.id === id && r.userId === userId && !r.archived);
     if (!row || !row.loan) return null;
@@ -156,7 +156,7 @@ export class InMemoryObligations implements ObligationsRepository {
       categoryName: row.categoryName,
       groupId: row.groupId,
       groupName: this.groupName(row),
-      expectedAmountMkd: row.expectedAmountMkd,
+      expectedAmountMinor: row.expectedAmountMinor,
       dueDay: row.dueDay,
       recurrence: row.recurrence,
       everyNMonths: row.everyNMonths,
@@ -167,9 +167,9 @@ export class InMemoryObligations implements ObligationsRepository {
       kind: row.kind,
       installment: row.plan
         ? installmentDetailsOf(
-            row.plan.contractTotalMkd,
-            row.plan.firstInstallmentMkd,
-            row.expectedAmountMkd,
+            row.plan.contractTotalMinor,
+            row.plan.firstInstallmentMinor,
+            row.expectedAmountMinor,
             row.paidAmounts,
           )
         : null,

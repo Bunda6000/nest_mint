@@ -10,17 +10,17 @@ import { shiftMonth } from '../spending/months';
 
 interface Summary {
   month: string;
-  incomeMkd: number;
-  expensesMkd: number;
-  netMkd: number;
+  incomeMinor: number;
+  expensesMinor: number;
+  netMinor: number;
   savingsRate: number | null;
 }
 
 const summary = (month: string, income: number, expenses: number): Summary => ({
   month,
-  incomeMkd: income,
-  expensesMkd: expenses,
-  netMkd: income - expenses,
+  incomeMinor: income,
+  expensesMinor: expenses,
+  netMinor: income - expenses,
   savingsRate: income === 0 ? null : (income - expenses) / income,
 });
 
@@ -37,14 +37,14 @@ const breakdownFor = (month: string) => ({
       categoryName: 'Groceries',
       groupId: 'g1',
       groupName: 'Food',
-      amountMkd: month === '2026-11' ? 61_500 : 30_750,
+      amountMinor: month === '2026-11' ? 61_500 : 30_750,
     },
     {
       categoryId: 'c2',
       categoryName: 'Mortgage',
       groupId: 'g2',
       groupName: 'Banks',
-      amountMkd: 15_375,
+      amountMinor: 15_375,
     },
   ],
   top: [
@@ -53,7 +53,7 @@ const breakdownFor = (month: string) => ({
       kind: 'expense',
       categoryId: 'c1',
       categoryName: 'Groceries',
-      amountMkd: 30_750,
+      amountMinor: 30_750,
       occurredOn: `${month}-02`,
       note: 'Weekly shop',
     },
@@ -63,10 +63,10 @@ const breakdownFor = (month: string) => ({
 const historyFor = (month: string) => ({
   months: Array.from({ length: 12 }, (_, i) => ({
     month: shiftMonth(month, i - 11),
-    incomeMkd: 100_000,
-    expensesMkd: 60_000,
-    netMkd: 40_000,
-    cumulativeNetMkd: (i + 1) * 40_000,
+    incomeMinor: 100_000,
+    expensesMinor: 60_000,
+    netMinor: 40_000,
+    cumulativeNetMinor: (i + 1) * 40_000,
     savingsRate: 0.4,
   })),
 });
@@ -76,7 +76,7 @@ const bill = (
   name: string,
   dueDate: string,
   status: 'due' | 'overdue' = 'due',
-  amountMkd = 6_150,
+  amountMinor = 6_150,
 ): BillResponse => ({
   id,
   obligationId: `o-${id}`,
@@ -86,10 +86,10 @@ const bill = (
   categoryName: 'Electricity',
   period: dueDate.slice(0, 7),
   dueDate,
-  expectedAmountMkd: amountMkd,
-  actualAmountMkd: null,
+  expectedAmountMinor: amountMinor,
+  actualAmountMinor: null,
   invoiceRef: null,
-  amountMkd,
+  amountMinor,
   status,
   paidOn: null,
   transactionId: null,
@@ -97,20 +97,20 @@ const bill = (
 
 // Only November's expenses cell matters to the pace card: 100,000 planned, 40,000 spent.
 const budgetGrid = (year: string) => {
-  const empty = { plannedMkd: null, actualMkd: 0 };
+  const empty = { plannedMinor: null, actualMinor: 0 };
   const expenses = Array.from({ length: 12 }, (_, i) =>
-    i === 10 ? { plannedMkd: 100_000, actualMkd: 40_000 } : empty,
+    i === 10 ? { plannedMinor: 100_000, actualMinor: 40_000 } : empty,
   );
   return {
     year: Number(year),
     months: Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`),
-    incomeMkd: Array(12).fill(0),
-    incomeTotalMkd: 0,
+    incomeMinor: Array(12).fill(0),
+    incomeTotalMinor: 0,
     groups: [],
     expenses,
     expensesTotal: empty,
-    netMkd: Array(12).fill(0),
-    netTotalMkd: 0,
+    netMinor: Array(12).fill(0),
+    netTotalMinor: 0,
     savingsRate: Array(12).fill(null),
     savingsRateTotal: null,
   };

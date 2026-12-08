@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { END_BEFORE_START } from './income.js';
-import { amountMkdSchema, isoDateSchema, monthSchema } from './transactions.js';
+import { amountMinorSchema, isoDateSchema, monthSchema } from './transactions.js';
 
 /**
  * A recurring bill (an "obligation") is stored once with its schedule; the bills of each month are
@@ -24,8 +24,8 @@ export type ObligationKind = (typeof OBLIGATION_KINDS)[number];
 export const LOAN_TYPES = ['housing', 'consumer', 'other'] as const;
 export type LoanType = (typeof LOAN_TYPES)[number];
 
-/** The highest principal of a loan, in whole denars. */
-export const MAX_LOAN_PRINCIPAL_MKD = 1_000_000_000;
+/** The highest principal of a loan, in hundredths (minor units). */
+export const MAX_LOAN_PRINCIPAL_MINOR = 100_000_000_000;
 /** The highest yearly rate of a loan: 100.00 %, in basis points (1 bp = 0.01 %). */
 export const MAX_LOAN_RATE_BP = 10_000;
 
@@ -35,8 +35,8 @@ export interface RateChangeResponse {
   effectiveMonth: string;
   /** The new yearly rate in basis points. */
   annualRateBp: number;
-  /** The new monthly payment, in whole denars. */
-  monthlyPaymentMkd: number;
+  /** The new monthly payment, in hundredths (minor units). */
+  monthlyPaymentMinor: number;
 }
 
 /** What an extra payment does to the schedule. A payoff always closes the loan. */
@@ -48,19 +48,19 @@ export interface ExtraPaymentResponse {
   id: string;
   /** The day it was paid, "YYYY-MM-DD". */
   paidOn: string;
-  amountMkd: number;
+  amountMinor: number;
   kind: ExtraPaymentKind;
 }
 
 /** What makes a loan different from a bill. The lender is the obligation's `payee`. */
 export interface LoanDetails {
   loanType: LoanType;
-  /** The amount borrowed, in whole denars. */
-  principalMkd: number;
+  /** The amount borrowed, in hundredths (minor units). */
+  principalMinor: number;
   /** The yearly interest rate in basis points at the start: 450 means 4.50 %. */
   annualRateBp: number;
   /**
-   * Later rate changes, oldest first. The obligation's `expectedAmountMkd` and `annualRateBp` here
+   * Later rate changes, oldest first. The obligation's `expectedAmountMinor` and `annualRateBp` here
    * are the terms from the first month; the terms of any month come from the latest change that
    * has started by then.
    */
@@ -71,21 +71,21 @@ export interface LoanDetails {
 
 /**
  * What makes an installment plan different from a bill. The regular installment is the obligation's
- * `expectedAmountMkd`; the seller is its `payee`. One installment a month from the start month, the
+ * `expectedAmountMinor`; the seller is its `payee`. One installment a month from the start month, the
  * last one being whatever is left of the contract total. Progress counts the bills really paid.
  */
 export interface InstallmentDetails {
-  /** What the whole purchase costs, in whole denars. */
-  contractTotalMkd: number;
-  /** The first, usually larger, installment, in whole denars. */
-  firstInstallmentMkd: number;
+  /** What the whole purchase costs, in hundredths (minor units). */
+  contractTotalMinor: number;
+  /** The first, usually larger, installment, in hundredths (minor units). */
+  firstInstallmentMinor: number;
   /** How many installments the plan has in all. */
   installmentCount: number;
   /** Installments paid so far and what they came to. */
   paidCount: number;
-  paidMkd: number;
+  paidMinor: number;
   /** The contract total less what was paid. */
-  remainingMkd: number;
+  remainingMinor: number;
   /** Installments not paid yet. */
   installmentsLeft: number;
 }
@@ -101,7 +101,7 @@ export interface ObligationGroupResponse {
   name: string;
 }
 
-/** An obligation as shown in lists. Amounts are whole denars. Fields of the other recurrences are null. */
+/** An obligation as shown in lists. Amounts are in hundredths (minor units). Fields of the other recurrences are null. */
 export interface ObligationResponse {
   id: string;
   name: string;
@@ -110,7 +110,7 @@ export interface ObligationResponse {
   categoryId: string;
   categoryName: string;
   /** What the bill usually costs; each bill starts with this and the real amount can differ. */
-  expectedAmountMkd: number;
+  expectedAmountMinor: number;
   /** Day of the month it is due, 1 to 31 (short months use their last day). */
   dueDay: number;
   recurrence: ObligationRecurrence;
@@ -128,7 +128,7 @@ export interface ObligationResponse {
   /** The group this obligation is a line of; null when it stands alone. */
   groupId: string | null;
   groupName: string | null;
-  /** Only for loans (`kind` is "loan"); `expectedAmountMkd` is then the monthly payment. */
+  /** Only for loans (`kind` is "loan"); `expectedAmountMinor` is then the monthly payment. */
   loan: LoanDetails | null;
   /** Only for installment plans (`kind` is "installment"). */
   installment: InstallmentDetails | null;
@@ -142,7 +142,7 @@ export interface LedgerRow {
   dueDate: string;
   invoiceRef: string | null;
   /** What was paid, else the invoice amount, else the expected amount. */
-  amountMkd: number;
+  amountMinor: number;
   /** The day it was paid, "YYYY-MM-DD"; null while unpaid. */
   paidOn: string | null;
 }
@@ -163,11 +163,11 @@ export interface LedgerResponse {
   /** The bills of `year`, oldest period first. */
   rows: LedgerRow[];
   /** All bills of `year`, paid or not. */
-  yearTotalMkd: number;
+  yearTotalMinor: number;
   /** Of those, what is paid. */
-  yearPaidMkd: number;
+  yearPaidMinor: number;
   /** All bills of all years. */
-  lifetimeMkd: number;
+  lifetimeMinor: number;
 }
 
 export interface ObligationsResponse {
@@ -225,7 +225,7 @@ const common = {
   groupId: groupIdSchema,
   payee: payeeSchema,
   categoryId: categoryIdSchema,
-  expectedAmountMkd: amountMkdSchema,
+  expectedAmountMinor: amountMinorSchema,
   dueDay: dueDaySchema,
   startMonth: monthSchema,
   endMonth: monthSchema.nullable().optional(),
@@ -284,7 +284,7 @@ const lenderSchema = z
   .max(MAX_PAYEE_LENGTH, `Lender must be at most ${MAX_PAYEE_LENGTH} characters`);
 
 /**
- * A loan: paid every month from the first to the last month. Leave `monthlyPaymentMkd` out and the
+ * A loan: paid every month from the first to the last month. Leave `monthlyPaymentMinor` out and the
  * API works it out as an annuity (a fixed payment) from the principal, rate and term; give it when
  * the bank's figure is known, since that is what really gets paid. The rate is in basis points
  * (450 = 4.50 %). Each month's payment becomes a bill like any other recurring bill.
@@ -294,13 +294,13 @@ export const createLoanSchema = z
     name: nameSchema,
     lender: lenderSchema,
     loanType: z.enum(LOAN_TYPES, { error: 'Choose the type of loan' }),
-    principalMkd: z
+    principalMinor: z
       .number({ error: 'Enter the amount borrowed' })
-      .int('Enter whole denars, for example 1250000')
+      .int('Enter an amount with at most two decimals')
       .min(1, 'Enter an amount above 0')
       .max(
-        MAX_LOAN_PRINCIPAL_MKD,
-        `Amount must be at most ${MAX_LOAN_PRINCIPAL_MKD.toLocaleString('en-US')}`,
+        MAX_LOAN_PRINCIPAL_MINOR,
+        `Amount must be at most ${(MAX_LOAN_PRINCIPAL_MINOR / 100).toLocaleString('en-US')}`,
       ),
     annualRateBp: z
       .number({ error: 'Enter the yearly interest rate' })
@@ -311,7 +311,7 @@ export const createLoanSchema = z
     dueDay: dueDaySchema,
     startMonth: monthSchema,
     endMonth: monthSchema,
-    monthlyPaymentMkd: amountMkdSchema.optional(),
+    monthlyPaymentMinor: amountMinorSchema.optional(),
   })
   .strict()
   .refine((value) => value.endMonth >= value.startMonth, {
@@ -322,12 +322,12 @@ export const createLoanSchema = z
 export type CreateLoanInput = z.input<typeof createLoanSchema>;
 export type CreateLoanData = z.output<typeof createLoanSchema>;
 
-export const MAX_CONTRACT_TOTAL_MKD = 1_000_000_000;
+export const MAX_CONTRACT_TOTAL_MINOR = 100_000_000_000;
 
 /**
  * An installment plan: a purchase paid to the seller in monthly installments from `startMonth`,
- * first `firstInstallmentMkd`, then `regularInstallmentMkd` each, and a smaller last one for what is
- * left of `contractTotalMkd`. The API works out the last month; each installment becomes a bill.
+ * first `firstInstallmentMinor`, then `regularInstallmentMinor` each, and a smaller last one for what is
+ * left of `contractTotalMinor`. The API works out the last month; each installment becomes a bill.
  */
 export const createInstallmentSchema = z
   .object({
@@ -336,21 +336,21 @@ export const createInstallmentSchema = z
     categoryId: categoryIdSchema,
     dueDay: dueDaySchema,
     startMonth: monthSchema,
-    contractTotalMkd: z
+    contractTotalMinor: z
       .number({ error: 'Enter the contract total' })
-      .int('Enter whole denars, for example 153750')
+      .int('Enter an amount with at most two decimals')
       .min(1, 'Enter an amount above 0')
       .max(
-        MAX_CONTRACT_TOTAL_MKD,
-        `Amount must be at most ${MAX_CONTRACT_TOTAL_MKD.toLocaleString('en-US')}`,
+        MAX_CONTRACT_TOTAL_MINOR,
+        `Amount must be at most ${(MAX_CONTRACT_TOTAL_MINOR / 100).toLocaleString('en-US')}`,
       ),
-    firstInstallmentMkd: amountMkdSchema,
-    regularInstallmentMkd: amountMkdSchema,
+    firstInstallmentMinor: amountMinorSchema,
+    regularInstallmentMinor: amountMinorSchema,
   })
   .strict()
-  .refine((value) => value.firstInstallmentMkd <= value.contractTotalMkd, {
+  .refine((value) => value.firstInstallmentMinor <= value.contractTotalMinor, {
     message: 'The first installment cannot be more than the contract total',
-    path: ['firstInstallmentMkd'],
+    path: ['firstInstallmentMinor'],
   });
 
 export type CreateInstallmentInput = z.input<typeof createInstallmentSchema>;
@@ -365,7 +365,7 @@ export const createRateChangeSchema = z
   .object({
     effectiveMonth: monthSchema,
     annualRateBp: createLoanSchema.shape.annualRateBp,
-    monthlyPaymentMkd: amountMkdSchema,
+    monthlyPaymentMinor: amountMinorSchema,
   })
   .strict();
 
@@ -378,29 +378,29 @@ export type ExtraPaymentEffect = (typeof EXTRA_PAYMENT_EFFECTS)[number];
 /**
  * Extra money paid towards a loan on `paidOn`. It is also saved as an expense. `effect` says what
  * happens to the loan: `shorten` keeps the payment and ends the loan earlier, `lower_payment` keeps
- * the end date and needs the new monthly payment from the bank (`newMonthlyPaymentMkd`, from the
+ * the end date and needs the new monthly payment from the bank (`newMonthlyPaymentMinor`, from the
  * month after `paidOn`), `none` leaves the schedule alone.
  */
 export const createExtraPaymentSchema = z
   .object({
     paidOn: isoDateSchema,
-    amountMkd: amountMkdSchema,
+    amountMinor: amountMinorSchema,
     effect: z.enum(EXTRA_PAYMENT_EFFECTS, { error: 'Choose what the extra payment does' }),
-    newMonthlyPaymentMkd: amountMkdSchema.optional(),
+    newMonthlyPaymentMinor: amountMinorSchema.optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
-    if (value.effect === 'lower_payment' && value.newMonthlyPaymentMkd === undefined) {
+    if (value.effect === 'lower_payment' && value.newMonthlyPaymentMinor === undefined) {
       ctx.addIssue({
         code: 'custom',
-        path: ['newMonthlyPaymentMkd'],
+        path: ['newMonthlyPaymentMinor'],
         message: 'Enter the new monthly payment',
       });
     }
-    if (value.effect !== 'lower_payment' && value.newMonthlyPaymentMkd !== undefined) {
+    if (value.effect !== 'lower_payment' && value.newMonthlyPaymentMinor !== undefined) {
       ctx.addIssue({
         code: 'custom',
-        path: ['newMonthlyPaymentMkd'],
+        path: ['newMonthlyPaymentMinor'],
         message: 'Only for a lower payment',
       });
     }
@@ -414,7 +414,7 @@ export type CreateExtraPaymentData = z.output<typeof createExtraPaymentSchema>;
  * ends in that month and its unpaid bills from that month on are removed.
  */
 export const payOffLoanSchema = z
-  .object({ paidOn: isoDateSchema, amountMkd: amountMkdSchema })
+  .object({ paidOn: isoDateSchema, amountMinor: amountMinorSchema })
   .strict();
 
 export type PayOffLoanInput = z.input<typeof payOffLoanSchema>;
@@ -434,7 +434,7 @@ export const updateObligationSchema = z
     categoryId: categoryIdSchema.optional(),
     /** A group to join, or null to leave the group it is in. */
     groupId: groupIdSchema,
-    expectedAmountMkd: amountMkdSchema.optional(),
+    expectedAmountMinor: amountMinorSchema.optional(),
     dueDay: dueDaySchema.optional(),
     startMonth: monthSchema.optional(),
     endMonth: monthSchema.nullable().optional(),
@@ -443,7 +443,7 @@ export const updateObligationSchema = z
     /** Loans only. */
     loanType: z.enum(LOAN_TYPES, { error: 'Choose the type of loan' }).optional(),
     /** Loans only. */
-    principalMkd: createLoanSchema.shape.principalMkd.optional(),
+    principalMinor: createLoanSchema.shape.principalMinor.optional(),
   })
   .strict()
   .refine((value) => Object.values(value).some((field) => field !== undefined), {

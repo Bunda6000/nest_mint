@@ -1,3 +1,4 @@
+import { formatMinor } from '@nestmint/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
 import type { CoachAnswerResponse, CoachFactResponse } from '@nestmint/shared';
 import { Clock } from '../common/clock.js';
@@ -49,8 +50,8 @@ export class CoachService {
         source: 'goals' as const,
         text:
           g.achievability === null
-            ? `${g.name}: ${g.savedMkd.toLocaleString('en-US')} saved, pace ${g.paceMkd.toLocaleString('en-US')} a month.`
-            : `${g.name}: ${g.achievability}% achievable at your pace of ${g.paceMkd.toLocaleString('en-US')} a month (needs ${(g.requiredMonthlyMkd ?? 0).toLocaleString('en-US')}).`,
+            ? `${g.name}: ${formatMinor(g.savedMinor)} saved, pace ${formatMinor(g.paceMinor)} a month.`
+            : `${g.name}: ${g.achievability}% achievable at your pace of ${formatMinor(g.paceMinor)} a month (needs ${formatMinor(g.requiredMonthlyMinor ?? 0)}).`,
       }));
 
     return this.provider.answer({
@@ -58,7 +59,7 @@ export class CoachService {
       health,
       ideas: ideaFacts,
       goals: goalFacts,
-      savingsPerYearMkd: ideas.totalYearlyMkd,
+      savingsPerYearMinor: ideas.totalYearlyMinor,
       score: score.score,
     });
   }

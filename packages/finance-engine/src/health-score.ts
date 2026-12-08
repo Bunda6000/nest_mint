@@ -1,4 +1,4 @@
-import type { Money } from './money.js';
+import { formatMinor, type Money } from './money.js';
 
 /** What the score looks at. Each key is one factor (NM-51). */
 export type HealthFactorKey =
@@ -13,7 +13,7 @@ export interface HealthInput {
   /** Recent complete months that had income, at most six, any order. */
   months: readonly HealthMonth[];
   /** Everything saved in goals right now. */
-  savedMkd: Money;
+  savedMinor: Money;
   /** The `status` of every active goal. */
   goalStatuses: readonly string[];
 }
@@ -33,8 +33,8 @@ export interface HealthFactor {
 /** One concrete move that raises the score, with what it is worth. */
 export interface HealthNextStep {
   kind: 'emergency_fund';
-  /** Whole denars to put into savings. */
-  amountMkd: Money;
+  /** In hundredths to put into savings. */
+  amountMinor: Money;
   /** Points the 0-100 score gains, worked out by scoring again with the money saved. */
   points: number;
 }
@@ -67,8 +67,8 @@ export const TARGET_EMERGENCY_MONTHS = 3;
 
 /** A step towards the emergency fund is this share of one month's spending. */
 export const NEXT_STEP_MONTH_SHARE = 0.25;
-/** Step amounts are rounded to this many denars, so they read as a figure a person would pick. */
-export const NEXT_STEP_ROUNDING_MKD = 100;
+/** Step amounts are rounded to this many hundredths, so they read as a figure a person would pick. */
+export const NEXT_STEP_ROUNDING_MINOR = 10_000;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -101,15 +101,15 @@ function nextStepOf(input: HealthInput, scored: Scored): HealthNextStep | null {
   if (!fund || fund.score >= 100) return null;
   const months = input.months.filter((m) => m.income > 0);
   const monthlyExpenses = months.reduce((t, m) => t + m.expenses, 0) / months.length;
-  const missing = Math.ceil(TARGET_EMERGENCY_MONTHS * monthlyExpenses - input.savedMkd);
+  const missing = Math.ceil(TARGET_EMERGENCY_MONTHS * monthlyExpenses - input.savedMinor);
   const quarter =
-    Math.round((monthlyExpenses * NEXT_STEP_MONTH_SHARE) / NEXT_STEP_ROUNDING_MKD) *
-    NEXT_STEP_ROUNDING_MKD;
-  const amountMkd = Math.min(Math.max(quarter, NEXT_STEP_ROUNDING_MKD), missing);
-  if (amountMkd <= 0) return null;
-  const after = scoreOf({ ...input, savedMkd: input.savedMkd + amountMkd });
+    Math.round((monthlyExpenses * NEXT_STEP_MONTH_SHARE) / NEXT_STEP_ROUNDING_MINOR) *
+    NEXT_STEP_ROUNDING_MINOR;
+  const amountMinor = Math.min(Math.max(quarter, NEXT_STEP_ROUNDING_MINOR), missing);
+  if (amountMinor <= 0) return null;
+  const after = scoreOf({ ...input, savedMinor: input.savedMinor + amountMinor });
   const points = (after.score ?? scored.score) - scored.score;
-  return points > 0 ? { kind: 'emergency_fund', amountMkd, points } : null;
+  return points > 0 ? { kind: 'emergency_fund', amountMinor, points } : null;
 }
 
 function scoreOf(input: HealthInput): Scored {
@@ -159,11 +159,11 @@ function scoreOf(input: HealthInput): Scored {
 
   const monthlyExpenses = expenses / months.length;
   if (monthlyExpenses > 0) {
-    const covered = input.savedMkd / monthlyExpenses;
+    const covered = input.savedMinor / monthlyExpenses;
     raw.push({
       key: 'emergency_fund',
       score: Math.round(clamp01(covered / TARGET_EMERGENCY_MONTHS) * 100),
-      detail: `Your savings cover ${covered.toFixed(1)} months of spending (${input.savedMkd} saved ÷ ${Math.round(monthlyExpenses)} a month). ${TARGET_EMERGENCY_MONTHS} months is full marks.`,
+      detail: `Your savings cover ${covered.toFixed(1)} months of spending (${formatMinor(input.savedMinor)} saved ÷ ${formatMinor(Math.round(monthlyExpenses))} a month). ${TARGET_EMERGENCY_MONTHS} months is full marks.`,
       tip: 'Build an emergency fund goal until it covers three months of spending.',
     });
   }

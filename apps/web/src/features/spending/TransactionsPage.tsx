@@ -59,7 +59,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
   async function edit(id: string, values: ExpenseValues) {
     await authedSend('PATCH', `/transactions/${id}`, {
       categoryId: values.categoryId,
-      amountMkd: values.amountMkd,
+      amountMinor: values.amountMinor,
       occurredOn: values.occurredOn,
       note: values.note ?? null,
     });
@@ -202,7 +202,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
             {categoryId ? t('exp.totalCategory') : t('exp.total')}
           </p>
           <p className="text-xl font-semibold" data-testid="month-total">
-            {formatMoney(list.data.totalMkd)}
+            {formatMoney(list.data.totalMinor)}
           </p>
 
           {list.data.transactions.length === 0 ? (

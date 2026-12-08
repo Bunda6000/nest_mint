@@ -6,16 +6,16 @@ import {
   MAX_INCOME_NAME_LENGTH,
   updateIncomeSchema,
 } from './income.js';
-import { MAX_EXPENSE_MKD } from './transactions.js';
+import { MAX_EXPENSE_MINOR } from './transactions.js';
 
 const salary = {
   recurrence: 'monthly',
   name: 'Salary',
-  amountMkd: 120_000,
+  amountMinor: 120_000,
   startMonth: '2026-01',
   payDay: 25,
 };
-const bonus = { recurrence: 'one_off', name: 'Bonus', amountMkd: 30_000, receivedOn: '2026-11-03' };
+const bonus = { recurrence: 'one_off', name: 'Bonus', amountMinor: 30_000, receivedOn: '2026-11-03' };
 
 function errorsOf(schema: typeof createIncomeSchema | typeof updateIncomeSchema, input: unknown) {
   const result = schema.safeParse(input);
@@ -57,17 +57,17 @@ describe('createIncomeSchema', () => {
   });
 
   it('applies the amount rules of expenses', () => {
-    expect(errorsOf(createIncomeSchema, { ...bonus, amountMkd: 0 })).toEqual({
-      amountMkd: 'Enter an amount above 0',
+    expect(errorsOf(createIncomeSchema, { ...bonus, amountMinor: 0 })).toEqual({
+      amountMinor: 'Enter an amount above 0',
     });
-    expect(errorsOf(createIncomeSchema, { ...bonus, amountMkd: 1.5 }).amountMkd).toContain(
-      'whole denars',
+    expect(errorsOf(createIncomeSchema, { ...bonus, amountMinor: 1.5 }).amountMinor).toContain(
+      'at most two decimals',
     );
     expect(
-      errorsOf(createIncomeSchema, { ...bonus, amountMkd: MAX_EXPENSE_MKD + 1 }).amountMkd,
+      errorsOf(createIncomeSchema, { ...bonus, amountMinor: MAX_EXPENSE_MINOR + 1 }).amountMinor,
     ).toContain('at most');
-    expect(errorsOf(createIncomeSchema, { ...bonus, amountMkd: '5' })).toEqual({
-      amountMkd: 'Enter an amount',
+    expect(errorsOf(createIncomeSchema, { ...bonus, amountMinor: '5' })).toEqual({
+      amountMinor: 'Enter an amount',
     });
   });
 
@@ -121,7 +121,7 @@ describe('createIncomeSchema', () => {
 
 describe('updateIncomeSchema', () => {
   it('accepts any single field, or several', () => {
-    expect(updateIncomeSchema.parse({ amountMkd: 130_000 })).toEqual({ amountMkd: 130_000 });
+    expect(updateIncomeSchema.parse({ amountMinor: 130_000 })).toEqual({ amountMinor: 130_000 });
     expect(updateIncomeSchema.parse({ endMonth: '2026-12' })).toEqual({ endMonth: '2026-12' });
     expect(updateIncomeSchema.parse({ name: ' Pay ', payDay: 1, startMonth: '2026-02' })).toEqual({
       name: 'Pay',
@@ -139,14 +139,14 @@ describe('updateIncomeSchema', () => {
     expect(errorsOf(updateIncomeSchema, { endMonth: undefined })).toEqual({
       form: 'Nothing to change',
     });
-    expect(updateIncomeSchema.safeParse({ amountMkd: 5, recurrence: 'one_off' }).success).toBe(
+    expect(updateIncomeSchema.safeParse({ amountMinor: 5, recurrence: 'one_off' }).success).toBe(
       false,
     );
-    expect(updateIncomeSchema.safeParse({ amountMkd: 5, userId: 'x' }).success).toBe(false);
+    expect(updateIncomeSchema.safeParse({ amountMinor: 5, userId: 'x' }).success).toBe(false);
   });
 
   it('applies the same field rules as adding', () => {
-    expect(errorsOf(updateIncomeSchema, { amountMkd: 0 }).amountMkd).toBeDefined();
+    expect(errorsOf(updateIncomeSchema, { amountMinor: 0 }).amountMinor).toBeDefined();
     expect(errorsOf(updateIncomeSchema, { payDay: 40 }).payDay).toBeDefined();
     expect(errorsOf(updateIncomeSchema, { name: '' }).name).toBeDefined();
     expect(errorsOf(updateIncomeSchema, { startMonth: '2026-1' }).startMonth).toBeDefined();

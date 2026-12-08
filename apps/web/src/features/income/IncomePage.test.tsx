@@ -10,7 +10,7 @@ import { AuthProvider } from '../auth/AuthContext';
 interface Inc {
   id: string;
   name: string;
-  amountMkd: number;
+  amountMinor: number;
   recurrence: 'monthly' | 'one_off';
   receivedOn: string | null;
   startMonth: string | null;
@@ -22,7 +22,7 @@ const rows = (): Inc[] => [
   {
     id: 'i1',
     name: 'Salary',
-    amountMkd: 120_000,
+    amountMinor: 120_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2026-01',
@@ -32,7 +32,7 @@ const rows = (): Inc[] => [
   {
     id: 'i2',
     name: 'Bonus',
-    amountMkd: 30_000,
+    amountMinor: 30_000,
     recurrence: 'one_off',
     receivedOn: '2026-11-03',
     startMonth: null,
@@ -42,7 +42,7 @@ const rows = (): Inc[] => [
   {
     id: 'i3',
     name: 'Old job',
-    amountMkd: 90_000,
+    amountMinor: 90_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2024-03',
@@ -115,7 +115,7 @@ function fakeApi(initial: Inc[] = rows()) {
       const created: Inc = {
         id: `i${data.length + 10}`,
         name: String(body?.name),
-        amountMkd: Number(body?.amountMkd),
+        amountMinor: Number(body?.amountMinor),
         recurrence: body?.recurrence as Inc['recurrence'],
         receivedOn: (body?.receivedOn as string | undefined) ?? null,
         startMonth: (body?.startMonth as string | undefined) ?? null,
@@ -302,7 +302,7 @@ describe('adding a monthly salary', () => {
         body: {
           recurrence: 'monthly',
           name: 'Salary',
-          amountMkd: 120_000,
+          amountMinor: 120_000,
           startMonth: '2026-01',
           endMonth: null,
           payDay: 25,
@@ -347,7 +347,7 @@ describe('adding one-off income', () => {
     expect(api.sent('POST')[0]!.body).toEqual({
       recurrence: 'one_off',
       name: 'Bonus',
-      amountMkd: 30_000,
+      amountMinor: 30_000,
       receivedOn: '2026-11-03',
     });
   });
@@ -552,7 +552,7 @@ describe('editing', () => {
         path: '/income/i1',
         body: {
           name: 'Salary',
-          amountMkd: 130_000,
+          amountMinor: 130_000,
           startMonth: '2026-01',
           endMonth: null,
           payDay: 25,
@@ -594,7 +594,7 @@ describe('editing', () => {
     );
     expect(api.sent('PATCH')[0]!.body).toEqual({
       name: 'Bonus',
-      amountMkd: 30_000,
+      amountMinor: 30_000,
       receivedOn: '2026-11-05',
     });
   });

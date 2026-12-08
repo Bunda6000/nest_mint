@@ -37,14 +37,14 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
   const spend = async (
     user: E2eUser,
     name: string,
-    amountMkd: number,
+    amountMinor: number,
     occurredOn: string,
     kind?: 'cash_withdrawal',
   ) =>
     e2e
       .post('/transactions', user, {
         categoryId: (await category(user, name)).id,
-        amountMkd,
+        amountMinor,
         occurredOn,
         ...(kind ? { kind } : {}),
       })
@@ -74,8 +74,8 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
     expect(g.months).toHaveLength(12);
     expect(g.groups.length).toBeGreaterThanOrEqual(7);
     expect(g.groups.map((r) => r.groupName).slice(0, 3)).toEqual(['Banks', 'Home', 'Child']);
-    expect(g.expensesTotal).toEqual({ plannedMkd: null, actualMkd: 0 });
-    expect(g.incomeTotalMkd).toBe(0);
+    expect(g.expensesTotal).toEqual({ plannedMinor: null, actualMinor: 0 });
+    expect(g.incomeTotalMinor).toBe(0);
     expect(g.savingsRateTotal).toBeNull();
   });
 
@@ -89,14 +89,14 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
     await spend(user, 'Electricity', 77, `${PAST - 1}-12-31`);
     await spend(user, 'Electricity', 88, `${PAST + 1}-01-01`);
     const g = await grid(user);
-    expect(row(g, 'Home').months[0]!.actualMkd).toBe(4_165);
-    expect(row(g, 'Home').months[1]!.actualMkd).toBe(4_881);
-    expect(row(g, 'Home').total.actualMkd).toBe(9_046);
-    expect(row(g, 'Banks').months[0]!.actualMkd).toBe(1_900);
-    expect(g.expenses[0]!.actualMkd).toBe(6_065);
-    expect(g.expensesTotal.actualMkd).toBe(10_946);
-    const byRows = g.groups.reduce((sum, r) => sum + r.total.actualMkd, 0);
-    expect(byRows).toBe(g.expensesTotal.actualMkd);
+    expect(row(g, 'Home').months[0]!.actualMinor).toBe(4_165);
+    expect(row(g, 'Home').months[1]!.actualMinor).toBe(4_881);
+    expect(row(g, 'Home').total.actualMinor).toBe(9_046);
+    expect(row(g, 'Banks').months[0]!.actualMinor).toBe(1_900);
+    expect(g.expenses[0]!.actualMinor).toBe(6_065);
+    expect(g.expensesTotal.actualMinor).toBe(10_946);
+    const byRows = g.groups.reduce((sum, r) => sum + r.total.actualMinor, 0);
+    expect(byRows).toBe(g.expensesTotal.actualMinor);
   });
 
   it('works out income, net and savings rate', async () => {
@@ -106,17 +106,17 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
       .post('/income', user, {
         recurrence: 'monthly',
         name: 'Salary',
-        amountMkd: 100_000,
+        amountMinor: 100_000,
         startMonth: `${PAST}-01`,
         payDay: 25,
       })
       .expect(201);
     await spend(user, 'Electricity', 25_000, `${PAST}-03-10`);
     const g = await grid(user);
-    expect(g.incomeTotalMkd).toBe(1_200_000);
-    expect(g.netMkd[2]).toBe(75_000);
+    expect(g.incomeTotalMinor).toBe(1_200_000);
+    expect(g.netMinor[2]).toBe(75_000);
     expect(g.savingsRate[2]).toBeCloseTo(0.75);
-    expect(g.netTotalMkd).toBe(1_200_000 - 25_000);
+    expect(g.netTotalMinor).toBe(1_200_000 - 25_000);
   });
 
   it("plans from bills' expected amounts, and a payment becomes the actual", async () => {
@@ -129,7 +129,7 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
           name: 'Electricity',
           payee: 'EVN',
           categoryId: electricity.id,
-          expectedAmountMkd: 4_500,
+          expectedAmountMinor: 4_500,
           dueDay: 15,
           startMonth: `${YEAR}-01`,
         })
@@ -138,8 +138,8 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
     await e2e.post(`/bills/generate?month=${THIS}`, user, {}).expect(200);
 
     let g = await grid(user, YEAR);
-    expect(row(g, 'Home').months[THIS_INDEX]).toEqual({ plannedMkd: 4_500, actualMkd: 0 });
-    expect(row(g, 'Banks').total.plannedMkd).toBeNull();
+    expect(row(g, 'Home').months[THIS_INDEX]).toEqual({ plannedMinor: 4_500, actualMinor: 0 });
+    expect(row(g, 'Banks').total.plannedMinor).toBeNull();
 
     const bill = (
       (await e2e.get(`/bills?month=${THIS}`, user).expect(200)).body as BillsResponse
@@ -147,7 +147,7 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
     await e2e.post('/bills/pay', user, { billIds: [bill.id], paidOn: `${THIS}-01` }).expect(200);
 
     g = await grid(user, YEAR);
-    expect(row(g, 'Home').months[THIS_INDEX]).toEqual({ plannedMkd: 4_500, actualMkd: 4_500 });
+    expect(row(g, 'Home').months[THIS_INDEX]).toEqual({ plannedMinor: 4_500, actualMinor: 4_500 });
   });
 
   it("never shows another user's amounts", async () => {
@@ -160,15 +160,15 @@ describe.skipIf(!process.env.DATABASE_URL)('budget grid', () => {
       .post('/income', a, {
         recurrence: 'monthly',
         name: 'Salary',
-        amountMkd: 50_000,
+        amountMinor: 50_000,
         startMonth: `${PAST}-01`,
         payDay: 1,
       })
       .expect(201);
     const forB = await grid(b);
-    expect(forB.expensesTotal.actualMkd).toBe(0);
-    expect(forB.incomeTotalMkd).toBe(0);
-    expect((await grid(a)).expensesTotal.actualMkd).toBe(1_234);
+    expect(forB.expensesTotal.actualMinor).toBe(0);
+    expect(forB.incomeTotalMinor).toBe(0);
+    expect((await grid(a)).expensesTotal.actualMinor).toBe(1_234);
   });
 
   it('keeps an archived group that has amounts and leaves out one that has none', async () => {

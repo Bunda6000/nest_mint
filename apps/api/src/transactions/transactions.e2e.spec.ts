@@ -32,14 +32,14 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
   async function add(
     user: E2eUser,
     name: string,
-    amountMkd: number,
+    amountMinor: number,
     occurredOn = today(),
     note?: string,
   ) {
     return e2e
       .post('/transactions', user, {
         categoryId: await categoryId(user, name),
-        amountMkd,
+        amountMinor,
         occurredOn,
         ...(note !== undefined ? { note } : {}),
       })
@@ -56,7 +56,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await e2e
         .http()
         .post('/api/v1/transactions')
-        .send({ categoryId: randomUUID(), amountMkd: 1, occurredOn: today() })
+        .send({ categoryId: randomUUID(), amountMinor: 1, occurredOn: today() })
         .expect(401);
     });
   });
@@ -68,7 +68,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
 
       expect(response.body).toMatchObject({
         categoryName: 'Groceries',
-        amountMkd: 450,
+        amountMinor: 450,
         occurredOn: '2026-11-07',
         note: 'Vero',
       });
@@ -94,15 +94,15 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
     it('refuses invalid input with field messages', async () => {
       const user = await e2e.newUser();
       const category = await categoryId(user, 'Groceries');
-      const base = { categoryId: category, amountMkd: 450, occurredOn: today() };
+      const base = { categoryId: category, amountMinor: 450, occurredOn: today() };
 
       const cases: Array<[string, Record<string, unknown>, string]> = [
-        ['zero', { ...base, amountMkd: 0 }, 'amountMkd'],
-        ['negative', { ...base, amountMkd: -5 }, 'amountMkd'],
-        ['decimal', { ...base, amountMkd: 12.5 }, 'amountMkd'],
-        ['text', { ...base, amountMkd: '450' }, 'amountMkd'],
-        ['too large', { ...base, amountMkd: 100_000_001 }, 'amountMkd'],
-        ['missing amount', { categoryId: category, occurredOn: today() }, 'amountMkd'],
+        ['zero', { ...base, amountMinor: 0 }, 'amountMinor'],
+        ['negative', { ...base, amountMinor: -5 }, 'amountMinor'],
+        ['decimal', { ...base, amountMinor: 12.5 }, 'amountMinor'],
+        ['text', { ...base, amountMinor: '450' }, 'amountMinor'],
+        ['too large', { ...base, amountMinor: 100_000_001 }, 'amountMinor'],
+        ['missing amount', { categoryId: category, occurredOn: today() }, 'amountMinor'],
         ['bad category id', { ...base, categoryId: 'nope' }, 'categoryId'],
         ['impossible date', { ...base, occurredOn: '2026-02-30' }, 'occurredOn'],
         ['wrong date format', { ...base, occurredOn: '08.11.2026' }, 'occurredOn'],
@@ -124,10 +124,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
         new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
       await e2e
-        .post('/transactions', user, { categoryId: category, amountMkd: 5, occurredOn: inDays(1) })
+        .post('/transactions', user, { categoryId: category, amountMinor: 5, occurredOn: inDays(1) })
         .expect(201);
       const late = await e2e
-        .post('/transactions', user, { categoryId: category, amountMkd: 5, occurredOn: inDays(3) })
+        .post('/transactions', user, { categoryId: category, amountMinor: 5, occurredOn: inDays(3) })
         .expect(400);
       expect(errorOf(late.body).details).toEqual({ occurredOn: 'Date cannot be in the future' });
     });
@@ -138,7 +138,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await e2e.patch(`/categories/${category}`, user, { archived: true }).expect(200);
 
       const response = await e2e
-        .post('/transactions', user, { categoryId: category, amountMkd: 5, occurredOn: today() })
+        .post('/transactions', user, { categoryId: category, amountMinor: 5, occurredOn: today() })
         .expect(409);
       expect(errorOf(response.body).code).toBe('CONFLICT');
     });
@@ -153,7 +153,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await e2e
         .post('/transactions', user, {
           categoryId: food.categories[0]!.id,
-          amountMkd: 5,
+          amountMinor: 5,
           occurredOn: today(),
         })
         .expect(409);
@@ -168,7 +168,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await add(user, 'Restaurants', 3, '2026-11-07');
       await add(user, 'Groceries', 4, '2026-11-06');
 
-      expect((await recent(user)).map((t) => t.amountMkd)).toEqual([3, 2, 4, 1]);
+      expect((await recent(user)).map((t) => t.amountMinor)).toEqual([3, 2, 4, 1]);
     });
 
     it('limits the list: 10 by default, 1 to 50 when asked', async () => {
@@ -195,8 +195,8 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await add(alice, 'Groceries', 111);
       await add(bob, 'Groceries', 222);
 
-      expect((await recent(alice)).map((t) => t.amountMkd)).toEqual([111]);
-      expect((await recent(bob)).map((t) => t.amountMkd)).toEqual([222]);
+      expect((await recent(alice)).map((t) => t.amountMinor)).toEqual([111]);
+      expect((await recent(bob)).map((t) => t.amountMinor)).toEqual([222]);
     });
 
     it("refuses another user's category, as if it did not exist", async () => {
@@ -208,7 +208,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const response = await e2e
         .post('/transactions', bob, {
           categoryId: alicesCategory,
-          amountMkd: 5,
+          amountMinor: 5,
           occurredOn: today(),
         })
         .expect(404);
@@ -228,7 +228,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
             id: randomUUID(),
             userId: bob.id,
             categoryId: alicesCategory,
-            amountMkd: 5,
+            amountMinor: 5,
             occurredOn: new Date(`${today()}T00:00:00.000Z`),
           },
         }),
@@ -237,13 +237,13 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
   });
 
   describe('database rules', () => {
-    const insert = async (user: E2eUser, data: { amountMkd?: number; note?: string | null }) =>
+    const insert = async (user: E2eUser, data: { amountMinor?: number; note?: string | null }) =>
       e2e.prisma.transaction.create({
         data: {
           id: randomUUID(),
           userId: user.id,
           categoryId: await categoryId(user, 'Groceries'),
-          amountMkd: data.amountMkd ?? 5,
+          amountMinor: data.amountMinor ?? 5,
           occurredOn: new Date(`${today()}T00:00:00.000Z`),
           note: data.note ?? null,
         },
@@ -251,10 +251,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
 
     it('refuses an amount outside 1 to 100,000,000 even if the application let it through', async () => {
       const user = await e2e.newUser();
-      await expect(insert(user, { amountMkd: 0 })).rejects.toThrow();
-      await expect(insert(user, { amountMkd: -1 })).rejects.toThrow();
-      await expect(insert(user, { amountMkd: 100_000_001 })).rejects.toThrow();
-      await expect(insert(user, { amountMkd: 100_000_000 })).resolves.toBeDefined();
+      await expect(insert(user, { amountMinor: 0 })).rejects.toThrow();
+      await expect(insert(user, { amountMinor: -1 })).rejects.toThrow();
+      await expect(insert(user, { amountMinor: 100_000_001 })).rejects.toThrow();
+      await expect(insert(user, { amountMinor: 100_000_000 })).resolves.toBeDefined();
     });
 
     it('refuses a note over 200 characters', async () => {
@@ -285,7 +285,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const withdrawal = await e2e
         .post('/transactions', user, {
           categoryId: category,
-          amountMkd: 5000,
+          amountMinor: 5000,
           occurredOn: '2025-11-02',
           kind: 'cash_withdrawal',
         })
@@ -301,7 +301,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const response = await e2e
         .post('/transactions', user, {
           categoryId: await categoryId(user, 'Groceries'),
-          amountMkd: 5,
+          amountMinor: 5,
           occurredOn: today(),
           kind: 'income',
         })
@@ -314,7 +314,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const withdrawal = await e2e
         .post('/transactions', user, {
           categoryId: await categoryId(user, 'Cash withdrawal'),
-          amountMkd: 5000,
+          amountMinor: 5000,
           occurredOn: '2025-11-02',
           kind: 'cash_withdrawal',
         })
@@ -322,8 +322,8 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const id = withdrawal.body.id as string;
 
       await e2e.patch(`/transactions/${id}`, user, { kind: 'expense' }).expect(400);
-      const edited = await e2e.patch(`/transactions/${id}`, user, { amountMkd: 6000 }).expect(200);
-      expect(edited.body).toMatchObject({ kind: 'cash_withdrawal', amountMkd: 6000 });
+      const edited = await e2e.patch(`/transactions/${id}`, user, { amountMinor: 6000 }).expect(200);
+      expect(edited.body).toMatchObject({ kind: 'cash_withdrawal', amountMinor: 6000 });
     });
   });
 
@@ -331,7 +331,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
     const month = async (user: E2eUser, query: string) =>
       (await e2e.get(`/transactions?${query}`, user).expect(200)).body as {
         month: string;
-        totalMkd: number;
+        totalMinor: number;
         transactions: TransactionResponse[];
       };
 
@@ -349,8 +349,8 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
 
       const result = await month(user, 'month=2025-11');
       expect(result.month).toBe('2025-11');
-      expect(result.transactions.map((t) => t.amountMkd)).toEqual([4000, 300, 20]);
-      expect(result.totalMkd).toBe(4320);
+      expect(result.transactions.map((t) => t.amountMinor)).toEqual([4000, 300, 20]);
+      expect(result.totalMinor).toBe(4320);
     });
 
     it('works for February, a leap February and December', async () => {
@@ -360,10 +360,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await add(user, 'Groceries', 4, '2025-12-31');
       await add(user, 'Groceries', 8, '2025-01-01');
 
-      expect((await month(user, 'month=2024-02')).totalMkd).toBe(1);
-      expect((await month(user, 'month=2024-03')).totalMkd).toBe(2);
-      expect((await month(user, 'month=2025-12')).totalMkd).toBe(4);
-      expect((await month(user, 'month=2025-01')).totalMkd).toBe(8);
+      expect((await month(user, 'month=2024-02')).totalMinor).toBe(1);
+      expect((await month(user, 'month=2024-03')).totalMinor).toBe(2);
+      expect((await month(user, 'month=2025-12')).totalMinor).toBe(4);
+      expect((await month(user, 'month=2025-01')).totalMinor).toBe(8);
     });
 
     it('can be narrowed to one category, and the total follows', async () => {
@@ -372,8 +372,8 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const groceries = await categoryId(user, 'Groceries');
 
       const result = await month(user, `month=2025-11&categoryId=${groceries}`);
-      expect(result.transactions.map((t) => t.amountMkd)).toEqual([4000, 20]);
-      expect(result.totalMkd).toBe(4020);
+      expect(result.transactions.map((t) => t.amountMinor)).toEqual([4000, 20]);
+      expect(result.totalMinor).toBe(4020);
     });
 
     it('is empty with a total of 0 when nothing was spent', async () => {
@@ -381,7 +381,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       expect(await month(user, 'month=2025-09')).toEqual({
         month: '2025-09',
         transactions: [],
-        totalMkd: 0,
+        totalMinor: 0,
       });
     });
 
@@ -410,12 +410,12 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       await add(bob, 'Groceries', 222, '2025-11-05');
 
       const mine = await month(alice, 'month=2025-11');
-      expect(mine.totalMkd).toBe(111);
-      expect(mine.transactions.map((t) => t.amountMkd)).toEqual([111]);
+      expect(mine.totalMinor).toBe(111);
+      expect(mine.transactions.map((t) => t.amountMinor)).toEqual([111]);
 
       const bobsCategory = await categoryId(bob, 'Groceries');
       const probe = await month(alice, `month=2025-11&categoryId=${bobsCategory}`);
-      expect(probe).toEqual({ month: '2025-11', transactions: [], totalMkd: 0 });
+      expect(probe).toEqual({ month: '2025-11', transactions: [], totalMinor: 0 });
     });
   });
 
@@ -428,10 +428,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const saved = await addOne(user);
 
       const response = await e2e
-        .patch(`/transactions/${saved.id}`, user, { amountMkd: 500 })
+        .patch(`/transactions/${saved.id}`, user, { amountMinor: 500 })
         .expect(200);
-      expect(response.body).toEqual({ ...saved, amountMkd: 500 });
-      expect(await recent(user)).toEqual([{ ...saved, amountMkd: 500 }]);
+      expect(response.body).toEqual({ ...saved, amountMinor: 500 });
+      expect(await recent(user)).toEqual([{ ...saved, amountMinor: 500 }]);
     });
 
     it('can change the category, the date and the note together', async () => {
@@ -468,7 +468,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const user = await e2e.newUser();
       const saved = await addOne(user);
       await new Promise((resolve) => setTimeout(resolve, 25));
-      await e2e.patch(`/transactions/${saved.id}`, user, { amountMkd: 1 }).expect(200);
+      await e2e.patch(`/transactions/${saved.id}`, user, { amountMinor: 1 }).expect(200);
 
       const row = await e2e.prisma.transaction.findUniqueOrThrow({ where: { id: saved.id } });
       expect(row.updatedAt.getTime()).toBeGreaterThan(row.createdAt.getTime());
@@ -479,9 +479,9 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const saved = await addOne(user);
       const cases: Array<[string, Record<string, unknown>, string]> = [
         ['nothing to change', {}, 'form'],
-        ['zero', { amountMkd: 0 }, 'amountMkd'],
-        ['decimal', { amountMkd: 1.5 }, 'amountMkd'],
-        ['too large', { amountMkd: 100_000_001 }, 'amountMkd'],
+        ['zero', { amountMinor: 0 }, 'amountMinor'],
+        ['decimal', { amountMinor: 1.5 }, 'amountMinor'],
+        ['too large', { amountMinor: 100_000_001 }, 'amountMinor'],
         ['impossible date', { occurredOn: '2025-02-30' }, 'occurredOn'],
         ['bad category id', { categoryId: 'nope' }, 'categoryId'],
         ['long note', { note: 'x'.repeat(201) }, 'note'],
@@ -522,15 +522,15 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
 
       await e2e.patch(`/categories/${groceries}`, user, { archived: true }).expect(200);
       const edit = await e2e
-        .patch(`/transactions/${saved.id}`, user, { categoryId: groceries, amountMkd: 777 })
+        .patch(`/transactions/${saved.id}`, user, { categoryId: groceries, amountMinor: 777 })
         .expect(200);
-      expect(edit.body).toMatchObject({ categoryName: 'Groceries', amountMkd: 777 });
+      expect(edit.body).toMatchObject({ categoryName: 'Groceries', amountMinor: 777 });
     });
 
     it('answers "not found" for an unknown id and for an id that is not a UUID', async () => {
       const user = await e2e.newUser();
-      await e2e.patch(`/transactions/${randomUUID()}`, user, { amountMkd: 1 }).expect(404);
-      await e2e.patch('/transactions/not-a-uuid', user, { amountMkd: 1 }).expect(404);
+      await e2e.patch(`/transactions/${randomUUID()}`, user, { amountMinor: 1 }).expect(404);
+      await e2e.patch('/transactions/not-a-uuid', user, { amountMinor: 1 }).expect(404);
     });
 
     it("cannot change another user's expense, or move one into another user's category", async () => {
@@ -539,7 +539,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const saved = await addOne(alice);
       const bobsCategory = await categoryId(bob, 'Groceries');
 
-      const foreign = await e2e.patch(`/transactions/${saved.id}`, bob, { amountMkd: 1 });
+      const foreign = await e2e.patch(`/transactions/${saved.id}`, bob, { amountMinor: 1 });
       expect(foreign.status).toBe(404);
       expect(errorOf(foreign.body).code).toBe('NOT_FOUND');
       expect(await recent(alice)).toEqual([saved]);
@@ -599,7 +599,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const user = await e2e.newUser();
       const saved = (await add(user, 'Groceries', 1)).body as TransactionResponse;
       await e2e.http().delete(`/api/v1/transactions/${saved.id}`).expect(401);
-      await e2e.http().patch(`/api/v1/transactions/${saved.id}`).send({ amountMkd: 2 }).expect(401);
+      await e2e.http().patch(`/api/v1/transactions/${saved.id}`).send({ amountMinor: 2 }).expect(401);
       expect(await recent(user)).toEqual([saved]);
     });
   });
@@ -617,7 +617,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const repo = repository();
 
       expect(await repo.find(bob.id, saved.id)).toBeNull();
-      expect(await repo.update(bob.id, saved.id, { amountMkd: 1 })).toBeNull();
+      expect(await repo.update(bob.id, saved.id, { amountMinor: 1 })).toBeNull();
       expect(await repo.delete(bob.id, saved.id)).toBe(false);
       expect(await repo.listRecent(bob.id, 50)).toEqual([]);
       expect(await repo.listMonth(bob.id, '2025-11')).toEqual([]);
@@ -632,8 +632,8 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const saved = (await add(alice, 'Groceries', 450, '2025-11-07')).body as TransactionResponse;
       const repo = repository();
 
-      expect(await repo.update(alice.id, saved.id, { amountMkd: 5, note: 'x' })).toMatchObject({
-        amountMkd: 5,
+      expect(await repo.update(alice.id, saved.id, { amountMinor: 5, note: 'x' })).toMatchObject({
+        amountMinor: 5,
         note: 'x',
       });
       expect(await repo.delete(alice.id, saved.id)).toBe(true);

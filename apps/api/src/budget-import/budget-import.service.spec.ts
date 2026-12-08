@@ -40,8 +40,8 @@ const decisions = (over: Partial<BudgetImportDecisions> = {}): BudgetImportDecis
     'Транспорт|Гориво': { categoryId },
   },
   fixes: [
-    { lineKey: 'Банки|Станбен', month: '2025-02', amountMkd: 15_400 },
-    { lineKey: 'Транспорт|Гориво', month: '2025-02', amountMkd: 0 },
+    { lineKey: 'Банки|Станбен', month: '2025-02', amountMinor: 15_400 },
+    { lineKey: 'Транспорт|Гориво', month: '2025-02', amountMinor: 0 },
   ],
   ...over,
 });
@@ -49,7 +49,7 @@ const decisions = (over: Partial<BudgetImportDecisions> = {}): BudgetImportDecis
 describe('budget import preview', () => {
   it('reads a real workbook, including formula results', async () => {
     const preview = await service.preview(U, await sampleWorkbook(), 2025);
-    expect(preview.incomeTotalMkd).toBe(400_484);
+    expect(preview.incomeTotalMinor).toBe(40_048_400);
     expect(preview.expenses).toHaveLength(3);
     expect(preview.warnings).toEqual([]);
     expect(preview.anomalies).toHaveLength(2);
@@ -67,11 +67,11 @@ describe('budget import commit', () => {
     const preview = await service.preview(U, file, 2025);
     const result = await service.commit(U, file, 2025, decisions());
 
-    expect(result.incomeTotalMkd).toBe(preview.incomeTotalMkd);
-    expect(result.expensesTotalMkd).toBe(preview.expensesTotalMkd + 15_400);
+    expect(result.incomeTotalMinor).toBe(preview.incomeTotalMinor);
+    expect(result.expensesTotalMinor).toBe(preview.expensesTotalMinor + 15_400);
     expect(result).toMatchObject({ incomeCreated: 2, expensesCreated: 5 });
     expect(await transactions.sumMonth(U, '2025-02')).toBe(15_400);
-    expect(await transactions.sumMonth(U, '2025-03')).toBe(15_500);
+    expect(await transactions.sumMonth(U, '2025-03')).toBe(1_550_000);
   });
 
   it('makes a run of equal months a salary and everything else one-off income', async () => {
@@ -80,7 +80,7 @@ describe('budget import commit', () => {
     const salary = saved.find((i) => i.name === 'Плата')!;
     expect(salary).toMatchObject({
       recurrence: 'monthly',
-      amountMkd: 127_088,
+      amountMinor: 12_708_800,
       startMonth: '2025-01',
       endMonth: '2025-03',
     });
@@ -111,8 +111,8 @@ describe('budget import commit', () => {
         'Транспорт|Гориво': { categoryId },
       },
       fixes: [
-        { lineKey: 'Банки|Станбен', month: '2025-02', amountMkd: 0 },
-        { lineKey: 'Транспорт|Гориво', month: '2025-02', amountMkd: 0 },
+        { lineKey: 'Банки|Станбен', month: '2025-02', amountMinor: 0 },
+        { lineKey: 'Транспорт|Гориво', month: '2025-02', amountMinor: 0 },
       ],
     });
     expect((await service.commit(U, file, 2025, skipped)).expensesCreated).toBe(1);
@@ -127,7 +127,7 @@ describe('budget import commit', () => {
     await transactions.create(U, {
       kind: 'expense',
       categoryId,
-      amountMkd: 100,
+      amountMinor: 100,
       occurredOn: '2025-01-10',
       note: null,
     });

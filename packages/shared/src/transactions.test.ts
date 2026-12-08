@@ -3,13 +3,13 @@ import { fieldErrors } from './auth/register.js';
 import {
   createExpenseSchema,
   isoDateSchema,
-  MAX_EXPENSE_MKD,
+  MAX_EXPENSE_MINOR,
   monthSchema,
   updateExpenseSchema,
 } from './transactions.js';
 
 const categoryId = 'a3bb189e-8bf9-4888-9912-ace4e6543002';
-const valid = { categoryId, amountMkd: 450, occurredOn: '2026-11-08' };
+const valid = { categoryId, amountMinor: 450, occurredOn: '2026-11-08' };
 
 function errorsOf(input: unknown): Record<string, string> {
   const result = createExpenseSchema.safeParse(input);
@@ -24,32 +24,32 @@ describe('createExpenseSchema', () => {
   });
 
   it('accepts the smallest and the largest amount', () => {
-    expect(createExpenseSchema.safeParse({ ...valid, amountMkd: 1 }).success).toBe(true);
-    expect(createExpenseSchema.safeParse({ ...valid, amountMkd: MAX_EXPENSE_MKD }).success).toBe(
+    expect(createExpenseSchema.safeParse({ ...valid, amountMinor: 1 }).success).toBe(true);
+    expect(createExpenseSchema.safeParse({ ...valid, amountMinor: MAX_EXPENSE_MINOR }).success).toBe(
       true,
     );
   });
 
-  it('asks for an amount above 0, in whole denars, within the limit', () => {
-    expect(errorsOf({ ...valid, amountMkd: 0 })).toEqual({ amountMkd: 'Enter an amount above 0' });
-    expect(errorsOf({ ...valid, amountMkd: -5 })).toEqual({ amountMkd: 'Enter an amount above 0' });
-    expect(errorsOf({ ...valid, amountMkd: 12.5 })).toEqual({
-      amountMkd: 'Enter whole denars, for example 1250',
+  it('asks for an amount above 0, in hundredths (minor units), within the limit', () => {
+    expect(errorsOf({ ...valid, amountMinor: 0 })).toEqual({ amountMinor: 'Enter an amount above 0' });
+    expect(errorsOf({ ...valid, amountMinor: -5 })).toEqual({ amountMinor: 'Enter an amount above 0' });
+    expect(errorsOf({ ...valid, amountMinor: 12.5 })).toEqual({
+      amountMinor: 'Enter an amount with at most two decimals',
     });
-    expect(errorsOf({ ...valid, amountMkd: MAX_EXPENSE_MKD + 1 }).amountMkd).toContain('at most');
+    expect(errorsOf({ ...valid, amountMinor: MAX_EXPENSE_MINOR + 1 }).amountMinor).toContain('at most');
   });
 
   it('asks for an amount when it is missing or not a number', () => {
     expect(errorsOf({ categoryId, occurredOn: valid.occurredOn })).toEqual({
-      amountMkd: 'Enter an amount',
+      amountMinor: 'Enter an amount',
     });
-    expect(errorsOf({ ...valid, amountMkd: '450' })).toEqual({ amountMkd: 'Enter an amount' });
-    expect(errorsOf({ ...valid, amountMkd: null })).toEqual({ amountMkd: 'Enter an amount' });
+    expect(errorsOf({ ...valid, amountMinor: '450' })).toEqual({ amountMinor: 'Enter an amount' });
+    expect(errorsOf({ ...valid, amountMinor: null })).toEqual({ amountMinor: 'Enter an amount' });
   });
 
   it('asks for a category', () => {
     expect(errorsOf({ ...valid, categoryId: 'nope' })).toEqual({ categoryId: 'Choose a category' });
-    expect(errorsOf({ amountMkd: 450, occurredOn: valid.occurredOn }).categoryId).toBeDefined();
+    expect(errorsOf({ amountMinor: 450, occurredOn: valid.occurredOn }).categoryId).toBeDefined();
   });
 
   it('limits the note', () => {
@@ -115,15 +115,15 @@ describe('updateExpenseSchema', () => {
   };
 
   it('accepts any single field, or several', () => {
-    expect(updateExpenseSchema.parse({ amountMkd: 500 })).toEqual({ amountMkd: 500 });
+    expect(updateExpenseSchema.parse({ amountMinor: 500 })).toEqual({ amountMinor: 500 });
     expect(updateExpenseSchema.parse({ occurredOn: '2026-11-01' })).toEqual({
       occurredOn: '2026-11-01',
     });
     expect(updateExpenseSchema.parse({ categoryId })).toEqual({ categoryId });
     expect(
-      updateExpenseSchema.parse({ amountMkd: 5, note: 'x', occurredOn: '2026-11-01' }),
+      updateExpenseSchema.parse({ amountMinor: 5, note: 'x', occurredOn: '2026-11-01' }),
     ).toEqual({
-      amountMkd: 5,
+      amountMinor: 5,
       note: 'x',
       occurredOn: '2026-11-01',
     });
@@ -141,21 +141,21 @@ describe('updateExpenseSchema', () => {
   });
 
   it('applies the same rules as adding', () => {
-    expect(changed({ amountMkd: 0 })).toEqual({ amountMkd: 'Enter an amount above 0' });
-    expect(changed({ amountMkd: 1.5 })).toEqual({
-      amountMkd: 'Enter whole denars, for example 1250',
+    expect(changed({ amountMinor: 0 })).toEqual({ amountMinor: 'Enter an amount above 0' });
+    expect(changed({ amountMinor: 1.5 })).toEqual({
+      amountMinor: 'Enter an amount with at most two decimals',
     });
-    expect(changed({ amountMkd: MAX_EXPENSE_MKD + 1 }).amountMkd).toContain('at most');
+    expect(changed({ amountMinor: MAX_EXPENSE_MINOR + 1 }).amountMinor).toContain('at most');
     expect(changed({ occurredOn: '2026-02-30' })).toEqual({ occurredOn: 'Choose a valid date' });
     expect(changed({ categoryId: 'nope' })).toEqual({ categoryId: 'Choose a category' });
     expect(changed({ note: 'x'.repeat(201) }).note).toContain('at most 200');
   });
 
   it('refuses to change the kind, and unknown fields', () => {
-    expect(updateExpenseSchema.safeParse({ amountMkd: 5, kind: 'cash_withdrawal' }).success).toBe(
+    expect(updateExpenseSchema.safeParse({ amountMinor: 5, kind: 'cash_withdrawal' }).success).toBe(
       false,
     );
-    expect(updateExpenseSchema.safeParse({ amountMkd: 5, userId: 'someone-else' }).success).toBe(
+    expect(updateExpenseSchema.safeParse({ amountMinor: 5, userId: 'someone-else' }).success).toBe(
       false,
     );
   });

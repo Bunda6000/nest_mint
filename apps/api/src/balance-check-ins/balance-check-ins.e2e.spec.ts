@@ -20,7 +20,7 @@ describe.skipIf(!process.env.DATABASE_URL)('balance check-ins', () => {
     await e2e
       .post('/income', user, {
         name: 'Salary',
-        amountMkd: 100_000,
+        amountMinor: 100_000,
         recurrence: 'monthly',
         startMonth: '2026-01',
         payDay: 5,
@@ -31,26 +31,26 @@ describe.skipIf(!process.env.DATABASE_URL)('balance check-ins', () => {
       .body as BalanceCheckInStatusResponse;
     expect(before).toEqual({ month: '2026-10', checkIn: null, needsOpening: true });
 
-    await e2e.put('/balance-check-ins/2026-10', user, { closingBalanceMkd: 1 }).expect(400);
+    await e2e.put('/balance-check-ins/2026-10', user, { closingBalanceMinor: 1 }).expect(400);
 
     const saved = (
       await e2e
         .put('/balance-check-ins/2026-10', user, {
-          openingBalanceMkd: 0,
-          closingBalanceMkd: 85_000,
+          openingBalanceMinor: 0,
+          closingBalanceMinor: 85_000,
         })
         .expect(200)
     ).body as BalanceCheckInResponse;
-    expect(saved).toMatchObject({ incomeMkd: 100_000, untrackedMkd: 15_000, alert: true });
+    expect(saved).toMatchObject({ incomeMinor: 100_000, untrackedMinor: 15_000, alert: true });
 
     const replaced = (
-      await e2e.put('/balance-check-ins/2026-10', user, { closingBalanceMkd: 100_000 }).expect(200)
+      await e2e.put('/balance-check-ins/2026-10', user, { closingBalanceMinor: 100_000 }).expect(200)
     ).body as BalanceCheckInResponse;
-    expect(replaced).toMatchObject({ untrackedMkd: 0, alert: false });
+    expect(replaced).toMatchObject({ untrackedMinor: 0, alert: false });
 
     const after = (await e2e.get('/balance-check-ins?month=2026-10', user).expect(200))
       .body as BalanceCheckInStatusResponse;
-    expect(after.checkIn).toMatchObject({ closingMkd: 100_000 });
+    expect(after.checkIn).toMatchObject({ closingMinor: 100_000 });
 
     const theirs = (await e2e.get('/balance-check-ins?month=2026-10', other).expect(200))
       .body as BalanceCheckInStatusResponse;

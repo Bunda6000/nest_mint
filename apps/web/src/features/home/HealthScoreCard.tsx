@@ -100,7 +100,7 @@ export function HealthScoreCard() {
             <p className="font-medium text-emerald-900">{t('hs.next')}</p>
             <p className="text-emerald-900">
               {t('hs.moveText', {
-                amount: formatMoney(data.nextStep.amountMkd),
+                amount: formatMoney(data.nextStep.amountMinor),
                 points: '\u0000',
               })
                 .split('\u0000')

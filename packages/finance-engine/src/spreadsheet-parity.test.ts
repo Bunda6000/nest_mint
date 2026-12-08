@@ -68,14 +68,14 @@ const SHEET: Record<string, { lines: Record<string, number[]>; sheetTotals: numb
 const INCOME: IncomeSource[] = [
   {
     recurrence: 'monthly',
-    amountMkd: 127_088,
+    amountMinor: 127_088,
     receivedOn: null,
     startMonth: '2025-01',
     endMonth: '2025-10',
   },
   {
     recurrence: 'one_off',
-    amountMkd: 19_220,
+    amountMinor: 19_220,
     receivedOn: '2025-01-15',
     startMonth: null,
     endMonth: null,
@@ -139,7 +139,7 @@ describe('spreadsheet parity: Кирби', () => {
   });
 
   it('leaves 65,225 remaining and 22 installments', () => {
-    expect(installmentProgress(plan, paid)).toEqual({ remainingMkd: 65_225, installmentsLeft: 22 });
+    expect(installmentProgress(plan, paid)).toEqual({ remainingMinor: 65_225, installmentsLeft: 22 });
   });
 
   it('matches the regular installment the Буџет sheet shows for January to April 2025', () => {

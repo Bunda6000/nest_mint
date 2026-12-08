@@ -1,3 +1,4 @@
+import { formatMinor } from '@nestmint/finance-engine';
 import type { BudgetImportPreviewResponse } from '@nestmint/shared';
 
 /** A worksheet as rows of cell values; row 0 and column 0 are row 1 and column A. */
@@ -28,10 +29,10 @@ export type ParsedBudget = Pick<
   BudgetImportPreviewResponse,
   | 'income'
   | 'expenses'
-  | 'incomeTotalMkd'
-  | 'expensesTotalMkd'
-  | 'monthlyIncomeMkd'
-  | 'monthlyExpensesMkd'
+  | 'incomeTotalMinor'
+  | 'expensesTotalMinor'
+  | 'monthlyIncomeMinor'
+  | 'monthlyExpensesMinor'
   | 'warnings'
   | 'anomalies'
 >;
@@ -41,7 +42,8 @@ const key = (value: unknown): string => text(value).toLowerCase();
 
 function whole(value: unknown): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
-  return Math.round(value);
+  // The sheet shows whole units; the API works in hundredths.
+  return Math.round(value * 100);
 }
 
 /** A cell that shows an error such as #REF!; `readBudgetSheet` hands these over as `{ error }`. */
@@ -79,10 +81,10 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
       const stated = whole(row[FIRST_MONTH_COLUMN + m]);
       if (stated === null) continue;
       const mk = monthKey(year, m);
-      const summed = block.reduce((sum, line) => sum + (line.amountsMkd[mk] ?? 0), 0);
+      const summed = block.reduce((sum, line) => sum + (line.amountsMinor[mk] ?? 0), 0);
       if (summed !== stated) {
         warnings.push(
-          `${section}, ${mk}: the sheet's total is ${stated} but its lines add up to ${summed}`,
+          `${section}, ${mk}: the sheet's total is ${formatMinor(stated)} but its lines add up to ${formatMinor(summed)}`,
         );
       }
     }
@@ -100,7 +102,7 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
     else if (key(label) === TOTAL_LABEL) {
       if (section) checkTotals(row);
     } else if (label && section) {
-      const amountsMkd: Record<string, number> = {};
+      const amountsMinor: Record<string, number> = {};
       const problems: ParsedBudget['anomalies'] = [];
       const lineSection = side === 'income' ? 'Приходи' : section;
       for (let m = 0; m < 12; m++) {
@@ -126,9 +128,9 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
             month: mk,
             message: `The amount is negative (${amount})`,
           });
-        } else if (amount !== null && amount !== 0) amountsMkd[mk] = amount;
+        } else if (amount !== null && amount !== 0) amountsMinor[mk] = amount;
       }
-      const months = Object.keys(amountsMkd);
+      const months = Object.keys(amountsMinor);
       if (months.length === 0 && problems.length === 0) continue; // a label with nothing entered (e.g. a car's name)
       // A month left empty between two filled ones of an expense line may be a forgotten entry.
       if (side === 'expenses' && months.length >= 2) {
@@ -137,7 +139,7 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
         const last = months[months.length - 1]!;
         for (let m = 0; m < 12; m++) {
           const mk = monthKey(year, m);
-          if (mk > first && mk < last && !(mk in amountsMkd) && !flagged.has(mk)) {
+          if (mk > first && mk < last && !(mk in amountsMinor) && !flagged.has(mk)) {
             problems.push({
               kind: 'gap',
               lineKey: '',
@@ -157,8 +159,8 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
         key: lineKey,
         section: lineSection,
         name: label,
-        amountsMkd,
-        totalMkd: Object.values(amountsMkd).reduce((a, b) => a + b, 0),
+        amountsMinor,
+        totalMinor: Object.values(amountsMinor).reduce((a, b) => a + b, 0),
         suggestedCategoryId: null,
         suggestedCategoryName: null,
       };
@@ -170,21 +172,21 @@ export function parseBudgetGrid(grid: Grid, year: number): ParsedBudget {
   const monthly = (lines: Line[]) => {
     const totals: Record<string, number> = {};
     for (const line of lines) {
-      for (const [month, amount] of Object.entries(line.amountsMkd)) {
+      for (const [month, amount] of Object.entries(line.amountsMinor)) {
         totals[month] = (totals[month] ?? 0) + amount;
       }
     }
     return totals;
   };
-  const sum = (lines: Line[]) => lines.reduce((total, line) => total + line.totalMkd, 0);
+  const sum = (lines: Line[]) => lines.reduce((total, line) => total + line.totalMinor, 0);
 
   return {
     income,
     expenses,
-    incomeTotalMkd: sum(income),
-    expensesTotalMkd: sum(expenses),
-    monthlyIncomeMkd: monthly(income),
-    monthlyExpensesMkd: monthly(expenses),
+    incomeTotalMinor: sum(income),
+    expensesTotalMinor: sum(expenses),
+    monthlyIncomeMinor: monthly(income),
+    monthlyExpensesMinor: monthly(expenses),
     warnings,
     anomalies: anomalies.sort(
       (a, b) => a.lineKey.localeCompare(b.lineKey) || a.month.localeCompare(b.month),

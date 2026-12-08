@@ -25,8 +25,8 @@ export function ForecastPage() {
   const [attempt, setAttempt] = useState(0);
   const fromCoach = useLocation().state as Partial<IdeaPreset> | null;
   const [preset, setPreset] = useState<{ key: number; value: IdeaPreset } | null>(() =>
-    typeof fromCoach?.categoryId === 'string' && typeof fromCoach.amountMkd === 'number'
-      ? { key: 1, value: { categoryId: fromCoach.categoryId, amountMkd: fromCoach.amountMkd } }
+    typeof fromCoach?.categoryId === 'string' && typeof fromCoach.amountMinor === 'number'
+      ? { key: 1, value: { categoryId: fromCoach.categoryId, amountMinor: fromCoach.amountMinor } }
       : null,
   );
 
@@ -45,11 +45,11 @@ export function ForecastPage() {
   const chartMonths: HistoryMonthResponse[] =
     data?.forecast.months.map((m) => ({
       month: m.month,
-      incomeMkd: m.incomeMkd,
-      expensesMkd: m.expensesMkd,
-      netMkd: m.netMkd,
-      cumulativeNetMkd: m.cumulativeNetMkd,
-      savingsRate: m.incomeMkd === 0 ? null : m.netMkd / m.incomeMkd,
+      incomeMinor: m.incomeMinor,
+      expensesMinor: m.expensesMinor,
+      netMinor: m.netMinor,
+      cumulativeNetMinor: m.cumulativeNetMinor,
+      savingsRate: m.incomeMinor === 0 ? null : m.netMinor / m.incomeMinor,
     })) ?? [];
 
   return (
@@ -95,18 +95,18 @@ export function ForecastPage() {
           <div className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-sm">
             <p>
               {t('forecast.summaryA', { months })}{' '}
-              <strong>{money(data.forecast.totalNetMkd)}</strong>
-              {data.forecast.endBalanceMkd !== null && (
+              <strong>{money(data.forecast.totalNetMinor)}</strong>
+              {data.forecast.endBalanceMinor !== null && (
                 <>
-                  {t('forecast.summaryB')} <strong>{money(data.forecast.endBalanceMkd)}</strong>
+                  {t('forecast.summaryB')} <strong>{money(data.forecast.endBalanceMinor)}</strong>
                 </>
               )}
               .
             </p>
             <p className="mt-2 text-gray-600">
               {t('forecast.basisA', {
-                income: money(data.forecast.totalIncomeMkd),
-                usual: money(data.usualExpensesMkd),
+                income: money(data.forecast.totalIncomeMinor),
+                usual: money(data.usualExpensesMinor),
               })}
               {data.basedOnMonths.length > 0
                 ? t('forecast.basisAverage', {
@@ -114,7 +114,7 @@ export function ForecastPage() {
                   })
                 : t('forecast.basisNone')}
               .
-              {data.startingBalanceMkd === null
+              {data.startingBalanceMinor === null
                 ? t('forecast.balanceNone')
                 : t('forecast.balanceFrom', { month: formatMonth(data.startingBalanceFrom!) })}
             </p>

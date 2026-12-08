@@ -35,12 +35,12 @@ export function CoachPage() {
 
   const ideas = load.status === 'ready' ? load.data.ideas : [];
   const visible = ideas.filter((idea) => !dismissed.includes(idea.id));
-  const hero = visible.find((idea) => idea.monthlyImpactMkd > 0) ?? null;
+  const hero = visible.find((idea) => idea.monthlyImpactMinor > 0) ?? null;
   const others = visible.filter((idea) => idea !== hero);
 
   const tryIt = (idea: SavingsIdeaResponse) =>
     navigate('/forecast', {
-      state: { categoryId: idea.categoryId, amountMkd: idea.monthlyImpactMkd },
+      state: { categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor },
     });
   const dismiss = (idea: SavingsIdeaResponse) => {
     const next = [...dismissed, idea.id];
@@ -119,9 +119,9 @@ export function CoachPage() {
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="font-medium">{idea.title}</h3>
-                      {idea.monthlyImpactMkd > 0 && (
+                      {idea.monthlyImpactMinor > 0 && (
                         <span className="whitespace-nowrap font-semibold text-emerald-800">
-                          {t('coach.impact', { amount: money(idea.monthlyImpactMkd) })}
+                          {t('coach.impact', { amount: money(idea.monthlyImpactMinor) })}
                         </span>
                       )}
                     </div>
@@ -130,7 +130,7 @@ export function CoachPage() {
                       {t('forecast.ideas.calculation', { method: idea.method })}
                     </p>
                     <div className="mt-2 flex gap-3">
-                      {idea.monthlyImpactMkd > 0 && (
+                      {idea.monthlyImpactMinor > 0 && (
                         <button
                           type="button"
                           onClick={() => tryIt(idea)}

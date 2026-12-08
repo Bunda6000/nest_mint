@@ -18,7 +18,7 @@ interface Tx {
   kind: 'expense' | 'cash_withdrawal';
   categoryId: string;
   categoryName: string;
-  amountMkd: number;
+  amountMinor: number;
   occurredOn: string;
   note: string | null;
 }
@@ -59,7 +59,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C1,
     categoryName: 'Groceries',
-    amountMkd: 450,
+    amountMinor: 450,
     occurredOn: '2026-11-07',
     note: 'Vero',
   },
@@ -68,7 +68,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C2,
     categoryName: 'Restaurants',
-    amountMkd: 300,
+    amountMinor: 300,
     occurredOn: '2026-11-03',
     note: null,
   },
@@ -77,7 +77,7 @@ const rows = (): Tx[] => [
     kind: 'cash_withdrawal',
     categoryId: C5,
     categoryName: 'Cash withdrawal',
-    amountMkd: 5000,
+    amountMinor: 5000,
     occurredOn: '2026-11-05',
     note: null,
   },
@@ -86,7 +86,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C3,
     categoryName: 'Water',
-    amountMkd: 640,
+    amountMinor: 640,
     occurredOn: '2026-10-20',
     note: 'Oct bill',
   },
@@ -95,7 +95,7 @@ const rows = (): Tx[] => [
     kind: 'expense',
     categoryId: C4,
     categoryName: 'Old bill',
-    amountMkd: 100,
+    amountMinor: 100,
     occurredOn: '2026-11-02',
     note: null,
   },
@@ -158,7 +158,7 @@ function fakeApi(initial: Tx[] = rows()) {
       return reply(200, {
         month,
         transactions: found,
-        totalMkd: found.reduce((sum, t) => sum + t.amountMkd, 0),
+        totalMinor: found.reduce((sum, t) => sum + t.amountMinor, 0),
       });
     }
     const match = /^\/transactions\/([^/]+)$/.exec(path);
@@ -178,7 +178,7 @@ function fakeApi(initial: Tx[] = rows()) {
         row.categoryId = String(body.categoryId);
         row.categoryName = names.get(row.categoryId) ?? '?';
       }
-      if (body?.amountMkd !== undefined) row.amountMkd = Number(body.amountMkd);
+      if (body?.amountMinor !== undefined) row.amountMinor = Number(body.amountMinor);
       if (body?.occurredOn !== undefined) row.occurredOn = String(body.occurredOn);
       if (body && 'note' in body) row.note = (body.note as string | null) ?? null;
       return reply(200, row);
@@ -405,7 +405,7 @@ describe('editing', () => {
       {
         method: 'PATCH',
         path: '/transactions/t1',
-        body: { categoryId: C1, amountMkd: 500, occurredOn: '2026-11-07', note: 'Vero' },
+        body: { categoryId: C1, amountMinor: 500, occurredOn: '2026-11-07', note: 'Vero' },
       },
     ]);
   });
@@ -423,7 +423,7 @@ describe('editing', () => {
     await waitFor(() => expect(screen.queryByText('Edit expense')).toBeNull());
     expect(api.sent('PATCH')[0]!.body).toEqual({
       categoryId: C2,
-      amountMkd: 450,
+      amountMinor: 450,
       occurredOn: '2026-11-06',
       note: 'dinner',
     });
@@ -464,7 +464,7 @@ describe('editing', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByText('Edit expense')).toBeNull());
-    expect(api.sent('PATCH')[0]!.body).toMatchObject({ categoryId: C4, amountMkd: 120 });
+    expect(api.sent('PATCH')[0]!.body).toMatchObject({ categoryId: C4, amountMinor: 120 });
   });
 
   it('checks the values before sending', async () => {

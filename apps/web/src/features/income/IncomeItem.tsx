@@ -45,7 +45,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
     );
   }
 
-  const label = `${income.name}, ${formatMoney(income.amountMkd)}`;
+  const label = `${income.name}, ${formatMoney(income.amountMinor)}`;
 
   return (
     <li className="p-3">
@@ -55,7 +55,7 @@ export function IncomeItem({ income, locked, onEdit, onDelete, onEditing }: Inco
           <p className="text-xs text-gray-500">{describeIncome(income)}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMoney(income.amountMkd)}</p>
+          <p className="font-medium">{formatMoney(income.amountMinor)}</p>
         </div>
       </div>
 

@@ -17,7 +17,7 @@ export interface NewObligation {
   /** A group of the same user, or null/absent for a stand-alone obligation. */
   groupId?: string | null;
   /** Whole denars, above 0. */
-  expectedAmountMkd: number;
+  expectedAmountMinor: number;
   dueDay: number;
   recurrence: ObligationRecurrence;
   /** Only for `every_n_months`, else null. */
@@ -29,8 +29,8 @@ export interface NewObligation {
   endMonth: string | null;
   /** Set for a loan (the payee is then the lender); null for a plain bill. */
   loan?: Omit<LoanDetails, 'rateChanges' | 'extraPayments'> | null;
-  /** Set for an installment plan (`expectedAmountMkd` is then the regular installment). */
-  installment?: { contractTotalMkd: number; firstInstallmentMkd: number } | null;
+  /** Set for an installment plan (`expectedAmountMinor` is then the regular installment). */
+  installment?: { contractTotalMinor: number; firstInstallmentMinor: number } | null;
 }
 
 /** Only the fields that are present change. A `null` endMonth takes the end away, a `null` payee clears it. */
@@ -40,7 +40,7 @@ export interface ObligationChange {
   categoryId?: string;
   /** `null` takes the obligation out of its group. */
   groupId?: string | null;
-  expectedAmountMkd?: number;
+  expectedAmountMinor?: number;
   dueDay?: number;
   startMonth?: string;
   endMonth?: string | null;
@@ -49,7 +49,7 @@ export interface ObligationChange {
   /** Loans only. */
   loanType?: LoanType;
   /** Loans only. */
-  principalMkd?: number;
+  principalMinor?: number;
 }
 
 /**
@@ -83,7 +83,7 @@ export interface ObligationsRepository {
   addExtraPayment(
     userId: string,
     id: string,
-    payment: { paidOn: string; amountMkd: number; kind: ExtraPaymentKind },
+    payment: { paidOn: string; amountMinor: number; kind: ExtraPaymentKind },
   ): Promise<ObligationResponse | null>;
 
   /**

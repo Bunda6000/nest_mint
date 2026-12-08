@@ -13,7 +13,7 @@ export const GOAL_STATUSES = [
 ] as const;
 export type GoalStatus = (typeof GOAL_STATUSES)[number];
 
-export const MAX_GOAL_MKD = 1_000_000_000;
+export const MAX_GOAL_MINOR = 100_000_000_000;
 export const MAX_GOAL_NAME_LENGTH = 60;
 export const MAX_GOAL_NOTE_LENGTH = 200;
 
@@ -25,18 +25,18 @@ export interface GoalResponse {
   /** 1 = high, 2 = normal, 3 = low. */
   priority: 1 | 2 | 3;
   archived: boolean;
-  targetMkd: number | null;
+  targetMinor: number | null;
   /** "YYYY-MM": the last month to put money in; target_date goals only. */
   targetMonth: string | null;
-  monthlyMkd: number | null;
-  savedMkd: number;
-  remainingMkd: number | null;
+  monthlyMinor: number | null;
+  savedMinor: number;
+  remainingMinor: number | null;
   /** 0 to 1; null for a monthly goal. */
   progress: number | null;
   monthsLeft: number | null;
-  requiredMonthlyMkd: number | null;
+  requiredMonthlyMinor: number | null;
   /** The pace the forecast used: the planned monthly amount, else the recent pace. */
-  paceMkd: number;
+  paceMinor: number;
   completionMonth: string | null;
   /** 0 to 100; pace ÷ required monthly, capped. Null without a deadline. */
   achievability: number | null;
@@ -50,7 +50,7 @@ export interface GoalsResponse {
 export interface ContributionResponse {
   id: string;
   /** Positive = put in, negative = taken out. */
-  amountMkd: number;
+  amountMinor: number;
   occurredOn: string;
   note: string | null;
 }
@@ -68,9 +68,9 @@ const nameSchema = z
 const moneySchema = (what: string) =>
   z
     .number({ error: `Enter ${what}` })
-    .int('Enter whole denars, for example 50000')
+    .int('Enter an amount with at most two decimals')
     .min(1, `${what[0]!.toUpperCase()}${what.slice(1)} must be above 0`)
-    .max(MAX_GOAL_MKD, `Must be at most ${MAX_GOAL_MKD.toLocaleString('en-US')}`);
+    .max(MAX_GOAL_MINOR, `Must be at most ${(MAX_GOAL_MINOR / 100).toLocaleString('en-US')}`);
 
 const prioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
@@ -78,7 +78,7 @@ const common = {
   name: nameSchema,
   priority: prioritySchema.default(2),
   /** What is already saved; recorded as a first contribution. */
-  startingMkd: z.number().int().min(1).max(MAX_GOAL_MKD).optional(),
+  startingMinor: z.number().int().min(1).max(MAX_GOAL_MINOR).optional(),
 };
 
 /** Create a goal. The kind decides which of the amounts are needed. */
@@ -86,20 +86,20 @@ export const createGoalSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('target'),
     ...common,
-    targetMkd: moneySchema('the target'),
-    monthlyMkd: moneySchema('the monthly amount').optional(),
+    targetMinor: moneySchema('the target'),
+    monthlyMinor: moneySchema('the monthly amount').optional(),
   }),
   z.object({
     kind: z.literal('target_date'),
     ...common,
-    targetMkd: moneySchema('the target'),
+    targetMinor: moneySchema('the target'),
     targetMonth: monthSchema,
-    monthlyMkd: moneySchema('the monthly amount').optional(),
+    monthlyMinor: moneySchema('the monthly amount').optional(),
   }),
   z.object({
     kind: z.literal('monthly'),
     ...common,
-    monthlyMkd: moneySchema('the monthly amount'),
+    monthlyMinor: moneySchema('the monthly amount'),
   }),
 ]);
 export type CreateGoalData = z.output<typeof createGoalSchema>;
@@ -109,9 +109,9 @@ export const updateGoalSchema = z
   .object({
     name: nameSchema.optional(),
     priority: prioritySchema.optional(),
-    targetMkd: moneySchema('the target').optional(),
+    targetMinor: moneySchema('the target').optional(),
     targetMonth: monthSchema.optional(),
-    monthlyMkd: moneySchema('the monthly amount').nullable().optional(),
+    monthlyMinor: moneySchema('the monthly amount').nullable().optional(),
     archived: z.boolean().optional(),
   })
   .refine((value) => Object.values(value).some((v) => v !== undefined), {
@@ -121,11 +121,11 @@ export type UpdateGoalData = z.output<typeof updateGoalSchema>;
 
 /** Money put in (positive) or taken out (negative). */
 export const addContributionSchema = z.object({
-  amountMkd: z
+  amountMinor: z
     .number({ error: 'Enter an amount' })
-    .int('Enter whole denars, for example 5000')
+    .int('Enter an amount with at most two decimals')
     .refine((v) => v !== 0, 'Amount cannot be 0')
-    .refine((v) => Math.abs(v) <= MAX_GOAL_MKD, 'Amount is too large'),
+    .refine((v) => Math.abs(v) <= MAX_GOAL_MINOR, 'Amount is too large'),
   occurredOn: isoDateSchema,
   note: z
     .string()

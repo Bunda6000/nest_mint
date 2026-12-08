@@ -33,7 +33,7 @@ export function TopExpenses({ transactions, month }: Props) {
               {t.kind === 'cash_withdrawal' ? tr('ch.cash') : ''}
             </span>
           </span>
-          <span className="font-medium">{formatMoney(t.amountMkd)}</span>
+          <span className="font-medium">{formatMoney(t.amountMinor)}</span>
         </li>
       ))}
     </ol>

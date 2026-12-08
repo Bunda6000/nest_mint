@@ -22,18 +22,18 @@ export function loanTermMonths(startMonth: string, endMonth: string): number {
 }
 
 /**
- * The fixed monthly payment of an annuity loan, in whole denars (rounded to the nearest denar):
+ * The fixed monthly payment of an annuity loan, in hundredths (rounded to the nearest denar):
  * principal × r / (1 − (1 + r)^−n) with r the monthly rate. A rate of 0 splits the principal evenly.
  * `annualRateBp` is the yearly rate in basis points (450 = 4.50 %), so no fractions are stored.
  * Rounding means the last payment of a real loan can differ by a few denars from this one.
  */
-export function annuityPaymentMkd(
-  principalMkd: number,
+export function annuityPaymentMinor(
+  principalMinor: number,
   annualRateBp: number,
   termMonths: number,
 ): number {
-  if (!Number.isInteger(principalMkd) || principalMkd < 1) {
-    throw new RangeError('principalMkd must be a whole number of at least 1');
+  if (!Number.isInteger(principalMinor) || principalMinor < 1) {
+    throw new RangeError('principalMinor must be a whole number of at least 1');
   }
   if (!Number.isInteger(annualRateBp) || annualRateBp < 0 || annualRateBp > MAX_LOAN_RATE_BP) {
     throw new RangeError(`annualRateBp must be a whole number from 0 to ${MAX_LOAN_RATE_BP}`);
@@ -41,17 +41,17 @@ export function annuityPaymentMkd(
   if (!Number.isInteger(termMonths) || termMonths < 1) {
     throw new RangeError('termMonths must be a whole number of at least 1');
   }
-  if (annualRateBp === 0) return Math.round(principalMkd / termMonths);
+  if (annualRateBp === 0) return Math.round(principalMinor / termMonths);
   const monthlyRate = annualRateBp / 10_000 / 12;
-  return Math.round((principalMkd * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -termMonths)));
+  return Math.round((principalMinor * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -termMonths)));
 }
 
 /** The rate and the monthly payment of a loan, as they stand in some month. */
 export interface LoanTerms {
   /** Yearly rate in basis points (450 = 4.50 %). */
   annualRateBp: number;
-  /** The fixed payment per month, in whole denars. */
-  monthlyPaymentMkd: number;
+  /** The fixed payment per month, in hundredths. */
+  monthlyPaymentMinor: number;
 }
 
 /** New terms from a month on: the rate the lender announced and the payment the bank asks for. */
@@ -79,18 +79,18 @@ export function loanTermsInMonth(
       currentFrom = change.effectiveMonth;
     }
   }
-  return { annualRateBp: current.annualRateBp, monthlyPaymentMkd: current.monthlyPaymentMkd };
+  return { annualRateBp: current.annualRateBp, monthlyPaymentMinor: current.monthlyPaymentMinor };
 }
 
 /** Money paid on top of the regular payment in a month; it goes straight off what is owed. */
 export interface LoanExtra {
   /** "YYYY-MM". */
   month: string;
-  amountMkd: number;
+  amountMinor: number;
 }
 
 export interface LoanDefinition {
-  principalMkd: number;
+  principalMinor: number;
   /** First payment month, "YYYY-MM". */
   startMonth: string;
   /** Last payment month, "YYYY-MM". */
@@ -106,15 +106,15 @@ export interface LoanScheduleRow {
   /** "YYYY-MM". */
   month: string;
   /** What was still owed at the start of the month. */
-  openingMkd: number;
-  /** The month's interest, rounded to a whole denar. */
-  interestMkd: number;
+  openingMinor: number;
+  /** The month's interest, rounded to a hundredth. */
+  interestMinor: number;
   /** What is paid that month. */
-  paymentMkd: number;
+  paymentMinor: number;
   /** Extra money paid that month, after the regular payment (0 when none). */
-  extraMkd: number;
+  extraMinor: number;
   /** What is still owed after the payment and any extra. */
-  closingMkd: number;
+  closingMinor: number;
 }
 
 function nextMonth(month: string): string {
@@ -127,10 +127,10 @@ function extraIn(extras: readonly LoanExtra[] | undefined, month: string): numbe
   let total = 0;
   for (const extra of extras ?? []) {
     assertMonth(extra.month, 'extra month');
-    if (!Number.isInteger(extra.amountMkd) || extra.amountMkd < 1) {
-      throw new RangeError('extra amountMkd must be a whole number of at least 1');
+    if (!Number.isInteger(extra.amountMinor) || extra.amountMinor < 1) {
+      throw new RangeError('extra amountMinor must be a whole number of at least 1');
     }
-    if (extra.month === month) total += extra.amountMkd;
+    if (extra.month === month) total += extra.amountMinor;
   }
   return total;
 }
@@ -143,28 +143,28 @@ function extraIn(extras: readonly LoanExtra[] | undefined, month: string): numbe
  * month's regular payment. Rows stop once nothing is owed, so the last row is the payoff month.
  */
 export function loanSchedule(loan: LoanDefinition): LoanScheduleRow[] {
-  if (!Number.isInteger(loan.principalMkd) || loan.principalMkd < 1) {
-    throw new RangeError('principalMkd must be a whole number of at least 1');
+  if (!Number.isInteger(loan.principalMinor) || loan.principalMinor < 1) {
+    throw new RangeError('principalMinor must be a whole number of at least 1');
   }
   const months = loanTermMonths(loan.startMonth, loan.endMonth);
   const rows: LoanScheduleRow[] = [];
-  let owed = loan.principalMkd;
+  let owed = loan.principalMinor;
   let month = loan.startMonth;
   for (let i = 0; i < months && owed > 0; i += 1) {
     const terms = loanTermsInMonth(loan.initial, loan.changes, month);
-    const interestMkd = Math.round((owed * terms.annualRateBp) / 120_000);
-    const dueMkd = owed + interestMkd;
-    const paymentMkd = i === months - 1 ? dueMkd : Math.min(terms.monthlyPaymentMkd, dueMkd);
-    const extraMkd = Math.min(extraIn(loan.extras, month), dueMkd - paymentMkd);
+    const interestMinor = Math.round((owed * terms.annualRateBp) / 120_000);
+    const dueMinor = owed + interestMinor;
+    const paymentMinor = i === months - 1 ? dueMinor : Math.min(terms.monthlyPaymentMinor, dueMinor);
+    const extraMinor = Math.min(extraIn(loan.extras, month), dueMinor - paymentMinor);
     rows.push({
       month,
-      openingMkd: owed,
-      interestMkd,
-      paymentMkd,
-      extraMkd,
-      closingMkd: dueMkd - paymentMkd - extraMkd,
+      openingMinor: owed,
+      interestMinor,
+      paymentMinor,
+      extraMinor,
+      closingMinor: dueMinor - paymentMinor - extraMinor,
     });
-    owed = dueMkd - paymentMkd - extraMkd;
+    owed = dueMinor - paymentMinor - extraMinor;
     month = nextMonth(month);
   }
   return rows;
@@ -173,12 +173,12 @@ export function loanSchedule(loan: LoanDefinition): LoanScheduleRow[] {
 /** What is still owed at the start of a month (the whole principal before the loan starts). */
 export function balanceAtStartOfMonth(loan: LoanDefinition, month: string): number {
   assertMonth(month, 'month');
-  if (month <= loan.startMonth) return loan.principalMkd;
+  if (month <= loan.startMonth) return loan.principalMinor;
   const rows = loanSchedule(loan);
   const row = rows.find((r) => r.month === month);
-  if (row) return row.openingMkd;
+  if (row) return row.openingMinor;
   const last = rows[rows.length - 1];
-  return last ? last.closingMkd : loan.principalMkd;
+  return last ? last.closingMinor : loan.principalMinor;
 }
 
 /**
@@ -186,7 +186,7 @@ export function balanceAtStartOfMonth(loan: LoanDefinition, month: string): numb
  * still owed at the start of the effective month over the months left, at the new rate. The bank's
  * own figure is what the user types; this is only a guide. `null` when nothing is left to pay.
  */
-export function suggestedPaymentMkd(
+export function suggestedPaymentMinor(
   loan: LoanDefinition,
   effectiveMonth: string,
   newRateBp: number,
@@ -196,7 +196,7 @@ export function suggestedPaymentMkd(
   const owed = balanceAtStartOfMonth(loan, effectiveMonth);
   if (owed < 1) return null;
   const from = effectiveMonth < loan.startMonth ? loan.startMonth : effectiveMonth;
-  return annuityPaymentMkd(owed, newRateBp, loanTermMonths(from, loan.endMonth));
+  return annuityPaymentMinor(owed, newRateBp, loanTermMonths(from, loan.endMonth));
 }
 
 /** The month the last money is paid (the loan is gone after it), or `null` when the loan has no rows. */

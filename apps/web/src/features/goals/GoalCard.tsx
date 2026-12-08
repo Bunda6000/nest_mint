@@ -8,7 +8,7 @@ import { goalAdvice, formatMonthYear, STATUS_KEY, STATUS_TONE } from './goalText
 interface Props {
   goal: GoalResponse;
   busy: boolean;
-  onContribute: (goalId: string, amountMkd: number, day: string) => Promise<boolean>;
+  onContribute: (goalId: string, amountMinor: number, day: string) => Promise<boolean>;
   onArchive: (goalId: string, archived: boolean) => void;
 }
 
@@ -38,9 +38,9 @@ export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
       </div>
 
       <p className="mt-2 text-sm text-gray-700">
-        {goal.targetMkd !== null
-          ? t('goals.savedOf', { saved: money(goal.savedMkd), target: money(goal.targetMkd) })
-          : money(goal.savedMkd)}
+        {goal.targetMinor !== null
+          ? t('goals.savedOf', { saved: money(goal.savedMinor), target: money(goal.targetMinor) })
+          : money(goal.savedMinor)}
         {goal.targetMonth && t('goals.by', { month: formatMonthYear(goal.targetMonth) })}
       </p>
 

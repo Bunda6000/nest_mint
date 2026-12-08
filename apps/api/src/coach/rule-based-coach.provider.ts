@@ -1,3 +1,4 @@
+import { formatMinor } from '@nestmint/finance-engine';
 import { Injectable } from '@nestjs/common';
 import type { CoachAnswerResponse } from '@nestmint/shared';
 import type { CoachFacts, CoachProvider } from './coach.provider.js';
@@ -73,7 +74,7 @@ export class RuleBasedCoachProvider implements CoachProvider {
         ...base,
         answer:
           `The best place to start: ${facts.ideas[0]!.text} ` +
-          `All ideas together could free about ${facts.savingsPerYearMkd.toLocaleString('en-US')} a year.`,
+          `All ideas together could free about ${formatMinor(facts.savingsPerYearMinor)} a year.`,
         why: 'Ideas are ranked by how much they save in a year, each with its calculation.',
         facts: facts.ideas,
       };

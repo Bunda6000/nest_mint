@@ -14,14 +14,14 @@ import { CategoryPicker } from './CategoryPicker';
 
 export interface ExpenseValues {
   categoryId: string;
-  amountMkd: number;
+  amountMinor: number;
   occurredOn: string;
   /** Left out when empty. */
   note?: string;
 }
 
 export interface ExpenseStart {
-  amountMkd: number;
+  amountMinor: number;
   categoryId: string;
   occurredOn: string;
   note: string | null;
@@ -49,7 +49,7 @@ interface ExpenseFormProps {
 export function ExpenseForm(props: ExpenseFormProps) {
   const { groups, initial, preferredCategoryId } = props;
   const { t } = useT();
-  const [amountText, setAmountText] = useState(initial ? String(initial.amountMkd) : '');
+  const [amountText, setAmountText] = useState(initial ? String(initial.amountMinor) : '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? preferredCategoryId ?? '');
   const [seenPreferred, setSeenPreferred] = useState(preferredCategoryId);
   const [day, setDay] = useState(initial?.occurredOn ?? localDay());
@@ -76,13 +76,13 @@ export function ExpenseForm(props: ExpenseFormProps) {
     const found: Record<string, string> = {};
     const result = createExpenseSchema.safeParse({
       categoryId,
-      amountMkd: parsed.status === 'ok' ? parsed.value : undefined,
+      amountMinor: parsed.status === 'ok' ? parsed.value : undefined,
       occurredOn: day,
       note,
     });
     if (!result.success) Object.assign(found, fieldErrors(result.error));
     // The box holds text, so a typo like "12.5" needs its own, clearer message than "Enter an amount".
-    if (parsed.status === 'invalid') found.amountMkd = parsed.message;
+    if (parsed.status === 'invalid') found.amountMinor = parsed.message;
     if (!result.success || parsed.status === 'invalid') {
       setErrors(found);
       return;
@@ -93,7 +93,7 @@ export function ExpenseForm(props: ExpenseFormProps) {
     try {
       await props.onSave({
         categoryId,
-        amountMkd: result.data.amountMkd,
+        amountMinor: result.data.amountMinor,
         occurredOn: result.data.occurredOn,
         ...(result.data.note ? { note: result.data.note } : {}),
       });
@@ -135,12 +135,12 @@ export function ExpenseForm(props: ExpenseFormProps) {
           autoFocus
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
-          aria-invalid={errors.amountMkd ? true : undefined}
+          aria-invalid={errors.amountMinor ? true : undefined}
           className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-lg"
         />
-        {errors.amountMkd && (
+        {errors.amountMinor && (
           <p role="alert" className="text-sm text-red-700">
-            {errors.amountMkd}
+            {errors.amountMinor}
           </p>
         )}
       </div>

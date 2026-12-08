@@ -136,10 +136,10 @@ export class BillsService {
   async pay(userId: string, id: string, input: PayBillData): Promise<BillResponse> {
     const record = await this.requireUnpaid(userId, id);
     const paidOn = this.resolveDay(input.paidOn, 'paidOn');
-    const amountMkd = input.amountMkd ?? billAmount(amountsOf(record));
+    const amountMinor = input.amountMinor ?? billAmount(amountsOf(record));
 
     const [paid] = await this.runPayment(() =>
-      this.bills.pay(userId, [{ billId: id, paidOn, amountMkd }]),
+      this.bills.pay(userId, [{ billId: id, paidOn, amountMinor }]),
     );
     return toResponse(paid!, this.today());
   }
@@ -150,7 +150,7 @@ export class BillsService {
     const payments: Payment[] = [];
     for (const id of input.billIds) {
       const record = await this.requireUnpaid(userId, id);
-      payments.push({ billId: id, paidOn, amountMkd: billAmount(amountsOf(record)) });
+      payments.push({ billId: id, paidOn, amountMinor: billAmount(amountsOf(record)) });
     }
     const paid = await this.runPayment(() => this.bills.pay(userId, payments));
     return { bills: paid.map((r) => toResponse(r, this.today())) };
@@ -166,7 +166,7 @@ export class BillsService {
   async update(userId: string, id: string, input: UpdateBillData): Promise<BillResponse> {
     await this.requireUnpaid(userId, id);
     const updated = await this.bills.update(userId, id, {
-      ...(input.actualAmountMkd !== undefined && { actualAmountMkd: input.actualAmountMkd }),
+      ...(input.actualAmountMinor !== undefined && { actualAmountMinor: input.actualAmountMinor }),
       ...(input.invoiceRef !== undefined && { invoiceRef: input.invoiceRef }),
     });
     if (!updated) {
@@ -247,20 +247,20 @@ function scheduleOf(o: {
 const newBill = (
   o: Pick<
     ObligationResponse,
-    'id' | 'dueDay' | 'expectedAmountMkd' | 'loan' | 'installment' | 'startMonth'
+    'id' | 'dueDay' | 'expectedAmountMinor' | 'loan' | 'installment' | 'startMonth'
   >,
   month: string,
 ): NewBill => ({
   obligationId: o.id,
   period: month,
   dueDate: dueDateInMonth(month, o.dueDay),
-  expectedAmountMkd: expectedAmountInMonth(o, month),
+  expectedAmountMinor: expectedAmountInMonth(o, month),
 });
 
 const amountsOf = (r: BillRecord) => ({
-  paidAmount: r.paid?.amountMkd ?? null,
-  actualAmount: r.actualAmountMkd,
-  expectedAmount: r.expectedAmountMkd,
+  paidAmount: r.paid?.amountMinor ?? null,
+  actualAmount: r.actualAmountMinor,
+  expectedAmount: r.expectedAmountMinor,
 });
 
 function toResponse(r: BillRecord, asOf: string): BillResponse {
@@ -273,10 +273,10 @@ function toResponse(r: BillRecord, asOf: string): BillResponse {
     categoryName: r.categoryName,
     period: r.period,
     dueDate: r.dueDate,
-    expectedAmountMkd: r.expectedAmountMkd,
-    actualAmountMkd: r.actualAmountMkd,
+    expectedAmountMinor: r.expectedAmountMinor,
+    actualAmountMinor: r.actualAmountMinor,
     invoiceRef: r.invoiceRef,
-    amountMkd: billAmount(amountsOf(r)),
+    amountMinor: billAmount(amountsOf(r)),
     status: billStatus({ paid: r.paid !== null, dueDate: r.dueDate }, asOf),
     paidOn: r.paid?.paidOn ?? null,
     transactionId: r.paid?.transactionId ?? null,

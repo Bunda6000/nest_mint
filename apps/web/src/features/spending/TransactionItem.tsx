@@ -35,7 +35,7 @@ export function TransactionItem(props: TransactionItemProps) {
         <ExpenseForm
           groups={groupsForEdit(props.groups, t.categoryId)}
           initial={{
-            amountMkd: t.amountMkd,
+            amountMinor: t.amountMinor,
             categoryId: t.categoryId,
             occurredOn: t.occurredOn,
             note: t.note,
@@ -56,7 +56,7 @@ export function TransactionItem(props: TransactionItemProps) {
     );
   }
 
-  const summary = `${label(t.categoryName)}, ${formatMoney(t.amountMkd)}, ${formatDay(t.occurredOn)}`;
+  const summary = `${label(t.categoryName)}, ${formatMoney(t.amountMinor)}, ${formatDay(t.occurredOn)}`;
 
   return (
     <li className="p-3">
@@ -70,7 +70,7 @@ export function TransactionItem(props: TransactionItemProps) {
           <p className="text-xs text-gray-500">{formatDay(t.occurredOn)}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMoney(t.amountMkd)}</p>
+          <p className="font-medium">{formatMoney(t.amountMinor)}</p>
         </div>
       </div>
 

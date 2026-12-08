@@ -7,15 +7,15 @@ const toMonthStart = (value: string) => new Date(`${value}-01T00:00:00.000Z`);
 
 const toStored = (row: {
   month: Date;
-  closingBalanceMkd: number;
-  openingBalanceMkd: number | null;
+  closingBalanceMinor: bigint;
+  openingBalanceMinor: bigint | null;
 }): StoredCheckIn => ({
   month: row.month.toISOString().slice(0, 7),
-  closingMkd: row.closingBalanceMkd,
-  openingMkd: row.openingBalanceMkd,
+  closingMinor: Number(row.closingBalanceMinor),
+  openingMinor: row.openingBalanceMinor === null ? null : Number(row.openingBalanceMinor),
 });
 
-const select = { month: true, closingBalanceMkd: true, openingBalanceMkd: true } as const;
+const select = { month: true, closingBalanceMinor: true, openingBalanceMinor: true } as const;
 
 @Injectable()
 export class PrismaBalanceCheckInsRepository implements BalanceCheckInsRepository {
@@ -46,12 +46,12 @@ export class PrismaBalanceCheckInsRepository implements BalanceCheckInsRepositor
         id: randomUUID(),
         userId,
         month,
-        closingBalanceMkd: checkIn.closingMkd,
-        openingBalanceMkd: checkIn.openingMkd,
+        closingBalanceMinor: checkIn.closingMinor,
+        openingBalanceMinor: checkIn.openingMinor,
       },
       update: {
-        closingBalanceMkd: checkIn.closingMkd,
-        openingBalanceMkd: checkIn.openingMkd,
+        closingBalanceMinor: checkIn.closingMinor,
+        openingBalanceMinor: checkIn.openingMinor,
       },
     });
   }

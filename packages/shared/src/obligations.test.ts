@@ -13,7 +13,7 @@ import {
   payOffLoanSchema,
   updateObligationSchema,
 } from './obligations.js';
-import { MAX_EXPENSE_MKD } from './transactions.js';
+import { MAX_EXPENSE_MINOR } from './transactions.js';
 
 const categoryId = '3f0f6c1e-8d6a-4b7e-9c55-0a1b2c3d4e5f';
 const electricity = {
@@ -21,7 +21,7 @@ const electricity = {
   name: 'Electricity',
   payee: 'EVN',
   categoryId,
-  expectedAmountMkd: 4_500,
+  expectedAmountMinor: 4_500,
   dueDay: 15,
   startMonth: '2026-01',
 };
@@ -122,13 +122,13 @@ describe('createObligationSchema', () => {
   });
 
   it('needs a whole amount in range', () => {
-    for (const expectedAmountMkd of [0, -5, 10.5, MAX_EXPENSE_MKD + 1, '4500', null]) {
+    for (const expectedAmountMinor of [0, -5, 10.5, MAX_EXPENSE_MINOR + 1, '4500', null]) {
       expect(
-        errorsOf(createObligationSchema, { ...electricity, expectedAmountMkd }),
-      ).toHaveProperty('expectedAmountMkd');
+        errorsOf(createObligationSchema, { ...electricity, expectedAmountMinor }),
+      ).toHaveProperty('expectedAmountMinor');
     }
     expect(
-      createObligationSchema.parse({ ...electricity, expectedAmountMkd: MAX_EXPENSE_MKD }),
+      createObligationSchema.parse({ ...electricity, expectedAmountMinor: MAX_EXPENSE_MINOR }),
     ).toBeTruthy();
   });
 
@@ -223,7 +223,7 @@ describe('updateObligationSchema', () => {
       { name: 'Power' },
       { payee: 'EVN' },
       { categoryId },
-      { expectedAmountMkd: 5_000 },
+      { expectedAmountMinor: 5_000 },
       { dueDay: 20 },
       { startMonth: '2026-02' },
       { endMonth: '2026-12' },
@@ -248,8 +248,8 @@ describe('updateObligationSchema', () => {
 
   it('applies the same rules to each field', () => {
     expect(errorsOf(updateObligationSchema, { dueDay: 32 })).toHaveProperty('dueDay');
-    expect(errorsOf(updateObligationSchema, { expectedAmountMkd: 0 })).toHaveProperty(
-      'expectedAmountMkd',
+    expect(errorsOf(updateObligationSchema, { expectedAmountMinor: 0 })).toHaveProperty(
+      'expectedAmountMinor',
     );
     expect(errorsOf(updateObligationSchema, { everyNMonths: 1 })).toHaveProperty('everyNMonths');
     expect(errorsOf(updateObligationSchema, { name: ' ' })).toHaveProperty('name');
@@ -261,7 +261,7 @@ const mortgage = {
   name: 'Mortgage',
   lender: 'Komercijalna Banka',
   loanType: 'housing',
-  principalMkd: 3_000_000,
+  principalMinor: 3_000_000,
   annualRateBp: 350,
   categoryId,
   dueDay: 5,
@@ -273,7 +273,7 @@ describe('createLoanSchema', () => {
   it('accepts a loan and keeps the payment optional', () => {
     const result = createLoanSchema.safeParse(mortgage);
     expect(result.success).toBe(true);
-    expect(createLoanSchema.safeParse({ ...mortgage, monthlyPaymentMkd: 17_400 }).success).toBe(
+    expect(createLoanSchema.safeParse({ ...mortgage, monthlyPaymentMinor: 17_400 }).success).toBe(
       true,
     );
   });
@@ -287,16 +287,16 @@ describe('createLoanSchema', () => {
     ['name', { name: ' ' }],
     ['lender', { lender: '' }],
     ['loanType', { loanType: 'car' }],
-    ['principalMkd', { principalMkd: 0 }],
-    ['principalMkd', { principalMkd: 1_000_000_001 }],
-    ['principalMkd', { principalMkd: 1000.5 }],
+    ['principalMinor', { principalMinor: 0 }],
+    ['principalMinor', { principalMinor: 100_000_000_001 }],
+    ['principalMinor', { principalMinor: 1000.5 }],
     ['annualRateBp', { annualRateBp: -1 }],
     ['annualRateBp', { annualRateBp: 10_001 }],
     ['annualRateBp', { annualRateBp: 4.5 }],
     ['dueDay', { dueDay: 0 }],
     ['startMonth', { startMonth: '2026-13' }],
     ['categoryId', { categoryId: 'food' }],
-    ['monthlyPaymentMkd', { monthlyPaymentMkd: 0 }],
+    ['monthlyPaymentMinor', { monthlyPaymentMinor: 0 }],
   ])('refuses a bad %s', (field, over) => {
     const result = createLoanSchema.safeParse({ ...mortgage, ...over });
     expect(result.success).toBe(false);
@@ -316,7 +316,7 @@ describe('createLoanSchema', () => {
 });
 
 describe('createRateChangeSchema', () => {
-  const change = { effectiveMonth: '2027-03', annualRateBp: 750, monthlyPaymentMkd: 12_400 };
+  const change = { effectiveMonth: '2027-03', annualRateBp: 750, monthlyPaymentMinor: 12_400 };
 
   it('accepts a month, a rate and a payment', () => {
     expect(createRateChangeSchema.safeParse(change).success).toBe(true);
@@ -329,8 +329,8 @@ describe('createRateChangeSchema', () => {
     ['annualRateBp', { annualRateBp: -1 }],
     ['annualRateBp', { annualRateBp: 10_001 }],
     ['annualRateBp', { annualRateBp: 7.5 }],
-    ['monthlyPaymentMkd', { monthlyPaymentMkd: 0 }],
-    ['monthlyPaymentMkd', { monthlyPaymentMkd: 12.5 }],
+    ['monthlyPaymentMinor', { monthlyPaymentMinor: 0 }],
+    ['monthlyPaymentMinor', { monthlyPaymentMinor: 12.5 }],
   ])('refuses a bad %s', (field, over) => {
     const result = createRateChangeSchema.safeParse({ ...change, ...over });
     expect(result.success).toBe(false);
@@ -348,14 +348,14 @@ describe('createRateChangeSchema', () => {
 describe('updateObligationSchema: loan fields', () => {
   it('accepts a loan type and a principal, and refuses bad ones', () => {
     expect(updateObligationSchema.safeParse({ loanType: 'consumer' }).success).toBe(true);
-    expect(updateObligationSchema.safeParse({ principalMkd: 900_000 }).success).toBe(true);
+    expect(updateObligationSchema.safeParse({ principalMinor: 900_000 }).success).toBe(true);
     expect(updateObligationSchema.safeParse({ loanType: 'car' }).success).toBe(false);
-    expect(updateObligationSchema.safeParse({ principalMkd: 0 }).success).toBe(false);
+    expect(updateObligationSchema.safeParse({ principalMinor: 0 }).success).toBe(false);
   });
 });
 
 describe('createExtraPaymentSchema', () => {
-  const base = { paidOn: '2026-05-10', amountMkd: 20_000, effect: 'shorten' };
+  const base = { paidOn: '2026-05-10', amountMinor: 20_000, effect: 'shorten' };
 
   it('accepts each effect, with the new payment only for a lower payment', () => {
     expect(createExtraPaymentSchema.safeParse(base).success).toBe(true);
@@ -364,19 +364,19 @@ describe('createExtraPaymentSchema', () => {
       createExtraPaymentSchema.safeParse({
         ...base,
         effect: 'lower_payment',
-        newMonthlyPaymentMkd: 6_000,
+        newMonthlyPaymentMinor: 6_000,
       }).success,
     ).toBe(true);
   });
 
   it.each([
-    ['newMonthlyPaymentMkd', { effect: 'lower_payment' }],
-    ['newMonthlyPaymentMkd', { newMonthlyPaymentMkd: 6_000 }],
+    ['newMonthlyPaymentMinor', { effect: 'lower_payment' }],
+    ['newMonthlyPaymentMinor', { newMonthlyPaymentMinor: 6_000 }],
     ['effect', { effect: 'faster' }],
     ['paidOn', { paidOn: '2026-02-30' }],
     ['paidOn', { paidOn: '10.05.2026' }],
-    ['amountMkd', { amountMkd: 0 }],
-    ['amountMkd', { amountMkd: 10.5 }],
+    ['amountMinor', { amountMinor: 0 }],
+    ['amountMinor', { amountMinor: 10.5 }],
   ])('refuses a bad %s', (field, over) => {
     const result = createExtraPaymentSchema.safeParse({ ...base, ...over });
     expect(result.success).toBe(false);
@@ -386,10 +386,10 @@ describe('createExtraPaymentSchema', () => {
 
 describe('payOffLoanSchema', () => {
   it('needs a day and an amount and refuses extra fields', () => {
-    const ok = { paidOn: '2026-11-05', amountMkd: 20_000 };
+    const ok = { paidOn: '2026-11-05', amountMinor: 20_000 };
     expect(payOffLoanSchema.safeParse(ok).success).toBe(true);
-    expect(payOffLoanSchema.safeParse({ ...ok, amountMkd: 0 }).success).toBe(false);
-    expect(payOffLoanSchema.safeParse({ amountMkd: 5 }).success).toBe(false);
+    expect(payOffLoanSchema.safeParse({ ...ok, amountMinor: 0 }).success).toBe(false);
+    expect(payOffLoanSchema.safeParse({ amountMinor: 5 }).success).toBe(false);
     expect(payOffLoanSchema.safeParse({ ...ok, note: 'x' }).success).toBe(false);
   });
 });
@@ -401,9 +401,9 @@ describe('createInstallmentSchema', () => {
     categoryId,
     dueDay: 30,
     startMonth: '2023-10',
-    contractTotalMkd: 153_750,
-    firstInstallmentMkd: 5_500,
-    regularInstallmentMkd: 3_075,
+    contractTotalMinor: 153_750,
+    firstInstallmentMinor: 5_500,
+    regularInstallmentMinor: 3_075,
   };
 
   it('accepts a plan with or without a seller', () => {
@@ -413,18 +413,18 @@ describe('createInstallmentSchema', () => {
 
   it('accepts a first installment that covers the whole total', () => {
     expect(
-      createInstallmentSchema.safeParse({ ...kirby, firstInstallmentMkd: 153_750 }).success,
+      createInstallmentSchema.safeParse({ ...kirby, firstInstallmentMinor: 153_750 }).success,
     ).toBe(true);
   });
 
   it.each([
     ['name', { name: ' ' }],
-    ['contractTotalMkd', { contractTotalMkd: 0 }],
-    ['contractTotalMkd', { contractTotalMkd: 1_000_000_001 }],
-    ['contractTotalMkd', { contractTotalMkd: 100.5 }],
-    ['firstInstallmentMkd', { firstInstallmentMkd: 0 }],
-    ['firstInstallmentMkd', { firstInstallmentMkd: 153_751 }],
-    ['regularInstallmentMkd', { regularInstallmentMkd: 0 }],
+    ['contractTotalMinor', { contractTotalMinor: 0 }],
+    ['contractTotalMinor', { contractTotalMinor: 100_000_000_001 }],
+    ['contractTotalMinor', { contractTotalMinor: 100.5 }],
+    ['firstInstallmentMinor', { firstInstallmentMinor: 0 }],
+    ['firstInstallmentMinor', { firstInstallmentMinor: 153_751 }],
+    ['regularInstallmentMinor', { regularInstallmentMinor: 0 }],
     ['dueDay', { dueDay: 32 }],
     ['startMonth', { startMonth: '2023-13' }],
     ['categoryId', { categoryId: 'food' }],

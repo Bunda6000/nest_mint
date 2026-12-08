@@ -7,12 +7,12 @@ import {
 } from './installmentText';
 
 const kirby: InstallmentDetails = {
-  contractTotalMkd: 153_750,
-  firstInstallmentMkd: 5_500,
+  contractTotalMinor: 153_750,
+  firstInstallmentMinor: 5_500,
   installmentCount: 50,
   paidCount: 28,
-  paidMkd: 88_525,
-  remainingMkd: 65_225,
+  paidMinor: 88_525,
+  remainingMinor: 65_225,
   installmentsLeft: 22,
 };
 
@@ -39,7 +39,7 @@ describe('describeInstallmentProgress', () => {
       describeInstallmentProgress({
         ...kirby,
         paidCount: 50,
-        remainingMkd: 0,
+        remainingMinor: 0,
         installmentsLeft: 0,
       }),
     ).toBe('Fully paid');

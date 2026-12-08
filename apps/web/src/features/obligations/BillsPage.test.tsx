@@ -68,10 +68,10 @@ function fakeApi(initial: FakeBill[]) {
     categoryName: 'Electricity',
     period: b.dueDate.slice(0, 7),
     dueDate: b.dueDate,
-    expectedAmountMkd: b.expected,
-    actualAmountMkd: b.actual ?? null,
+    expectedAmountMinor: b.expected,
+    actualAmountMinor: b.actual ?? null,
     invoiceRef: b.ref ?? null,
-    amountMkd: amountOf(b),
+    amountMinor: amountOf(b),
     status: b.paid ? 'paid' : b.dueDate < asOf ? 'overdue' : 'due',
     paidOn: b.paid?.on ?? null,
     transactionId: b.paid ? `tx-${b.id}` : null,
@@ -153,7 +153,7 @@ function fakeApi(initial: FakeBill[]) {
       if (method === 'POST' && one[2] === '/pay') {
         b.paid = {
           on: String(body?.paidOn ?? TODAY),
-          amount: (body?.amountMkd as number | undefined) ?? b.actual ?? b.expected,
+          amount: (body?.amountMinor as number | undefined) ?? b.actual ?? b.expected,
         };
         return reply(200, response(b));
       }
@@ -162,7 +162,7 @@ function fakeApi(initial: FakeBill[]) {
         return reply(200, response(b));
       }
       if (method === 'PATCH') {
-        if (body && 'actualAmountMkd' in body) b.actual = body.actualAmountMkd as number | null;
+        if (body && 'actualAmountMinor' in body) b.actual = body.actualAmountMinor as number | null;
         if (body && 'invoiceRef' in body) b.ref = body.invoiceRef as string | null;
         return reply(200, response(b));
       }
@@ -406,7 +406,7 @@ describe('BillsPage: paying one bill', () => {
     expect(api.writes()[0]).toMatchObject({
       method: 'POST',
       path: '/bills/b1/pay',
-      body: { paidOn: TODAY, amountMkd: 4_500 },
+      body: { paidOn: TODAY, amountMinor: 4_500 },
     });
     await waitFor(() => expect(screen.queryByText('Electricity')).toBeNull());
     expect(tabButton(/^Due \(1\)$/)).toBeTruthy();
@@ -426,7 +426,7 @@ describe('BillsPage: paying one bill', () => {
     await user.type(date, day(-1));
     await user.click(screen.getByRole('button', { name: 'Mark as paid' }));
     await waitFor(() => expect(api.writes()).toHaveLength(1));
-    expect(api.writes()[0]!.body).toEqual({ paidOn: day(-1), amountMkd: 4_380 });
+    expect(api.writes()[0]!.body).toEqual({ paidOn: day(-1), amountMinor: 4_380 });
   });
 
   it('shows the paid bill on the Paid tab with its day and amount', async () => {
@@ -580,7 +580,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
     expect(api.writes()[0]).toMatchObject({
       method: 'PATCH',
       path: '/bills/b1',
-      body: { actualAmountMkd: 4_820, invoiceRef: 'INV-2026/118' },
+      body: { actualAmountMinor: 4_820, invoiceRef: 'INV-2026/118' },
     });
     await waitFor(() => expect(screen.queryByLabelText(/Actual amount/)).toBeNull());
     const row = within(rowOf('Electricity'));
@@ -613,7 +613,7 @@ describe('BillsPage: actual amount and invoice reference', () => {
     await typeInto(user, /Invoice reference/, '');
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     await waitFor(() => expect(api.writes()).toHaveLength(1));
-    expect(api.writes()[0]!.body).toEqual({ actualAmountMkd: null, invoiceRef: null });
+    expect(api.writes()[0]!.body).toEqual({ actualAmountMinor: null, invoiceRef: null });
     await waitFor(() => expect(screen.queryByLabelText(/Actual amount/)).toBeNull());
     expect(within(rowOf('Electricity')).getByText('MKD 4,500')).toBeTruthy();
   });
@@ -704,7 +704,7 @@ describe('BillsPage: paying several bills', () => {
       path: '/bills/pay',
       body: { billIds: ['b1', 'b2'], paidOn: TODAY },
     });
-    expect(api.writes()[0]!.body).not.toHaveProperty('amountMkd');
+    expect(api.writes()[0]!.body).not.toHaveProperty('amountMinor');
     await waitFor(() => expect(screen.queryByText('Electricity')).toBeNull());
     expect(screen.queryByText('Water')).toBeNull();
     expect(screen.getByText('Rent')).toBeTruthy();

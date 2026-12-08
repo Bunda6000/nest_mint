@@ -8,9 +8,9 @@ export interface ImportLineResponse {
   /** The block it sits in, for example "Дома" or "Транспорт". Income lines use "Приходи". */
   section: string;
   name: string;
-  /** Whole denars by month "YYYY-MM"; months left empty in the sheet are not listed. */
-  amountsMkd: Record<string, number>;
-  totalMkd: number;
+  /** In hundredths by month "YYYY-MM"; months left empty in the sheet are not listed. */
+  amountsMinor: Record<string, number>;
+  totalMinor: number;
   /** The user's category with the same name, if there is exactly one. Income lines have none. */
   suggestedCategoryId: string | null;
   suggestedCategoryName: string | null;
@@ -35,11 +35,11 @@ export interface BudgetImportPreviewResponse {
   sheetName: string;
   income: ImportLineResponse[];
   expenses: ImportLineResponse[];
-  incomeTotalMkd: number;
-  expensesTotalMkd: number;
+  incomeTotalMinor: number;
+  expensesTotalMinor: number;
   /** Monthly totals worked out from the lines, "YYYY-MM". */
-  monthlyIncomeMkd: Record<string, number>;
-  monthlyExpensesMkd: Record<string, number>;
+  monthlyIncomeMinor: Record<string, number>;
+  monthlyExpensesMinor: Record<string, number>;
   /** To be confirmed or fixed one by one before the import is saved. */
   anomalies: ImportAnomalyResponse[];
   /** Things worth a look, for example a "Вкупно" row that does not match its lines. */
@@ -68,7 +68,7 @@ export const budgetImportDecisionsSchema = z
           .object({
             lineKey: z.string().min(1).max(200),
             month: monthSchema,
-            amountMkd: z.number().int().min(0).max(1_000_000_000),
+            amountMinor: z.number().int().min(0).max(100_000_000_000),
           })
           .strict(),
       )
@@ -82,6 +82,6 @@ export interface BudgetImportCommitResponse {
   year: number;
   incomeCreated: number;
   expensesCreated: number;
-  incomeTotalMkd: number;
-  expensesTotalMkd: number;
+  incomeTotalMinor: number;
+  expensesTotalMinor: number;
 }

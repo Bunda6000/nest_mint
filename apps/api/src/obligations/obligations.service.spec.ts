@@ -33,7 +33,7 @@ const monthly = (name = 'Electricity', over: Record<string, unknown> = {}) =>
     name,
     payee: 'EVN',
     categoryId: categoryId('Electricity'),
-    expectedAmountMkd: 4_500,
+    expectedAmountMinor: 4_500,
     dueDay: 15,
     startMonth: '2026-01',
     ...over,
@@ -68,7 +68,7 @@ describe('create', () => {
       payee: 'EVN',
       categoryId: categoryId('Electricity'),
       categoryName: 'Electricity',
-      expectedAmountMkd: 4_500,
+      expectedAmountMinor: 4_500,
       dueDay: 15,
       recurrence: 'monthly',
       everyNMonths: null,
@@ -141,11 +141,11 @@ describe('list', () => {
 describe('update', () => {
   it('changes only what was sent', async () => {
     const saved = await service.create(A, monthly());
-    const updated = await service.update(A, saved.id, { expectedAmountMkd: 5_200, dueDay: 20 });
+    const updated = await service.update(A, saved.id, { expectedAmountMinor: 5_200, dueDay: 20 });
     expect(updated).toMatchObject({
       name: 'Electricity',
       payee: 'EVN',
-      expectedAmountMkd: 5_200,
+      expectedAmountMinor: 5_200,
       dueDay: 20,
       startMonth: '2026-01',
     });
@@ -248,7 +248,7 @@ describe('createLoan', () => {
       name: 'Mortgage',
       lender: 'Komercijalna Banka',
       loanType: 'housing',
-      principalMkd: 1_000_000,
+      principalMinor: 1_000_000,
       annualRateBp: 600,
       categoryId: categoryId('Electricity'),
       dueDay: 5,
@@ -263,34 +263,34 @@ describe('createLoan', () => {
       name: 'Mortgage',
       payee: 'Komercijalna Banka',
       recurrence: 'monthly',
-      expectedAmountMkd: 11_102,
+      expectedAmountMinor: 11_102,
       dueDay: 5,
       startMonth: '2026-01',
       endMonth: '2035-12',
       kind: 'loan',
-      loan: { loanType: 'housing', principalMkd: 1_000_000, annualRateBp: 600 },
+      loan: { loanType: 'housing', principalMinor: 1_000_000, annualRateBp: 600 },
     });
   });
 
   it("keeps the bank's payment when one is given", async () => {
-    const saved = await service.createLoan(A, loan({ monthlyPaymentMkd: 19_500 }));
-    expect(saved.expectedAmountMkd).toBe(19_500);
+    const saved = await service.createLoan(A, loan({ monthlyPaymentMinor: 19_500 }));
+    expect(saved.expectedAmountMinor).toBe(19_500);
   });
 
   it('splits the principal evenly at 0 %', async () => {
     const saved = await service.createLoan(
       A,
-      loan({ principalMkd: 120_000, annualRateBp: 0, endMonth: '2026-12' }),
+      loan({ principalMinor: 120_000, annualRateBp: 0, endMonth: '2026-12' }),
     );
-    expect(saved.expectedAmountMkd).toBe(10_000);
+    expect(saved.expectedAmountMinor).toBe(10_000);
   });
 
   it('asks for the payment when the calculation comes out below one denar', async () => {
     const error = await failure(
-      service.createLoan(A, loan({ principalMkd: 1, annualRateBp: 0, endMonth: '2030-12' })),
+      service.createLoan(A, loan({ principalMinor: 1, annualRateBp: 0, endMonth: '2030-12' })),
     );
     expect(error.getStatus()).toBe(400);
-    expect(detailsOf(error)).toHaveProperty('monthlyPaymentMkd');
+    expect(detailsOf(error)).toHaveProperty('monthlyPaymentMinor');
   });
 
   it('lists a loan next to the bills and a plain bill has no loan details', async () => {
@@ -327,7 +327,7 @@ describe('update: loans', () => {
       name: 'Mortgage',
       lender: 'Komercijalna Banka',
       loanType: 'housing',
-      principalMkd: 1_000_000,
+      principalMinor: 1_000_000,
       annualRateBp: 600,
       categoryId: categoryId('Electricity'),
       dueDay: 5,
@@ -341,7 +341,7 @@ describe('update: loans', () => {
       name: 'Home loan',
       payee: 'Stopanska Banka',
       loanType: 'other',
-      principalMkd: 900_000,
+      principalMinor: 900_000,
       dueDay: 10,
       categoryId: categoryId('Water'),
       endMonth: '2034-12',
@@ -352,16 +352,16 @@ describe('update: loans', () => {
       dueDay: 10,
       categoryName: 'Water',
       endMonth: '2034-12',
-      loan: { loanType: 'other', principalMkd: 900_000, annualRateBp: 600 },
+      loan: { loanType: 'other', principalMinor: 900_000, annualRateBp: 600 },
     });
   });
 
   it('keeps the payment and the rate: they change with a rate change, not by editing', async () => {
     const saved = await makeLoan();
-    const error = await failure(service.update(A, saved.id, { expectedAmountMkd: 20_000 }));
+    const error = await failure(service.update(A, saved.id, { expectedAmountMinor: 20_000 }));
     expect(error.getStatus()).toBe(400);
-    expect(detailsOf(error)).toHaveProperty('expectedAmountMkd');
-    expect((await service.list(A)).obligations[0]!.expectedAmountMkd).toBe(11_102);
+    expect(detailsOf(error)).toHaveProperty('expectedAmountMinor');
+    expect((await service.list(A)).obligations[0]!.expectedAmountMinor).toBe(11_102);
   });
 
   it('refuses to take away the lender or the last month', async () => {
@@ -376,8 +376,8 @@ describe('update: loans', () => {
     const bill = await service.create(A, monthly());
     const type = await failure(service.update(A, bill.id, { loanType: 'consumer' }));
     expect(detailsOf(type)).toHaveProperty('loanType');
-    const principal = await failure(service.update(A, bill.id, { principalMkd: 1_000 }));
-    expect(detailsOf(principal)).toHaveProperty('principalMkd');
+    const principal = await failure(service.update(A, bill.id, { principalMinor: 1_000 }));
+    expect(detailsOf(principal)).toHaveProperty('principalMinor');
   });
 
   it('refuses dates that would leave a rate change outside the loan', async () => {
@@ -385,7 +385,7 @@ describe('update: loans', () => {
     await repository.upsertRateChange(A, saved.id, {
       effectiveMonth: '2030-06',
       annualRateBp: 700,
-      monthlyPaymentMkd: 12_000,
+      monthlyPaymentMinor: 12_000,
     });
     const end = await failure(service.update(A, saved.id, { endMonth: '2030-01' }));
     expect(detailsOf(end)).toHaveProperty('endMonth');
@@ -405,9 +405,9 @@ describe('createInstallment', () => {
       categoryId: categoryId('Electricity'),
       dueDay: 30,
       startMonth: '2023-10',
-      contractTotalMkd: 153_750,
-      firstInstallmentMkd: 5_500,
-      regularInstallmentMkd: 3_075,
+      contractTotalMinor: 153_750,
+      firstInstallmentMinor: 5_500,
+      regularInstallmentMinor: 3_075,
       ...over,
     }) as never;
 
@@ -418,17 +418,17 @@ describe('createInstallment', () => {
       payee: 'Кирби',
       kind: 'installment',
       recurrence: 'monthly',
-      expectedAmountMkd: 3_075,
+      expectedAmountMinor: 3_075,
       startMonth: '2023-10',
       endMonth: '2027-11',
       loan: null,
       installment: {
-        contractTotalMkd: 153_750,
-        firstInstallmentMkd: 5_500,
+        contractTotalMinor: 153_750,
+        firstInstallmentMinor: 5_500,
         installmentCount: 50,
         paidCount: 0,
-        paidMkd: 0,
-        remainingMkd: 153_750,
+        paidMinor: 0,
+        remainingMinor: 153_750,
         installmentsLeft: 50,
       },
     });
@@ -440,8 +440,8 @@ describe('createInstallment', () => {
     const { obligations } = await service.list(A);
     expect(obligations[0]!.installment).toMatchObject({
       paidCount: 28,
-      paidMkd: 88_525,
-      remainingMkd: 65_225,
+      paidMinor: 88_525,
+      remainingMinor: 65_225,
       installmentsLeft: 22,
     });
   });
@@ -455,11 +455,11 @@ describe('createInstallment', () => {
     const error = await failure(
       service.createInstallment(
         A,
-        plan({ contractTotalMkd: 1_000_000, firstInstallmentMkd: 1, regularInstallmentMkd: 1 }),
+        plan({ contractTotalMinor: 1_000_000, firstInstallmentMinor: 1, regularInstallmentMinor: 1 }),
       ),
     );
     expect(error.getStatus()).toBe(400);
-    expect(detailsOf(error)).toHaveProperty('regularInstallmentMkd');
+    expect(detailsOf(error)).toHaveProperty('regularInstallmentMinor');
   });
 
   it("refuses an archived category (409) and another user's category (404)", async () => {
@@ -473,8 +473,8 @@ describe('createInstallment', () => {
     const saved = await service.createInstallment(A, plan());
     const renamed = await service.update(A, saved.id, { name: 'Кирби усисувач', dueDay: 28 });
     expect(renamed).toMatchObject({ name: 'Кирби усисувач', dueDay: 28 });
-    for (const field of ['expectedAmountMkd', 'startMonth', 'endMonth']) {
-      const value = field === 'expectedAmountMkd' ? 100 : '2030-01';
+    for (const field of ['expectedAmountMinor', 'startMonth', 'endMonth']) {
+      const value = field === 'expectedAmountMinor' ? 100 : '2030-01';
       const error = await failure(service.update(A, saved.id, { [field]: value } as never));
       expect(error.getStatus()).toBe(400);
       expect(detailsOf(error)).toHaveProperty(field);
@@ -508,7 +508,7 @@ describe('groups (lines of one obligation)', () => {
   it('adds lines with their own amounts and shows the group on each', async () => {
     const group = await service.createGroup(A, { name: 'Streaming' });
     const netflix = await service.create(A, monthly('Netflix', { groupId: group.id }));
-    await service.create(A, monthly('Disney', { expectedAmountMkd: 300, groupId: group.id }));
+    await service.create(A, monthly('Disney', { expectedAmountMinor: 300, groupId: group.id }));
     await service.create(A, monthly('Water'));
     expect(netflix).toMatchObject({ groupId: group.id, groupName: 'Streaming' });
     const { obligations } = await service.list(A);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  amountMkdSchema,
+  amountMinorSchema,
   isoDateSchema,
   MAX_NOTE_LENGTH,
   TRANSACTION_KINDS,
@@ -36,7 +36,7 @@ export const commitImportSchema = z.object({
     .array(
       z.object({
         categoryId: z.uuid('Choose a category'),
-        amountMkd: amountMkdSchema,
+        amountMinor: amountMinorSchema,
         occurredOn: isoDateSchema,
         note: noteSchema,
         kind: z.enum(TRANSACTION_KINDS).optional(),
@@ -48,7 +48,7 @@ export const commitImportSchema = z.object({
     .array(
       z.object({
         name: z.string().trim().min(1, 'Enter a name').max(60),
-        amountMkd: amountMkdSchema,
+        amountMinor: amountMinorSchema,
         receivedOn: isoDateSchema,
       }),
     )

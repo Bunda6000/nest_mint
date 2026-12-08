@@ -23,9 +23,9 @@ export class SummaryService {
     const totals = monthlyTotals(month, sources, expenses);
     return {
       month: totals.month,
-      incomeMkd: totals.income,
-      expensesMkd: totals.expenses,
-      netMkd: totals.net,
+      incomeMinor: totals.income,
+      expensesMinor: totals.expenses,
+      netMinor: totals.net,
       savingsRate: totals.savingsRate,
     };
   }

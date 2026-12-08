@@ -33,7 +33,7 @@ export class InMemoryTransactions implements TransactionsRepository {
       kind: input.kind,
       categoryId: input.categoryId,
       categoryName: this.categoryName(userId, input.categoryId),
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       occurredOn: input.occurredOn,
       note: input.note,
     };
@@ -67,7 +67,7 @@ export class InMemoryTransactions implements TransactionsRepository {
   async sumMonth(userId: string, month: string): Promise<number> {
     return this.own(userId)
       .filter((r) => r.occurredOn.startsWith(`${month}-`))
-      .reduce((sum, r) => sum + r.amountMkd, 0);
+      .reduce((sum, r) => sum + r.amountMinor, 0);
   }
 
   async sumByGroupAndMonth(
@@ -86,7 +86,7 @@ export class InMemoryTransactions implements TransactionsRepository {
         month,
         groupId: group.id,
         groupName: group.name,
-        amountMkd: (known?.amountMkd ?? 0) + r.amountMkd,
+        amountMinor: (known?.amountMinor ?? 0) + r.amountMinor,
       });
     }
     return [...totals.values()];
@@ -95,20 +95,20 @@ export class InMemoryTransactions implements TransactionsRepository {
   async sumByCategory(userId: string, month: string): Promise<CategoryTotalResponse[]> {
     const totals = new Map<string, number>();
     for (const r of this.own(userId).filter((r) => r.occurredOn.startsWith(`${month}-`))) {
-      totals.set(r.categoryId, (totals.get(r.categoryId) ?? 0) + r.amountMkd);
+      totals.set(r.categoryId, (totals.get(r.categoryId) ?? 0) + r.amountMinor);
     }
     return [...totals]
-      .map(([categoryId, amountMkd]) => {
+      .map(([categoryId, amountMinor]) => {
         const group = this.groupOf(userId, categoryId);
         return {
           categoryId,
           categoryName: this.categoryName(userId, categoryId),
           groupId: group.id,
           groupName: group.name,
-          amountMkd,
+          amountMinor,
         };
       })
-      .sort((a, b) => b.amountMkd - a.amountMkd || a.categoryName.localeCompare(b.categoryName));
+      .sort((a, b) => b.amountMinor - a.amountMinor || a.categoryName.localeCompare(b.categoryName));
   }
 
   async listBiggest(userId: string, month: string, limit: number): Promise<TransactionResponse[]> {
@@ -116,7 +116,7 @@ export class InMemoryTransactions implements TransactionsRepository {
       .filter((r) => r.occurredOn.startsWith(`${month}-`))
       .sort(
         (a, b) =>
-          b.amountMkd - a.amountMkd ||
+          b.amountMinor - a.amountMinor ||
           b.occurredOn.localeCompare(a.occurredOn) ||
           b.entered - a.entered,
       )
@@ -133,7 +133,7 @@ export class InMemoryTransactions implements TransactionsRepository {
     for (const r of this.own(userId)) {
       const month = r.occurredOn.slice(0, 7);
       if (month >= fromMonth && month <= toMonth) {
-        result[month] = (result[month] ?? 0) + r.amountMkd;
+        result[month] = (result[month] ?? 0) + r.amountMinor;
       }
     }
     return result;
@@ -155,7 +155,7 @@ export class InMemoryTransactions implements TransactionsRepository {
       row.categoryId = change.categoryId;
       row.categoryName = this.categoryName(userId, change.categoryId);
     }
-    if (change.amountMkd !== undefined) row.amountMkd = change.amountMkd;
+    if (change.amountMinor !== undefined) row.amountMinor = change.amountMinor;
     if (change.occurredOn !== undefined) row.occurredOn = change.occurredOn;
     if (change.note !== undefined) row.note = change.note;
     return InMemoryTransactions.response(row);
@@ -170,7 +170,7 @@ export class InMemoryTransactions implements TransactionsRepository {
   }
 
   private static response(row: TransactionResponse): TransactionResponse {
-    const { id, kind, categoryId, categoryName, amountMkd, occurredOn, note } = row;
-    return { id, kind, categoryId, categoryName, amountMkd, occurredOn, note };
+    const { id, kind, categoryId, categoryName, amountMinor, occurredOn, note } = row;
+    return { id, kind, categoryId, categoryName, amountMinor, occurredOn, note };
   }
 }

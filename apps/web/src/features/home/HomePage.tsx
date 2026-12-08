@@ -23,9 +23,9 @@ type Load =
   | { status: 'ready'; current: MonthlySummary; previous: MonthlySummary };
 
 const toSummary = (response: MonthSummaryResponse): MonthlySummary => ({
-  income: response.incomeMkd,
-  expenses: response.expensesMkd,
-  net: response.netMkd,
+  income: response.incomeMinor,
+  expenses: response.expensesMinor,
+  net: response.netMinor,
   savingsRate: response.savingsRate,
 });
 
@@ -128,7 +128,7 @@ export function HomePage() {
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <HomeHero month={month} netMkd={load.status === 'ready' ? load.current.net : null} />
+        <HomeHero month={month} netMinor={load.status === 'ready' ? load.current.net : null} />
 
         {load.status === 'ready' && (
           <div className="grid grid-cols-2 gap-3">

@@ -23,7 +23,7 @@ export function RecentExpenses({ expenses }: RecentExpensesProps) {
             <p className="text-xs text-gray-500">{formatDay(expense.occurredOn)}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-medium">{formatMoney(expense.amountMkd)}</p>
+            <p className="font-medium">{formatMoney(expense.amountMinor)}</p>
           </div>
         </li>
       ))}

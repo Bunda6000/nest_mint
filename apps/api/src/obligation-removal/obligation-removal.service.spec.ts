@@ -39,7 +39,7 @@ const bill = (name: string, user = A) =>
     recurrence: 'monthly',
     name,
     categoryId: categories.categories.find((c) => c.userId === user && c.name === 'Water')!.id,
-    expectedAmountMkd: 1_000,
+    expectedAmountMinor: 1_000,
     dueDay: 10,
     startMonth: '2026-09',
   } as never);

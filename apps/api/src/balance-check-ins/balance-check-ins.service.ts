@@ -41,7 +41,7 @@ export class BalanceCheckInsService {
       this.checkIns.find(userId, month),
       this.checkIns.findBefore(userId, month),
     ]);
-    const openingKnown = previous !== null || saved?.openingMkd != null;
+    const openingKnown = previous !== null || saved?.openingMinor != null;
     return {
       month,
       checkIn: saved ? await this.work(userId, saved, previous) : null,
@@ -62,17 +62,17 @@ export class BalanceCheckInsService {
       this.checkIns.find(userId, month),
       this.checkIns.findBefore(userId, month),
     ]);
-    if (previous && input.openingBalanceMkd !== undefined) {
+    if (previous && input.openingBalanceMinor !== undefined) {
       throw fieldError(
-        'openingBalanceMkd',
+        'openingBalanceMinor',
         `Not needed: the opening balance is the balance checked in ${previous.month}`,
       );
     }
-    const openingMkd = previous ? null : (input.openingBalanceMkd ?? saved?.openingMkd ?? null);
-    if (!previous && openingMkd === null) {
-      throw fieldError('openingBalanceMkd', 'Enter the balance at the start of the month');
+    const openingMinor = previous ? null : (input.openingBalanceMinor ?? saved?.openingMinor ?? null);
+    if (!previous && openingMinor === null) {
+      throw fieldError('openingBalanceMinor', 'Enter the balance at the start of the month');
     }
-    const stored: StoredCheckIn = { month, closingMkd: input.closingBalanceMkd, openingMkd };
+    const stored: StoredCheckIn = { month, closingMinor: input.closingBalanceMinor, openingMinor };
     await this.checkIns.save(userId, stored);
     this.logger.log(`Balance check-in saved for ${month}`);
     return this.work(userId, stored, previous);
@@ -84,7 +84,7 @@ export class BalanceCheckInsService {
     previous: StoredCheckIn | null,
   ): Promise<BalanceCheckInResponse> {
     const fromMonth = previous ? addMonths(previous.month, 1) : stored.month;
-    const openingMkd = previous ? previous.closingMkd : (stored.openingMkd ?? 0);
+    const openingMinor = previous ? previous.closingMinor : (stored.openingMinor ?? 0);
     const months: string[] = [];
     for (let m = fromMonth; m <= stored.month; m = addMonths(m, 1)) months.push(m);
 
@@ -92,24 +92,24 @@ export class BalanceCheckInsService {
       this.income.list(userId),
       Promise.all(months.map((m) => this.transactions.sumMonth(userId, m))),
     ]);
-    const incomeMkd = months.reduce((sum, m) => sum + monthlyTotals(m, sources, 0).income, 0);
-    const expensesMkd = spent.reduce((sum, value) => sum + value, 0);
+    const incomeMinor = months.reduce((sum, m) => sum + monthlyTotals(m, sources, 0).income, 0);
+    const expensesMinor = spent.reduce((sum, value) => sum + value, 0);
 
     const result = balanceCheckIn({
-      openingMkd,
-      incomeMkd,
-      expensesMkd,
-      closingMkd: stored.closingMkd,
+      openingMinor,
+      incomeMinor,
+      expensesMinor,
+      closingMinor: stored.closingMinor,
     });
     return {
       month: stored.month,
       fromMonth,
-      openingMkd,
-      closingMkd: stored.closingMkd,
-      incomeMkd,
-      expensesMkd,
-      expectedMkd: result.expectedMkd,
-      untrackedMkd: result.untrackedMkd,
+      openingMinor,
+      closingMinor: stored.closingMinor,
+      incomeMinor,
+      expensesMinor,
+      expectedMinor: result.expectedMinor,
+      untrackedMinor: result.untrackedMinor,
       alert: result.alert,
     };
   }

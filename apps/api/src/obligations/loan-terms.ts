@@ -13,45 +13,45 @@ import type { ObligationResponse } from '@nestmint/shared';
  * its effective month on.
  */
 export function expectedAmountInMonth(
-  obligation: Pick<ObligationResponse, 'expectedAmountMkd' | 'loan' | 'installment' | 'startMonth'>,
+  obligation: Pick<ObligationResponse, 'expectedAmountMinor' | 'loan' | 'installment' | 'startMonth'>,
   month: string,
 ): number {
   if (obligation.installment) {
     const plan = installmentPlan(
-      obligation.installment.contractTotalMkd,
-      obligation.installment.firstInstallmentMkd,
-      obligation.expectedAmountMkd,
+      obligation.installment.contractTotalMinor,
+      obligation.installment.firstInstallmentMinor,
+      obligation.expectedAmountMinor,
     );
     return (
-      installmentAmountInMonth(plan, obligation.startMonth, month) ?? obligation.expectedAmountMkd
+      installmentAmountInMonth(plan, obligation.startMonth, month) ?? obligation.expectedAmountMinor
     );
   }
-  if (!obligation.loan) return obligation.expectedAmountMkd;
+  if (!obligation.loan) return obligation.expectedAmountMinor;
   return loanTermsInMonth(
     {
       annualRateBp: obligation.loan.annualRateBp,
-      monthlyPaymentMkd: obligation.expectedAmountMkd,
+      monthlyPaymentMinor: obligation.expectedAmountMinor,
     },
     obligation.loan.rateChanges,
     month,
-  ).monthlyPaymentMkd;
+  ).monthlyPaymentMinor;
 }
 
 /** The loan as the finance engine wants it. `null` for a plain bill or a loan without a last month. */
 export function loanDefinitionOf(
-  obligation: Pick<ObligationResponse, 'expectedAmountMkd' | 'loan' | 'startMonth' | 'endMonth'>,
+  obligation: Pick<ObligationResponse, 'expectedAmountMinor' | 'loan' | 'startMonth' | 'endMonth'>,
 ): LoanDefinition | null {
   const { loan, endMonth } = obligation;
   if (!loan || !endMonth) return null;
   return {
-    principalMkd: loan.principalMkd,
+    principalMinor: loan.principalMinor,
     startMonth: obligation.startMonth,
     endMonth,
-    initial: { annualRateBp: loan.annualRateBp, monthlyPaymentMkd: obligation.expectedAmountMkd },
+    initial: { annualRateBp: loan.annualRateBp, monthlyPaymentMinor: obligation.expectedAmountMinor },
     changes: loan.rateChanges,
     extras: loan.extraPayments.map((e) => ({
       month: e.paidOn.slice(0, 7),
-      amountMkd: e.amountMkd,
+      amountMinor: e.amountMinor,
     })),
   };
 }

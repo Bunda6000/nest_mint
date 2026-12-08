@@ -10,7 +10,7 @@ const facts = (question: string, over: Partial<CoachFacts> = {}): CoachFacts => 
   ],
   ideas: [{ source: 'savings_ideas', text: 'Spend 1,500 MKD less on Restaurants. 15% of 10,000.' }],
   goals: [{ source: 'goals', text: 'Car: 60% achievable at your pace of 5,000 MKD a month.' }],
-  savingsPerYearMkd: 18_000,
+  savingsPerYearMinor: 18_000,
   score: 62,
   ...over,
 });
@@ -28,7 +28,7 @@ describe('RuleBasedCoachProvider', () => {
   it('leads with the best saving idea and the yearly total', async () => {
     const a = await provider.answer(facts('Where can I cut spending?'));
     expect(a.answer).toContain('Restaurants');
-    expect(a.answer).toContain('18,000 a year');
+    expect(a.answer).toContain('180 a year');
   });
 
   it('answers goal questions from goal facts', async () => {

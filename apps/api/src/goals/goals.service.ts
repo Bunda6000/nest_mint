@@ -27,7 +27,7 @@ const fieldError = (field: string, message: string) =>
     [field]: message,
   });
 
-const sum = (rows: readonly StoredContribution[]) => rows.reduce((t, c) => t + c.amountMkd, 0);
+const sum = (rows: readonly StoredContribution[]) => rows.reduce((t, c) => t + c.amountMinor, 0);
 
 @Injectable()
 export class GoalsService {
@@ -45,12 +45,12 @@ export class GoalsService {
     const mine = contributions.filter((c) => c.goalId === goal.id);
     const progress = goalProgress({
       kind: goal.kind,
-      targetMkd: goal.targetMkd,
+      targetMinor: goal.targetMinor,
       targetMonth: goal.targetMonth,
-      monthlyMkd: goal.monthlyMkd,
-      savedMkd: sum(mine),
-      recentPaceMkd: recentPace(
-        mine.map((c) => ({ month: c.occurredOn.slice(0, 7), amountMkd: c.amountMkd })),
+      monthlyMinor: goal.monthlyMinor,
+      savedMinor: sum(mine),
+      recentPaceMinor: recentPace(
+        mine.map((c) => ({ month: c.occurredOn.slice(0, 7), amountMinor: c.amountMinor })),
         currentMonth,
       ),
       currentMonth,
@@ -61,9 +61,9 @@ export class GoalsService {
       kind: goal.kind,
       priority: goal.priority,
       archived: goal.archived,
-      targetMkd: goal.targetMkd,
+      targetMinor: goal.targetMinor,
       targetMonth: goal.targetMonth,
-      monthlyMkd: goal.monthlyMkd,
+      monthlyMinor: goal.monthlyMinor,
       ...progress,
     };
   }
@@ -96,12 +96,12 @@ export class GoalsService {
         name: input.name,
         kind: input.kind,
         priority: input.priority,
-        targetMkd: input.kind === 'monthly' ? null : input.targetMkd,
+        targetMinor: input.kind === 'monthly' ? null : input.targetMinor,
         targetMonth: input.kind === 'target_date' ? input.targetMonth : null,
-        monthlyMkd: input.monthlyMkd ?? null,
+        monthlyMinor: input.monthlyMinor ?? null,
       },
-      input.startingMkd
-        ? { amountMkd: input.startingMkd, occurredOn: this.today(), note: 'Starting amount' }
+      input.startingMinor
+        ? { amountMinor: input.startingMinor, occurredOn: this.today(), note: 'Starting amount' }
         : null,
     );
     return this.one(userId, stored.id);
@@ -110,14 +110,14 @@ export class GoalsService {
   async update(userId: string, goalId: string, change: UpdateGoalData): Promise<GoalResponse> {
     const goal = await this.goals.find(userId, goalId);
     if (!goal) throw notFound();
-    if (change.targetMkd !== undefined && goal.kind === 'monthly') {
-      throw fieldError('targetMkd', 'A monthly goal has no target amount');
+    if (change.targetMinor !== undefined && goal.kind === 'monthly') {
+      throw fieldError('targetMinor', 'A monthly goal has no target amount');
     }
     if (change.targetMonth !== undefined && goal.kind !== 'target_date') {
       throw fieldError('targetMonth', 'Only a goal with a date has a target month');
     }
-    if (change.monthlyMkd === null && goal.kind === 'monthly') {
-      throw fieldError('monthlyMkd', 'A monthly goal needs a monthly amount');
+    if (change.monthlyMinor === null && goal.kind === 'monthly') {
+      throw fieldError('monthlyMinor', 'A monthly goal needs a monthly amount');
     }
     const { archived, ...rest } = change;
     const patch: GoalChange = { ...rest, ...(archived !== undefined ? { archived } : {}) };
@@ -151,11 +151,11 @@ export class GoalsService {
     }
     if (input.occurredOn > this.today()) throw fieldError('occurredOn', 'Choose today or earlier');
     const saved = sum(await this.goals.contributions(userId, goalId));
-    if (saved + input.amountMkd < 0) {
-      throw fieldError('amountMkd', 'You cannot take out more than is saved');
+    if (saved + input.amountMinor < 0) {
+      throw fieldError('amountMinor', 'You cannot take out more than is saved');
     }
     await this.goals.addContribution(userId, goalId, {
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       occurredOn: input.occurredOn,
       note: input.note ? input.note : null,
     });
@@ -171,7 +171,7 @@ export class GoalsService {
     const rows = await this.goals.contributions(userId, goalId);
     const target = rows.find((c) => c.id === contributionId);
     if (!target) throw notFound();
-    if (sum(rows) - target.amountMkd < 0) {
+    if (sum(rows) - target.amountMinor < 0) {
       throw new ApiException(
         HttpStatus.CONFLICT,
         ErrorCode.Conflict,
@@ -185,7 +185,7 @@ export class GoalsService {
 
 const toContribution = (c: StoredContribution): ContributionResponse => ({
   id: c.id,
-  amountMkd: c.amountMkd,
+  amountMinor: c.amountMinor,
   occurredOn: c.occurredOn,
   note: c.note,
 });

@@ -74,23 +74,23 @@ describe('installmentProgress', () => {
   it('reproduces the spreadsheet: 28 installments paid leave 65,225 and 22 installments', () => {
     const paid = [5_500, ...Array<number>(27).fill(3_075)];
     expect(paid.reduce((a, b) => a + b, 0)).toBe(88_525);
-    expect(installmentProgress(plan, paid)).toEqual({ remainingMkd: 65_225, installmentsLeft: 22 });
+    expect(installmentProgress(plan, paid)).toEqual({ remainingMinor: 65_225, installmentsLeft: 22 });
   });
 
   it('starts with everything left and ends at zero', () => {
-    expect(installmentProgress(plan, [])).toEqual({ remainingMkd: 153_750, installmentsLeft: 50 });
+    expect(installmentProgress(plan, [])).toEqual({ remainingMinor: 153_750, installmentsLeft: 50 });
     expect(installmentProgress(plan, plan.amounts)).toEqual({
-      remainingMkd: 0,
+      remainingMinor: 0,
       installmentsLeft: 0,
     });
   });
 
   it('goes by what was really paid, so an invoice that differed shows up', () => {
-    expect(installmentProgress(plan, [6_000]).remainingMkd).toBe(147_750);
+    expect(installmentProgress(plan, [6_000]).remainingMinor).toBe(147_750);
   });
 
   it('never goes below zero and refuses a bad amount', () => {
-    expect(installmentProgress(plan, [200_000]).remainingMkd).toBe(0);
+    expect(installmentProgress(plan, [200_000]).remainingMinor).toBe(0);
     expect(() => installmentProgress(plan, [0])).toThrow(RangeError);
   });
 });

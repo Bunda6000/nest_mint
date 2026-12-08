@@ -30,7 +30,7 @@ describe.skipIf(!process.env.DATABASE_URL)('health score', () => {
       .post('/income', user, {
         recurrence: 'monthly',
         name: 'Salary',
-        amountMkd: 100_000,
+        amountMinor: 100_000,
         startMonth: '2020-01',
         payDay: 1,
       })
@@ -40,7 +40,7 @@ describe.skipIf(!process.env.DATABASE_URL)('health score', () => {
     await e2e
       .post('/transactions', user, {
         categoryId: groceries.id,
-        amountMkd: 10_000,
+        amountMinor: 10_000,
         occurredOn: new Date().toISOString().slice(0, 10),
       })
       .expect(201);
@@ -48,8 +48,8 @@ describe.skipIf(!process.env.DATABASE_URL)('health score', () => {
       .post('/goals', user, {
         kind: 'monthly',
         name: 'Rainy day',
-        monthlyMkd: 5_000,
-        startingMkd: 50_000,
+        monthlyMinor: 5_000,
+        startingMinor: 50_000,
       })
       .expect(201);
 

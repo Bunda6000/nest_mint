@@ -12,24 +12,24 @@ const totals = (net: number, end: number | null) => ({
   months: [
     {
       month: '2026-11',
-      incomeMkd: 100_000,
-      expensesMkd: 40_000,
-      netMkd: 60_000,
-      cumulativeNetMkd: 60_000,
-      balanceMkd: end,
+      incomeMinor: 100_000,
+      expensesMinor: 40_000,
+      netMinor: 60_000,
+      cumulativeNetMinor: 60_000,
+      balanceMinor: end,
     },
   ],
-  totalIncomeMkd: 100_000,
-  totalExpensesMkd: 40_000,
-  totalNetMkd: net,
-  endBalanceMkd: end,
-  averageNetMkd: net,
+  totalIncomeMinor: 100_000,
+  totalExpensesMinor: 40_000,
+  totalNetMinor: net,
+  endBalanceMinor: end,
+  averageNetMinor: net,
 });
 
 const forecast: ForecastResponse = {
   basedOnMonths: ['2026-10'],
-  usualExpensesMkd: 40_000,
-  startingBalanceMkd: null,
+  usualExpensesMinor: 40_000,
+  startingBalanceMinor: null,
   startingBalanceFrom: null,
   forecast: totals(720_000, null),
 };
@@ -53,8 +53,8 @@ beforeEach(() => {
       : path.startsWith('/insights/ideas')
         ? {
             months: ['2026-10'],
-            totalMonthlyMkd: 1_500,
-            totalYearlyMkd: 18_000,
+            totalMonthlyMinor: 1_500,
+            totalYearlyMinor: 18_000,
             ideas: [
               {
                 id: 'trim:c1',
@@ -64,8 +64,8 @@ beforeEach(() => {
                 title: 'Spend MKD 1,500 less a month on Restaurants',
                 why: 'You spend about MKD 10,000 a month on Restaurants.',
                 method: '15% of 10,000 = 1,500 a month; × 12 = 18,000 a year.',
-                monthlyImpactMkd: 1_500,
-                yearlyImpactMkd: 18_000,
+                monthlyImpactMinor: 1_500,
+                yearlyImpactMinor: 18_000,
               },
             ],
           }
@@ -98,14 +98,14 @@ describe('ForecastPage', () => {
   it('sends a what-if and shows the calculation, goals and score', async () => {
     const scenario: ScenarioResponse = {
       basedOnMonths: ['2026-10'],
-      usualExpensesMkd: 40_000,
-      startingBalanceMkd: null,
+      usualExpensesMinor: 40_000,
+      startingBalanceMinor: null,
       startingBalanceFrom: null,
       baseline: totals(720_000, null),
       scenario: totals(756_000, null),
-      extraSavedMkd: 36_000,
-      extraPerMonthMkd: 3_000,
-      cuts: [{ categoryId: 'c1', categoryName: 'Restaurants', reduceMkd: 3_000, usualMkd: 10_000 }],
+      extraSavedMinor: 36_000,
+      extraPerMonthMinor: 3_000,
+      cuts: [{ categoryId: 'c1', categoryName: 'Restaurants', reduceMinor: 3_000, usualMinor: 10_000 }],
       goals: [
         {
           goalId: 'g1',
@@ -142,7 +142,7 @@ describe('ForecastPage', () => {
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('POST', '/forecast/scenario', {
         months: 12,
-        cuts: [{ categoryId: 'c1', reduceMkd: 3000 }],
+        cuts: [{ categoryId: 'c1', reduceMinor: 3000 }],
       }),
     );
     expect(
@@ -177,8 +177,8 @@ describe('ForecastPage', () => {
         '/forecast/scenario',
         expect.objectContaining({
           cuts: [
-            { categoryId: 'c1', reduceMkd: 3000 },
-            { categoryId: 'c2', reduceMkd: 1000 },
+            { categoryId: 'c1', reduceMinor: 3000 },
+            { categoryId: 'c2', reduceMinor: 1000 },
           ],
         }),
       ),

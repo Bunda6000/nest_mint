@@ -103,7 +103,7 @@ export function AttentionPanel({ onPaid }: AttentionPanelProps) {
 
   const shown = load.bills.slice(0, MAX_ROWS);
   const rest = load.bills.slice(MAX_ROWS);
-  const restTotal = rest.reduce((sum, bill) => sum + bill.amountMkd, 0);
+  const restTotal = rest.reduce((sum, bill) => sum + bill.amountMinor, 0);
 
   return (
     <section
@@ -141,7 +141,7 @@ export function AttentionPanel({ onPaid }: AttentionPanelProps) {
                         : t('att.badgeDue', { day: formatDueDate(bill) }))}
                   </span>
                   {late && t('att.wasDue', { day: formatDueDate(bill) }) + ' · '}
-                  {formatMoney(bill.amountMkd)}
+                  {formatMoney(bill.amountMinor)}
                 </p>
               </div>
               <button

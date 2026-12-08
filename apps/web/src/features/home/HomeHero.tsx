@@ -15,11 +15,11 @@ const barClass: Record<PaceStatus, string> = {
 interface HomeHeroProps {
   month: string;
   /** The month's net (income − expenses) in whole denars, once loaded. */
-  netMkd: number | null;
+  netMinor: number | null;
 }
 
 /** The big number of the page: what is left to spend this month, with the pace of spending under it. */
-export function HomeHero({ month, netMkd }: HomeHeroProps) {
+export function HomeHero({ month, netMinor }: HomeHeroProps) {
   const { authedGet } = useAuth();
   const { t } = useT();
   const [grid, setGrid] = useState<BudgetGridResponse | null>(null);
@@ -37,44 +37,44 @@ export function HomeHero({ month, netMkd }: HomeHeroProps) {
   }, [authedGet, year]);
 
   const cell = grid?.expenses[Number(month.slice(5, 7)) - 1];
-  const pace = cell ? spendPace(cell.plannedMkd, cell.actualMkd, month) : null;
+  const pace = cell ? spendPace(cell.plannedMinor, cell.actualMinor, month) : null;
 
   if (!pace) {
-    if (netMkd === null) return null;
+    if (netMinor === null) return null;
     return (
       <div
         data-testid="home-hero"
         className="rounded-2xl bg-emerald-900 p-5 text-white shadow-sm lg:col-span-1"
       >
         <p className="text-sm text-emerald-50/80">{t('home.netMonth')}</p>
-        <p className="font-display mt-1 text-4xl font-bold">{formatMoney(netMkd)}</p>
+        <p className="font-display mt-1 text-4xl font-bold">{formatMoney(netMinor)}</p>
       </div>
     );
   }
 
   const closed = pace.monthShare >= 1;
-  const left = pace.plannedMkd - pace.spentMkd;
+  const left = pace.plannedMinor - pace.spentMinor;
   const spent = Math.min(pace.spentShare, 1) * 100;
   const marker = pace.monthShare * 100;
   const fmt = (mkd: number) => formatMoney(mkd);
 
   const label = closed ? t('home.kept', { month: formatMonth(month) }) : t('home.left');
-  const big = closed ? (netMkd === null ? null : fmt(netMkd)) : fmt(Math.abs(left));
-  const projected = pace.monthShare > 0 ? Math.round(pace.spentMkd / pace.monthShare) : null;
+  const big = closed ? (netMinor === null ? null : fmt(netMinor)) : fmt(Math.abs(left));
+  const projected = pace.monthShare > 0 ? Math.round(pace.spentMinor / pace.monthShare) : null;
 
   let summary: string;
   if (closed) {
-    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMkd), planned: fmt(pace.plannedMkd) });
+    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMinor), planned: fmt(pace.plannedMinor) });
   } else if (left < 0) {
     summary = t('home.hero.overBy', {
-      spent: fmt(pace.spentMkd),
+      spent: fmt(pace.spentMinor),
       over: fmt(-left),
-      planned: fmt(pace.plannedMkd),
+      planned: fmt(pace.plannedMinor),
     });
   } else if (projected !== null) {
-    summary = t('home.hero.project', { projected: fmt(projected), planned: fmt(pace.plannedMkd) });
+    summary = t('home.hero.project', { projected: fmt(projected), planned: fmt(pace.plannedMinor) });
   } else {
-    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMkd), planned: fmt(pace.plannedMkd) });
+    summary = t('home.hero.spentOf', { spent: fmt(pace.spentMinor), planned: fmt(pace.plannedMinor) });
   }
 
   return (

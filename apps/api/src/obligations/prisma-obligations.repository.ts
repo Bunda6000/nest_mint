@@ -23,7 +23,7 @@ const select = {
   payee: true,
   categoryId: true,
   groupId: true,
-  expectedAmountMkd: true,
+  expectedAmountMinor: true,
   dueDay: true,
   recurrence: true,
   everyNMonths: true,
@@ -32,19 +32,19 @@ const select = {
   endMonth: true,
   kind: true,
   loanType: true,
-  principalMkd: true,
+  principalMinor: true,
   annualRateBp: true,
-  contractTotalMkd: true,
-  firstInstallmentMkd: true,
+  contractTotalMinor: true,
+  firstInstallmentMinor: true,
   createdAt: true,
   category: { select: { name: true } },
   group: { select: { name: true } },
   rateChanges: {
-    select: { effectiveMonth: true, annualRateBp: true, monthlyPaymentMkd: true },
+    select: { effectiveMonth: true, annualRateBp: true, monthlyPaymentMinor: true },
     orderBy: { effectiveMonth: 'asc' },
   },
   extraPayments: {
-    select: { id: true, paidOn: true, amountMkd: true, kind: true },
+    select: { id: true, paidOn: true, amountMinor: true, kind: true },
     orderBy: { paidOn: 'asc' },
   },
 } as const;
@@ -55,7 +55,7 @@ interface Row {
   payee: string | null;
   categoryId: string;
   groupId: string | null;
-  expectedAmountMkd: number;
+  expectedAmountMinor: bigint;
   dueDay: number;
   recurrence: ObligationRecurrence;
   everyNMonths: number | null;
@@ -64,15 +64,15 @@ interface Row {
   endMonth: Date | null;
   kind: ObligationKind;
   loanType: LoanType | null;
-  principalMkd: number | null;
+  principalMinor: bigint | null;
   annualRateBp: number | null;
-  contractTotalMkd: number | null;
-  firstInstallmentMkd: number | null;
+  contractTotalMinor: bigint | null;
+  firstInstallmentMinor: bigint | null;
   createdAt: Date;
   category: { name: string };
   group: { name: string } | null;
-  rateChanges: { effectiveMonth: Date; annualRateBp: number; monthlyPaymentMkd: number }[];
-  extraPayments: { id: string; paidOn: Date; amountMkd: number; kind: ExtraPaymentKind }[];
+  rateChanges: { effectiveMonth: Date; annualRateBp: number; monthlyPaymentMinor: bigint }[];
+  extraPayments: { id: string; paidOn: Date; amountMinor: bigint; kind: ExtraPaymentKind }[];
 }
 
 // A DATE column comes back as midnight UTC, so the first 7 characters are the month.
@@ -87,7 +87,7 @@ const toResponse = (row: Row, paidAmounts: readonly number[] = []): ObligationRe
   payee: row.payee,
   categoryId: row.categoryId,
   categoryName: row.category.name,
-  expectedAmountMkd: row.expectedAmountMkd,
+  expectedAmountMinor: Number(row.expectedAmountMinor),
   dueDay: row.dueDay,
   recurrence: row.recurrence,
   everyNMonths: row.everyNMonths,
@@ -101,31 +101,31 @@ const toResponse = (row: Row, paidAmounts: readonly number[] = []): ObligationRe
   loan:
     row.kind === 'loan' &&
     row.loanType !== null &&
-    row.principalMkd !== null &&
+    row.principalMinor !== null &&
     row.annualRateBp !== null
       ? {
           loanType: row.loanType,
-          principalMkd: row.principalMkd,
+          principalMinor: Number(row.principalMinor),
           annualRateBp: row.annualRateBp,
           rateChanges: row.rateChanges.map((c) => ({
             effectiveMonth: month(c.effectiveMonth)!,
             annualRateBp: c.annualRateBp,
-            monthlyPaymentMkd: c.monthlyPaymentMkd,
+            monthlyPaymentMinor: Number(c.monthlyPaymentMinor),
           })),
           extraPayments: row.extraPayments.map((e) => ({
             id: e.id,
             paidOn: e.paidOn.toISOString().slice(0, 10),
-            amountMkd: e.amountMkd,
+            amountMinor: Number(e.amountMinor),
             kind: e.kind,
           })),
         }
       : null,
   installment:
-    row.kind === 'installment' && row.contractTotalMkd !== null && row.firstInstallmentMkd !== null
+    row.kind === 'installment' && row.contractTotalMinor !== null && row.firstInstallmentMinor !== null
       ? installmentDetailsOf(
-          row.contractTotalMkd,
-          row.firstInstallmentMkd,
-          row.expectedAmountMkd,
+          Number(row.contractTotalMinor),
+          Number(row.firstInstallmentMinor),
+          Number(row.expectedAmountMinor),
           paidAmounts,
         )
       : null,
@@ -144,7 +144,7 @@ export class PrismaObligationsRepository implements ObligationsRepository {
         groupId: input.groupId ?? null,
         name: input.name,
         payee: input.payee,
-        expectedAmountMkd: input.expectedAmountMkd,
+        expectedAmountMinor: input.expectedAmountMinor,
         dueDay: input.dueDay,
         recurrence: input.recurrence,
         everyNMonths: input.everyNMonths,
@@ -155,15 +155,15 @@ export class PrismaObligationsRepository implements ObligationsRepository {
           ? {
               kind: 'loan' as const,
               loanType: input.loan.loanType,
-              principalMkd: input.loan.principalMkd,
+              principalMinor: input.loan.principalMinor,
               annualRateBp: input.loan.annualRateBp,
             }
           : {}),
         ...(input.installment
           ? {
               kind: 'installment' as const,
-              contractTotalMkd: input.installment.contractTotalMkd,
-              firstInstallmentMkd: input.installment.firstInstallmentMkd,
+              contractTotalMinor: input.installment.contractTotalMinor,
+              firstInstallmentMinor: input.installment.firstInstallmentMinor,
             }
           : {}),
       },
@@ -199,12 +199,12 @@ export class PrismaObligationsRepository implements ObligationsRepository {
     if (ids.length === 0) return byObligation;
     const bills = await this.prisma.bill.findMany({
       where: { userId, obligationId: { in: ids }, transactionId: { not: null } },
-      select: { obligationId: true, transaction: { select: { amountMkd: true } } },
+      select: { obligationId: true, transaction: { select: { amountMinor: true } } },
     });
     for (const bill of bills) {
       if (!bill.transaction) continue;
       const list = byObligation.get(bill.obligationId) ?? [];
-      list.push(bill.transaction.amountMkd);
+      list.push(Number(bill.transaction.amountMinor));
       byObligation.set(bill.obligationId, list);
     }
     return byObligation;
@@ -222,8 +222,8 @@ export class PrismaObligationsRepository implements ObligationsRepository {
         ...(change.payee !== undefined ? { payee: change.payee } : {}),
         ...(change.categoryId !== undefined ? { categoryId: change.categoryId } : {}),
         ...(change.groupId !== undefined ? { groupId: change.groupId } : {}),
-        ...(change.expectedAmountMkd !== undefined
-          ? { expectedAmountMkd: change.expectedAmountMkd }
+        ...(change.expectedAmountMinor !== undefined
+          ? { expectedAmountMinor: change.expectedAmountMinor }
           : {}),
         ...(change.dueDay !== undefined ? { dueDay: change.dueDay } : {}),
         ...(change.startMonth !== undefined ? { startMonth: toMonthStart(change.startMonth) } : {}),
@@ -233,7 +233,7 @@ export class PrismaObligationsRepository implements ObligationsRepository {
         ...(change.everyNMonths !== undefined ? { everyNMonths: change.everyNMonths } : {}),
         ...(change.months !== undefined ? { months: change.months } : {}),
         ...(change.loanType !== undefined ? { loanType: change.loanType } : {}),
-        ...(change.principalMkd !== undefined ? { principalMkd: change.principalMkd } : {}),
+        ...(change.principalMinor !== undefined ? { principalMinor: change.principalMinor } : {}),
       },
     });
     return count === 0 ? null : this.find(userId, id);
@@ -258,11 +258,11 @@ export class PrismaObligationsRepository implements ObligationsRepository {
         obligationId: id,
         effectiveMonth,
         annualRateBp: change.annualRateBp,
-        monthlyPaymentMkd: change.monthlyPaymentMkd,
+        monthlyPaymentMinor: change.monthlyPaymentMinor,
       },
       update: {
         annualRateBp: change.annualRateBp,
-        monthlyPaymentMkd: change.monthlyPaymentMkd,
+        monthlyPaymentMinor: change.monthlyPaymentMinor,
       },
     });
     return this.find(userId, id);
@@ -271,7 +271,7 @@ export class PrismaObligationsRepository implements ObligationsRepository {
   async addExtraPayment(
     userId: string,
     id: string,
-    payment: { paidOn: string; amountMkd: number; kind: ExtraPaymentKind },
+    payment: { paidOn: string; amountMinor: number; kind: ExtraPaymentKind },
   ): Promise<ObligationResponse | null> {
     const owned = await this.prisma.obligation.findFirst({
       where: { id, userId, archivedAt: null },
@@ -284,7 +284,7 @@ export class PrismaObligationsRepository implements ObligationsRepository {
         userId,
         obligationId: id,
         paidOn: new Date(`${payment.paidOn}T00:00:00.000Z`),
-        amountMkd: payment.amountMkd,
+        amountMinor: payment.amountMinor,
         kind: payment.kind,
       },
     });

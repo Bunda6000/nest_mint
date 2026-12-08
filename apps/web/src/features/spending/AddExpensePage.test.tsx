@@ -19,7 +19,7 @@ interface Tx {
   kind: 'expense' | 'cash_withdrawal';
   categoryId: string;
   categoryName: string;
-  amountMkd: number;
+  amountMinor: number;
   occurredOn: string;
   note: string | null;
 }
@@ -92,7 +92,7 @@ function fakeApi(initial: Tx[] = [], categoryTree: typeof tree = tree) {
     }
     if (method === 'GET' && path.startsWith('/transactions?month=')) {
       const month = new URLSearchParams(path.split('?')[1]).get('month');
-      return reply(200, { month, transactions: [], totalMkd: 0 });
+      return reply(200, { month, transactions: [], totalMinor: 0 });
     }
     if (method === 'GET' && path.startsWith('/transactions')) {
       if (failRecent > 0) {
@@ -122,7 +122,7 @@ function fakeApi(initial: Tx[] = [], categoryTree: typeof tree = tree) {
         kind: body?.kind === 'cash_withdrawal' ? 'cash_withdrawal' : 'expense',
         categoryId: String(body?.categoryId),
         categoryName: names.get(String(body?.categoryId)) ?? '?',
-        amountMkd: Number(body?.amountMkd),
+        amountMinor: Number(body?.amountMinor),
         occurredOn: String(body?.occurredOn),
         note: typeof body?.note === 'string' ? body.note : null,
       };
@@ -281,7 +281,7 @@ describe('saving', () => {
       {
         method: 'POST',
         path: '/transactions',
-        body: { categoryId: C1, amountMkd: 450, occurredOn: '2026-11-08' },
+        body: { categoryId: C1, amountMinor: 450, occurredOn: '2026-11-08' },
       },
     ]);
   });
@@ -315,7 +315,7 @@ describe('saving', () => {
 
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C3,
-      amountMkd: 1250,
+      amountMinor: 1250,
       occurredOn: '2026-11-01',
       note: 'weekly shop',
     });
@@ -497,7 +497,7 @@ describe('loading', () => {
         kind: 'expense',
         categoryId: C1,
         categoryName: 'Groceries',
-        amountMkd: 100,
+        amountMinor: 100,
         occurredOn: '2026-11-01',
         note: null,
       },
@@ -506,7 +506,7 @@ describe('loading', () => {
         kind: 'expense',
         categoryId: C3,
         categoryName: 'Water',
-        amountMkd: 640,
+        amountMinor: 640,
         occurredOn: '2026-11-05',
         note: 'Oct bill',
       },
@@ -598,7 +598,7 @@ describe('withdrawing cash', () => {
 
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C4,
-      amountMkd: 5000,
+      amountMinor: 5000,
       occurredOn: '2026-11-08',
       kind: 'cash_withdrawal',
     });
@@ -622,7 +622,7 @@ describe('withdrawing cash', () => {
     await screen.findByRole('status');
     expect(api.posts()[0]!.body).toEqual({
       categoryId: C1,
-      amountMkd: 700,
+      amountMinor: 700,
       occurredOn: '2026-11-08',
     });
   });

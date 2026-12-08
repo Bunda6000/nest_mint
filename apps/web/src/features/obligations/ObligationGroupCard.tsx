@@ -45,7 +45,7 @@ export function ObligationGroupCard({
 
   const monthly = lines
     .filter((l) => l.recurrence === 'monthly')
-    .reduce((sum, l) => sum + l.expectedAmountMkd, 0);
+    .reduce((sum, l) => sum + l.expectedAmountMinor, 0);
 
   const start = (next: 'line' | 'rename') => {
     setProblem(null);

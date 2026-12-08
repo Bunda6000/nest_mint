@@ -4,8 +4,8 @@ export type PaceStatus = 'on-track' | 'ahead' | 'over';
 
 /** How the month's spending compares with its plan and with how much of the month has passed. */
 export interface SpendPace {
-  plannedMkd: number;
-  spentMkd: number;
+  plannedMinor: number;
+  spentMinor: number;
   /** Spent ÷ planned, can pass 1. */
   spentShare: number;
   /** Days gone ÷ days in the month, from 0 to 1. */
@@ -27,15 +27,15 @@ export function monthShare(month: string, today: Date): number {
 
 /** Null when nothing is planned: there is no pace to judge against. Amounts are whole denars. */
 export function spendPace(
-  plannedMkd: number | null,
-  spentMkd: number,
+  plannedMinor: number | null,
+  spentMinor: number,
   month: string,
   today: Date = new Date(),
 ): SpendPace | null {
-  if (plannedMkd === null || plannedMkd <= 0) return null;
-  const spentShare = spentMkd / plannedMkd;
+  if (plannedMinor === null || plannedMinor <= 0) return null;
+  const spentShare = spentMinor / plannedMinor;
   const gone = monthShare(month, today);
   const status: PaceStatus =
     spentShare > 1 ? 'over' : spentShare > gone + TOLERANCE ? 'ahead' : 'on-track';
-  return { plannedMkd, spentMkd, spentShare, monthShare: gone, status };
+  return { plannedMinor, spentMinor, spentShare, monthShare: gone, status };
 }

@@ -37,7 +37,7 @@ export class IncomeService {
     if (input.recurrence === 'monthly') {
       return this.income.create(userId, {
         name: input.name,
-        amountMkd: input.amountMkd,
+        amountMinor: input.amountMinor,
         recurrence: 'monthly',
         receivedOn: null,
         startMonth: input.startMonth,
@@ -47,7 +47,7 @@ export class IncomeService {
     }
     return this.income.create(userId, {
       name: input.name,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       recurrence: 'one_off',
       receivedOn: input.receivedOn,
       startMonth: null,
@@ -88,7 +88,7 @@ export class IncomeService {
 
     const change: IncomeChange = {
       ...(input.name !== undefined ? { name: input.name } : {}),
-      ...(input.amountMkd !== undefined ? { amountMkd: input.amountMkd } : {}),
+      ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
       ...(input.receivedOn !== undefined ? { receivedOn: input.receivedOn } : {}),
       ...(input.startMonth !== undefined ? { startMonth: input.startMonth } : {}),
       ...(input.endMonth !== undefined ? { endMonth: input.endMonth } : {}),

@@ -184,10 +184,10 @@ export function BillsPage() {
                 : a.dueDate.localeCompare(b.dueDate),
             );
   const sumOf = (status: BillStatus) =>
-    (monthBills ?? []).filter((b) => b.status === status).reduce((s, b) => s + b.amountMkd, 0);
+    (monthBills ?? []).filter((b) => b.status === status).reduce((s, b) => s + b.amountMinor, 0);
   const unpaidTab = tab !== 'paid';
   const chosen = bills.filter((bill) => selected.has(bill.id));
-  const chosenTotal = chosen.reduce((sum, bill) => sum + bill.amountMkd, 0);
+  const chosenTotal = chosen.reduce((sum, bill) => sum + bill.amountMinor, 0);
   const allChosen = bills.length > 0 && chosen.length === Math.min(bills.length, MAX_BULK_PAY);
 
   function select(id: string, value: boolean) {
@@ -372,7 +372,7 @@ export function BillsPage() {
                 {unpaidTab && chosen.length > 0 && (
                   <BulkPayBar
                     count={chosen.length}
-                    totalMkd={chosenTotal}
+                    totalMinor={chosenTotal}
                     disabled={rowOpen}
                     onPay={payMany}
                     onOpen={setBulkOpen}
@@ -395,7 +395,7 @@ export function BillsPage() {
                   <p className="mt-2 text-right text-sm text-gray-600">
                     {t('bills.total')}{' '}
                     <span className="font-medium">
-                      {formatMoney(bills.reduce((sum, bill) => sum + bill.amountMkd, 0))}
+                      {formatMoney(bills.reduce((sum, bill) => sum + bill.amountMinor, 0))}
                     </span>
                   </p>
                 ) : null}

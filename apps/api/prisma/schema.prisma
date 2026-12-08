@@ -17,7 +17,6 @@ model User {
   passwordHash       String    @map("password_hash")
   displayName        String?   @map("display_name")
   baseCurrency       String    @default("USD") @map("base_currency") @db.Char(3)
-  displayCurrency    String    @default("EUR") @map("display_currency") @db.Char(3)
   locale             String    @default("en")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
@@ -35,7 +34,6 @@ model User {
   balanceCheckIns   BalanceCheckIn[]
   savingsGoals      SavingsGoal[]
   goalContributions GoalContribution[]
-  exchangeRates     ExchangeRate[]
   bills             Bill[]
   loanExtraPayments LoanExtraPayment[]
   loanRateChanges   LoanRateChange[]
@@ -134,7 +132,7 @@ model Transaction {
   categoryId String          @map("category_id") @db.Uuid
   kind       TransactionKind @default(expense)
   /// Whole denars, always above 0 (checked in the database as well).
-  amountMkd  Int             @map("amount_mkd")
+  amountMinor  BigInt             @map("amount_minor")
   /// The calendar day the money was spent, no time of day.
   occurredOn DateTime        @map("occurred_on") @db.Date
   note       String?
@@ -167,7 +165,7 @@ model Income {
   id         String           @id @default(uuid()) @db.Uuid
   userId     String           @map("user_id") @db.Uuid
   name       String
-  amountMkd  Int              @map("amount_mkd")
+  amountMinor  BigInt              @map("amount_minor")
   recurrence IncomeRecurrence
   receivedOn DateTime?        @map("received_on") @db.Date
   startMonth DateTime?        @map("start_month") @db.Date
@@ -213,7 +211,7 @@ enum LoanType {
 /// A recurring bill, stored once with its schedule. Amounts are whole denars. Months are the first
 /// day of their month. `everyNMonths` applies to every_n_months and `months` (1 = January) to
 /// custom_months; the database checks that the right ones are set. A loan is an obligation of kind
-/// `loan`: it is paid monthly (expectedAmountMkd is the monthly payment), the lender is the payee,
+/// `loan`: it is paid monthly (expectedAmountMinor is the monthly payment), the lender is the payee,
 /// and it has a principal, a yearly rate in basis points (450 = 4.50 %) and a last month.
 model Obligation {
   id                  String               @id @default(uuid()) @db.Uuid
@@ -221,7 +219,7 @@ model Obligation {
   categoryId          String               @map("category_id") @db.Uuid
   name                String
   payee               String?
-  expectedAmountMkd   Int                  @map("expected_amount_mkd")
+  expectedAmountMinor   BigInt                  @map("expected_amount_minor")
   dueDay              Int                  @map("due_day") @db.SmallInt
   recurrence          ObligationRecurrence
   everyNMonths        Int?                 @map("every_n_months") @db.SmallInt
@@ -230,12 +228,12 @@ model Obligation {
   endMonth            DateTime?            @map("end_month") @db.Date
   kind                ObligationKind       @default(bill)
   loanType            LoanType?            @map("loan_type")
-  principalMkd        Int?                 @map("principal_mkd")
+  principalMinor        BigInt?                 @map("principal_minor")
   annualRateBp        Int?                 @map("annual_rate_bp")
   /// Installment plans only: what the whole purchase costs, and the first installment. The regular
-  /// installment is expectedAmountMkd.
-  contractTotalMkd    Int?                 @map("contract_total_mkd")
-  firstInstallmentMkd Int?                 @map("first_installment_mkd")
+  /// installment is expectedAmountMinor.
+  contractTotalMinor    BigInt?                 @map("contract_total_minor")
+  firstInstallmentMinor BigInt?                 @map("first_installment_minor")
   /// Set when a bill or loan with payments is taken out of use: it is hidden and makes no more
   /// bills, but its paid bills stay, so history and totals do not change.
   archivedAt          DateTime?            @map("archived_at")
@@ -287,7 +285,7 @@ model LoanRateChange {
   /// The first month the new terms apply: the first day of that month.
   effectiveMonth    DateTime @map("effective_month") @db.Date
   annualRateBp      Int      @map("annual_rate_bp")
-  monthlyPaymentMkd Int      @map("monthly_payment_mkd")
+  monthlyPaymentMinor BigInt      @map("monthly_payment_minor")
   createdAt         DateTime @default(now()) @map("created_at")
 
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -306,7 +304,7 @@ model LoanExtraPayment {
   userId       String           @map("user_id") @db.Uuid
   obligationId String           @map("obligation_id") @db.Uuid
   paidOn       DateTime         @map("paid_on") @db.Date
-  amountMkd    Int              @map("amount_mkd")
+  amountMinor    BigInt              @map("amount_minor")
   kind         ExtraPaymentKind
   createdAt    DateTime         @default(now()) @map("created_at")
 
@@ -335,9 +333,9 @@ model Bill {
   periodMonth       DateTime @map("period_month") @db.Date
   dueDate           DateTime @map("due_date") @db.Date
   /// What the obligation expected when this bill was created.
-  expectedAmountMkd Int      @map("expected_amount_mkd")
+  expectedAmountMinor BigInt      @map("expected_amount_minor")
   /// The real amount from the invoice, once known; replaces the expected amount until the bill is paid.
-  actualAmountMkd   Int?     @map("actual_amount_mkd")
+  actualAmountMinor   BigInt?     @map("actual_amount_minor")
   invoiceRef        String?  @map("invoice_ref")
   /// The expense that records the payment. A bill is paid exactly when this is set; the paid day
   /// and amount are the expense's own, so there is one place to correct them.
@@ -363,8 +361,8 @@ model BalanceCheckIn {
   userId            String   @map("user_id") @db.Uuid
   /// The month checked: the first day of that month.
   month             DateTime @db.Date
-  closingBalanceMkd Int      @map("closing_balance_mkd")
-  openingBalanceMkd Int?     @map("opening_balance_mkd")
+  closingBalanceMinor BigInt      @map("closing_balance_minor")
+  openingBalanceMinor BigInt?     @map("opening_balance_minor")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -375,22 +373,6 @@ model BalanceCheckIn {
   @@map("balance_check_ins")
 }
 
-/// A MKD-per-EUR rate that applies from a day onward. Stored in 1/10,000 so it stays an integer.
-model ExchangeRate {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @map("user_id") @db.Uuid
-  effectiveFrom DateTime @map("effective_from") @db.Date
-  rateX10000    Int      @map("rate_x10000")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, effectiveFrom])
-  @@index([userId])
-  @@map("exchange_rates")
-}
-
 /// Something to save toward (NM-50). kind: target | target_date | monthly. The amount saved so far
 /// is the sum of its contributions, never stored on the goal itself.
 model SavingsGoal {
@@ -399,11 +381,11 @@ model SavingsGoal {
   name        String
   kind        String
   /// Whole denars to reach; null for a monthly goal.
-  targetMkd   Int?      @map("target_mkd")
+  targetMinor   BigInt?      @map("target_minor")
   /// The first day of the last month money may be added; target_date goals only.
   targetMonth DateTime? @map("target_month") @db.Date
   /// Planned amount per month; required for monthly goals.
-  monthlyMkd  Int?      @map("monthly_mkd")
+  monthlyMinor  BigInt?      @map("monthly_minor")
   /// 1 = high, 2 = normal, 3 = low.
   priority    Int       @default(2) @db.SmallInt
   archivedAt  DateTime? @map("archived_at")
@@ -423,7 +405,7 @@ model GoalContribution {
   id         String   @id @default(uuid()) @db.Uuid
   userId     String   @map("user_id") @db.Uuid
   goalId     String   @map("goal_id") @db.Uuid
-  amountMkd  Int      @map("amount_mkd")
+  amountMinor  BigInt      @map("amount_minor")
   occurredOn DateTime @map("occurred_on") @db.Date
   note       String?
   createdAt  DateTime @default(now()) @map("created_at")

@@ -56,7 +56,7 @@ export function GoalsPage() {
 
   const goals = load.status === 'ready' ? load.data.goals : [];
   const active = goals.filter((g) => !g.archived);
-  const pace = active.filter((g) => g.status !== 'done').reduce((sum, g) => sum + g.paceMkd, 0);
+  const pace = active.filter((g) => g.status !== 'done').reduce((sum, g) => sum + g.paceMinor, 0);
 
   return (
     <section className="mx-auto max-w-md md:max-w-3xl p-4">
@@ -67,7 +67,7 @@ export function GoalsPage() {
       {active.length > 0 && (
         <p data-testid="goals-summary" className="text-sm text-gray-600">
           {t(active.length === 1 ? 'goals.summaryOne' : 'goals.summary', {
-            saved: formatMoney(active.reduce((sum, g) => sum + g.savedMkd, 0)),
+            saved: formatMoney(active.reduce((sum, g) => sum + g.savedMinor, 0)),
             count: active.length,
           })}
           {pace > 0 && t('goals.summaryPace', { pace: formatMoney(pace) })}
@@ -104,9 +104,9 @@ export function GoalsPage() {
                 key={goal.id}
                 goal={goal}
                 busy={busy}
-                onContribute={(id, amountMkd, occurredOn) =>
+                onContribute={(id, amountMinor, occurredOn) =>
                   run(() =>
-                    authedSend('POST', `/goals/${id}/contributions`, { amountMkd, occurredOn }),
+                    authedSend('POST', `/goals/${id}/contributions`, { amountMinor, occurredOn }),
                   )
                 }
                 onArchive={(id, archived) =>

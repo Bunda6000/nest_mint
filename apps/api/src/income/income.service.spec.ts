@@ -19,7 +19,7 @@ const salary = (over: Record<string, unknown> = {}) =>
   ({
     recurrence: 'monthly',
     name: 'Salary',
-    amountMkd: 120_000,
+    amountMinor: 120_000,
     startMonth: '2026-01',
     payDay: 25,
     ...over,
@@ -29,7 +29,7 @@ const bonus = (over: Record<string, unknown> = {}) =>
   ({
     recurrence: 'one_off',
     name: 'Bonus',
-    amountMkd: 30_000,
+    amountMinor: 30_000,
     receivedOn: '2026-11-03',
     ...over,
   }) as never;
@@ -55,7 +55,7 @@ describe('create', () => {
     expect(saved).toEqual({
       id: expect.any(String),
       name: 'Salary',
-      amountMkd: 120_000,
+      amountMinor: 120_000,
       recurrence: 'monthly',
       receivedOn: null,
       startMonth: '2026-01',
@@ -72,7 +72,7 @@ describe('create', () => {
     expect(await service.create(A, bonus())).toEqual({
       id: expect.any(String),
       name: 'Bonus',
-      amountMkd: 30_000,
+      amountMinor: 30_000,
       recurrence: 'one_off',
       receivedOn: '2026-11-03',
       startMonth: null,
@@ -111,19 +111,19 @@ describe('list', () => {
   });
 
   it("shows only the user's own income", async () => {
-    await service.create(A, salary({ amountMkd: 111 }));
-    await service.create(B, salary({ amountMkd: 222 }));
-    expect((await service.list(A)).incomes.map((i) => i.amountMkd)).toEqual([111]);
-    expect((await service.list(B)).incomes.map((i) => i.amountMkd)).toEqual([222]);
+    await service.create(A, salary({ amountMinor: 111 }));
+    await service.create(B, salary({ amountMinor: 222 }));
+    expect((await service.list(A)).incomes.map((i) => i.amountMinor)).toEqual([111]);
+    expect((await service.list(B)).incomes.map((i) => i.amountMinor)).toEqual([222]);
   });
 });
 
 describe('update', () => {
   it('changes only what was sent', async () => {
     const saved = await service.create(A, salary());
-    expect(await service.update(A, saved.id, { amountMkd: 130_000 })).toEqual({
+    expect(await service.update(A, saved.id, { amountMinor: 130_000 })).toEqual({
       ...saved,
-      amountMkd: 130_000,
+      amountMinor: 130_000,
     });
   });
 
@@ -177,11 +177,11 @@ describe('update', () => {
 
   it('answers "not found" for an unknown id and for another user\'s income, changing nothing', async () => {
     const saved = await service.create(A, salary());
-    expect((await failure(service.update(A, 'inc-999', { amountMkd: 1 }))).getStatus()).toBe(404);
-    const others = await failure(service.update(B, saved.id, { amountMkd: 1 }));
+    expect((await failure(service.update(A, 'inc-999', { amountMinor: 1 }))).getStatus()).toBe(404);
+    const others = await failure(service.update(B, saved.id, { amountMinor: 1 }));
     expect(others.getStatus()).toBe(404);
     expect(codeOf(others)).toBe(ErrorCode.NotFound);
-    expect((await service.list(A)).incomes[0]!.amountMkd).toBe(120_000);
+    expect((await service.list(A)).incomes[0]!.amountMinor).toBe(120_000);
   });
 });
 

@@ -1,7 +1,7 @@
 import { assertMoney, type Money } from './money.js';
 import { type IncomeSource, incomeInMonth } from './monthly-totals.js';
 
-/** An amount of one category group in one month ("YYYY-MM"). Whole denars, 0 or more. */
+/** An amount of one category group in one month ("YYYY-MM"). In hundredths, 0 or more. */
 export interface GroupMonthAmount {
   month: string;
   groupId: string;

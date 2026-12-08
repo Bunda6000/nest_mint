@@ -15,12 +15,12 @@ afterEach(() => {
 const checkIn = (over: Partial<BalanceCheckInResponse> = {}): BalanceCheckInResponse => ({
   month: '2026-10',
   fromMonth: '2026-10',
-  openingMkd: 20_000,
-  closingMkd: 50_000,
-  incomeMkd: 100_000,
-  expensesMkd: 60_000,
-  expectedMkd: 60_000,
-  untrackedMkd: 10_000,
+  openingMinor: 20_000,
+  closingMinor: 50_000,
+  incomeMinor: 100_000,
+  expensesMinor: 60_000,
+  expectedMinor: 60_000,
+  untrackedMinor: 10_000,
   alert: false,
   ...over,
 });
@@ -35,7 +35,7 @@ const status = (over: Partial<BalanceCheckInStatusResponse>): BalanceCheckInStat
 describe('BalanceCheckInPanel', () => {
   it('asks for both balances the first time and shows the result', async () => {
     auth.authedGet.mockResolvedValue(status({}));
-    auth.authedSend.mockResolvedValue(checkIn({ untrackedMkd: 15_000, alert: true }));
+    auth.authedSend.mockResolvedValue(checkIn({ untrackedMinor: 15_000, alert: true }));
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
@@ -45,8 +45,8 @@ describe('BalanceCheckInPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
 
     expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/balance-check-ins/2026-10', {
-      closingBalanceMkd: 50_000,
-      openingBalanceMkd: 20_000,
+      closingBalanceMinor: 50_000,
+      openingBalanceMinor: 20_000,
     });
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /15,000.*not recorded.*more than 10% of your income/,
@@ -75,7 +75,7 @@ describe('BalanceCheckInPanel', () => {
 
   it('accepts a negative balance and refuses decimals', async () => {
     auth.authedGet.mockResolvedValue(status({ needsOpening: false }));
-    auth.authedSend.mockResolvedValue(checkIn({ closingMkd: -500 }));
+    auth.authedSend.mockResolvedValue(checkIn({ closingMinor: -500 }));
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
@@ -91,7 +91,7 @@ describe('BalanceCheckInPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/balance-check-ins/2026-10', {
-        closingBalanceMkd: -500,
+        closingBalanceMinor: -500,
       }),
     );
   });

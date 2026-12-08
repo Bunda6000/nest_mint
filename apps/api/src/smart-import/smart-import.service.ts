@@ -117,14 +117,14 @@ export class SmartImportService {
               lte: new Date(`${dates[dates.length - 1]}T00:00:00Z`),
             },
           },
-          select: { occurredOn: true, amountMkd: true, note: true },
+          select: { occurredOn: true, amountMinor: true, note: true },
         });
         const key = (d: string, amount: number, note: string | null | undefined) =>
           `${d}|${amount}|${note ?? ''}`;
         const fresh = takeUnseen(
           expenses,
-          (e) => key(e.occurredOn, e.amountMkd, e.note || null),
-          existing.map((e) => key(day(e.occurredOn), e.amountMkd, e.note)),
+          (e) => key(e.occurredOn, e.amountMinor, e.note || null),
+          existing.map((e) => key(day(e.occurredOn), Number(e.amountMinor), e.note)),
         );
         skipped += expenses.length - fresh.length;
         if (fresh.length > 0) {
@@ -133,7 +133,7 @@ export class SmartImportService {
               userId,
               categoryId: e.categoryId,
               kind: e.kind ?? 'expense',
-              amountMkd: e.amountMkd,
+              amountMinor: e.amountMinor,
               occurredOn: new Date(`${e.occurredOn}T00:00:00Z`),
               note: e.note ? e.note : null,
             })),
@@ -153,13 +153,13 @@ export class SmartImportService {
               lte: new Date(`${dates[dates.length - 1]}T00:00:00Z`),
             },
           },
-          select: { receivedOn: true, amountMkd: true, name: true },
+          select: { receivedOn: true, amountMinor: true, name: true },
         });
         const key = (d: string, amount: number, name: string) => `${d}|${amount}|${name}`;
         const fresh = takeUnseen(
           incomes,
-          (i) => key(i.receivedOn, i.amountMkd, i.name),
-          existing.map((i) => key(day(i.receivedOn!), i.amountMkd, i.name)),
+          (i) => key(i.receivedOn, i.amountMinor, i.name),
+          existing.map((i) => key(day(i.receivedOn!), Number(i.amountMinor), i.name)),
         );
         skipped += incomes.length - fresh.length;
         if (fresh.length > 0) {
@@ -167,7 +167,7 @@ export class SmartImportService {
             data: fresh.map((i) => ({
               userId,
               name: i.name,
-              amountMkd: i.amountMkd,
+              amountMinor: i.amountMinor,
               recurrence: 'one_off' as const,
               receivedOn: new Date(`${i.receivedOn}T00:00:00Z`),
             })),

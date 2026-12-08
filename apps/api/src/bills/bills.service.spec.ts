@@ -43,7 +43,7 @@ const add = (over: Record<string, unknown> = {}, user = A) =>
     name: 'Electricity',
     payee: 'EVN',
     categoryId: categoryId('Electricity', user),
-    expectedAmountMkd: 4_500,
+    expectedAmountMinor: 4_500,
     dueDay: 15,
     startMonth: '2026-01',
     ...over,
@@ -73,10 +73,10 @@ describe('generate: what is created', () => {
         categoryName: 'Electricity',
         period: '2026-11',
         dueDate: '2026-11-15',
-        expectedAmountMkd: 4_500,
-        actualAmountMkd: null,
+        expectedAmountMinor: 4_500,
+        actualAmountMinor: null,
         invoiceRef: null,
-        amountMkd: 4_500,
+        amountMinor: 4_500,
         status: 'due',
         paidOn: null,
         transactionId: null,
@@ -160,10 +160,10 @@ describe('generate: never twice', () => {
   it('a bill keeps the amount and due date it was created with when the obligation changes', async () => {
     const o = await add();
     await service.generate(A, '2026-11');
-    await obligationsService.update(A, o.id, { expectedAmountMkd: 6_000, dueDay: 28 });
+    await obligationsService.update(A, o.id, { expectedAmountMinor: 6_000, dueDay: 28 });
     expect((await service.generate(A, '2026-11')).created).toBe(0);
     expect((await service.list(A, '2026-11')).bills[0]).toMatchObject({
-      expectedAmountMkd: 4_500,
+      expectedAmountMinor: 4_500,
       dueDate: '2026-11-15',
     });
   });
@@ -171,10 +171,10 @@ describe('generate: never twice', () => {
   it('the next month uses the changed amount and due day', async () => {
     const o = await add();
     await service.generate(A, '2026-11');
-    await obligationsService.update(A, o.id, { expectedAmountMkd: 6_000, dueDay: 28 });
+    await obligationsService.update(A, o.id, { expectedAmountMinor: 6_000, dueDay: 28 });
     await service.generate(A, '2026-12');
     expect((await service.list(A, '2026-12')).bills[0]).toMatchObject({
-      expectedAmountMkd: 6_000,
+      expectedAmountMinor: 6_000,
       dueDate: '2026-12-28',
     });
   });
@@ -351,9 +351,9 @@ describe('sync: catching up', () => {
   it('leaves a bill as it is, including its amount, even when the obligation changed', async () => {
     const o = await add();
     await service.sync(A);
-    await obligationsService.update(A, o.id, { expectedAmountMkd: 9_000 });
+    await obligationsService.update(A, o.id, { expectedAmountMinor: 9_000 });
     expect((await service.sync(A)).created).toBe(0);
-    expect((await billOf('Electricity', '2026-11')).expectedAmountMkd).toBe(4_500);
+    expect((await billOf('Electricity', '2026-11')).expectedAmountMinor).toBe(4_500);
   });
 
   it('does not recreate a bill that was paid', async () => {
@@ -510,8 +510,8 @@ describe('pay: one bill', () => {
       id: billId,
       status: 'paid',
       paidOn: '2026-11-08',
-      amountMkd: 4_500,
-      expectedAmountMkd: 4_500,
+      amountMinor: 4_500,
+      expectedAmountMinor: 4_500,
       transactionId: expect.any(String),
     });
     expect(expensesOf()).toEqual([
@@ -519,7 +519,7 @@ describe('pay: one bill', () => {
         id: paid.transactionId,
         kind: 'expense',
         categoryId: categoryId('Electricity'),
-        amountMkd: 4_500,
+        amountMinor: 4_500,
         occurredOn: '2026-11-08',
         note: 'Electricity',
       }),
@@ -527,25 +527,25 @@ describe('pay: one bill', () => {
   });
 
   it('takes the day and the amount that were entered, keeping the expected amount', async () => {
-    const paid = await service.pay(A, billId, { paidOn: '2026-11-03', amountMkd: 4_380 });
+    const paid = await service.pay(A, billId, { paidOn: '2026-11-03', amountMinor: 4_380 });
     expect(paid).toMatchObject({
       paidOn: '2026-11-03',
-      amountMkd: 4_380,
-      expectedAmountMkd: 4_500,
+      amountMinor: 4_380,
+      expectedAmountMinor: 4_500,
     });
-    expect(expensesOf()[0]).toMatchObject({ amountMkd: 4_380, occurredOn: '2026-11-03' });
+    expect(expensesOf()[0]).toMatchObject({ amountMinor: 4_380, occurredOn: '2026-11-03' });
   });
 
   it('pays the actual amount when it was entered, and its invoice reference goes into the note', async () => {
-    await service.update(A, billId, { actualAmountMkd: 4_820, invoiceRef: 'INV-118' });
+    await service.update(A, billId, { actualAmountMinor: 4_820, invoiceRef: 'INV-118' });
     const paid = await service.pay(A, billId, {});
-    expect(paid).toMatchObject({ amountMkd: 4_820, actualAmountMkd: 4_820, invoiceRef: 'INV-118' });
-    expect(expensesOf()[0]).toMatchObject({ amountMkd: 4_820, note: 'Electricity · INV-118' });
+    expect(paid).toMatchObject({ amountMinor: 4_820, actualAmountMinor: 4_820, invoiceRef: 'INV-118' });
+    expect(expensesOf()[0]).toMatchObject({ amountMinor: 4_820, note: 'Electricity · INV-118' });
   });
 
   it('an amount typed at payment time wins over the actual amount', async () => {
-    await service.update(A, billId, { actualAmountMkd: 4_820 });
-    expect((await service.pay(A, billId, { amountMkd: 4_000 })).amountMkd).toBe(4_000);
+    await service.update(A, billId, { actualAmountMinor: 4_820 });
+    expect((await service.pay(A, billId, { amountMinor: 4_000 })).amountMinor).toBe(4_000);
   });
 
   it('is paid, even when paid after the due date', async () => {
@@ -557,10 +557,10 @@ describe('pay: one bill', () => {
   it("the paid day and amount are the expense's own: correcting the expense corrects the bill", async () => {
     await service.pay(A, billId, {});
     const expense = transactions.rows[0]!;
-    expense.amountMkd = 4_444;
+    expense.amountMinor = 4_444;
     expense.occurredOn = '2026-11-04';
     expect(await billOf('Electricity', '2026-11')).toMatchObject({
-      amountMkd: 4_444,
+      amountMinor: 4_444,
       paidOn: '2026-11-04',
     });
   });
@@ -608,8 +608,8 @@ describe('pay: several bills', () => {
   let ids: string[];
   beforeEach(async () => {
     await add({ name: 'Electricity', dueDay: 5 });
-    await add({ name: 'Water', dueDay: 6, expectedAmountMkd: 800 });
-    await add({ name: 'Rent', dueDay: 7, expectedAmountMkd: 20_000 });
+    await add({ name: 'Water', dueDay: 6, expectedAmountMinor: 800 });
+    await add({ name: 'Rent', dueDay: 7, expectedAmountMinor: 20_000 });
     await service.sync(A);
     ids = (await service.list(A, '2026-11')).bills.map((b) => b.id);
   });
@@ -619,7 +619,7 @@ describe('pay: several bills', () => {
       billIds: [ids[2]!, ids[0]!],
       paidOn: '2026-11-07',
     });
-    expect(bills.map((b) => [b.obligationName, b.amountMkd, b.paidOn, b.status])).toEqual([
+    expect(bills.map((b) => [b.obligationName, b.amountMinor, b.paidOn, b.status])).toEqual([
       ['Rent', 20_000, '2026-11-07', 'paid'],
       ['Electricity', 4_500, '2026-11-07', 'paid'],
     ]);
@@ -628,9 +628,9 @@ describe('pay: several bills', () => {
   });
 
   it('defaults to today and uses actual amounts that were entered', async () => {
-    await service.update(A, ids[1]!, { actualAmountMkd: 950 });
+    await service.update(A, ids[1]!, { actualAmountMinor: 950 });
     const { bills } = await service.payMany(A, { billIds: ids });
-    expect(bills.map((b) => b.amountMkd)).toEqual([4_500, 950, 20_000]);
+    expect(bills.map((b) => b.amountMinor)).toEqual([4_500, 950, 20_000]);
     expect(new Set(bills.map((b) => b.paidOn))).toEqual(new Set(['2026-11-08']));
   });
 
@@ -681,7 +681,7 @@ describe('undoPayment', () => {
   });
 
   it('opens the bill again and deletes the expense', async () => {
-    await service.update(A, billId, { actualAmountMkd: 4_820, invoiceRef: 'INV-1' });
+    await service.update(A, billId, { actualAmountMinor: 4_820, invoiceRef: 'INV-1' });
     await service.pay(A, billId, {});
     const reopened = await service.undoPayment(A, billId);
     expect(reopened).toMatchObject({
@@ -689,8 +689,8 @@ describe('undoPayment', () => {
       status: 'overdue',
       paidOn: null,
       transactionId: null,
-      amountMkd: 4_820,
-      actualAmountMkd: 4_820,
+      amountMinor: 4_820,
+      actualAmountMinor: 4_820,
       invoiceRef: 'INV-1',
     });
     expect(expensesOf()).toHaveLength(0);
@@ -700,10 +700,10 @@ describe('undoPayment', () => {
   it('lets the bill be paid again, with a new expense', async () => {
     const first = await service.pay(A, billId, {});
     await service.undoPayment(A, billId);
-    const second = await service.pay(A, billId, { amountMkd: 4_000 });
+    const second = await service.pay(A, billId, { amountMinor: 4_000 });
     expect(second.transactionId).not.toBe(first.transactionId);
     expect(expensesOf()).toHaveLength(1);
-    expect(expensesOf()[0]!.amountMkd).toBe(4_000);
+    expect(expensesOf()[0]!.amountMinor).toBe(4_000);
   });
 
   it('refuses a bill that is not paid', async () => {
@@ -742,51 +742,51 @@ describe('update: actual amount and invoice reference', () => {
   });
 
   it('the actual amount replaces the expected one, which stays on record', async () => {
-    const updated = await service.update(A, billId, { actualAmountMkd: 4_820 });
+    const updated = await service.update(A, billId, { actualAmountMinor: 4_820 });
     expect(updated).toMatchObject({
-      actualAmountMkd: 4_820,
-      expectedAmountMkd: 4_500,
-      amountMkd: 4_820,
+      actualAmountMinor: 4_820,
+      expectedAmountMinor: 4_500,
+      amountMinor: 4_820,
       invoiceRef: null,
     });
-    expect(await billOf('Electricity', '2026-11')).toMatchObject({ amountMkd: 4_820 });
+    expect(await billOf('Electricity', '2026-11')).toMatchObject({ amountMinor: 4_820 });
   });
 
   it('stores the invoice reference without touching the amount', async () => {
     const updated = await service.update(A, billId, { invoiceRef: 'INV-2026/118' });
     expect(updated).toMatchObject({
       invoiceRef: 'INV-2026/118',
-      actualAmountMkd: null,
-      amountMkd: 4_500,
+      actualAmountMinor: null,
+      amountMinor: 4_500,
     });
   });
 
   it('sets both at once', async () => {
     expect(
-      await service.update(A, billId, { actualAmountMkd: 5_000, invoiceRef: 'A-1' }),
+      await service.update(A, billId, { actualAmountMinor: 5_000, invoiceRef: 'A-1' }),
     ).toMatchObject({
-      amountMkd: 5_000,
+      amountMinor: 5_000,
       invoiceRef: 'A-1',
     });
   });
 
   it('changing one keeps the other', async () => {
-    await service.update(A, billId, { actualAmountMkd: 5_000, invoiceRef: 'A-1' });
+    await service.update(A, billId, { actualAmountMinor: 5_000, invoiceRef: 'A-1' });
     expect(await service.update(A, billId, { invoiceRef: 'A-2' })).toMatchObject({
-      amountMkd: 5_000,
+      amountMinor: 5_000,
       invoiceRef: 'A-2',
     });
-    expect(await service.update(A, billId, { actualAmountMkd: 5_100 })).toMatchObject({
-      amountMkd: 5_100,
+    expect(await service.update(A, billId, { actualAmountMinor: 5_100 })).toMatchObject({
+      amountMinor: 5_100,
       invoiceRef: 'A-2',
     });
   });
 
   it('null takes the actual amount and the reference away again', async () => {
-    await service.update(A, billId, { actualAmountMkd: 5_000, invoiceRef: 'A-1' });
-    expect(await service.update(A, billId, { actualAmountMkd: null })).toMatchObject({
-      actualAmountMkd: null,
-      amountMkd: 4_500,
+    await service.update(A, billId, { actualAmountMinor: 5_000, invoiceRef: 'A-1' });
+    expect(await service.update(A, billId, { actualAmountMinor: null })).toMatchObject({
+      actualAmountMinor: null,
+      amountMinor: 4_500,
       invoiceRef: 'A-1',
     });
     expect(await service.update(A, billId, { invoiceRef: null })).toMatchObject({
@@ -796,21 +796,21 @@ describe('update: actual amount and invoice reference', () => {
 
   it('the actual amount survives a later change of the obligation', async () => {
     const o = (await service.list(A, '2026-11')).bills[0]!.obligationId;
-    await service.update(A, billId, { actualAmountMkd: 4_820 });
-    await obligationsService.update(A, o, { expectedAmountMkd: 9_999 });
+    await service.update(A, billId, { actualAmountMinor: 4_820 });
+    await obligationsService.update(A, o, { expectedAmountMinor: 9_999 });
     expect(await billOf('Electricity', '2026-11')).toMatchObject({
-      amountMkd: 4_820,
-      expectedAmountMkd: 4_500,
+      amountMinor: 4_820,
+      expectedAmountMinor: 4_500,
     });
   });
 
   it('refuses a paid bill and leaves it as it was', async () => {
     await service.pay(A, billId, {});
-    const error = await failure(service.update(A, billId, { actualAmountMkd: 1 }));
+    const error = await failure(service.update(A, billId, { actualAmountMinor: 1 }));
     expect(error.getStatus()).toBe(409);
     expect(await billOf('Electricity', '2026-11')).toMatchObject({
-      actualAmountMkd: null,
-      amountMkd: 4_500,
+      actualAmountMinor: null,
+      amountMinor: 4_500,
     });
   });
 

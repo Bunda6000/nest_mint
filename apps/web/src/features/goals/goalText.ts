@@ -42,23 +42,23 @@ export function goalAdvice(
     case 'done':
       return t('goals.advice.done');
     case 'ongoing':
-      return t('goals.advice.ongoing', { pace: money(goal.paceMkd) });
+      return t('goals.advice.ongoing', { pace: money(goal.paceMinor) });
     case 'overdue':
-      return t('goals.advice.overdue', { missing: money(goal.remainingMkd ?? 0) });
+      return t('goals.advice.overdue', { missing: money(goal.remainingMinor ?? 0) });
     case 'no_pace':
-      return goal.requiredMonthlyMkd !== null
-        ? t('goals.advice.noPaceRequired', { required: money(goal.requiredMonthlyMkd) })
+      return goal.requiredMonthlyMinor !== null
+        ? t('goals.advice.noPaceRequired', { required: money(goal.requiredMonthlyMinor) })
         : t('goals.advice.noPace');
     case 'behind':
       return t('goals.advice.behind', {
-        pace: money(goal.paceMkd),
+        pace: money(goal.paceMinor),
         when: formatMonthYear(goal.completionMonth!),
-        required: money(goal.requiredMonthlyMkd!),
+        required: money(goal.requiredMonthlyMinor!),
       });
     case 'on_track':
       return goal.completionMonth
         ? t('goals.advice.onTrack', {
-            pace: money(goal.paceMkd),
+            pace: money(goal.paceMinor),
             when: formatMonthYear(goal.completionMonth),
           })
         : '';

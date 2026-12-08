@@ -16,5 +16,5 @@ export function gridAmount(amount: number): string {
 
 /** Spent more than planned. A group without a plan is never over it. */
 export function isOverPlan(cell: BudgetCellResponse): boolean {
-  return cell.plannedMkd !== null && cell.actualMkd > cell.plannedMkd;
+  return cell.plannedMinor !== null && cell.actualMinor > cell.plannedMinor;
 }

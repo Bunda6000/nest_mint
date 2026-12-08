@@ -26,7 +26,7 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
 
   async function spend(
     user: E2eUser,
-    amountMkd: number,
+    amountMinor: number,
     occurredOn: string,
     category = 'Groceries',
     kind?: 'cash_withdrawal',
@@ -34,7 +34,7 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
     const response = await e2e
       .post('/transactions', user, {
         categoryId: await categoryId(user, category),
-        amountMkd,
+        amountMinor,
         occurredOn,
         ...(kind ? { kind } : {}),
       })
@@ -48,7 +48,7 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
         .post('/income', user, {
           recurrence: 'monthly',
           name: 'Salary',
-          amountMkd: 100_000,
+          amountMinor: 100_000,
           startMonth: '2026-01',
           payDay: 25,
           ...over,
@@ -56,9 +56,9 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
         .expect(201)
     ).body as { id: string };
 
-  const bonus = async (user: E2eUser, amountMkd: number, receivedOn: string) =>
+  const bonus = async (user: E2eUser, amountMinor: number, receivedOn: string) =>
     e2e
-      .post('/income', user, { recurrence: 'one_off', name: 'Bonus', amountMkd, receivedOn })
+      .post('/income', user, { recurrence: 'one_off', name: 'Bonus', amountMinor, receivedOn })
       .expect(201);
 
   const summary = async (user: E2eUser, month: string): Promise<MonthSummaryResponse> =>
@@ -95,16 +95,16 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
       const user = await e2e.newUser();
       expect(await summary(user, '2026-11')).toEqual({
         month: '2026-11',
-        incomeMkd: 0,
-        expensesMkd: 0,
-        netMkd: 0,
+        incomeMinor: 0,
+        expensesMinor: 0,
+        netMinor: 0,
         savingsRate: null,
       });
     });
 
     it('match Budget.xlsx January 2025 (income 146,308, tracked expenses 82,272)', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 146_308, startMonth: '2024-06', payDay: 25 });
+      await salary(user, { amountMinor: 146_308, startMonth: '2024-06', payDay: 25 });
       await spend(user, 40_000, '2025-01-05', 'Water');
       await spend(user, 25_000, '2025-01-12', 'Groceries');
       await spend(user, 10_000, '2025-01-20', 'Restaurants');
@@ -117,17 +117,17 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
       const result = await summary(user, '2025-01');
       expect(result).toMatchObject({
         month: '2025-01',
-        incomeMkd: 146_308,
-        expensesMkd: 82_272,
-        netMkd: 64_036,
+        incomeMinor: 146_308,
+        expensesMinor: 82_272,
+        netMinor: 64_036,
       });
       expect(result.savingsRate).toBeCloseTo(0.4377, 4);
     });
 
     it('add up salary, one-off income and every kind of spending of the month', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 100_000 });
-      await salary(user, { name: 'Side job', amountMkd: 20_000, startMonth: '2026-11' });
+      await salary(user, { amountMinor: 100_000 });
+      await salary(user, { name: 'Side job', amountMinor: 20_000, startMonth: '2026-11' });
       await bonus(user, 5_000, '2026-11-03');
       await bonus(user, 700, '2026-11-30');
       await bonus(user, 99, '2026-12-01');
@@ -136,63 +136,63 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
 
       expect(await summary(user, '2026-11')).toEqual({
         month: '2026-11',
-        incomeMkd: 125_700,
-        expensesMkd: 40_000,
-        netMkd: 85_700,
+        incomeMinor: 125_700,
+        expensesMinor: 40_000,
+        netMinor: 85_700,
         savingsRate: 85_700 / 125_700,
       });
-      expect((await summary(user, '2026-12')).incomeMkd).toBe(120_099);
+      expect((await summary(user, '2026-12')).incomeMinor).toBe(120_099);
     });
 
     it('count a salary only while it runs, also across a raise', async () => {
       const user = await e2e.newUser();
-      const old = await salary(user, { amountMkd: 100_000, startMonth: '2026-01' });
+      const old = await salary(user, { amountMinor: 100_000, startMonth: '2026-01' });
       await e2e.patch(`/income/${old.id}`, user, { endMonth: '2026-05' }).expect(200);
-      await salary(user, { amountMkd: 120_000, startMonth: '2026-06' });
+      await salary(user, { amountMinor: 120_000, startMonth: '2026-06' });
 
-      expect((await summary(user, '2025-12')).incomeMkd).toBe(0);
-      expect((await summary(user, '2026-01')).incomeMkd).toBe(100_000);
-      expect((await summary(user, '2026-05')).incomeMkd).toBe(100_000);
-      expect((await summary(user, '2026-06')).incomeMkd).toBe(120_000);
-      expect((await summary(user, '2030-01')).incomeMkd).toBe(120_000);
+      expect((await summary(user, '2025-12')).incomeMinor).toBe(0);
+      expect((await summary(user, '2026-01')).incomeMinor).toBe(100_000);
+      expect((await summary(user, '2026-05')).incomeMinor).toBe(100_000);
+      expect((await summary(user, '2026-06')).incomeMinor).toBe(120_000);
+      expect((await summary(user, '2030-01')).incomeMinor).toBe(120_000);
     });
 
     it('have no savings rate when only money went out, and a negative one when overspent', async () => {
       const user = await e2e.newUser();
       await spend(user, 4_000, '2026-03-10');
       expect(await summary(user, '2026-03')).toMatchObject({
-        incomeMkd: 0,
-        expensesMkd: 4_000,
-        netMkd: -4_000,
+        incomeMinor: 0,
+        expensesMinor: 4_000,
+        netMinor: -4_000,
         savingsRate: null,
       });
       await bonus(user, 10_000, '2026-04-02');
       await spend(user, 12_500, '2026-04-10');
       const april = await summary(user, '2026-04');
-      expect(april.netMkd).toBe(-2_500);
+      expect(april.netMinor).toBe(-2_500);
       expect(april.savingsRate).toBe(-0.25);
     });
 
     it('follow edits and deletes', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 100_000 });
+      await salary(user, { amountMinor: 100_000 });
       const first = await spend(user, 30_000, '2026-11-02');
       const second = await spend(user, 20_000, '2026-11-03');
-      expect((await summary(user, '2026-11')).expensesMkd).toBe(50_000);
+      expect((await summary(user, '2026-11')).expensesMinor).toBe(50_000);
 
-      await e2e.patch(`/transactions/${first}`, user, { amountMkd: 35_000 }).expect(200);
-      expect((await summary(user, '2026-11')).expensesMkd).toBe(55_000);
+      await e2e.patch(`/transactions/${first}`, user, { amountMinor: 35_000 }).expect(200);
+      expect((await summary(user, '2026-11')).expensesMinor).toBe(55_000);
       await e2e.patch(`/transactions/${second}`, user, { occurredOn: '2026-10-01' }).expect(200);
-      expect((await summary(user, '2026-11')).expensesMkd).toBe(35_000);
-      expect((await summary(user, '2026-10')).expensesMkd).toBe(20_000);
+      expect((await summary(user, '2026-11')).expensesMinor).toBe(35_000);
+      expect((await summary(user, '2026-10')).expensesMinor).toBe(20_000);
       await e2e.delete(`/transactions/${first}`, user).expect(204);
-      expect((await summary(user, '2026-11')).expensesMkd).toBe(0);
+      expect((await summary(user, '2026-11')).expensesMinor).toBe(0);
     });
 
     it('add up past the size of a 32-bit number without overflow', async () => {
       const user = await e2e.newUser();
       for (let i = 0; i < 25; i++) await spend(user, 100_000_000, '2026-11-02');
-      expect((await summary(user, '2026-11')).expensesMkd).toBe(2_500_000_000);
+      expect((await summary(user, '2026-11')).expensesMinor).toBe(2_500_000_000);
     });
   });
 
@@ -200,16 +200,16 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
     it("never mix in another user's income or expenses", async () => {
       const alice = await e2e.newUser();
       const bob = await e2e.newUser();
-      await salary(alice, { amountMkd: 111 });
+      await salary(alice, { amountMinor: 111 });
       await spend(alice, 11, '2026-11-05');
-      await salary(bob, { amountMkd: 222_000 });
+      await salary(bob, { amountMinor: 222_000 });
       await bonus(bob, 5, '2026-11-02');
       await spend(bob, 22_000, '2026-11-05');
 
-      expect(await summary(alice, '2026-11')).toMatchObject({ incomeMkd: 111, expensesMkd: 11 });
+      expect(await summary(alice, '2026-11')).toMatchObject({ incomeMinor: 111, expensesMinor: 11 });
       expect(await summary(bob, '2026-11')).toMatchObject({
-        incomeMkd: 222_005,
-        expensesMkd: 22_000,
+        incomeMinor: 222_005,
+        expensesMinor: 22_000,
       });
     });
 

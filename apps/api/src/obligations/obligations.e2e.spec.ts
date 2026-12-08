@@ -33,7 +33,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
     name: 'Electricity',
     payee: 'EVN',
     categoryId: await category(user, 'Electricity'),
-    expectedAmountMkd: 4_500,
+    expectedAmountMinor: 4_500,
     dueDay: 15,
     startMonth: '2026-01',
     ...over,
@@ -57,7 +57,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       name: 'Electricity',
       payee: 'EVN',
       categoryName: 'Electricity',
-      expectedAmountMkd: 4_500,
+      expectedAmountMinor: 4_500,
       dueDay: 15,
       recurrence: 'monthly',
       everyNMonths: null,
@@ -106,7 +106,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
     const user = await e2e.newUser();
     const cases: Array<[Record<string, unknown>, string]> = [
       [{ name: ' ' }, 'name'],
-      [{ expectedAmountMkd: 0 }, 'expectedAmountMkd'],
+      [{ expectedAmountMinor: 0 }, 'expectedAmountMinor'],
       [{ dueDay: 32 }, 'dueDay'],
       [{ startMonth: '2026-13' }, 'startMonth'],
       [{ endMonth: '2025-12' }, 'endMonth'],
@@ -152,14 +152,14 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
     const updated = (
       await e2e
         .patch(`/obligations/${saved.id}`, user, {
-          expectedAmountMkd: 5_200,
+          expectedAmountMinor: 5_200,
           payee: '',
           endMonth: '2026-12',
         })
         .expect(200)
     ).body as ObligationResponse;
     expect(updated).toMatchObject({
-      expectedAmountMkd: 5_200,
+      expectedAmountMinor: 5_200,
       payee: null,
       endMonth: '2026-12',
       name: 'Electricity',
@@ -219,7 +219,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
           userId: a.id,
           categoryId: foreign,
           name: 'Sneaky',
-          expectedAmountMkd: 100,
+          expectedAmountMinor: 100,
           dueDay: 1,
           recurrence: 'monthly',
           months: [],
@@ -234,7 +234,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       name: 'Mortgage',
       lender: 'Komercijalna Banka',
       loanType: 'housing',
-      principalMkd: 1_000_000,
+      principalMinor: 1_000_000,
       annualRateBp: 600,
       categoryId: await category(user, 'Electricity'),
       dueDay: 5,
@@ -255,27 +255,27 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
         name: 'Mortgage',
         payee: 'Komercijalna Banka',
         recurrence: 'monthly',
-        expectedAmountMkd: 11_102,
+        expectedAmountMinor: 11_102,
         dueDay: 5,
         startMonth: '2026-01',
         endMonth: '2035-12',
         kind: 'loan',
-        loan: { loanType: 'housing', principalMkd: 1_000_000, annualRateBp: 600 },
+        loan: { loanType: 'housing', principalMinor: 1_000_000, annualRateBp: 600 },
       });
 
       const list = (await e2e.get('/obligations', user).expect(200)).body as ObligationsResponse;
       expect(list.obligations).toHaveLength(1);
-      expect(list.obligations[0]).toMatchObject({ kind: 'loan', expectedAmountMkd: 11_102 });
+      expect(list.obligations[0]).toMatchObject({ kind: 'loan', expectedAmountMinor: 11_102 });
     });
 
     it("keeps the bank's payment when one is given", async () => {
       const user = await e2e.newUser();
       const saved = (
         await e2e
-          .post('/obligations/loans', user, await loan(user, { monthlyPaymentMkd: 15_500 }))
+          .post('/obligations/loans', user, await loan(user, { monthlyPaymentMinor: 15_500 }))
           .expect(201)
       ).body as ObligationResponse;
-      expect(saved.expectedAmountMkd).toBe(15_500);
+      expect(saved.expectedAmountMinor).toBe(15_500);
     });
 
     it("makes the loan's payments appear as bills, one per month, until the last month", async () => {
@@ -288,7 +288,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
             await loan(user, {
               startMonth: '2026-01',
               endMonth: '2026-03',
-              monthlyPaymentMkd: 9_000,
+              monthlyPaymentMinor: 9_000,
             }),
           )
           .expect(201)
@@ -299,10 +299,10 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       const months: string[] = [];
       for (const month of ['2026-01', '2026-02', '2026-03', '2026-04']) {
         const { bills } = (await e2e.get(`/bills?month=${month}`, user).expect(200)).body as {
-          bills: { obligationId: string; period: string; expectedAmountMkd: number }[];
+          bills: { obligationId: string; period: string; expectedAmountMinor: number }[];
         };
         for (const bill of bills.filter((b) => b.obligationId === saved.id)) {
-          expect(bill.expectedAmountMkd).toBe(9_000);
+          expect(bill.expectedAmountMinor).toBe(9_000);
           months.push(bill.period);
         }
       }
@@ -314,10 +314,10 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       const cases: Array<[Record<string, unknown>, string]> = [
         [{ lender: ' ' }, 'lender'],
         [{ loanType: 'car' }, 'loanType'],
-        [{ principalMkd: 0 }, 'principalMkd'],
+        [{ principalMinor: 0 }, 'principalMinor'],
         [{ annualRateBp: 10_001 }, 'annualRateBp'],
         [{ endMonth: '2025-12' }, 'endMonth'],
-        [{ monthlyPaymentMkd: 0 }, 'monthlyPaymentMkd'],
+        [{ monthlyPaymentMinor: 0 }, 'monthlyPaymentMinor'],
       ];
       for (const [over, field] of cases) {
         const response = await e2e
@@ -353,7 +353,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
         userId: user.id,
         categoryId: await category(user, 'Electricity'),
         name: 'Bad',
-        expectedAmountMkd: 100,
+        expectedAmountMinor: 100,
         dueDay: 1,
         recurrence: 'monthly' as const,
         months: [],
@@ -363,7 +363,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
         e2e.prisma.obligation.create({ data: { ...base, kind: 'loan' } }),
       ).rejects.toThrow();
       await expect(
-        e2e.prisma.obligation.create({ data: { ...base, principalMkd: 1_000 } }),
+        e2e.prisma.obligation.create({ data: { ...base, principalMinor: 1_000 } }),
       ).rejects.toThrow();
       await expect(
         e2e.prisma.obligation.create({
@@ -372,7 +372,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
             kind: 'loan',
             payee: 'Bank',
             loanType: 'consumer',
-            principalMkd: 1_000,
+            principalMinor: 1_000,
             annualRateBp: 10_001,
             endMonth: new Date('2027-01-01T00:00:00Z'),
           },
@@ -384,14 +384,14 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       const change = (over: Record<string, unknown> = {}) => ({
         effectiveMonth: '2026-03',
         annualRateBp: 700,
-        monthlyPaymentMkd: 16_000,
+        monthlyPaymentMinor: 16_000,
         ...over,
       });
       const expectedIn = async (user: E2eUser, month: string) => {
         await e2e.post(`/bills/generate?month=${month}`, user, {}).expect(200);
         const list = (await e2e.get(`/bills?month=${month}`, user).expect(200))
           .body as BillsResponse;
-        return list.bills.map((b) => b.expectedAmountMkd);
+        return list.bills.map((b) => b.expectedAmountMinor);
       };
 
       it('refuses the endpoint without a login', async () => {
@@ -402,7 +402,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
         const user = await e2e.newUser();
         const saved = (
           await e2e
-            .post('/obligations/loans', user, await loan(user, { monthlyPaymentMkd: 15_500 }))
+            .post('/obligations/loans', user, await loan(user, { monthlyPaymentMinor: 15_500 }))
             .expect(201)
         ).body as ObligationResponse;
         expect(await expectedIn(user, '2026-02')).toEqual([15_500]);
@@ -411,9 +411,9 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
         const updated = (
           await e2e.post(`/obligations/${saved.id}/rate-changes`, user, change()).expect(201)
         ).body as ObligationResponse;
-        expect(updated.expectedAmountMkd).toBe(15_500);
+        expect(updated.expectedAmountMinor).toBe(15_500);
         expect(updated.loan!.rateChanges).toEqual([
-          { effectiveMonth: '2026-03', annualRateBp: 700, monthlyPaymentMkd: 16_000 },
+          { effectiveMonth: '2026-03', annualRateBp: 700, monthlyPaymentMinor: 16_000 },
         ]);
         expect(await expectedIn(user, '2026-02')).toEqual([15_500]);
         expect(await expectedIn(user, '2026-03')).toEqual([16_000]);
@@ -430,12 +430,12 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
             .post(
               `/obligations/${saved.id}/rate-changes`,
               user,
-              change({ monthlyPaymentMkd: 15_900 }),
+              change({ monthlyPaymentMinor: 15_900 }),
             )
             .expect(201)
         ).body as ObligationResponse;
         expect(again.loan!.rateChanges).toHaveLength(1);
-        expect(again.loan!.rateChanges[0]!.monthlyPaymentMkd).toBe(15_900);
+        expect(again.loan!.rateChanges[0]!.monthlyPaymentMinor).toBe(15_900);
       });
 
       it('answers 400, 404 and 409 for bad input, other users and plain bills', async () => {
@@ -452,7 +452,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
           .expect(400);
         expect(Object.keys(errorOf(response.body).details ?? {})).toContain('effectiveMonth');
         await e2e
-          .post(`/obligations/${saved.id}/rate-changes`, user, change({ monthlyPaymentMkd: 0 }))
+          .post(`/obligations/${saved.id}/rate-changes`, user, change({ monthlyPaymentMinor: 0 }))
           .expect(400);
         await e2e.post(`/obligations/${saved.id}/rate-changes`, other, change()).expect(404);
 
@@ -462,7 +462,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
               recurrence: 'monthly',
               name: 'Water',
               categoryId: await category(user, 'Water'),
-              expectedAmountMkd: 1_000,
+              expectedAmountMinor: 1_000,
               dueDay: 3,
               startMonth: '2026-01',
             })
@@ -480,12 +480,12 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
           obligationId: saved.id,
           effectiveMonth: new Date('2026-03-01T00:00:00Z'),
           annualRateBp: 700,
-          monthlyPaymentMkd: 16_000,
+          monthlyPaymentMinor: 16_000,
         };
         for (const bad of [
           { effectiveMonth: new Date('2026-03-15T00:00:00Z') },
           { annualRateBp: 10_001 },
-          { monthlyPaymentMkd: 0 },
+          { monthlyPaymentMinor: 0 },
         ]) {
           await expect(
             e2e.prisma.loanRateChange.create({ data: { ...row, ...bad } }),
@@ -507,9 +507,9 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       categoryId: await category(user, 'Electricity'),
       dueDay: 30,
       startMonth: '2026-01',
-      contractTotalMkd: 10_000,
-      firstInstallmentMkd: 4_000,
-      regularInstallmentMkd: 3_000,
+      contractTotalMinor: 10_000,
+      firstInstallmentMinor: 4_000,
+      regularInstallmentMinor: 3_000,
       ...over,
     });
 
@@ -525,16 +525,16 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       expect(saved).toMatchObject({
         kind: 'installment',
         recurrence: 'monthly',
-        expectedAmountMkd: 3_000,
+        expectedAmountMinor: 3_000,
         startMonth: '2026-01',
         endMonth: '2026-03',
         loan: null,
         installment: {
-          contractTotalMkd: 10_000,
-          firstInstallmentMkd: 4_000,
+          contractTotalMinor: 10_000,
+          firstInstallmentMinor: 4_000,
           installmentCount: 3,
           paidCount: 0,
-          remainingMkd: 10_000,
+          remainingMinor: 10_000,
           installmentsLeft: 3,
         },
       });
@@ -552,10 +552,10 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       for (const month of ['2026-01', '2026-02', '2026-03', '2026-04']) {
         await e2e.post(`/bills/generate?month=${month}`, user, {}).expect(200);
         const { bills } = (await e2e.get(`/bills?month=${month}`, user).expect(200)).body as {
-          bills: { obligationId: string; period: string; expectedAmountMkd: number }[];
+          bills: { obligationId: string; period: string; expectedAmountMinor: number }[];
         };
         for (const bill of bills.filter((b) => b.obligationId === saved.id)) {
-          amounts.push([bill.period, bill.expectedAmountMkd]);
+          amounts.push([bill.period, bill.expectedAmountMinor]);
         }
       }
       expect(amounts).toEqual([
@@ -580,8 +580,8 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       const list = (await e2e.get('/obligations', user).expect(200)).body as ObligationsResponse;
       expect(list.obligations[0]!.installment).toMatchObject({
         paidCount: 1,
-        paidMkd: 4_000,
-        remainingMkd: 6_000,
+        paidMinor: 4_000,
+        remainingMinor: 6_000,
         installmentsLeft: 2,
       });
     });
@@ -590,9 +590,9 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       const user = await e2e.newUser();
       const cases: Array<[Record<string, unknown>, string]> = [
         [{ name: ' ' }, 'name'],
-        [{ contractTotalMkd: 0 }, 'contractTotalMkd'],
-        [{ firstInstallmentMkd: 10_001 }, 'firstInstallmentMkd'],
-        [{ regularInstallmentMkd: 0 }, 'regularInstallmentMkd'],
+        [{ contractTotalMinor: 0 }, 'contractTotalMinor'],
+        [{ firstInstallmentMinor: 10_001 }, 'firstInstallmentMinor'],
+        [{ regularInstallmentMinor: 0 }, 'regularInstallmentMinor'],
         [{ startMonth: '2026-13' }, 'startMonth'],
       ];
       for (const [over, field] of cases) {
@@ -627,7 +627,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       ).body as ObligationResponse;
       await e2e.patch(`/obligations/${saved.id}`, user, { name: 'Kirby' }).expect(200);
       for (const body of [
-        { expectedAmountMkd: 100 },
+        { expectedAmountMinor: 100 },
         { startMonth: '2026-02' },
         { endMonth: '2026-06' },
       ]) {
@@ -658,7 +658,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
             .post(
               '/obligations',
               user,
-              await bill(user, { name, expectedAmountMkd: amount, groupId: group.id }),
+              await bill(user, { name, expectedAmountMinor: amount, groupId: group.id }),
             )
             .expect(201)
         ).body as ObligationResponse;
@@ -666,7 +666,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligations', () => {
       }
       const list = (await e2e.get('/obligations', user).expect(200)).body as ObligationsResponse;
       expect(list.groups).toEqual([group]);
-      expect(list.obligations.map((o) => [o.name, o.expectedAmountMkd, o.groupId])).toEqual([
+      expect(list.obligations.map((o) => [o.name, o.expectedAmountMinor, o.groupId])).toEqual([
         ['Disney', 300, group.id],
         ['Netflix', 600, group.id],
       ]);

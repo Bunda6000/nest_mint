@@ -5,16 +5,16 @@ const month = (income: number, expenses: number) => ({ income, expenses });
 
 describe('healthScore', () => {
   it('has no score without a month that had income', () => {
-    expect(healthScore({ months: [], savedMkd: 0, goalStatuses: [] }).score).toBeNull();
+    expect(healthScore({ months: [], savedMinor: 0, goalStatuses: [] }).score).toBeNull();
     expect(
-      healthScore({ months: [month(0, 500)], savedMkd: 0, goalStatuses: [] }).score,
+      healthScore({ months: [month(0, 500)], savedMinor: 0, goalStatuses: [] }).score,
     ).toBeNull();
   });
 
   it('gives full marks for a strong saver', () => {
     const r = healthScore({
       months: [month(100_000, 60_000), month(100_000, 60_000), month(100_000, 60_000)],
-      savedMkd: 200_000,
+      savedMinor: 200_000,
       goalStatuses: ['on_track', 'done'],
     });
     expect(r.score).toBe(100);
@@ -25,7 +25,7 @@ describe('healthScore', () => {
   it('scores each factor by its stated rule', () => {
     const r = healthScore({
       months: [month(100_000, 90_000), month(100_000, 110_000), month(100_000, 90_000)],
-      savedMkd: 100_000,
+      savedMinor: 100_000,
       goalStatuses: ['behind'],
     });
     const by = Object.fromEntries(r.factors.map((f) => [f.key, f.score]));
@@ -43,7 +43,7 @@ describe('healthScore', () => {
   });
 
   it('leaves out factors without data and re-weights the rest', () => {
-    const r = healthScore({ months: [month(100_000, 80_000)], savedMkd: 0, goalStatuses: [] });
+    const r = healthScore({ months: [month(100_000, 80_000)], savedMinor: 0, goalStatuses: [] });
     expect(r.factors.map((f) => f.key).sort()).toEqual([
       'emergency_fund',
       'savings_rate',
@@ -56,7 +56,7 @@ describe('healthScore', () => {
   it('never goes below 0 or above 100', () => {
     const r = healthScore({
       months: [month(100, 1_000), month(100, 1_000), month(100, 1_000)],
-      savedMkd: 0,
+      savedMinor: 0,
       goalStatuses: ['overdue'],
     });
     expect(r.score).toBe(0);
@@ -69,29 +69,29 @@ describe('healthScore', () => {
     };
 
     it('suggests a quarter of a month of spending, rounded to 100, with the points it earns', () => {
-      const r = healthScore({ ...base, savedMkd: 0 });
+      const r = healthScore({ ...base, savedMinor: 0 });
       // 80,000 a month → a quarter is 20,000.
       expect(r.nextStep?.kind).toBe('emergency_fund');
-      expect(r.nextStep?.amountMkd).toBe(20_000);
-      const after = healthScore({ ...base, savedMkd: 20_000 });
+      expect(r.nextStep?.amountMinor).toBe(20_000);
+      const after = healthScore({ ...base, savedMinor: 20_000 });
       expect(r.nextStep?.points).toBe(after.score! - r.score!);
       expect(r.nextStep!.points).toBeGreaterThan(0);
     });
 
     it('never asks for more than what is missing for full marks', () => {
       // Three months cost 240,000; 230,000 saved leaves 10,000 to go.
-      const r = healthScore({ ...base, savedMkd: 230_000 });
-      expect(r.nextStep?.amountMkd).toBe(10_000);
+      const r = healthScore({ ...base, savedMinor: 230_000 });
+      expect(r.nextStep?.amountMinor).toBe(10_000);
     });
 
     it('has no step when the emergency fund is full or there is no score', () => {
-      expect(healthScore({ ...base, savedMkd: 240_000 }).nextStep).toBeNull();
-      expect(healthScore({ months: [], savedMkd: 0, goalStatuses: [] }).nextStep).toBeNull();
+      expect(healthScore({ ...base, savedMinor: 240_000 }).nextStep).toBeNull();
+      expect(healthScore({ months: [], savedMinor: 0, goalStatuses: [] }).nextStep).toBeNull();
     });
 
     it('has no step when it would not move the score', () => {
       // 238,000 of 240,000 saved: the emergency fund is at 99, the last 2,000 adds under a point.
-      const r = healthScore({ ...base, savedMkd: 238_000 });
+      const r = healthScore({ ...base, savedMinor: 238_000 });
       expect(r.nextStep).toBeNull();
     });
   });

@@ -22,8 +22,8 @@ const select = {
   obligationId: true,
   periodMonth: true,
   dueDate: true,
-  expectedAmountMkd: true,
-  actualAmountMkd: true,
+  expectedAmountMinor: true,
+  actualAmountMinor: true,
   invoiceRef: true,
   obligation: {
     select: {
@@ -33,7 +33,7 @@ const select = {
       category: { select: { name: true } },
     },
   },
-  transaction: { select: { id: true, occurredOn: true, amountMkd: true } },
+  transaction: { select: { id: true, occurredOn: true, amountMinor: true } },
 } as const;
 
 interface Row {
@@ -41,8 +41,8 @@ interface Row {
   obligationId: string;
   periodMonth: Date;
   dueDate: Date;
-  expectedAmountMkd: number;
-  actualAmountMkd: number | null;
+  expectedAmountMinor: bigint;
+  actualAmountMinor: bigint | null;
   invoiceRef: string | null;
   obligation: {
     name: string;
@@ -50,7 +50,7 @@ interface Row {
     categoryId: string;
     category: { name: string };
   };
-  transaction: { id: string; occurredOn: Date; amountMkd: number } | null;
+  transaction: { id: string; occurredOn: Date; amountMinor: bigint } | null;
 }
 
 const toRecord = (row: Row): BillRecord => ({
@@ -62,14 +62,14 @@ const toRecord = (row: Row): BillRecord => ({
   categoryName: row.obligation.category.name,
   period: row.periodMonth.toISOString().slice(0, 7),
   dueDate: day(row.dueDate),
-  expectedAmountMkd: row.expectedAmountMkd,
-  actualAmountMkd: row.actualAmountMkd,
+  expectedAmountMinor: Number(row.expectedAmountMinor),
+  actualAmountMinor: row.actualAmountMinor === null ? null : Number(row.actualAmountMinor),
   invoiceRef: row.invoiceRef,
   paid: row.transaction
     ? {
         transactionId: row.transaction.id,
         paidOn: day(row.transaction.occurredOn),
-        amountMkd: row.transaction.amountMkd,
+        amountMinor: Number(row.transaction.amountMinor),
       }
     : null,
 });
@@ -89,7 +89,7 @@ export class PrismaBillsRepository implements BillsRepository {
         obligationId: bill.obligationId,
         periodMonth: toMonthStart(bill.period),
         dueDate: toDay(bill.dueDate),
-        expectedAmountMkd: bill.expectedAmountMkd,
+        expectedAmountMinor: bill.expectedAmountMinor,
       })),
       skipDuplicates: true,
     });
@@ -123,7 +123,7 @@ export class PrismaBillsRepository implements BillsRepository {
       where: { userId, periodMonth: { gte: toMonthStart(fromMonth), lte: toMonthStart(toMonth) } },
       select: {
         periodMonth: true,
-        expectedAmountMkd: true,
+        expectedAmountMinor: true,
         obligation: {
           select: { category: { select: { group: { select: { id: true, name: true } } } } },
         },
@@ -139,7 +139,7 @@ export class PrismaBillsRepository implements BillsRepository {
         month,
         groupId: group.id,
         groupName: group.name,
-        amountMkd: (known?.amountMkd ?? 0) + row.expectedAmountMkd,
+        amountMinor: (known?.amountMinor ?? 0) + Number(row.expectedAmountMinor),
       });
     }
     return [...totals.values()];
@@ -223,7 +223,7 @@ export class PrismaBillsRepository implements BillsRepository {
         // "transactionId: null" again: a bill paid a moment ago is left alone.
         const { count } = await tx.bill.updateMany({
           where: { id: bill.id, userId, transactionId: null },
-          data: { expectedAmountMkd: amountForPeriod(bill.periodMonth.toISOString().slice(0, 7)) },
+          data: { expectedAmountMinor: amountForPeriod(bill.periodMonth.toISOString().slice(0, 7)) },
         });
         changed += count;
       }
@@ -236,7 +236,7 @@ export class PrismaBillsRepository implements BillsRepository {
     const { count } = await this.prisma.bill.updateMany({
       where: { id, userId, transactionId: null },
       data: {
-        ...(change.actualAmountMkd !== undefined && { actualAmountMkd: change.actualAmountMkd }),
+        ...(change.actualAmountMinor !== undefined && { actualAmountMinor: change.actualAmountMinor }),
         ...(change.invoiceRef !== undefined && { invoiceRef: change.invoiceRef }),
       },
     });
@@ -262,7 +262,7 @@ export class PrismaBillsRepository implements BillsRepository {
             userId,
             kind: 'expense',
             categoryId: bill.obligation.categoryId,
-            amountMkd: payment.amountMkd,
+            amountMinor: payment.amountMinor,
             occurredOn: toDay(payment.paidOn),
             note: paymentNote(bill.obligation.name, bill.invoiceRef),
           },

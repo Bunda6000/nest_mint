@@ -14,7 +14,7 @@ import type { InMemoryTransactions } from './transactions-fake.js';
 type Row = NewBill & {
   id: string;
   userId: string;
-  actualAmountMkd: number | null;
+  actualAmountMinor: number | null;
   invoiceRef: string | null;
   transactionId: string | null;
 };
@@ -59,7 +59,7 @@ export class InMemoryBills implements BillsRepository {
         ...bill,
         id: `bill-${++this.counter}`,
         userId,
-        actualAmountMkd: null,
+        actualAmountMinor: null,
         invoiceRef: null,
         transactionId: null,
       });
@@ -94,7 +94,7 @@ export class InMemoryBills implements BillsRepository {
         month: r.period,
         groupId: group.id,
         groupName: group.name,
-        amountMkd: (known?.amountMkd ?? 0) + r.expectedAmountMkd,
+        amountMinor: (known?.amountMinor ?? 0) + r.expectedAmountMinor,
       });
     }
     return [...totals.values()];
@@ -168,7 +168,7 @@ export class InMemoryBills implements BillsRepository {
     for (const row of this.rows) {
       if (row.userId !== userId || row.obligationId !== obligationId) continue;
       if (row.transactionId !== null || row.period < fromMonth) continue;
-      row.expectedAmountMkd = amountForPeriod(row.period);
+      row.expectedAmountMinor = amountForPeriod(row.period);
       changed += 1;
     }
     return changed;
@@ -177,7 +177,7 @@ export class InMemoryBills implements BillsRepository {
   async update(userId: string, id: string, change: BillChange): Promise<BillRecord | null> {
     const row = this.rows.find((r) => r.id === id && r.userId === userId);
     if (!row || row.transactionId !== null) return null;
-    if (change.actualAmountMkd !== undefined) row.actualAmountMkd = change.actualAmountMkd;
+    if (change.actualAmountMinor !== undefined) row.actualAmountMinor = change.actualAmountMinor;
     if (change.invoiceRef !== undefined) row.invoiceRef = change.invoiceRef;
     return this.record(row);
   }
@@ -205,7 +205,7 @@ export class InMemoryBills implements BillsRepository {
       const expense = await this.transactions.create(userId, {
         kind: 'expense',
         categoryId: o.categoryId,
-        amountMkd: p.amountMkd,
+        amountMinor: p.amountMinor,
         occurredOn: p.paidOn,
         note: paymentNote(o.name, row.invoiceRef),
       });
@@ -248,11 +248,11 @@ export class InMemoryBills implements BillsRepository {
       categoryName: o.categoryName,
       period: row.period,
       dueDate: row.dueDate,
-      expectedAmountMkd: row.expectedAmountMkd,
-      actualAmountMkd: row.actualAmountMkd,
+      expectedAmountMinor: row.expectedAmountMinor,
+      actualAmountMinor: row.actualAmountMinor,
       invoiceRef: row.invoiceRef,
       paid: expense
-        ? { transactionId: expense.id, paidOn: expense.occurredOn, amountMkd: expense.amountMkd }
+        ? { transactionId: expense.id, paidOn: expense.occurredOn, amountMinor: expense.amountMinor }
         : null,
     };
   }

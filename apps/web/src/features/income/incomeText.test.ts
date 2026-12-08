@@ -26,7 +26,7 @@ describe('ordinal', () => {
 const base: IncomeResponse = {
   id: 'i1',
   name: 'Salary',
-  amountMkd: 1,
+  amountMinor: 1,
   recurrence: 'monthly',
   receivedOn: null,
   startMonth: '2026-01',

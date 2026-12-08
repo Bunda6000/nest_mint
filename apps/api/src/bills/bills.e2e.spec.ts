@@ -48,7 +48,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
           name: 'Electricity',
           payee: 'EVN',
           categoryId: await category(user, 'Electricity'),
-          expectedAmountMkd: 4_500,
+          expectedAmountMinor: 4_500,
           dueDay: 15,
           startMonth: '2026-01',
           ...over,
@@ -112,7 +112,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       payee: 'EVN',
       categoryName: 'Electricity',
       period: THIS,
-      expectedAmountMkd: 4_500,
+      expectedAmountMinor: 4_500,
     });
     // Due day 31 becomes the last day of a short month.
     expect(bills[0]!.dueDate.startsWith(THIS)).toBe(true);
@@ -140,7 +140,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       obligationId: o.id,
       periodMonth: new Date(`${THIS}-01T00:00:00Z`),
       dueDate: new Date(`${THIS}-15T00:00:00Z`),
-      expectedAmountMkd: 100,
+      expectedAmountMinor: 100,
     };
     await e2e.prisma.bill.create({ data });
     await expect(e2e.prisma.bill.create({ data })).rejects.toThrow();
@@ -150,11 +150,11 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
     const user = await e2e.newUser();
     const o = await addObligation(user);
     await generate(user, THIS);
-    await e2e.patch(`/obligations/${o.id}`, user, { expectedAmountMkd: 6_000 }).expect(200);
+    await e2e.patch(`/obligations/${o.id}`, user, { expectedAmountMinor: 6_000 }).expect(200);
     expect((await generate(user, THIS)).created).toBe(0);
-    expect((await list(user, THIS)).bills[0]!.expectedAmountMkd).toBe(4_500);
+    expect((await list(user, THIS)).bills[0]!.expectedAmountMinor).toBe(4_500);
     expect((await generate(user, NEXT)).created).toBe(1);
-    expect((await list(user, NEXT)).bills[0]!.expectedAmountMkd).toBe(6_000);
+    expect((await list(user, NEXT)).bills[0]!.expectedAmountMinor).toBe(6_000);
   });
 
   it('only reads when listing, and refuses months too far ahead', async () => {
@@ -313,8 +313,8 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       expect(paid).toMatchObject({
         id: bill.id,
         status: 'paid',
-        amountMkd: 4_500,
-        expectedAmountMkd: 4_500,
+        amountMinor: 4_500,
+        expectedAmountMinor: 4_500,
         transactionId: expect.any(String),
       });
       const expenses = await expensesOf(user);
@@ -323,7 +323,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
         id: paid.transactionId,
         kind: 'expense',
         categoryId: bill.categoryId,
-        amountMkd: 4_500,
+        amountMinor: 4_500,
         note: 'Electricity',
       });
       expect(expenses[0]!.occurredOn.toISOString().slice(0, 10)).toBe(paid.paidOn);
@@ -335,12 +335,12 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const o = await addObligation(user);
       const bill = await billFor(user, o.id);
       const paid = (
-        await pay(user, bill.id, { paidOn: `${THIS}-02`, amountMkd: 4_380 }).expect(200)
+        await pay(user, bill.id, { paidOn: `${THIS}-02`, amountMinor: 4_380 }).expect(200)
       ).body as BillResponse;
       expect(paid).toMatchObject({
         paidOn: `${THIS}-02`,
-        amountMkd: 4_380,
-        expectedAmountMkd: 4_500,
+        amountMinor: 4_380,
+        expectedAmountMinor: 4_500,
       });
     });
 
@@ -349,16 +349,16 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const o = await addObligation(user);
       const bill = await billFor(user, o.id);
       await e2e
-        .patch(`/bills/${bill.id}`, user, { actualAmountMkd: 4_820, invoiceRef: 'INV-118' })
+        .patch(`/bills/${bill.id}`, user, { actualAmountMinor: 4_820, invoiceRef: 'INV-118' })
         .expect(200);
       const paid = (await pay(user, bill.id, {}).expect(200)).body as BillResponse;
       expect(paid).toMatchObject({
-        amountMkd: 4_820,
-        actualAmountMkd: 4_820,
+        amountMinor: 4_820,
+        actualAmountMinor: 4_820,
         invoiceRef: 'INV-118',
       });
       expect((await expensesOf(user))[0]).toMatchObject({
-        amountMkd: 4_820,
+        amountMinor: 4_820,
         note: 'Electricity · INV-118',
       });
     });
@@ -396,9 +396,9 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const bad: Array<[unknown, string]> = [
         [{ paidOn: '2026-02-30' }, 'paidOn'],
         [{ paidOn: future }, 'paidOn'],
-        [{ amountMkd: 0 }, 'amountMkd'],
-        [{ amountMkd: 10.5 }, 'amountMkd'],
-        [{ amountMkd: 100_000_001 }, 'amountMkd'],
+        [{ amountMinor: 0 }, 'amountMinor'],
+        [{ amountMinor: 10.5 }, 'amountMinor'],
+        [{ amountMinor: 100_000_001 }, 'amountMinor'],
       ];
       for (const [body, field] of bad) {
         expect(errorOf((await pay(user, bill.id, body).expect(400)).body).details).toHaveProperty(
@@ -428,12 +428,12 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const paid = (await pay(user, bill.id, {}).expect(200)).body as BillResponse;
       await e2e
         .patch(`/transactions/${paid.transactionId}`, user, {
-          amountMkd: 4_444,
+          amountMinor: 4_444,
           occurredOn: `${THIS}-03`,
         })
         .expect(200);
       const shown = (await list(user, THIS)).bills.find((x) => x.id === bill.id)!;
-      expect(shown).toMatchObject({ amountMkd: 4_444, paidOn: `${THIS}-03`, status: 'paid' });
+      expect(shown).toMatchObject({ amountMinor: 4_444, paidOn: `${THIS}-03`, status: 'paid' });
     });
   });
 
@@ -441,7 +441,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
     async function threeBills(user: E2eUser) {
       const ids: string[] = [];
       for (const name of ['One', 'Two', 'Three']) {
-        const o = await addObligation(user, { name, expectedAmountMkd: 1_000 });
+        const o = await addObligation(user, { name, expectedAmountMinor: 1_000 });
         ids.push((await billFor(user, o.id)).id);
       }
       return ids;
@@ -501,7 +501,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
           errorOf((await e2e.post('/bills/pay', user, body).expect(400)).body).details,
         ).toHaveProperty(field);
       }
-      await e2e.post('/bills/pay', user, { billIds: ids, amountMkd: 5 }).expect(400);
+      await e2e.post('/bills/pay', user, { billIds: ids, amountMinor: 5 }).expect(400);
       expect(await expensesOf(user)).toHaveLength(0);
     });
   });
@@ -512,7 +512,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const o = await addObligation(user);
       const bill = await billFor(user, o.id);
       await e2e
-        .patch(`/bills/${bill.id}`, user, { actualAmountMkd: 4_820, invoiceRef: 'INV-1' })
+        .patch(`/bills/${bill.id}`, user, { actualAmountMinor: 4_820, invoiceRef: 'INV-1' })
         .expect(200);
       await pay(user, bill.id, {}).expect(200);
       const reopened = (await e2e.post(`/bills/${bill.id}/undo-payment`, user, {}).expect(200))
@@ -521,7 +521,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
         status: expect.stringMatching(/due|overdue/),
         paidOn: null,
         transactionId: null,
-        amountMkd: 4_820,
+        amountMinor: 4_820,
         invoiceRef: 'INV-1',
       });
       expect(await expensesOf(user)).toHaveLength(0);
@@ -563,7 +563,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
         .post('/transactions', user, {
           kind: 'expense',
           categoryId: category,
-          amountMkd: 100,
+          amountMinor: 100,
           occurredOn: TODAY,
         })
         .expect(201);
@@ -587,7 +587,7 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
           userId: b.id,
           kind: 'expense',
           categoryId: await category_(b),
-          amountMkd: 10,
+          amountMinor: 10,
           occurredOn: new Date(`${TODAY}T00:00:00Z`),
         },
       });
@@ -621,20 +621,20 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const updated = (
         await e2e
           .patch(`/bills/${bill.id}`, user, {
-            actualAmountMkd: 4_820,
+            actualAmountMinor: 4_820,
             invoiceRef: '  INV-2026/118  ',
           })
           .expect(200)
       ).body as BillResponse;
       expect(updated).toMatchObject({
-        actualAmountMkd: 4_820,
-        expectedAmountMkd: 4_500,
-        amountMkd: 4_820,
+        actualAmountMinor: 4_820,
+        expectedAmountMinor: 4_500,
+        amountMinor: 4_820,
         invoiceRef: 'INV-2026/118',
         status: expect.stringMatching(/due|overdue/),
       });
       const shown = (await list(user, THIS)).bills.find((x) => x.id === bill.id)!;
-      expect(shown).toMatchObject({ amountMkd: 4_820, invoiceRef: 'INV-2026/118' });
+      expect(shown).toMatchObject({ amountMinor: 4_820, invoiceRef: 'INV-2026/118' });
     });
 
     it('null and empty text take them away again, and one field can change alone', async () => {
@@ -642,12 +642,12 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const o = await addObligation(user);
       const bill = await billFor(user, o.id);
       await e2e
-        .patch(`/bills/${bill.id}`, user, { actualAmountMkd: 5_000, invoiceRef: 'A-1' })
+        .patch(`/bills/${bill.id}`, user, { actualAmountMinor: 5_000, invoiceRef: 'A-1' })
         .expect(200);
       const kept = (
-        await e2e.patch(`/bills/${bill.id}`, user, { actualAmountMkd: null }).expect(200)
+        await e2e.patch(`/bills/${bill.id}`, user, { actualAmountMinor: null }).expect(200)
       ).body as BillResponse;
-      expect(kept).toMatchObject({ actualAmountMkd: null, amountMkd: 4_500, invoiceRef: 'A-1' });
+      expect(kept).toMatchObject({ actualAmountMinor: null, amountMinor: 4_500, invoiceRef: 'A-1' });
       const cleared = (
         await e2e.patch(`/bills/${bill.id}`, user, { invoiceRef: '   ' }).expect(200)
       ).body as BillResponse;
@@ -659,9 +659,9 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const o = await addObligation(user);
       const bill = await billFor(user, o.id);
       await pay(user, bill.id, {}).expect(200);
-      await e2e.patch(`/bills/${bill.id}`, user, { actualAmountMkd: 1 }).expect(409);
+      await e2e.patch(`/bills/${bill.id}`, user, { actualAmountMinor: 1 }).expect(409);
       expect(
-        (await e2e.prisma.bill.findUnique({ where: { id: bill.id } }))!.actualAmountMkd,
+        (await e2e.prisma.bill.findUnique({ where: { id: bill.id } }))!.actualAmountMinor,
       ).toBeNull();
     });
 
@@ -672,11 +672,11 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const bill = await billFor(a, o.id);
       const bad: Array<[unknown, string?]> = [
         [{}],
-        [{ actualAmountMkd: 0 }, 'actualAmountMkd'],
-        [{ actualAmountMkd: 10.5 }, 'actualAmountMkd'],
-        [{ actualAmountMkd: 100_000_001 }, 'actualAmountMkd'],
+        [{ actualAmountMinor: 0 }, 'actualAmountMinor'],
+        [{ actualAmountMinor: 10.5 }, 'actualAmountMinor'],
+        [{ actualAmountMinor: 100_000_001 }, 'actualAmountMinor'],
         [{ invoiceRef: 'x'.repeat(61) }, 'invoiceRef'],
-        [{ expectedAmountMkd: 10 }],
+        [{ expectedAmountMinor: 10 }],
       ];
       for (const [body, field] of bad) {
         const response = await e2e.patch(`/bills/${bill.id}`, a, body).expect(400);
@@ -692,12 +692,12 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const bill = await billFor(user, o.id);
       const set = (data: Record<string, unknown>) =>
         e2e.prisma.bill.update({ where: { id: bill.id }, data });
-      await expect(set({ actualAmountMkd: 0 })).rejects.toThrow();
-      await expect(set({ actualAmountMkd: 100_000_001 })).rejects.toThrow();
+      await expect(set({ actualAmountMinor: 0 })).rejects.toThrow();
+      await expect(set({ actualAmountMinor: 100_000_001 })).rejects.toThrow();
       await expect(set({ invoiceRef: '' })).rejects.toThrow();
       await expect(set({ invoiceRef: '   ' })).rejects.toThrow();
       await expect(set({ invoiceRef: 'x'.repeat(61) })).rejects.toThrow();
-      await set({ actualAmountMkd: 1, invoiceRef: 'x'.repeat(60) });
+      await set({ actualAmountMinor: 1, invoiceRef: 'x'.repeat(60) });
     });
   });
 });

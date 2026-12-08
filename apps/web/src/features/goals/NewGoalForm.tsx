@@ -33,14 +33,14 @@ export function NewGoalForm({ busy, onCreate, onCancel }: Props) {
     const common = {
       name,
       priority: Number(priority) as 1 | 2 | 3,
-      ...(starting ? { startingMkd: num(starting) } : {}),
+      ...(starting ? { startingMinor: num(starting) } : {}),
     };
     const data: CreateGoalData =
       kind === 'monthly'
-        ? { kind, ...common, monthlyMkd: num(monthly) }
+        ? { kind, ...common, monthlyMinor: num(monthly) }
         : kind === 'target'
-          ? { kind, ...common, targetMkd: num(target) }
-          : { kind, ...common, targetMkd: num(target), targetMonth: month };
+          ? { kind, ...common, targetMinor: num(target) }
+          : { kind, ...common, targetMinor: num(target), targetMonth: month };
     await onCreate(data);
   }
 

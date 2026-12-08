@@ -17,8 +17,8 @@ const preview: BudgetImportPreviewResponse = {
       key: 'Приходи|Плата',
       section: 'Приходи',
       name: 'Плата',
-      amountsMkd: { '2025-01': 127_088 },
-      totalMkd: 127_088,
+      amountsMinor: { '2025-01': 127_088 },
+      totalMinor: 127_088,
       suggestedCategoryId: null,
       suggestedCategoryName: null,
     },
@@ -28,8 +28,8 @@ const preview: BudgetImportPreviewResponse = {
       key: 'Дома|Струја',
       section: 'Дома',
       name: 'Струја',
-      amountsMkd: { '2025-01': 3_460 },
-      totalMkd: 3_460,
+      amountsMinor: { '2025-01': 3_460 },
+      totalMinor: 3_460,
       suggestedCategoryId: 'c1',
       suggestedCategoryName: 'Electricity',
     },
@@ -37,16 +37,16 @@ const preview: BudgetImportPreviewResponse = {
       key: 'Банки|Станбен',
       section: 'Банки',
       name: 'Станбен',
-      amountsMkd: { '2025-01': 15_437, '2025-03': 15_500 },
-      totalMkd: 30_937,
+      amountsMinor: { '2025-01': 15_437, '2025-03': 15_500 },
+      totalMinor: 30_937,
       suggestedCategoryId: null,
       suggestedCategoryName: null,
     },
   ],
-  incomeTotalMkd: 127_088,
-  expensesTotalMkd: 34_397,
-  monthlyIncomeMkd: {},
-  monthlyExpensesMkd: {},
+  incomeTotalMinor: 127_088,
+  expensesTotalMinor: 34_397,
+  monthlyIncomeMinor: {},
+  monthlyExpensesMinor: {},
   anomalies: [
     {
       kind: 'gap',
@@ -64,8 +64,8 @@ const committed = {
   year: 2025,
   incomeCreated: 1,
   expensesCreated: 4,
-  incomeTotalMkd: 127_088,
-  expensesTotalMkd: 49_797,
+  incomeTotalMinor: 127_088,
+  expensesTotalMinor: 49_797,
 };
 
 beforeEach(() => {
@@ -154,7 +154,7 @@ describe('ImportPage', () => {
         'Дома|Струја': { categoryId: 'c1' },
         'Банки|Станбен': { categoryId: 'c2' },
       },
-      fixes: [{ lineKey: 'Банки|Станбен', month: '2025-02', amountMkd: 15_400 }],
+      fixes: [{ lineKey: 'Банки|Станбен', month: '2025-02', amountMinor: 15_400 }],
     });
     const status = await screen.findByRole('status');
     expect(within(status).getByText(/Saved 1 income entries/)).toBeTruthy();

@@ -30,25 +30,25 @@ describe.skipIf(!process.env.DATABASE_URL)('savings goals', () => {
       .post('/goals', user, {
         kind: 'target_date',
         name: 'Car',
-        targetMkd: 120_000,
+        targetMinor: 120_000,
         targetMonth: nextYear,
-        startingMkd: 20_000,
+        startingMinor: 20_000,
       })
       .expect(201);
     const goal = created.body as GoalResponse;
-    expect(goal).toMatchObject({ name: 'Car', savedMkd: 20_000, remainingMkd: 100_000 });
-    expect(goal.requiredMonthlyMkd).toBeGreaterThan(0);
+    expect(goal).toMatchObject({ name: 'Car', savedMinor: 20_000, remainingMinor: 100_000 });
+    expect(goal.requiredMonthlyMinor).toBeGreaterThan(0);
 
     const added = await e2e
-      .post(`/goals/${goal.id}/contributions`, user, { amountMkd: 5_000, occurredOn: today() })
+      .post(`/goals/${goal.id}/contributions`, user, { amountMinor: 5_000, occurredOn: today() })
       .expect(201);
-    expect((added.body as GoalResponse).savedMkd).toBe(25_000);
+    expect((added.body as GoalResponse).savedMinor).toBe(25_000);
 
     const list = (await e2e.get('/goals', user).expect(200)).body as GoalsResponse;
     expect(list.goals).toHaveLength(1);
     const history = (await e2e.get(`/goals/${goal.id}/contributions`, user).expect(200))
       .body as ContributionsResponse;
-    expect(history.contributions.map((c) => c.amountMkd)).toEqual([5_000, 20_000]);
+    expect(history.contributions.map((c) => c.amountMinor)).toEqual([5_000, 20_000]);
 
     await e2e.patch(`/goals/${goal.id}`, user, { priority: 1, name: 'New car' }).expect(200);
     await e2e.delete(`/goals/${goal.id}`, user).expect(204);
@@ -57,12 +57,12 @@ describe.skipIf(!process.env.DATABASE_URL)('savings goals', () => {
 
   it('validates input', async () => {
     const user = await e2e.newUser();
-    await e2e.post('/goals', user, { kind: 'target_date', name: 'x', targetMkd: 5 }).expect(400);
+    await e2e.post('/goals', user, { kind: 'target_date', name: 'x', targetMinor: 5 }).expect(400);
     await e2e
       .post('/goals', user, {
         kind: 'target_date',
         name: 'x',
-        targetMkd: 5,
+        targetMinor: 5,
         targetMonth: '2020-01',
       })
       .expect(400);
@@ -75,7 +75,7 @@ describe.skipIf(!process.env.DATABASE_URL)('savings goals', () => {
     const bob = await e2e.newUser();
     const goal = (
       await e2e
-        .post('/goals', alice, { kind: 'monthly', name: 'Rainy', monthlyMkd: 1_000 })
+        .post('/goals', alice, { kind: 'monthly', name: 'Rainy', monthlyMinor: 1_000 })
         .expect(201)
     ).body as GoalResponse;
 
@@ -84,7 +84,7 @@ describe.skipIf(!process.env.DATABASE_URL)('savings goals', () => {
     await e2e.patch(`/goals/${goal.id}`, bob, { name: 'Mine' }).expect(404);
     await e2e.delete(`/goals/${goal.id}`, bob).expect(404);
     await e2e
-      .post(`/goals/${goal.id}/contributions`, bob, { amountMkd: 5, occurredOn: today() })
+      .post(`/goals/${goal.id}/contributions`, bob, { amountMinor: 5, occurredOn: today() })
       .expect(404);
     await e2e.get(`/goals/${goal.id}/contributions`, bob).expect(404);
     expect(

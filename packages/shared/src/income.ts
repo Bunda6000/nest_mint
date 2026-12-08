@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { amountMkdSchema, isoDateSchema, monthSchema } from './transactions.js';
+import { amountMinorSchema, isoDateSchema, monthSchema } from './transactions.js';
 
 /**
  * A salary that repeats every month is stored once (from a month, optionally until a month) and a
@@ -11,11 +11,11 @@ export type IncomeRecurrence = (typeof INCOME_RECURRENCES)[number];
 
 export const MAX_INCOME_NAME_LENGTH = 60;
 
-/** Income as shown in lists. Amounts are whole denars. Fields of the other recurrence are null. */
+/** Income as shown in lists. Amounts are in hundredths (minor units). Fields of the other recurrence are null. */
 export interface IncomeResponse {
   id: string;
   name: string;
-  amountMkd: number;
+  amountMinor: number;
   recurrence: IncomeRecurrence;
   /** One-off only: the day the money arrived, "YYYY-MM-DD". */
   receivedOn: string | null;
@@ -49,7 +49,7 @@ const monthlyIncome = z
   .object({
     recurrence: z.literal('monthly'),
     name: nameSchema,
-    amountMkd: amountMkdSchema,
+    amountMinor: amountMinorSchema,
     startMonth: monthSchema,
     endMonth: monthSchema.nullable().optional(),
     payDay: payDaySchema,
@@ -64,7 +64,7 @@ const oneOffIncome = z
   .object({
     recurrence: z.literal('one_off'),
     name: nameSchema,
-    amountMkd: amountMkdSchema,
+    amountMinor: amountMinorSchema,
     receivedOn: isoDateSchema,
   })
   .strict();
@@ -88,7 +88,7 @@ export type CreateIncomeData = z.output<typeof createIncomeSchema>;
 export const updateIncomeSchema = z
   .object({
     name: nameSchema.optional(),
-    amountMkd: amountMkdSchema.optional(),
+    amountMinor: amountMinorSchema.optional(),
     receivedOn: isoDateSchema.optional(),
     startMonth: monthSchema.optional(),
     endMonth: monthSchema.nullable().optional(),

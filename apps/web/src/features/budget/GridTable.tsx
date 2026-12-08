@@ -20,12 +20,12 @@ function Spending({ cell }: { cell: BudgetCellResponse }) {
   return (
     <>
       <span className={over ? 'font-medium text-red-700' : undefined}>
-        {gridAmount(cell.actualMkd)}
+        {gridAmount(cell.actualMinor)}
         {over && <span className="sr-only">{t('grid.overPlan')}</span>}
       </span>
-      {cell.plannedMkd !== null && (
+      {cell.plannedMinor !== null && (
         <span className="block text-xs text-gray-500">
-          {t('grid.plan', { amount: gridAmount(cell.plannedMkd) })}
+          {t('grid.plan', { amount: gridAmount(cell.plannedMinor) })}
         </span>
       )}
     </>
@@ -59,12 +59,12 @@ export function GridTable({ grid }: GridTableProps) {
             <th scope="row" className={`${label} bg-emerald-50`}>
               {t('grid.income')}
             </th>
-            {grid.incomeMkd.map((value, i) => (
+            {grid.incomeMinor.map((value, i) => (
               <td key={grid.months[i]} className={num}>
                 {gridAmount(value)}
               </td>
             ))}
-            <td className={`${num} ${yearColumn}`}>{gridAmount(grid.incomeTotalMkd)}</td>
+            <td className={`${num} ${yearColumn}`}>{gridAmount(grid.incomeTotalMinor)}</td>
           </tr>
           {grid.groups.map((group) => (
             <tr key={group.groupId}>
@@ -87,22 +87,22 @@ export function GridTable({ grid }: GridTableProps) {
             </th>
             {grid.expenses.map((cell, i) => (
               <td key={grid.months[i]} className={num}>
-                {gridAmount(cell.actualMkd)}
+                {gridAmount(cell.actualMinor)}
               </td>
             ))}
-            <td className={`${num} ${yearColumn}`}>{gridAmount(grid.expensesTotal.actualMkd)}</td>
+            <td className={`${num} ${yearColumn}`}>{gridAmount(grid.expensesTotal.actualMinor)}</td>
           </tr>
           <tr className="font-medium">
             <th scope="row" className={label}>
               {t('grid.net')}
             </th>
-            {grid.netMkd.map((value, i) => (
+            {grid.netMinor.map((value, i) => (
               <td key={grid.months[i]} className={`${num} ${value < 0 ? 'text-red-700' : ''}`}>
                 {gridAmount(value)}
               </td>
             ))}
-            <td className={`${num} ${yearColumn} ${grid.netTotalMkd < 0 ? 'text-red-700' : ''}`}>
-              {gridAmount(grid.netTotalMkd)}
+            <td className={`${num} ${yearColumn} ${grid.netTotalMinor < 0 ? 'text-red-700' : ''}`}>
+              {gridAmount(grid.netTotalMinor)}
             </td>
           </tr>
           <tr className="text-gray-600">

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** The largest single expense, in whole denars. Catches a slipped finger, not a real purchase. */
-export const MAX_EXPENSE_MKD = 100_000_000;
+/** The largest single expense, in hundredths (minor units). Catches a slipped finger, not a real purchase. */
+export const MAX_EXPENSE_MINOR = 10_000_000_000;
 export const MAX_NOTE_LENGTH = 200;
 const EARLIEST_DATE = '2000-01-01';
 
@@ -12,14 +12,14 @@ const EARLIEST_DATE = '2000-01-01';
 export const TRANSACTION_KINDS = ['expense', 'cash_withdrawal'] as const;
 export type TransactionKind = (typeof TRANSACTION_KINDS)[number];
 
-/** A money movement as shown in lists. Amounts are whole denars; EUR is derived, not stored. */
+/** A money movement as shown in lists. Amounts are in hundredths (minor units). */
 export interface TransactionResponse {
   id: string;
   kind: TransactionKind;
   categoryId: string;
   categoryName: string;
-  /** Whole denars, always above 0. */
-  amountMkd: number;
+  /** In hundredths, always above 0. */
+  amountMinor: number;
   /** Calendar date of the spending, "YYYY-MM-DD". */
   occurredOn: string;
   note: string | null;
@@ -32,8 +32,8 @@ export interface TransactionsResponse {
 /** Everything in one calendar month ("YYYY-MM"), newest first, with the total of what is listed. */
 export interface MonthTransactionsResponse extends TransactionsResponse {
   month: string;
-  /** Whole denars: the sum of the listed transactions (so it follows the category filter). */
-  totalMkd: number;
+  /** In hundredths: the sum of the listed transactions (so it follows the category filter). */
+  totalMinor: number;
 }
 
 function isRealDate(value: string): boolean {
@@ -50,12 +50,12 @@ export const isoDateSchema = z
 
 const categoryIdSchema = z.uuid('Choose a category');
 
-/** Whole denars, 1 to 100,000,000. Shared by expenses and income. */
-export const amountMkdSchema = z
+/** In hundredths, 1 to 10,000,000,000. Shared by expenses and income. */
+export const amountMinorSchema = z
   .number({ error: 'Enter an amount' })
-  .int('Enter whole denars, for example 1250')
+  .int('Enter an amount with at most two decimals')
   .min(1, 'Enter an amount above 0')
-  .max(MAX_EXPENSE_MKD, `Amount must be at most ${MAX_EXPENSE_MKD.toLocaleString('en-US')}`);
+  .max(MAX_EXPENSE_MINOR, `Amount must be at most ${(MAX_EXPENSE_MINOR / 100).toLocaleString('en-US')}`);
 
 const noteSchema = z
   .string()
@@ -64,7 +64,7 @@ const noteSchema = z
 
 export const createExpenseSchema = z.object({
   categoryId: categoryIdSchema,
-  amountMkd: amountMkdSchema,
+  amountMinor: amountMinorSchema,
   occurredOn: isoDateSchema,
   note: noteSchema.optional(),
   /** Defaults to a plain expense. */
@@ -81,7 +81,7 @@ export type CreateExpenseData = z.output<typeof createExpenseSchema>;
 export const updateExpenseSchema = z
   .object({
     categoryId: categoryIdSchema.optional(),
-    amountMkd: amountMkdSchema.optional(),
+    amountMinor: amountMinorSchema.optional(),
     occurredOn: isoDateSchema.optional(),
     note: noteSchema.nullable().optional(),
   })

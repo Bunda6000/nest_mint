@@ -18,7 +18,7 @@ interface Props {
 export function IncomeExpensesChart({ months, month }: Props) {
   const { t } = useT();
   const bars = groupedBars(
-    months.map((m) => [m.incomeMkd, m.expensesMkd] as const),
+    months.map((m) => [m.incomeMinor, m.expensesMinor] as const),
     { width: WIDTH, height: BARS_HEIGHT },
   );
   return (
@@ -64,8 +64,8 @@ export function IncomeExpensesChart({ months, month }: Props) {
           {months.map((m) => (
             <tr key={m.month}>
               <td>{formatMonth(m.month)}</td>
-              <td>{formatMoney(m.incomeMkd)}</td>
-              <td>{formatMoney(m.expensesMkd)}</td>
+              <td>{formatMoney(m.incomeMinor)}</td>
+              <td>{formatMoney(m.expensesMinor)}</td>
             </tr>
           ))}
         </tbody>

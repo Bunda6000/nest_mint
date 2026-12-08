@@ -11,16 +11,16 @@ export type GoalKind = 'target' | 'target_date' | 'monthly';
 
 export interface GoalInput {
   kind: GoalKind;
-  /** Whole denars to reach; null for a monthly goal. */
-  targetMkd: Money | null;
+  /** In hundredths to reach; null for a monthly goal. */
+  targetMinor: Money | null;
   /** "YYYY-MM": the last month in which money may still be added; target_date goals only. */
   targetMonth: string | null;
   /** What is planned to be put aside per month; required for monthly goals, optional otherwise. */
-  monthlyMkd: Money | null;
+  monthlyMinor: Money | null;
   /** Everything put aside so far (contributions minus withdrawals). */
-  savedMkd: Money;
+  savedMinor: Money;
   /** What actually went in per month lately (see {@link recentPace}). */
-  recentPaceMkd: Money;
+  recentPaceMinor: Money;
   /** "YYYY-MM" of today. */
   currentMonth: string;
 }
@@ -40,16 +40,16 @@ export type GoalStatus =
   | 'ongoing';
 
 export interface GoalProgress {
-  savedMkd: Money;
-  remainingMkd: Money | null;
+  savedMinor: Money;
+  remainingMinor: Money | null;
   /** 0 to 1, capped at 1; null for a monthly goal. */
   progress: number | null;
   /** Months left including the target month; null without a deadline. */
   monthsLeft: number | null;
   /** The monthly amount that reaches the target on its date; null without a deadline or when done. */
-  requiredMonthlyMkd: Money | null;
+  requiredMonthlyMinor: Money | null;
   /** The monthly pace the forecast uses: the plan if there is one, else the recent pace. */
-  paceMkd: Money;
+  paceMinor: Money;
   /** "YYYY-MM" the target is reached at that pace; null when there is no pace or no target. */
   completionMonth: string | null;
   /**
@@ -73,7 +73,7 @@ export function monthsBetween(from: string, to: string): number {
  * young goal is not punished for time before it began. Withdrawals count against the pace.
  */
 export function recentPace(
-  contributions: readonly { month: string; amountMkd: Money }[],
+  contributions: readonly { month: string; amountMinor: Money }[],
   currentMonth: string,
 ): Money {
   const window = [1, 2, 3].map((back) => shiftMonth(currentMonth, -back));
@@ -81,75 +81,75 @@ export function recentPace(
   if (inWindow.length === 0) return 0;
   const first = inWindow.map((c) => c.month).sort()[0]!;
   const months = Math.min(3, Math.max(1, monthsBetween(first, currentMonth)));
-  const total = inWindow.reduce((sum, c) => sum + c.amountMkd, 0);
+  const total = inWindow.reduce((sum, c) => sum + c.amountMinor, 0);
   return Math.max(0, Math.round(total / months));
 }
 
 export function goalProgress(input: GoalInput): GoalProgress {
-  const { kind, targetMkd, targetMonth, monthlyMkd, savedMkd, recentPaceMkd, currentMonth } = input;
-  assertMoney(savedMkd, 'savedMkd');
-  const paceMkd = monthlyMkd ?? recentPaceMkd;
+  const { kind, targetMinor, targetMonth, monthlyMinor, savedMinor, recentPaceMinor, currentMonth } = input;
+  assertMoney(savedMinor, 'savedMinor');
+  const paceMinor = monthlyMinor ?? recentPaceMinor;
 
-  if (kind === 'monthly' || targetMkd === null) {
+  if (kind === 'monthly' || targetMinor === null) {
     return {
-      savedMkd,
-      remainingMkd: null,
+      savedMinor,
+      remainingMinor: null,
       progress: null,
       monthsLeft: null,
-      requiredMonthlyMkd: null,
-      paceMkd,
+      requiredMonthlyMinor: null,
+      paceMinor,
       completionMonth: null,
       achievability: null,
       status: 'ongoing',
     };
   }
 
-  const remainingMkd = Math.max(0, targetMkd - savedMkd);
-  const progress = targetMkd === 0 ? 1 : Math.min(1, Math.max(0, savedMkd / targetMkd));
-  const done = remainingMkd === 0;
-  const monthsToFinish = done ? 0 : paceMkd > 0 ? Math.ceil(remainingMkd / paceMkd) : null;
+  const remainingMinor = Math.max(0, targetMinor - savedMinor);
+  const progress = targetMinor === 0 ? 1 : Math.min(1, Math.max(0, savedMinor / targetMinor));
+  const done = remainingMinor === 0;
+  const monthsToFinish = done ? 0 : paceMinor > 0 ? Math.ceil(remainingMinor / paceMinor) : null;
   const completionMonth =
     monthsToFinish === null ? null : shiftMonth(currentMonth, Math.max(0, monthsToFinish - 1));
 
   if (kind === 'target' || targetMonth === null) {
     return {
-      savedMkd,
-      remainingMkd,
+      savedMinor,
+      remainingMinor,
       progress,
       monthsLeft: null,
-      requiredMonthlyMkd: null,
-      paceMkd,
+      requiredMonthlyMinor: null,
+      paceMinor,
       completionMonth,
       achievability: null,
-      status: done ? 'done' : paceMkd > 0 ? 'on_track' : 'no_pace',
+      status: done ? 'done' : paceMinor > 0 ? 'on_track' : 'no_pace',
     };
   }
 
   const monthsLeft = Math.max(0, monthsBetween(currentMonth, targetMonth) + 1);
-  const requiredMonthlyMkd = done
+  const requiredMonthlyMinor = done
     ? null
     : monthsLeft > 0
-      ? Math.ceil(remainingMkd / monthsLeft)
-      : remainingMkd;
+      ? Math.ceil(remainingMinor / monthsLeft)
+      : remainingMinor;
   const achievability = done
     ? 100
     : monthsLeft === 0
       ? 0
-      : Math.min(100, Math.round((paceMkd / requiredMonthlyMkd!) * 100));
+      : Math.min(100, Math.round((paceMinor / requiredMonthlyMinor!) * 100));
 
   let status: GoalStatus;
   if (done) status = 'done';
   else if (monthsLeft === 0) status = 'overdue';
-  else if (paceMkd <= 0) status = 'no_pace';
-  else status = paceMkd >= requiredMonthlyMkd! ? 'on_track' : 'behind';
+  else if (paceMinor <= 0) status = 'no_pace';
+  else status = paceMinor >= requiredMonthlyMinor! ? 'on_track' : 'behind';
 
   return {
-    savedMkd,
-    remainingMkd,
+    savedMinor,
+    remainingMinor,
     progress,
     monthsLeft,
-    requiredMonthlyMkd,
-    paceMkd,
+    requiredMonthlyMinor,
+    paceMinor,
     completionMonth,
     achievability,
     status,

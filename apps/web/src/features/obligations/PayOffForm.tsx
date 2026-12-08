@@ -47,10 +47,10 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
     setProblem(null);
     const result = payOffLoanSchema.safeParse({
       paidOn,
-      amountMkd: amount.status === 'ok' ? amount.value : undefined,
+      amountMinor: amount.status === 'ok' ? amount.value : undefined,
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
-    if (amount.status === 'invalid') found.amountMkd = amount.message;
+    if (amount.status === 'invalid') found.amountMinor = amount.message;
     if (!result.success || amount.status === 'invalid') {
       setErrors(found);
       return;
@@ -101,10 +101,10 @@ export function PayOffForm({ loan, onSave, onCancel }: PayOffFormProps) {
             autoFocus
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
-            aria-invalid={errors.amountMkd ? true : undefined}
+            aria-invalid={errors.amountMinor ? true : undefined}
             className={input}
           />
-          <FieldError message={errors.amountMkd} />
+          <FieldError message={errors.amountMinor} />
         </div>
       </div>
       {estimate !== null && (

@@ -5,7 +5,7 @@ export const INCOME_REPOSITORY = Symbol('INCOME_REPOSITORY');
 export interface NewIncome {
   name: string;
   /** Whole denars, above 0. */
-  amountMkd: number;
+  amountMinor: number;
   recurrence: IncomeRecurrence;
   /** One-off only, "YYYY-MM-DD". */
   receivedOn: string | null;
@@ -18,7 +18,7 @@ export interface NewIncome {
 /** Only the fields that are present change. A `null` endMonth takes the end away. */
 export interface IncomeChange {
   name?: string;
-  amountMkd?: number;
+  amountMinor?: number;
   receivedOn?: string;
   startMonth?: string;
   endMonth?: string | null;

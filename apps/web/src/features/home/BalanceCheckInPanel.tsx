@@ -102,14 +102,14 @@ export function BalanceCheckInPanel({ month }: Props) {
     const close = parseBalance(closing);
     if (close === null) return setProblem(t('bal.enterClose'));
     if ('message' in close) return setProblem(close.message);
-    const body: { closingBalanceMkd: number; openingBalanceMkd?: number } = {
-      closingBalanceMkd: close.value,
+    const body: { closingBalanceMinor: number; openingBalanceMinor?: number } = {
+      closingBalanceMinor: close.value,
     };
     if (askOpening) {
       const open = parseBalance(opening);
       if (open === null) return setProblem(t('bal.enterOpen'));
       if ('message' in open) return setProblem(open.message);
-      body.openingBalanceMkd = open.value;
+      body.openingBalanceMinor = open.value;
     }
     setSaving(true);
     setProblem(null);
@@ -140,27 +140,27 @@ export function BalanceCheckInPanel({ month }: Props) {
       {checkIn && (
         <div className="mt-2 space-y-1 text-gray-700">
           <p role={checkIn.alert ? 'alert' : undefined} className="font-medium">
-            {checkIn.untrackedMkd > 0
-              ? t('bal.unrecorded', { amount: formatMoney(checkIn.untrackedMkd) })
-              : checkIn.untrackedMkd < 0
-                ? t('bal.more', { amount: formatMoney(-checkIn.untrackedMkd) })
+            {checkIn.untrackedMinor > 0
+              ? t('bal.unrecorded', { amount: formatMoney(checkIn.untrackedMinor) })
+              : checkIn.untrackedMinor < 0
+                ? t('bal.more', { amount: formatMoney(-checkIn.untrackedMinor) })
                 : t('bal.match')}
             {checkIn.alert && t('bal.alert')}
           </p>
           <p>
             {t('bal.expected', {
-              expected: formatMoney(checkIn.expectedMkd),
-              opening: formatMoney(checkIn.openingMkd),
-              income: formatMoney(checkIn.incomeMkd),
-              expenses: formatMoney(checkIn.expensesMkd),
-              closing: formatMoney(checkIn.closingMkd),
+              expected: formatMoney(checkIn.expectedMinor),
+              opening: formatMoney(checkIn.openingMinor),
+              income: formatMoney(checkIn.incomeMinor),
+              expenses: formatMoney(checkIn.expensesMinor),
+              closing: formatMoney(checkIn.closingMinor),
             })}
           </p>
           {!editing && (
             <button
               type="button"
               onClick={() => {
-                setClosing(String(checkIn.closingMkd));
+                setClosing(String(checkIn.closingMinor));
                 setEditing(true);
               }}
               className="underline"

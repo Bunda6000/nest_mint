@@ -18,13 +18,13 @@ interface Props {
 export function SavingsTrend({ months, month }: Props) {
   const { t } = useT();
   const shape = trend(
-    months.map((m) => m.netMkd),
-    months.map((m) => m.cumulativeNetMkd),
+    months.map((m) => m.netMinor),
+    months.map((m) => m.cumulativeNetMinor),
     { width: WIDTH, height: PLOT_HEIGHT, pad: 6 },
   );
   const slot = WIDTH / Math.max(1, months.length);
   const centers = months.map((_, i) => slot * i + slot / 2);
-  const total = months.at(-1)?.cumulativeNetMkd ?? 0;
+  const total = months.at(-1)?.cumulativeNetMinor ?? 0;
 
   return (
     <div>
@@ -53,7 +53,7 @@ export function SavingsTrend({ months, month }: Props) {
           <rect
             key={months[i]!.month}
             {...bar}
-            fill={months[i]!.netMkd >= 0 ? '#0F5F46' : '#dc2626'}
+            fill={months[i]!.netMinor >= 0 ? '#0F5F46' : '#dc2626'}
           />
         ))}
         <polyline points={shape.line} fill="none" stroke="#1f2937" strokeWidth="2" />
@@ -89,8 +89,8 @@ export function SavingsTrend({ months, month }: Props) {
           {months.map((m) => (
             <tr key={m.month}>
               <td>{formatMonth(m.month)}</td>
-              <td>{formatMoney(m.netMkd)}</td>
-              <td>{formatMoney(m.cumulativeNetMkd)}</td>
+              <td>{formatMoney(m.netMinor)}</td>
+              <td>{formatMoney(m.cumulativeNetMinor)}</td>
             </tr>
           ))}
         </tbody>

@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
-  annuityPaymentMkd,
+  annuityPaymentMinor,
   installmentEndMonth,
   installmentPlan,
   loanTermMonths,
@@ -55,7 +55,7 @@ export class ObligationsService {
       payee: input.payee ?? null,
       categoryId: input.categoryId,
       groupId: input.groupId ?? null,
-      expectedAmountMkd: input.expectedAmountMkd,
+      expectedAmountMinor: input.expectedAmountMinor,
       dueDay: input.dueDay,
       recurrence: input.recurrence,
       everyNMonths: input.recurrence === 'every_n_months' ? input.everyNMonths : null,
@@ -72,23 +72,23 @@ export class ObligationsService {
    */
   async createLoan(userId: string, input: CreateLoanData): Promise<ObligationResponse> {
     await this.assertCategoryUsable(userId, input.categoryId);
-    const monthlyPaymentMkd =
-      input.monthlyPaymentMkd ??
-      annuityPaymentMkd(
-        input.principalMkd,
+    const monthlyPaymentMinor =
+      input.monthlyPaymentMinor ??
+      annuityPaymentMinor(
+        input.principalMinor,
         input.annualRateBp,
         loanTermMonths(input.startMonth, input.endMonth),
       );
-    if (monthlyPaymentMkd < 1) {
+    if (monthlyPaymentMinor < 1) {
       throw invalid({
-        monthlyPaymentMkd: 'The payment comes out below 1 denar. Enter it yourself.',
+        monthlyPaymentMinor: 'The payment comes out below 1 denar. Enter it yourself.',
       });
     }
     return this.obligations.create(userId, {
       name: input.name,
       payee: input.lender,
       categoryId: input.categoryId,
-      expectedAmountMkd: monthlyPaymentMkd,
+      expectedAmountMinor: monthlyPaymentMinor,
       dueDay: input.dueDay,
       recurrence: 'monthly',
       everyNMonths: null,
@@ -97,7 +97,7 @@ export class ObligationsService {
       endMonth: input.endMonth,
       loan: {
         loanType: input.loanType,
-        principalMkd: input.principalMkd,
+        principalMinor: input.principalMinor,
         annualRateBp: input.annualRateBp,
       },
     });
@@ -117,21 +117,21 @@ export class ObligationsService {
     try {
       endMonth = installmentEndMonth(
         installmentPlan(
-          input.contractTotalMkd,
-          input.firstInstallmentMkd,
-          input.regularInstallmentMkd,
+          input.contractTotalMinor,
+          input.firstInstallmentMinor,
+          input.regularInstallmentMinor,
         ),
         input.startMonth,
       );
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
-      throw invalid({ regularInstallmentMkd: 'The plan would have too many installments' });
+      throw invalid({ regularInstallmentMinor: 'The plan would have too many installments' });
     }
     return this.obligations.create(userId, {
       name: input.name,
       payee: input.payee ?? null,
       categoryId: input.categoryId,
-      expectedAmountMkd: input.regularInstallmentMkd,
+      expectedAmountMinor: input.regularInstallmentMinor,
       dueDay: input.dueDay,
       recurrence: 'monthly',
       everyNMonths: null,
@@ -139,8 +139,8 @@ export class ObligationsService {
       startMonth: input.startMonth,
       endMonth,
       installment: {
-        contractTotalMkd: input.contractTotalMkd,
-        firstInstallmentMkd: input.firstInstallmentMkd,
+        contractTotalMinor: input.contractTotalMinor,
+        firstInstallmentMinor: input.firstInstallmentMinor,
       },
     });
   }
@@ -175,20 +175,20 @@ export class ObligationsService {
     }
     if (existing.loan) {
       // A loan's payment and rate change with a rate change (from a month on), not by editing.
-      if (input.expectedAmountMkd !== undefined) {
-        throw invalid({ expectedAmountMkd: 'Change the payment with a rate change' });
+      if (input.expectedAmountMinor !== undefined) {
+        throw invalid({ expectedAmountMinor: 'Change the payment with a rate change' });
       }
       if (input.payee === null) throw invalid({ payee: 'A loan needs a lender' });
       if (input.endMonth === null) throw invalid({ endMonth: 'A loan needs a last month' });
     } else {
       if (input.loanType !== undefined) throw invalid({ loanType: 'Only for loans' });
-      if (input.principalMkd !== undefined) throw invalid({ principalMkd: 'Only for loans' });
+      if (input.principalMinor !== undefined) throw invalid({ principalMinor: 'Only for loans' });
     }
     if (existing.installment) {
       // The amounts and months of the plan fix its installments; to change them, delete or archive
       // the plan and add a new one.
       const locked = {
-        expectedAmountMkd: 'The installments of a plan cannot be changed',
+        expectedAmountMinor: 'The installments of a plan cannot be changed',
         startMonth: 'The months of a plan cannot be changed',
         endMonth: 'The months of a plan cannot be changed',
       } as const;
@@ -229,8 +229,8 @@ export class ObligationsService {
       ...(input.payee !== undefined ? { payee: input.payee } : {}),
       ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
       ...(input.groupId !== undefined ? { groupId: input.groupId } : {}),
-      ...(input.expectedAmountMkd !== undefined
-        ? { expectedAmountMkd: input.expectedAmountMkd }
+      ...(input.expectedAmountMinor !== undefined
+        ? { expectedAmountMinor: input.expectedAmountMinor }
         : {}),
       ...(input.dueDay !== undefined ? { dueDay: input.dueDay } : {}),
       ...(input.startMonth !== undefined ? { startMonth: input.startMonth } : {}),
@@ -238,7 +238,7 @@ export class ObligationsService {
       ...(input.everyNMonths !== undefined ? { everyNMonths: input.everyNMonths } : {}),
       ...(input.months !== undefined ? { months: input.months } : {}),
       ...(input.loanType !== undefined ? { loanType: input.loanType } : {}),
-      ...(input.principalMkd !== undefined ? { principalMkd: input.principalMkd } : {}),
+      ...(input.principalMinor !== undefined ? { principalMinor: input.principalMinor } : {}),
     };
     const updated = await this.obligations.update(userId, id, change);
     if (!updated) throw notFound('Obligation');

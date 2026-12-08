@@ -1,4 +1,4 @@
-import { annuityPaymentMkd, loanTermMonths } from '@nestmint/finance-engine';
+import { annuityPaymentMinor, loanTermMonths } from '@nestmint/finance-engine';
 import { useT } from '../../i18n/translate';
 import {
   type CategoryGroupResponse,
@@ -54,7 +54,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
   const [lender, setLender] = useState(initial?.payee ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
   const [principalText, setPrincipalText] = useState(
-    initial?.loan ? String(initial.loan.principalMkd) : '',
+    initial?.loan ? String(initial.loan.principalMinor) : '',
   );
   const [rateText, setRateText] = useState(
     initial?.loan ? String(initial.loan.annualRateBp / 100) : '',
@@ -82,7 +82,7 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
     /^\d{4}-(0[1-9]|1[0-2])$/.test(endMonth) &&
     endMonth >= startMonth
   ) {
-    estimate = annuityPaymentMkd(
+    estimate = annuityPaymentMinor(
       principal.value,
       rate.basisPoints,
       loanTermMonths(startMonth, endMonth),
@@ -99,19 +99,19 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
       name,
       lender,
       loanType,
-      principalMkd: principal.status === 'ok' ? principal.value : undefined,
+      principalMinor: principal.status === 'ok' ? principal.value : undefined,
       annualRateBp: rate.status === 'ok' ? rate.basisPoints : undefined,
       categoryId: categoryId === '' ? undefined : categoryId,
       dueDay: dueDay.trim() === '' ? undefined : Number(dueDay),
       startMonth,
       endMonth: endMonth === '' ? undefined : endMonth,
-      ...(payment.status === 'ok' ? { monthlyPaymentMkd: payment.value } : {}),
+      ...(payment.status === 'ok' ? { monthlyPaymentMinor: payment.value } : {}),
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
     // The boxes hold text, so a typo needs its own, clearer message than "Enter an amount".
-    if (principal.status === 'invalid') found.principalMkd = principal.message;
+    if (principal.status === 'invalid') found.principalMinor = principal.message;
     if (rate.status === 'invalid') found.annualRateBp = rate.message;
-    if (payment.status === 'invalid') found.monthlyPaymentMkd = payment.message;
+    if (payment.status === 'invalid') found.monthlyPaymentMinor = payment.message;
     if (
       !result.success ||
       principal.status === 'invalid' ||
@@ -215,10 +215,10 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
             autoComplete="off"
             value={principalText}
             onChange={(event) => setPrincipalText(event.target.value)}
-            aria-invalid={errors.principalMkd ? true : undefined}
+            aria-invalid={errors.principalMinor ? true : undefined}
             className={input}
           />
-          <FieldError message={errors.principalMkd} />
+          <FieldError message={errors.principalMinor} />
         </div>
         {!editing && (
           <div>
@@ -300,11 +300,11 @@ export function LoanForm({ groups, initial, onSave, onCancel }: LoanFormProps) {
               autoComplete="off"
               value={paymentText}
               onChange={(event) => setPaymentText(event.target.value)}
-              aria-invalid={errors.monthlyPaymentMkd ? true : undefined}
+              aria-invalid={errors.monthlyPaymentMinor ? true : undefined}
               aria-describedby="loan-payment-hint"
               className={input}
             />
-            <FieldError message={errors.monthlyPaymentMkd} />
+            <FieldError message={errors.monthlyPaymentMinor} />
           </div>
         )}
       </div>

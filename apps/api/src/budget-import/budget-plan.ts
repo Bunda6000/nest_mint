@@ -9,8 +9,8 @@ export interface ImportPlan {
   income: NewIncome[];
   expenses: NewTransaction[];
   /** What the saved rows add up to over the year (a salary counts once per month it covers). */
-  incomeTotalMkd: number;
-  expensesTotalMkd: number;
+  incomeTotalMinor: number;
+  expensesTotalMinor: number;
   /** Field → message, for a 400 answer. Empty when the plan can be saved. */
   problems: Record<string, string>;
 }
@@ -48,14 +48,14 @@ export function buildPlan(
   usableCategory: (id: string) => boolean,
 ): ImportPlan {
   const problems: Record<string, string> = {};
-  const fixes = new Map(decisions.fixes.map((f) => [`${f.lineKey}@${f.month}`, f.amountMkd]));
+  const fixes = new Map(decisions.fixes.map((f) => [`${f.lineKey}@${f.month}`, f.amountMinor]));
   const open = parsed.anomalies.filter((a) => !fixes.has(`${a.lineKey}@${a.month}`));
   if (open.length > 0) {
     problems.anomalies = `${open.length} item(s) still need to be confirmed or fixed`;
   }
 
   const amountsOf = (line: Parsed['income'][number]): Record<string, number> => {
-    const amounts = { ...line.amountsMkd };
+    const amounts = { ...line.amountsMinor };
     for (const anomaly of parsed.anomalies) {
       if (anomaly.lineKey !== line.key) continue;
       const fixed = fixes.get(`${line.key}@${anomaly.month}`);
@@ -65,7 +65,7 @@ export function buildPlan(
   };
 
   const income: NewIncome[] = [];
-  let incomeTotalMkd = 0;
+  let incomeTotalMinor = 0;
   const expenses: NewTransaction[] = [];
   const unknownKeys = Object.keys(decisions.lines).filter(
     (key) => ![...parsed.income, ...parsed.expenses].some((line) => line.key === key),
@@ -80,13 +80,13 @@ export function buildPlan(
       problems[line.key] = 'Has amounts in a month that has not started';
       continue;
     }
-    incomeTotalMkd += months.reduce((sum, m) => sum + amounts[m]!, 0);
+    incomeTotalMinor += months.reduce((sum, m) => sum + amounts[m]!, 0);
     const run = monthlyRun(amounts);
     if (run) {
       const stillRunning = run.end >= previousMonth(currentMonth);
       income.push({
         name: line.name,
-        amountMkd: amounts[run.start]!,
+        amountMinor: amounts[run.start]!,
         recurrence: 'monthly',
         receivedOn: null,
         startMonth: run.start,
@@ -97,7 +97,7 @@ export function buildPlan(
       for (const month of months) {
         income.push({
           name: line.name,
-          amountMkd: amounts[month]!,
+          amountMinor: amounts[month]!,
           recurrence: 'one_off',
           receivedOn: `${month}-01`,
           startMonth: null,
@@ -128,12 +128,12 @@ export function buildPlan(
       expenses.push({
         kind: 'expense',
         categoryId: decision.categoryId,
-        amountMkd: amounts[month]!,
+        amountMinor: amounts[month]!,
         occurredOn: `${month}-01`,
         note: `Import Budget.xlsx: ${line.section} / ${line.name}`,
       });
     }
   }
-  const expensesTotalMkd = expenses.reduce((sum, e) => sum + e.amountMkd, 0);
-  return { income, expenses, incomeTotalMkd, expensesTotalMkd, problems };
+  const expensesTotalMinor = expenses.reduce((sum, e) => sum + e.amountMinor, 0);
+  return { income, expenses, incomeTotalMinor, expensesTotalMinor, problems };
 }

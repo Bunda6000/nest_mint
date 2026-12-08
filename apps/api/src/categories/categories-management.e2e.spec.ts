@@ -275,7 +275,7 @@ describe.skipIf(!process.env.DATABASE_URL)('managing categories', () => {
       await e2e
         .post('/transactions', user, {
           categoryId: groceries.id,
-          amountMkd: 500,
+          amountMinor: 500,
           occurredOn: '2026-11-02',
         })
         .expect(201);
@@ -297,7 +297,7 @@ describe.skipIf(!process.env.DATABASE_URL)('managing categories', () => {
       await e2e
         .post('/transactions', user, {
           categoryId: source.id,
-          amountMkd: 700,
+          amountMinor: 700,
           occurredOn: '2026-11-03',
         })
         .expect(201);
@@ -306,7 +306,7 @@ describe.skipIf(!process.env.DATABASE_URL)('managing categories', () => {
           recurrence: 'monthly',
           name: 'Veggie box',
           categoryId: source.id,
-          expectedAmountMkd: 1_000,
+          expectedAmountMinor: 1_000,
           dueDay: 5,
           startMonth: '2026-11',
         })

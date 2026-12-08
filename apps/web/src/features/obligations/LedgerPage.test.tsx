@@ -22,7 +22,7 @@ const ledger = (over: Partial<LedgerResponse> = {}): LedgerResponse => ({
       period: '2026-01',
       dueDate: '2026-01-15',
       invoiceRef: 'INV-1',
-      amountMkd: 5_000,
+      amountMinor: 5_000,
       paidOn: '2026-01-20',
     },
     {
@@ -30,13 +30,13 @@ const ledger = (over: Partial<LedgerResponse> = {}): LedgerResponse => ({
       period: '2026-02',
       dueDate: '2026-02-15',
       invoiceRef: null,
-      amountMkd: 4_500,
+      amountMinor: 4_500,
       paidOn: null,
     },
   ],
-  yearTotalMkd: 9_500,
-  yearPaidMkd: 5_000,
-  lifetimeMkd: 14_000,
+  yearTotalMinor: 9_500,
+  yearPaidMinor: 5_000,
+  lifetimeMinor: 14_000,
   ...over,
 });
 
@@ -99,12 +99,12 @@ describe('LedgerPage', () => {
             period: '2025-12',
             dueDate: '2025-12-15',
             invoiceRef: null,
-            amountMkd: 4_000,
+            amountMinor: 4_000,
             paidOn: '2025-12-18',
           },
         ],
-        yearTotalMkd: 4_000,
-        yearPaidMkd: 4_000,
+        yearTotalMinor: 4_000,
+        yearPaidMinor: 4_000,
       }),
     });
     renderPage();
@@ -119,7 +119,7 @@ describe('LedgerPage', () => {
   });
 
   it('says so when the year has no bills', async () => {
-    fakeApi({ '2026': ledger({ rows: [], yearTotalMkd: 0, yearPaidMkd: 0 }) });
+    fakeApi({ '2026': ledger({ rows: [], yearTotalMinor: 0, yearPaidMinor: 0 }) });
     renderPage();
     expect(await screen.findByText('No bills in 2026.')).toBeTruthy();
   });

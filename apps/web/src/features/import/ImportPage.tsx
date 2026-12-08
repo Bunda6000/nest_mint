@@ -46,12 +46,12 @@ function LineRow({
         <span className="block truncate text-gray-900">{line.name}</span>
         <span className="block text-xs text-gray-500">
           {line.section} ·{' '}
-          {Object.keys(line.amountsMkd)
+          {Object.keys(line.amountsMinor)
             .map((m) => shortMonth(m))
             .join(', ') || t('imp.noAmounts')}
         </span>
       </span>
-      <span className="tabular-nums">{formatMoney(line.totalMkd)}</span>
+      <span className="tabular-nums">{formatMoney(line.totalMinor)}</span>
       {expense && (
         <select
           aria-label={t('imp.categoryFor', { name: line.name })}
@@ -162,7 +162,7 @@ export function ImportPage() {
       const decided = preview.anomalies.map((a) => ({
         lineKey: a.lineKey,
         month: a.month,
-        amountMkd: fixAmount(a.lineKey, a.month) ?? 0,
+        amountMinor: fixAmount(a.lineKey, a.month) ?? 0,
       }));
       const form = new FormData();
       form.append('file', file);
@@ -223,9 +223,9 @@ export function ImportPage() {
         <p role="status" className="mt-6 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
           {t('imp.saved', {
             income: done.incomeCreated,
-            incomeTotal: formatMoney(done.incomeTotalMkd),
+            incomeTotal: formatMoney(done.incomeTotalMinor),
             expenses: done.expensesCreated,
-            expensesTotal: formatMoney(done.expensesTotalMkd),
+            expensesTotal: formatMoney(done.expensesTotalMinor),
             year: done.year,
           })}
         </p>
@@ -236,9 +236,9 @@ export function ImportPage() {
           <p className="text-sm text-gray-700">
             {t('imp.found', {
               income: preview.income.length,
-              incomeTotal: formatMoney(preview.incomeTotalMkd),
+              incomeTotal: formatMoney(preview.incomeTotalMinor),
               expenses: preview.expenses.length,
-              expensesTotal: formatMoney(preview.expensesTotalMkd),
+              expensesTotal: formatMoney(preview.expensesTotalMinor),
               year: preview.year,
             })}
           </p>

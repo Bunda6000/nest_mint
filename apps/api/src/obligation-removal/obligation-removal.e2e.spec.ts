@@ -33,13 +33,13 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation removal', () => {
           name: 'Mortgage',
           lender: 'Bank',
           loanType: 'housing',
-          principalMkd: 100_000,
+          principalMinor: 100_000,
           annualRateBp: 600,
           categoryId: await category(user, 'Electricity'),
           dueDay: 5,
           startMonth: '2026-01',
           endMonth: '2026-12',
-          monthlyPaymentMkd: 9_000,
+          monthlyPaymentMinor: 9_000,
         })
         .expect(201)
     ).body as ObligationResponse;
@@ -66,7 +66,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation removal', () => {
       .post(`/obligations/${loan.id}/rate-changes`, user, {
         effectiveMonth: '2026-06',
         annualRateBp: 700,
-        monthlyPaymentMkd: 9_500,
+        monthlyPaymentMinor: 9_500,
       })
       .expect(201);
     await e2e.delete(`/obligations/${loan.id}`, user).expect(204);

@@ -26,7 +26,7 @@ export class InMemoryBalanceCheckIns implements BalanceCheckInsRepository {
 
   private strip(row: (StoredCheckIn & { userId: string }) | undefined): StoredCheckIn | null {
     return row
-      ? { month: row.month, closingMkd: row.closingMkd, openingMkd: row.openingMkd }
+      ? { month: row.month, closingMinor: row.closingMinor, openingMinor: row.openingMinor }
       : null;
   }
 }

@@ -15,10 +15,10 @@ export interface ForecastInput {
   months: number;
   /** Income as entered: monthly salaries that run on, and one-off income with a future date. */
   sources: readonly IncomeSource[];
-  /** What is spent in a usual month, whole denars. See {@link usualSpending}. */
-  usualExpensesMkd: Money;
+  /** What is spent in a usual month, hundredths. See {@link usualSpending}. */
+  usualExpensesMinor: Money;
   /** The balance of the main account before the first forecast month; null if unknown. */
-  startingBalanceMkd: Money | null;
+  startingBalanceMinor: Money | null;
 }
 
 /** A what-if: every field is optional and leaves that part as it is. */
@@ -26,7 +26,7 @@ export interface Adjustments {
   /** 0.1 = income 10 % higher every month, −0.2 = 20 % lower. */
   incomeChange?: number;
   /** Added to the usual monthly spending: −200 spends 200 less each month. */
-  expenseChangeMkd?: Money;
+  expenseChangeMinor?: Money;
 }
 
 export interface ForecastMonth {
@@ -67,14 +67,14 @@ export function usualSpending(pastExpenses: readonly Money[]): Money {
  * so the result says "if things stay as they are".
  */
 export function forecast(input: ForecastInput, adjustments: Adjustments = {}): Forecast {
-  const { startMonth, months, sources, usualExpensesMkd, startingBalanceMkd } = input;
+  const { startMonth, months, sources, usualExpensesMinor, startingBalanceMinor } = input;
   if (!Number.isInteger(months) || months < 1 || months > MAX_FORECAST_MONTHS) {
     throw new RangeError(`months must be a whole number from 1 to ${MAX_FORECAST_MONTHS}`);
   }
-  assertMoney(usualExpensesMkd, 'usualExpensesMkd');
+  assertMoney(usualExpensesMinor, 'usualExpensesMinor');
   const incomeFactor = 1 + (adjustments.incomeChange ?? 0);
   if (incomeFactor < 0) throw new RangeError('income cannot fall by more than 100 %');
-  const expenses = Math.max(0, usualExpensesMkd + (adjustments.expenseChangeMkd ?? 0));
+  const expenses = Math.max(0, usualExpensesMinor + (adjustments.expenseChangeMinor ?? 0));
 
   let cumulative = 0;
   const rows: ForecastMonth[] = [];
@@ -89,7 +89,7 @@ export function forecast(input: ForecastInput, adjustments: Adjustments = {}): F
       expenses,
       net,
       cumulativeNet: cumulative,
-      balance: startingBalanceMkd === null ? null : startingBalanceMkd + cumulative,
+      balance: startingBalanceMinor === null ? null : startingBalanceMinor + cumulative,
     });
   }
   const totalIncome = rows.reduce((t, r) => t + r.income, 0);
@@ -107,9 +107,9 @@ export interface ScenarioComparison {
   baseline: Forecast;
   scenario: Forecast;
   /** scenario − baseline after the last month. */
-  extraSavedMkd: Money;
+  extraSavedMinor: Money;
   /** scenario − baseline per month, on average; what a goal could receive extra each month. */
-  extraPerMonthMkd: Money;
+  extraPerMonthMinor: Money;
 }
 
 /** The forecast as it is and with the what-if applied, and the difference (NM-61). */
@@ -122,7 +122,7 @@ export function compareScenario(
   return {
     baseline,
     scenario,
-    extraSavedMkd: scenario.totalNet - baseline.totalNet,
-    extraPerMonthMkd: scenario.averageNet - baseline.averageNet,
+    extraSavedMinor: scenario.totalNet - baseline.totalNet,
+    extraPerMonthMinor: scenario.averageNet - baseline.averageNet,
   };
 }

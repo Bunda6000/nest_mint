@@ -21,7 +21,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation ledger', () => {
           name: 'Electricity',
           payee: 'EVN',
           categoryId,
-          expectedAmountMkd: 4_500,
+          expectedAmountMinor: 4_500,
           dueDay: 15,
           startMonth: '2025-11',
         })
@@ -49,7 +49,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation ledger', () => {
     const december = await bill(user, id, '2025-12');
     const january = await bill(user, id, '2026-01');
     await e2e
-      .patch(`/bills/${january.id}`, user, { actualAmountMkd: 5_000, invoiceRef: 'INV-1' })
+      .patch(`/bills/${january.id}`, user, { actualAmountMinor: 5_000, invoiceRef: 'INV-1' })
       .expect(200);
     await e2e.post(`/bills/${january.id}/pay`, user, { paidOn: '2026-01-20' }).expect(200);
 
@@ -60,9 +60,9 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation ledger', () => {
       payee: 'EVN',
       year: 2026,
       years: [2025, 2026],
-      yearTotalMkd: 5_000,
-      yearPaidMkd: 5_000,
-      lifetimeMkd: 9_500,
+      yearTotalMinor: 5_000,
+      yearPaidMinor: 5_000,
+      lifetimeMinor: 9_500,
     });
     expect(ledger.rows).toEqual([
       {
@@ -70,7 +70,7 @@ describe.skipIf(!process.env.DATABASE_URL)('obligation ledger', () => {
         period: '2026-01',
         dueDate: '2026-01-15',
         invoiceRef: 'INV-1',
-        amountMkd: 5_000,
+        amountMinor: 5_000,
         paidOn: '2026-01-20',
       },
     ]);

@@ -39,10 +39,10 @@ export class InsightsService {
     return {
       months: monthlyHistory(month, HISTORY_MONTHS, sources, expensesByMonth).map((m) => ({
         month: m.month,
-        incomeMkd: m.income,
-        expensesMkd: m.expenses,
-        netMkd: m.net,
-        cumulativeNetMkd: m.cumulativeNet,
+        incomeMinor: m.income,
+        expensesMinor: m.expenses,
+        netMinor: m.net,
+        cumulativeNetMinor: m.cumulativeNet,
         savingsRate: m.savingsRate,
       })),
     };
@@ -61,13 +61,13 @@ export class InsightsService {
         rows[i]!.map((r) => ({
           categoryId: r.categoryId,
           categoryName: r.categoryName,
-          amountMkd: r.amountMkd,
+          amountMinor: r.amountMinor,
         })),
       ]),
     );
     const months = window.filter((m) => byMonth[m]!.length > 0);
     const ideas = savingsIdeas(months, byMonth);
-    const totalMonthlyMkd = ideas.reduce((t, i) => t + i.monthlyImpactMkd, 0);
-    return { months, ideas, totalMonthlyMkd, totalYearlyMkd: totalMonthlyMkd * 12 };
+    const totalMonthlyMinor = ideas.reduce((t, i) => t + i.monthlyImpactMinor, 0);
+    return { months, ideas, totalMonthlyMinor, totalYearlyMinor: totalMonthlyMinor * 12 };
   }
 }

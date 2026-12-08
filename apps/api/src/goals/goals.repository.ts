@@ -8,41 +8,41 @@ export interface StoredGoal {
   kind: GoalKind;
   priority: 1 | 2 | 3;
   archived: boolean;
-  targetMkd: number | null;
+  targetMinor: number | null;
   /** "YYYY-MM". */
   targetMonth: string | null;
-  monthlyMkd: number | null;
+  monthlyMinor: number | null;
 }
 
 export interface NewGoal {
   name: string;
   kind: GoalKind;
   priority: 1 | 2 | 3;
-  targetMkd: number | null;
+  targetMinor: number | null;
   targetMonth: string | null;
-  monthlyMkd: number | null;
+  monthlyMinor: number | null;
 }
 
 export interface GoalChange {
   name?: string;
   priority?: 1 | 2 | 3;
-  targetMkd?: number;
+  targetMinor?: number;
   targetMonth?: string;
-  monthlyMkd?: number | null;
+  monthlyMinor?: number | null;
   archived?: boolean;
 }
 
 export interface StoredContribution {
   id: string;
   goalId: string;
-  amountMkd: number;
+  amountMinor: number;
   /** "YYYY-MM-DD". */
   occurredOn: string;
   note: string | null;
 }
 
 export interface NewContribution {
-  amountMkd: number;
+  amountMinor: number;
   occurredOn: string;
   note: string | null;
 }

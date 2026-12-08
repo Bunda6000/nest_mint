@@ -38,7 +38,7 @@ const electricity = () =>
     name: 'Electricity',
     payee: 'EVN',
     categoryId: categories.categories.find((c) => c.userId === A && c.name === 'Electricity')!.id,
-    expectedAmountMkd: 4_500,
+    expectedAmountMinor: 4_500,
     dueDay: 15,
     startMonth: '2025-11',
   } as never);
@@ -59,11 +59,11 @@ describe('ledger', () => {
       payee: 'EVN',
       year: 2026,
       years: [2025, 2026],
-      yearTotalMkd: 9_000,
-      yearPaidMkd: 0,
-      lifetimeMkd: 18_000,
+      yearTotalMinor: 9_000,
+      yearPaidMinor: 0,
+      lifetimeMinor: 18_000,
     });
-    expect(result.rows.map((r) => [r.period, r.amountMkd, r.paidOn, r.invoiceRef])).toEqual([
+    expect(result.rows.map((r) => [r.period, r.amountMinor, r.paidOn, r.invoiceRef])).toEqual([
       ['2026-01', 4_500, null, null],
       ['2026-02', 4_500, null, null],
     ]);
@@ -72,23 +72,23 @@ describe('ledger', () => {
   it('shows the invoice amount and reference, and what was really paid with its day', async () => {
     const o = await electricity();
     const january = await billOf('2026-01', o.id);
-    await bills.update(A, january.id, { actualAmountMkd: 5_200, invoiceRef: 'INV-7' });
+    await bills.update(A, january.id, { actualAmountMinor: 5_200, invoiceRef: 'INV-7' });
     const february = await billOf('2026-02', o.id);
-    await bills.pay(A, february.id, { paidOn: '2026-02-10', amountMkd: 4_800 } as never);
+    await bills.pay(A, february.id, { paidOn: '2026-02-10', amountMinor: 4_800 } as never);
 
-    const { rows, yearTotalMkd, yearPaidMkd } = await ledger.ledger(A, o.id, 2026);
-    expect(rows[0]).toMatchObject({ amountMkd: 5_200, invoiceRef: 'INV-7', paidOn: null });
-    expect(rows[1]).toMatchObject({ amountMkd: 4_800, paidOn: '2026-02-10' });
-    expect(yearTotalMkd).toBe(10_000);
-    expect(yearPaidMkd).toBe(4_800);
+    const { rows, yearTotalMinor, yearPaidMinor } = await ledger.ledger(A, o.id, 2026);
+    expect(rows[0]).toMatchObject({ amountMinor: 5_200, invoiceRef: 'INV-7', paidOn: null });
+    expect(rows[1]).toMatchObject({ amountMinor: 4_800, paidOn: '2026-02-10' });
+    expect(yearTotalMinor).toBe(10_000);
+    expect(yearPaidMinor).toBe(4_800);
   });
 
   it('counts a bill in the year of its period, not the year it was paid', async () => {
     const o = await electricity();
     const december = await billOf('2025-12', o.id);
     await bills.pay(A, december.id, { paidOn: '2026-01-05' } as never);
-    expect((await ledger.ledger(A, o.id, 2025)).yearPaidMkd).toBe(4_500);
-    expect((await ledger.ledger(A, o.id, 2026)).yearPaidMkd).toBe(0);
+    expect((await ledger.ledger(A, o.id, 2025)).yearPaidMinor).toBe(4_500);
+    expect((await ledger.ledger(A, o.id, 2026)).yearPaidMinor).toBe(0);
   });
 
   it('defaults to this year and offers a year with no bills', async () => {
@@ -105,7 +105,7 @@ describe('ledger', () => {
     expect(await ledger.ledger(A, o.id, 2026)).toMatchObject({
       name: 'Electricity',
       rows: [],
-      lifetimeMkd: 0,
+      lifetimeMinor: 0,
     });
   });
 

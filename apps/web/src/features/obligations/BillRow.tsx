@@ -99,14 +99,14 @@ export function BillRow(props: BillRowProps) {
           {bill.invoiceRef && (
             <p className="text-xs text-gray-500">{t('bills.invoice', { ref: bill.invoiceRef })}</p>
           )}
-          {!paid && bill.actualAmountMkd !== null && (
+          {!paid && bill.actualAmountMinor !== null && (
             <p className="text-xs text-gray-500">
-              {t('bills.actualNote', { amount: formatMoney(bill.expectedAmountMkd) })}
+              {t('bills.actualNote', { amount: formatMoney(bill.expectedAmountMinor) })}
             </p>
           )}
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-medium">{formatMoney(bill.amountMkd)}</p>
+          <p className="font-medium">{formatMoney(bill.amountMinor)}</p>
         </div>
       </div>
 
@@ -149,7 +149,7 @@ export function BillRow(props: BillRowProps) {
 
       {mode === 'pay' && (
         <BillPayForm
-          amountMkd={bill.amountMkd}
+          amountMinor={bill.amountMinor}
           onPay={async (values) => {
             await props.onPay(values);
             props.onOpen(false);
@@ -160,8 +160,8 @@ export function BillRow(props: BillRowProps) {
 
       {mode === 'details' && (
         <BillDetailsForm
-          expectedAmountMkd={bill.expectedAmountMkd}
-          actualAmountMkd={bill.actualAmountMkd}
+          expectedAmountMinor={bill.expectedAmountMinor}
+          actualAmountMinor={bill.actualAmountMinor}
           invoiceRef={bill.invoiceRef}
           onSave={async (values) => {
             await props.onSaveDetails(values);
@@ -173,7 +173,7 @@ export function BillRow(props: BillRowProps) {
 
       {mode === 'undo' && (
         <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">
-          <p>{t('bills.undoAsk', { amount: formatMoney(bill.amountMkd) })}</p>
+          <p>{t('bills.undoAsk', { amount: formatMoney(bill.amountMinor) })}</p>
           {problem && (
             <p role="alert" className="mt-2 text-red-700">
               {problem}

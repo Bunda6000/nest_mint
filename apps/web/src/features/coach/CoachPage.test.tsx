@@ -16,8 +16,8 @@ const idea = (over: Partial<SavingsIdeaResponse> = {}): SavingsIdeaResponse => (
   title: 'Spend MKD 1,500 less on Restaurants',
   why: 'Restaurants is 15% of your spending.',
   method: '15% of 10,000 = 1,500 a month',
-  monthlyImpactMkd: 1_500,
-  yearlyImpactMkd: 18_000,
+  monthlyImpactMinor: 1_500,
+  yearlyImpactMinor: 18_000,
   ...over,
 });
 
@@ -40,8 +40,8 @@ beforeEach(() => {
   auth.authedGet.mockResolvedValue({
     months: ['2026-10'],
     ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
-    totalMonthlyMkd: 3_000,
-    totalYearlyMkd: 36_000,
+    totalMonthlyMinor: 3_000,
+    totalYearlyMinor: 36_000,
   });
   auth.authedSend.mockResolvedValue({
     answer: 'Start with Restaurants.',
@@ -70,7 +70,7 @@ describe('CoachPage', () => {
     const hero = await screen.findByLabelText('Biggest opportunity');
     await userEvent.click(hero.querySelector('button')!);
     expect((await screen.findByTestId('where')).textContent).toBe(
-      '/forecast{"categoryId":"c1","amountMkd":1500}',
+      '/forecast{"categoryId":"c1","amountMinor":1500}',
     );
   });
 

@@ -3,7 +3,7 @@ import type { MonthlySummary } from './monthly-summary.js';
 
 /** How an amount moved from one month to the next. */
 export interface AmountChange {
-  /** This month minus the previous one, in whole denars. */
+  /** This month minus the previous one, in hundredths. */
   amount: Money;
   /**
    * `amount` ÷ the size of the previous month's value (0.08 = up 8%). Null when the previous value

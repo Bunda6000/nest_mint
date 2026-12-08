@@ -30,7 +30,7 @@ export class InMemoryIncome implements IncomeRepository {
     const row = this.rows.find((r) => r.id === id && r.userId === userId);
     if (!row) return null;
     if (change.name !== undefined) row.name = change.name;
-    if (change.amountMkd !== undefined) row.amountMkd = change.amountMkd;
+    if (change.amountMinor !== undefined) row.amountMinor = change.amountMinor;
     if (change.receivedOn !== undefined) row.receivedOn = change.receivedOn;
     if (change.startMonth !== undefined) row.startMonth = change.startMonth;
     if (change.endMonth !== undefined) row.endMonth = change.endMonth;
@@ -46,7 +46,7 @@ export class InMemoryIncome implements IncomeRepository {
   }
 
   private static response(row: Row): IncomeResponse {
-    const { id, name, amountMkd, recurrence, receivedOn, startMonth, endMonth, payDay } = row;
-    return { id, name, amountMkd, recurrence, receivedOn, startMonth, endMonth, payDay };
+    const { id, name, amountMinor, recurrence, receivedOn, startMonth, endMonth, payDay } = row;
+    return { id, name, amountMinor, recurrence, receivedOn, startMonth, endMonth, payDay };
   }
 }

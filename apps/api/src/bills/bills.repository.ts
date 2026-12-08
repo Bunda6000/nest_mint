@@ -9,7 +9,7 @@ export interface NewBill {
   /** "YYYY-MM-DD", inside the period. */
   dueDate: string;
   /** Whole denars, above 0. */
-  expectedAmountMkd: number;
+  expectedAmountMinor: number;
 }
 
 /** A bill as stored. Whether it is paid, due or overdue is worked out by the service. */
@@ -22,11 +22,11 @@ export interface BillRecord {
   categoryName: string;
   period: string;
   dueDate: string;
-  expectedAmountMkd: number;
-  actualAmountMkd: number | null;
+  expectedAmountMinor: number;
+  actualAmountMinor: number | null;
   invoiceRef: string | null;
   /** The expense that records the payment; `null` while the bill is unpaid. */
-  paid: { transactionId: string; paidOn: string; amountMkd: number } | null;
+  paid: { transactionId: string; paidOn: string; amountMinor: number } | null;
 }
 
 /** One bill to pay: the day and the amount of the expense that is created for it. */
@@ -35,12 +35,12 @@ export interface Payment {
   /** "YYYY-MM-DD". */
   paidOn: string;
   /** Whole denars, above 0. */
-  amountMkd: number;
+  amountMinor: number;
 }
 
 /** Only the fields that are present change. `null` takes the value away. */
 export interface BillChange {
-  actualAmountMkd?: number | null;
+  actualAmountMinor?: number | null;
   invoiceRef?: string | null;
 }
 

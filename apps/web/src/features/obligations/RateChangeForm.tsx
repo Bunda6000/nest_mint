@@ -1,4 +1,4 @@
-import { suggestedPaymentMkd } from '@nestmint/finance-engine';
+import { suggestedPaymentMinor } from '@nestmint/finance-engine';
 import { useT } from '../../i18n/translate';
 import {
   type CreateRateChangeData,
@@ -52,12 +52,12 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
 
   let suggestion: number | null = null;
   if (details && rate.status === 'ok' && MONTH.test(effectiveMonth) && loan.endMonth) {
-    suggestion = suggestedPaymentMkd(
+    suggestion = suggestedPaymentMinor(
       {
-        principalMkd: details.principalMkd,
+        principalMinor: details.principalMinor,
         startMonth: loan.startMonth,
         endMonth: loan.endMonth,
-        initial: { annualRateBp: details.annualRateBp, monthlyPaymentMkd: loan.expectedAmountMkd },
+        initial: { annualRateBp: details.annualRateBp, monthlyPaymentMinor: loan.expectedAmountMinor },
         changes: details.rateChanges,
       },
       effectiveMonth,
@@ -73,11 +73,11 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
     const result = createRateChangeSchema.safeParse({
       effectiveMonth,
       annualRateBp: rate.status === 'ok' ? rate.basisPoints : undefined,
-      monthlyPaymentMkd: payment.status === 'ok' ? payment.value : undefined,
+      monthlyPaymentMinor: payment.status === 'ok' ? payment.value : undefined,
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
     if (rate.status === 'invalid') found.annualRateBp = rate.message;
-    if (payment.status === 'invalid') found.monthlyPaymentMkd = payment.message;
+    if (payment.status === 'invalid') found.monthlyPaymentMinor = payment.message;
     if (!result.success || rate.status === 'invalid' || payment.status === 'invalid') {
       setErrors(found);
       return;
@@ -146,11 +146,11 @@ export function RateChangeForm({ loan, onSave, onCancel }: RateChangeFormProps) 
             autoComplete="off"
             value={paymentText}
             onChange={(event) => setPaymentText(event.target.value)}
-            aria-invalid={errors.monthlyPaymentMkd ? true : undefined}
+            aria-invalid={errors.monthlyPaymentMinor ? true : undefined}
             aria-describedby="rate-payment-hint"
             className={input}
           />
-          <FieldError message={errors.monthlyPaymentMkd} />
+          <FieldError message={errors.monthlyPaymentMinor} />
         </div>
       </div>
       <p id="rate-payment-hint" aria-live="polite" className="-mt-2 min-h-5 text-sm text-gray-500">

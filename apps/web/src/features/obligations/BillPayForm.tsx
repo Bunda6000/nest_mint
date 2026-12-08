@@ -1,5 +1,5 @@
 import { useT } from '../../i18n/translate';
-import { amountMkdSchema, isoDateSchema } from '@nestmint/shared';
+import { amountMinorSchema, isoDateSchema } from '@nestmint/shared';
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { localDay } from '../../format';
@@ -7,22 +7,22 @@ import { parseAmount } from '../spending/amount';
 
 export interface PaymentValues {
   paidOn: string;
-  amountMkd: number;
+  amountMinor: number;
 }
 
 interface BillPayFormProps {
   /** What the bill costs now: the amount the box starts with. */
-  amountMkd: number;
+  amountMinor: number;
   /** Called with checked values. Throw the ApiError to show the server's message in the form. */
   onPay: (values: PaymentValues) => Promise<void>;
   onCancel: () => void;
 }
 
 /** Confirm a payment: the day (today) and the amount (what the bill costs), both editable. */
-export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
+export function BillPayForm({ amountMinor, onPay, onCancel }: BillPayFormProps) {
   const { t } = useT();
   const id = useId();
-  const [amountText, setAmountText] = useState(String(amountMkd));
+  const [amountText, setAmountText] = useState(String(amountMinor));
   const [day, setDay] = useState(localDay());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string | null>(null);
@@ -37,9 +37,9 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
     const found: Record<string, string> = {};
     const date = isoDateSchema.safeParse(day);
     if (!date.success) found.paidOn = date.error.issues[0]!.message;
-    const amount = amountMkdSchema.safeParse(parsed.status === 'ok' ? parsed.value : undefined);
-    if (!amount.success) found.amountMkd = amount.error.issues[0]!.message;
-    if (parsed.status === 'invalid') found.amountMkd = parsed.message;
+    const amount = amountMinorSchema.safeParse(parsed.status === 'ok' ? parsed.value : undefined);
+    if (!amount.success) found.amountMinor = amount.error.issues[0]!.message;
+    if (parsed.status === 'invalid') found.amountMinor = parsed.message;
     if (!date.success || !amount.success || parsed.status === 'invalid') {
       setErrors(found);
       return;
@@ -48,7 +48,7 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
 
     setSaving(true);
     try {
-      await onPay({ paidOn: date.data, amountMkd: amount.data });
+      await onPay({ paidOn: date.data, amountMinor: amount.data });
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.details);
@@ -96,12 +96,12 @@ export function BillPayForm({ amountMkd, onPay, onCancel }: BillPayFormProps) {
             autoComplete="off"
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
-            aria-invalid={errors.amountMkd ? true : undefined}
+            aria-invalid={errors.amountMinor ? true : undefined}
             className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
           />
-          {errors.amountMkd && (
+          {errors.amountMinor && (
             <p role="alert" className="text-sm text-red-700">
-              {errors.amountMkd}
+              {errors.amountMinor}
             </p>
           )}
         </div>

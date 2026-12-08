@@ -30,7 +30,7 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
 
   async function spend(
     user: E2eUser,
-    amountMkd: number,
+    amountMinor: number,
     occurredOn: string,
     name = 'Groceries',
     kind?: 'cash_withdrawal',
@@ -38,7 +38,7 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
     const response = await e2e
       .post('/transactions', user, {
         categoryId: (await category(user, name)).id,
-        amountMkd,
+        amountMinor,
         occurredOn,
         ...(kind ? { kind } : {}),
       })
@@ -51,7 +51,7 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       .post('/income', user, {
         recurrence: 'monthly',
         name: 'Salary',
-        amountMkd: 100_000,
+        amountMinor: 100_000,
         startMonth: '2026-01',
         payDay: 25,
         ...over,
@@ -106,24 +106,24 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
           categoryName: 'Mortgage',
           groupId: mortgage.groupId,
           groupName: mortgage.groupName,
-          amountMkd: 20_000,
+          amountMinor: 20_000,
         },
         {
           categoryId: groceries.id,
           categoryName: 'Groceries',
           groupId: groceries.groupId,
           groupName: groceries.groupName,
-          amountMkd: 8_000,
+          amountMinor: 8_000,
         },
         {
           categoryId: restaurants.id,
           categoryName: 'Restaurants',
           groupId: restaurants.groupId,
           groupName: restaurants.groupName,
-          amountMkd: 1_500,
+          amountMinor: 1_500,
         },
       ]);
-      expect(result.top.map((t) => [t.amountMkd, t.categoryName])).toEqual([
+      expect(result.top.map((t) => [t.amountMinor, t.categoryName])).toEqual([
         [20_000, 'Mortgage'],
         [5_000, 'Groceries'],
         [3_000, 'Groceries'],
@@ -140,8 +140,8 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       const result = await breakdown(user, '2026-06');
       const summary = (await e2e.get('/summary?month=2026-06', user).expect(200))
         .body as MonthSummaryResponse;
-      expect(result.categories.reduce((t, c) => t + c.amountMkd, 0)).toBe(summary.expensesMkd);
-      expect(result.top[0]).toMatchObject({ amountMkd: 10_000, kind: 'cash_withdrawal' });
+      expect(result.categories.reduce((t, c) => t + c.amountMinor, 0)).toBe(summary.expensesMinor);
+      expect(result.top[0]).toMatchObject({ amountMinor: 10_000, kind: 'cash_withdrawal' });
     });
 
     it('only counts the month asked for, first and last day included', async () => {
@@ -151,8 +151,8 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       await spend(user, 400, '2026-06-30');
       await spend(user, 800, '2026-07-01');
       const result = await breakdown(user, '2026-06');
-      expect(result.categories.map((c) => c.amountMkd)).toEqual([600]);
-      expect(result.top.map((t) => t.amountMkd)).toEqual([400, 200]);
+      expect(result.categories.map((c) => c.amountMinor)).toEqual([600]);
+      expect(result.top.map((t) => t.amountMinor)).toEqual([400, 200]);
     });
 
     it('lists at most five transactions, biggest first, newest first on a tie', async () => {
@@ -169,7 +169,7 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
         await spend(user, amount, `2026-06-${day}`);
       }
       const { top } = await breakdown(user, '2026-06');
-      expect(top.map((t) => [t.amountMkd, t.occurredOn])).toEqual([
+      expect(top.map((t) => [t.amountMinor, t.occurredOn])).toEqual([
         [9_000, '2026-06-02'],
         [7_000, '2026-06-05'],
         [5_000, '2026-06-04'],
@@ -185,7 +185,7 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
         await e2e
           .post('/transactions', user, {
             categoryId,
-            amountMkd: 5_000,
+            amountMinor: 5_000,
             occurredOn: '2026-06-10',
             note,
           })
@@ -207,8 +207,8 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
     it('follows edits and deletes', async () => {
       const user = await e2e.newUser();
       const id = await spend(user, 5_000, '2026-06-02');
-      await e2e.patch(`/transactions/${id}`, user, { amountMkd: 9_000 }).expect(200);
-      expect((await breakdown(user, '2026-06')).categories[0]!.amountMkd).toBe(9_000);
+      await e2e.patch(`/transactions/${id}`, user, { amountMinor: 9_000 }).expect(200);
+      expect((await breakdown(user, '2026-06')).categories[0]!.amountMinor).toBe(9_000);
       await e2e.delete(`/transactions/${id}`, user).expect(204);
       expect(await breakdown(user, '2026-06')).toEqual({
         month: '2026-06',
@@ -223,8 +223,8 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       await spend(b, 99_999, '2026-06-02', 'Mortgage');
       await spend(a, 100, '2026-06-02');
       const result = await breakdown(a, '2026-06');
-      expect(result.categories.map((c) => c.amountMkd)).toEqual([100]);
-      expect(result.top.map((t) => t.amountMkd)).toEqual([100]);
+      expect(result.categories.map((c) => c.amountMinor)).toEqual([100]);
+      expect(result.top.map((t) => t.amountMinor)).toEqual([100]);
     });
   });
 
@@ -239,29 +239,29 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
 
     it('gives income, expenses, net, running total and savings rate per month', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 100_000, startMonth: '2026-04' });
+      await salary(user, { amountMinor: 100_000, startMonth: '2026-04' });
       await spend(user, 60_000, '2026-04-10');
       await spend(user, 120_000, '2026-05-10');
       await spend(user, 40_000, '2026-06-10');
 
       const { months } = await history(user, '2026-06');
       const last3 = months.slice(-3);
-      expect(last3.map((m) => m.incomeMkd)).toEqual([100_000, 100_000, 100_000]);
-      expect(last3.map((m) => m.expensesMkd)).toEqual([60_000, 120_000, 40_000]);
-      expect(last3.map((m) => m.netMkd)).toEqual([40_000, -20_000, 60_000]);
-      expect(last3.map((m) => m.cumulativeNetMkd)).toEqual([40_000, 20_000, 80_000]);
+      expect(last3.map((m) => m.incomeMinor)).toEqual([100_000, 100_000, 100_000]);
+      expect(last3.map((m) => m.expensesMinor)).toEqual([60_000, 120_000, 40_000]);
+      expect(last3.map((m) => m.netMinor)).toEqual([40_000, -20_000, 60_000]);
+      expect(last3.map((m) => m.cumulativeNetMinor)).toEqual([40_000, 20_000, 80_000]);
       expect(last3[1]!.savingsRate).toBeCloseTo(-0.2, 10);
-      expect(months[0]).toMatchObject({ incomeMkd: 0, expensesMkd: 0, savingsRate: null });
+      expect(months[0]).toMatchObject({ incomeMinor: 0, expensesMinor: 0, savingsRate: null });
     });
 
     it('agrees with /summary for every one of the twelve months', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 80_000, startMonth: '2025-09', endMonth: '2026-03' });
+      await salary(user, { amountMinor: 80_000, startMonth: '2025-09', endMonth: '2026-03' });
       await e2e
         .post('/income', user, {
           recurrence: 'one_off',
           name: 'Bonus',
-          amountMkd: 25_000,
+          amountMinor: 25_000,
           receivedOn: '2025-12-31',
         })
         .expect(201);
@@ -283,19 +283,19 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
           .body as MonthSummaryResponse;
         expect({
           month: m.month,
-          i: m.incomeMkd,
-          e: m.expensesMkd,
-          n: m.netMkd,
+          i: m.incomeMinor,
+          e: m.expensesMinor,
+          n: m.netMinor,
           r: m.savingsRate,
         }).toEqual({
           month: summary.month,
-          i: summary.incomeMkd,
-          e: summary.expensesMkd,
-          n: summary.netMkd,
+          i: summary.incomeMinor,
+          e: summary.expensesMinor,
+          n: summary.netMinor,
           r: summary.savingsRate,
         });
       }
-      expect(months.at(-1)!.cumulativeNetMkd).toBe(months.reduce((t, m) => t + m.netMkd, 0));
+      expect(months.at(-1)!.cumulativeNetMinor).toBe(months.reduce((t, m) => t + m.netMinor, 0));
     });
 
     it('ignores spending outside the twelve months and includes both ends', async () => {
@@ -305,21 +305,21 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       await spend(user, 1_000, '2025-07-01');
       await spend(user, 2_000, '2026-06-30');
       const { months } = await history(user, '2026-06');
-      expect(months[0]!.expensesMkd).toBe(1_000);
-      expect(months[11]!.expensesMkd).toBe(2_000);
-      expect(months.reduce((t, m) => t + m.expensesMkd, 0)).toBe(3_000);
+      expect(months[0]!.expensesMinor).toBe(1_000);
+      expect(months[11]!.expensesMinor).toBe(2_000);
+      expect(months.reduce((t, m) => t + m.expensesMinor, 0)).toBe(3_000);
     });
 
     it('matches Budget.xlsx January 2025 (income 146,308, expenses 82,272)', async () => {
       const user = await e2e.newUser();
-      await salary(user, { amountMkd: 146_308, startMonth: '2024-06' });
+      await salary(user, { amountMinor: 146_308, startMonth: '2024-06' });
       for (const amount of [40_000, 25_000, 10_000, 7_272]) await spend(user, amount, '2025-01-15');
       const january = (await history(user, '2025-01')).months[11]!;
       expect(january).toMatchObject({
         month: '2025-01',
-        incomeMkd: 146_308,
-        expensesMkd: 82_272,
-        netMkd: 64_036,
+        incomeMinor: 146_308,
+        expensesMinor: 82_272,
+        netMinor: 64_036,
       });
       expect(january.savingsRate).toBeCloseTo(0.4377, 4);
     });
@@ -327,11 +327,11 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
     it("never shows another user's income or spending", async () => {
       const a = await e2e.newUser();
       const b = await e2e.newUser();
-      await salary(b, { amountMkd: 999_999 });
+      await salary(b, { amountMinor: 999_999 });
       await spend(b, 500_000, '2026-06-02');
-      await salary(a, { amountMkd: 50_000, startMonth: '2026-06' });
+      await salary(a, { amountMinor: 50_000, startMonth: '2026-06' });
       const june = (await history(a, '2026-06')).months[11]!;
-      expect(june).toMatchObject({ incomeMkd: 50_000, expensesMkd: 0 });
+      expect(june).toMatchObject({ incomeMinor: 50_000, expensesMinor: 0 });
     });
   });
 
@@ -350,9 +350,9 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
         .body as SavingsIdeasResponse;
       expect(body.months).toEqual(['2026-09', '2026-10']);
       const trim = body.ideas.find((i) => i.kind === 'trim')!;
-      expect(trim).toMatchObject({ categoryName: 'Restaurants', monthlyImpactMkd: 1_500 });
+      expect(trim).toMatchObject({ categoryName: 'Restaurants', monthlyImpactMinor: 1_500 });
       expect(trim.method).toContain('15% of 10,000 = 1,500');
-      expect(body.totalYearlyMkd).toBe(body.totalMonthlyMkd * 12);
+      expect(body.totalYearlyMinor).toBe(body.totalMonthlyMinor * 12);
 
       const other = await e2e.newUser();
       const empty = (await e2e.get('/insights/ideas?month=2026-11', other).expect(200))

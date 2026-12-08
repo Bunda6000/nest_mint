@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { amountMkdSchema, isoDateSchema } from './transactions.js';
+import { amountMinorSchema, isoDateSchema } from './transactions.js';
 
 /** Paid once it has a payment; otherwise overdue when its due date has passed, else due. */
 export const BILL_STATUSES = ['due', 'overdue', 'paid'] as const;
@@ -23,13 +23,13 @@ export interface BillResponse {
   /** The date it is due, "YYYY-MM-DD". */
   dueDate: string;
   /** The obligation's expected amount when the bill was created. */
-  expectedAmountMkd: number;
+  expectedAmountMinor: number;
   /** The real amount from the invoice, once entered; null until then. */
-  actualAmountMkd: number | null;
+  actualAmountMinor: number | null;
   /** The invoice reference, when entered. */
   invoiceRef: string | null;
   /** What the bill costs now: the amount paid if paid, else the actual, else the expected amount. */
-  amountMkd: number;
+  amountMinor: number;
   status: BillStatus;
   /** Paid only: the day it was paid, "YYYY-MM-DD". */
   paidOn: string | null;
@@ -81,7 +81,7 @@ const invoiceRefSchema = z
 export const payBillSchema = z
   .object({
     paidOn: isoDateSchema.optional(),
-    amountMkd: amountMkdSchema.optional(),
+    amountMinor: amountMinorSchema.optional(),
   })
   .strict();
 
@@ -109,7 +109,7 @@ export type PayBillsData = z.output<typeof payBillsSchema>;
  */
 export const updateBillSchema = z
   .object({
-    actualAmountMkd: amountMkdSchema.nullable().optional(),
+    actualAmountMinor: amountMinorSchema.nullable().optional(),
     invoiceRef: invoiceRefSchema,
   })
   .strict()

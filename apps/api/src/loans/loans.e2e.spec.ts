@@ -32,13 +32,13 @@ describe.skipIf(!process.env.DATABASE_URL)('loan extra payments and payoff', () 
           name: 'Mortgage',
           lender: 'Bank',
           loanType: 'housing',
-          principalMkd: 120_000,
+          principalMinor: 120_000,
           annualRateBp: 0,
           categoryId: await category(user, 'Electricity'),
           dueDay: 5,
           startMonth: '2026-01',
           endMonth: '2026-12',
-          monthlyPaymentMkd: 10_000,
+          monthlyPaymentMinor: 10_000,
         })
         .expect(201)
     ).body as ObligationResponse;
@@ -68,51 +68,51 @@ describe.skipIf(!process.env.DATABASE_URL)('loan extra payments and payoff', () 
       await e2e
         .post(`/obligations/${loan.id}/extra-payments`, user, {
           paidOn: '2026-05-10',
-          amountMkd: 20_000,
+          amountMinor: 20_000,
           effect: 'shorten',
         })
         .expect(201)
     ).body as ObligationResponse;
     expect(updated.endMonth).toBe('2026-10');
     expect(updated.loan!.extraPayments).toMatchObject([
-      { paidOn: '2026-05-10', amountMkd: 20_000, kind: 'extra' },
+      { paidOn: '2026-05-10', amountMinor: 20_000, kind: 'extra' },
     ]);
-    expect((await billsIn(user, '2026-10')).map((b) => b.expectedAmountMkd)).toEqual([10_000]);
+    expect((await billsIn(user, '2026-10')).map((b) => b.expectedAmountMinor)).toEqual([10_000]);
     expect(await e2e.prisma.bill.count({ where: { obligationId: loan.id } })).toBe(1);
     const expenses = await expensesIn(user, '2026-05');
     expect(expenses).toHaveLength(1);
-    expect(expenses[0]).toMatchObject({ amountMkd: 20_000, note: 'Extra payment · Mortgage' });
+    expect(expenses[0]).toMatchObject({ amountMinor: 20_000, note: 'Extra payment · Mortgage' });
   });
 
   it('lower_payment: needs the new payment, keeps the end date and moves unpaid bills', async () => {
     const user = await e2e.newUser();
     const loan = await addLoan(user);
     await billsIn(user, '2026-09');
-    const body = { paidOn: '2026-05-10', amountMkd: 20_000, effect: 'lower_payment' };
+    const body = { paidOn: '2026-05-10', amountMinor: 20_000, effect: 'lower_payment' };
     const refused = await e2e
       .post(`/obligations/${loan.id}/extra-payments`, user, body)
       .expect(400);
-    expect(Object.keys(refused.body.error.details)).toContain('newMonthlyPaymentMkd');
+    expect(Object.keys(refused.body.error.details)).toContain('newMonthlyPaymentMinor');
     const updated = (
       await e2e
         .post(`/obligations/${loan.id}/extra-payments`, user, {
           ...body,
-          newMonthlyPaymentMkd: 6_000,
+          newMonthlyPaymentMinor: 6_000,
         })
         .expect(201)
     ).body as ObligationResponse;
     expect(updated.endMonth).toBe('2026-12');
     expect(updated.loan!.rateChanges).toEqual([
-      { effectiveMonth: '2026-06', annualRateBp: 0, monthlyPaymentMkd: 6_000 },
+      { effectiveMonth: '2026-06', annualRateBp: 0, monthlyPaymentMinor: 6_000 },
     ]);
-    expect((await billsIn(user, '2026-09')).map((b) => b.expectedAmountMkd)).toEqual([6_000]);
+    expect((await billsIn(user, '2026-09')).map((b) => b.expectedAmountMinor)).toEqual([6_000]);
   });
 
   it('refuses a payment that pays everything off, a plain bill and other users', async () => {
     const user = await e2e.newUser();
     const other = await e2e.newUser();
     const loan = await addLoan(user);
-    const body = { paidOn: '2026-05-10', amountMkd: 90_000, effect: 'none' };
+    const body = { paidOn: '2026-05-10', amountMinor: 90_000, effect: 'none' };
     await e2e.post(`/obligations/${loan.id}/extra-payments`, user, body).expect(400);
     await e2e.post(`/obligations/${loan.id}/extra-payments`, other, body).expect(404);
     expect(await expensesIn(user, '2026-05')).toEqual([]);
@@ -126,15 +126,15 @@ describe.skipIf(!process.env.DATABASE_URL)('loan extra payments and payoff', () 
     await billsIn(user, '2026-10');
     const updated = (
       await e2e
-        .post(`/obligations/${loan.id}/payoff`, user, { paidOn: '2026-10-05', amountMkd: 40_000 })
+        .post(`/obligations/${loan.id}/payoff`, user, { paidOn: '2026-10-05', amountMinor: 40_000 })
         .expect(201)
     ).body as ObligationResponse;
     expect(updated.endMonth).toBe('2026-10');
-    expect(updated.loan!.extraPayments).toMatchObject([{ amountMkd: 40_000, kind: 'payoff' }]);
+    expect(updated.loan!.extraPayments).toMatchObject([{ amountMinor: 40_000, kind: 'payoff' }]);
     expect(await e2e.prisma.bill.count({ where: { obligationId: loan.id } })).toBe(1);
     expect(await expensesIn(user, '2026-10')).toMatchObject([{ note: 'Loan payoff · Mortgage' }]);
     await e2e
-      .post(`/obligations/${loan.id}/payoff`, user, { paidOn: '2026-10-06', amountMkd: 1 })
+      .post(`/obligations/${loan.id}/payoff`, user, { paidOn: '2026-10-06', amountMinor: 1 })
       .expect(409);
   });
 
@@ -145,11 +145,11 @@ describe.skipIf(!process.env.DATABASE_URL)('loan extra payments and payoff', () 
       userId: user.id,
       obligationId: loan.id,
       paidOn: new Date('2026-05-10T00:00:00Z'),
-      amountMkd: 1_000,
+      amountMinor: 1_000,
       kind: 'extra' as const,
     };
     await expect(
-      e2e.prisma.loanExtraPayment.create({ data: { ...row, amountMkd: 0 } }),
+      e2e.prisma.loanExtraPayment.create({ data: { ...row, amountMinor: 0 } }),
     ).rejects.toThrow();
     await e2e.prisma.loanExtraPayment.create({ data: row });
     await e2e.prisma.obligation.delete({ where: { id: loan.id } });

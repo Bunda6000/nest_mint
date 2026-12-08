@@ -81,8 +81,8 @@ export class BudgetImportService {
       year,
       incomeCreated: plan.income.length,
       expensesCreated: plan.expenses.length,
-      incomeTotalMkd: plan.incomeTotalMkd,
-      expensesTotalMkd: plan.expensesTotalMkd,
+      incomeTotalMinor: plan.incomeTotalMinor,
+      expensesTotalMinor: plan.expensesTotalMinor,
     };
   }
 

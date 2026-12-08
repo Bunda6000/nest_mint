@@ -7,7 +7,7 @@ import type { IncomeChange, IncomeRepository, NewIncome } from './income.reposit
 interface Row {
   id: string;
   name: string;
-  amountMkd: number;
+  amountMinor: bigint;
   recurrence: IncomeRecurrence;
   receivedOn: Date | null;
   startMonth: Date | null;
@@ -23,7 +23,7 @@ const month = (date: Date | null) => (date ? date.toISOString().slice(0, 7) : nu
 const toResponse = (row: Row): IncomeResponse => ({
   id: row.id,
   name: row.name,
-  amountMkd: row.amountMkd,
+  amountMinor: Number(row.amountMinor),
   recurrence: row.recurrence,
   receivedOn: day(row.receivedOn),
   startMonth: month(row.startMonth),
@@ -45,7 +45,7 @@ export class PrismaIncomeRepository implements IncomeRepository {
         id: randomUUID(),
         userId,
         name: input.name,
-        amountMkd: input.amountMkd,
+        amountMinor: input.amountMinor,
         recurrence: input.recurrence,
         receivedOn: input.receivedOn ? toDay(input.receivedOn) : null,
         startMonth: input.startMonth ? toMonthStart(input.startMonth) : null,
@@ -74,7 +74,7 @@ export class PrismaIncomeRepository implements IncomeRepository {
       where: { id, userId },
       data: {
         ...(change.name !== undefined ? { name: change.name } : {}),
-        ...(change.amountMkd !== undefined ? { amountMkd: change.amountMkd } : {}),
+        ...(change.amountMinor !== undefined ? { amountMinor: change.amountMinor } : {}),
         ...(change.receivedOn !== undefined ? { receivedOn: toDay(change.receivedOn) } : {}),
         ...(change.startMonth !== undefined ? { startMonth: toMonthStart(change.startMonth) } : {}),
         ...(change.endMonth !== undefined

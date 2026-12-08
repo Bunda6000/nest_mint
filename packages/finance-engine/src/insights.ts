@@ -49,7 +49,7 @@ export interface AmountItem {
   /** Unique id of the thing, such as a category group. Items with the same key are added together. */
   key: string;
   label: string;
-  /** Whole denars. Items of 0 are left out. */
+  /** In hundredths. Items of 0 are left out. */
   amount: Money;
 }
 

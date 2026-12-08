@@ -8,8 +8,8 @@ import { type MonthlySummary, monthlySummary } from './monthly-summary.js';
  */
 export interface IncomeSource {
   recurrence: 'monthly' | 'one_off';
-  /** Whole denars. */
-  amountMkd: Money;
+  /** In hundredths. */
+  amountMinor: Money;
   /** One-off only, "YYYY-MM-DD". */
   receivedOn: string | null;
   /** Monthly only, "YYYY-MM". */
@@ -40,8 +40,8 @@ export function incomeInMonth(sources: readonly IncomeSource[], month: string): 
   assertMonth(month, 'month');
   let total = 0;
   for (const source of sources) {
-    assertMoney(source.amountMkd, 'income amount');
-    if (source.amountMkd < 0) throw new RangeError('income amount must not be negative');
+    assertMoney(source.amountMinor, 'income amount');
+    if (source.amountMinor < 0) throw new RangeError('income amount must not be negative');
 
     if (source.recurrence === 'monthly') {
       const { startMonth, endMonth } = source;
@@ -55,14 +55,14 @@ export function incomeInMonth(sources: readonly IncomeSource[], month: string): 
       }
       // "YYYY-MM" strings sort in calendar order, also across a year boundary.
       if (startMonth <= month && (endMonth === null || month <= endMonth)) {
-        total += source.amountMkd;
+        total += source.amountMinor;
       }
     } else if (source.recurrence === 'one_off') {
       const { receivedOn } = source;
       if (receivedOn === null || !DAY.test(receivedOn)) {
         throw new RangeError('one-off income needs a date like "2026-11-03"');
       }
-      if (receivedOn.slice(0, 7) === month) total += source.amountMkd;
+      if (receivedOn.slice(0, 7) === month) total += source.amountMinor;
     } else {
       throw new RangeError(`unknown income recurrence "${String(source.recurrence)}"`);
     }

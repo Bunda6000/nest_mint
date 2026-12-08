@@ -77,7 +77,7 @@ export class InMemoryGoals implements GoalsRepository {
       .map((row) => ({
         id: row.id,
         goalId: row.goalId,
-        amountMkd: row.amountMkd,
+        amountMinor: row.amountMinor,
         occurredOn: row.occurredOn,
         note: row.note,
       }));

@@ -32,7 +32,7 @@ beforeEach(() => {
 const salary = (user: string, over: Partial<NewIncome> = {}): Promise<IncomeResponse> =>
   income.create(user, {
     name: 'Salary',
-    amountMkd: 100_000,
+    amountMinor: 100_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2025-01',
@@ -41,10 +41,10 @@ const salary = (user: string, over: Partial<NewIncome> = {}): Promise<IncomeResp
     ...over,
   });
 
-const bonus = (user: string, amountMkd: number, receivedOn: string) =>
+const bonus = (user: string, amountMinor: number, receivedOn: string) =>
   income.create(user, {
     name: 'Bonus',
-    amountMkd,
+    amountMinor,
     recurrence: 'one_off',
     receivedOn,
     startMonth: null,
@@ -54,11 +54,11 @@ const bonus = (user: string, amountMkd: number, receivedOn: string) =>
 
 const spend = (
   user: string,
-  amountMkd: number,
+  amountMinor: number,
   occurredOn: string,
   categoryId = 'food',
   kind: 'expense' | 'cash_withdrawal' = 'expense',
-) => transactions.create(user, { kind, categoryId, amountMkd, occurredOn, note: null });
+) => transactions.create(user, { kind, categoryId, amountMinor, occurredOn, note: null });
 
 describe('breakdown', () => {
   it('totals each category of the month, biggest first, with its group', async () => {
@@ -75,21 +75,21 @@ describe('breakdown', () => {
         categoryName: 'Rent',
         groupId: 'g-home',
         groupName: 'Housing',
-        amountMkd: 20_000,
+        amountMinor: 20_000,
       },
       {
         categoryId: 'food',
         categoryName: 'Groceries',
         groupId: 'g-food',
         groupName: 'Food',
-        amountMkd: 8_000,
+        amountMinor: 8_000,
       },
       {
         categoryId: 'cafe',
         categoryName: 'Restaurants',
         groupId: 'g-food',
         groupName: 'Food',
-        amountMkd: 1_500,
+        amountMinor: 1_500,
       },
     ]);
   });
@@ -100,10 +100,10 @@ describe('breakdown', () => {
     await spend(A, 10_000, '2026-11-03', 'rent', 'cash_withdrawal');
 
     const { categories } = await service.breakdown(A, '2026-11');
-    const sum = categories.reduce((total, c) => total + c.amountMkd, 0);
+    const sum = categories.reduce((total, c) => total + c.amountMinor, 0);
     const month = await new SummaryService(income, transactions).month(A, '2026-11');
     expect(sum).toBe(15_000);
-    expect(sum).toBe(month.expensesMkd);
+    expect(sum).toBe(month.expensesMinor);
   });
 
   it('only counts the month asked for, first and last day included', async () => {
@@ -112,8 +112,8 @@ describe('breakdown', () => {
     await spend(A, 400, '2026-11-30');
     await spend(A, 800, '2026-12-01');
     const { categories, top } = await service.breakdown(A, '2026-11');
-    expect(categories.map((c) => c.amountMkd)).toEqual([600]);
-    expect(top.map((t) => t.amountMkd)).toEqual([400, 200]);
+    expect(categories.map((c) => c.amountMinor)).toEqual([600]);
+    expect(top.map((t) => t.amountMinor)).toEqual([400, 200]);
   });
 
   it('lists the five biggest transactions, biggest first, newest first on a tie', async () => {
@@ -129,7 +129,7 @@ describe('breakdown', () => {
       await spend(A, amount, `2026-11-${day}`);
     }
     const { top } = await service.breakdown(A, '2026-11');
-    expect(top.map((t) => [t.amountMkd, t.occurredOn])).toEqual([
+    expect(top.map((t) => [t.amountMinor, t.occurredOn])).toEqual([
       [9_000, '2026-11-02'],
       [7_000, '2026-11-05'],
       [5_000, '2026-11-04'],
@@ -144,7 +144,7 @@ describe('breakdown', () => {
       await transactions.create(A, {
         kind: 'expense',
         categoryId: 'food',
-        amountMkd: 5_000,
+        amountMinor: 5_000,
         occurredOn: '2026-11-10',
         note,
       });
@@ -170,8 +170,8 @@ describe('breakdown', () => {
     await spend(B, 99_999, '2026-11-02', 'rent');
     await spend(A, 100, '2026-11-02');
     const { categories, top } = await service.breakdown(A, '2026-11');
-    expect(categories.map((c) => c.amountMkd)).toEqual([100]);
-    expect(top.map((t) => t.amountMkd)).toEqual([100]);
+    expect(categories.map((c) => c.amountMinor)).toEqual([100]);
+    expect(top.map((t) => t.amountMinor)).toEqual([100]);
   });
 });
 
@@ -184,25 +184,25 @@ describe('history', () => {
   });
 
   it('gives income, expenses, net, running total and savings rate per month', async () => {
-    await salary(A, { amountMkd: 100_000, startMonth: '2026-09' });
+    await salary(A, { amountMinor: 100_000, startMonth: '2026-09' });
     await spend(A, 60_000, '2026-09-10');
     await spend(A, 120_000, '2026-10-10');
     await spend(A, 40_000, '2026-11-10');
 
     const { months } = await service.history(A, '2026-11');
     const last3 = months.slice(-3);
-    expect(last3.map((m) => m.incomeMkd)).toEqual([100_000, 100_000, 100_000]);
-    expect(last3.map((m) => m.expensesMkd)).toEqual([60_000, 120_000, 40_000]);
-    expect(last3.map((m) => m.netMkd)).toEqual([40_000, -20_000, 60_000]);
-    expect(last3.map((m) => m.cumulativeNetMkd)).toEqual([40_000, 20_000, 80_000]);
+    expect(last3.map((m) => m.incomeMinor)).toEqual([100_000, 100_000, 100_000]);
+    expect(last3.map((m) => m.expensesMinor)).toEqual([60_000, 120_000, 40_000]);
+    expect(last3.map((m) => m.netMinor)).toEqual([40_000, -20_000, 60_000]);
+    expect(last3.map((m) => m.cumulativeNetMinor)).toEqual([40_000, 20_000, 80_000]);
     expect(last3[1]!.savingsRate).toBeCloseTo(-0.2, 10);
     // Months before the salary started: nothing in, nothing out.
     expect(months[0]).toEqual({
       month: '2025-12',
-      incomeMkd: 0,
-      expensesMkd: 0,
-      netMkd: 0,
-      cumulativeNetMkd: 0,
+      incomeMinor: 0,
+      expensesMinor: 0,
+      netMinor: 0,
+      cumulativeNetMinor: 0,
       savingsRate: null,
     });
   });
@@ -211,42 +211,42 @@ describe('history', () => {
     await bonus(A, 30_000, '2026-11-15');
     await spend(A, 10_000, '2026-11-16', 'rent', 'cash_withdrawal');
     const november = (await service.history(A, '2026-11')).months[11]!;
-    expect(november).toMatchObject({ incomeMkd: 30_000, expensesMkd: 10_000, netMkd: 20_000 });
+    expect(november).toMatchObject({ incomeMinor: 30_000, expensesMinor: 10_000, netMinor: 20_000 });
   });
 
   it('ignores spending outside the twelve months', async () => {
     await spend(A, 77_000, '2025-11-30');
     await spend(A, 88_000, '2026-12-01');
     const { months } = await service.history(A, '2026-11');
-    expect(months.every((m) => m.expensesMkd === 0)).toBe(true);
+    expect(months.every((m) => m.expensesMinor === 0)).toBe(true);
   });
 
   it('includes the first day of the first month and the last day of the last', async () => {
     await spend(A, 1_000, '2025-12-01');
     await spend(A, 2_000, '2026-11-30');
     const { months } = await service.history(A, '2026-11');
-    expect(months[0]!.expensesMkd).toBe(1_000);
-    expect(months[11]!.expensesMkd).toBe(2_000);
+    expect(months[0]!.expensesMinor).toBe(1_000);
+    expect(months[11]!.expensesMinor).toBe(2_000);
   });
 
   it('matches Budget.xlsx January 2025 (income 146,308, expenses 82,272)', async () => {
-    await salary(A, { amountMkd: 146_308, startMonth: '2024-06' });
+    await salary(A, { amountMinor: 146_308, startMonth: '2024-06' });
     for (const amount of [40_000, 25_000, 10_000, 7_272]) await spend(A, amount, '2025-01-15');
     const january = (await service.history(A, '2025-01')).months[11]!;
     expect(january).toMatchObject({
       month: '2025-01',
-      incomeMkd: 146_308,
-      expensesMkd: 82_272,
-      netMkd: 64_036,
+      incomeMinor: 146_308,
+      expensesMinor: 82_272,
+      netMinor: 64_036,
     });
     expect(january.savingsRate).toBeCloseTo(0.4377, 4);
   });
 
   it("never shows another user's income or spending", async () => {
-    await salary(B, { amountMkd: 999_999 });
+    await salary(B, { amountMinor: 999_999 });
     await spend(B, 500_000, '2026-11-02');
-    await salary(A, { amountMkd: 50_000, startMonth: '2026-11' });
+    await salary(A, { amountMinor: 50_000, startMonth: '2026-11' });
     const november = (await service.history(A, '2026-11')).months[11]!;
-    expect(november).toMatchObject({ incomeMkd: 50_000, expensesMkd: 0 });
+    expect(november).toMatchObject({ incomeMinor: 50_000, expensesMinor: 0 });
   });
 });

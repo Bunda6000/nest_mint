@@ -27,33 +27,33 @@ export function addMonths(month: string, months: number): string {
  * (153,750 = 5,500 + 48 × 3,075 + 650). One installment per month.
  */
 export interface InstallmentPlan {
-  contractTotalMkd: number;
+  contractTotalMinor: number;
   /** The amount of every installment, in order. They add up to the contract total. */
   amounts: number[];
 }
 
 export function installmentPlan(
-  contractTotalMkd: number,
-  firstInstallmentMkd: number,
-  regularInstallmentMkd: number,
+  contractTotalMinor: number,
+  firstInstallmentMinor: number,
+  regularInstallmentMinor: number,
 ): InstallmentPlan {
-  assertAmount(contractTotalMkd, 'contractTotalMkd');
-  assertAmount(firstInstallmentMkd, 'firstInstallmentMkd');
-  assertAmount(regularInstallmentMkd, 'regularInstallmentMkd');
-  if (firstInstallmentMkd > contractTotalMkd) {
-    throw new RangeError('firstInstallmentMkd must not be more than the contract total');
+  assertAmount(contractTotalMinor, 'contractTotalMinor');
+  assertAmount(firstInstallmentMinor, 'firstInstallmentMinor');
+  assertAmount(regularInstallmentMinor, 'regularInstallmentMinor');
+  if (firstInstallmentMinor > contractTotalMinor) {
+    throw new RangeError('firstInstallmentMinor must not be more than the contract total');
   }
-  const amounts = [firstInstallmentMkd];
-  let left = contractTotalMkd - firstInstallmentMkd;
+  const amounts = [firstInstallmentMinor];
+  let left = contractTotalMinor - firstInstallmentMinor;
   while (left > 0) {
     if (amounts.length >= MAX_INSTALLMENTS) {
       throw new RangeError(`A plan can have at most ${MAX_INSTALLMENTS} installments`);
     }
-    const amount = Math.min(regularInstallmentMkd, left);
+    const amount = Math.min(regularInstallmentMinor, left);
     amounts.push(amount);
     left -= amount;
   }
-  return { contractTotalMkd, amounts };
+  return { contractTotalMinor, amounts };
 }
 
 /** The last month of a plan that starts in `startMonth`. */
@@ -77,7 +77,7 @@ export function installmentAmountInMonth(
 
 export interface InstallmentProgress {
   /** The contract total less what was paid; 0 when fully paid. */
-  remainingMkd: number;
+  remainingMinor: number;
   /** Installments not paid yet. */
   installmentsLeft: number;
 }
@@ -85,14 +85,14 @@ export interface InstallmentProgress {
 /** From what was really paid: the amount of each paid installment, not what was expected. */
 export function installmentProgress(
   plan: InstallmentPlan,
-  paidAmountsMkd: readonly number[],
+  paidAmountsMinor: readonly number[],
 ): InstallmentProgress {
-  const paid = paidAmountsMkd.reduce((sum, amount) => {
+  const paid = paidAmountsMinor.reduce((sum, amount) => {
     assertAmount(amount, 'a paid amount');
     return sum + amount;
   }, 0);
   return {
-    remainingMkd: Math.max(0, plan.contractTotalMkd - paid),
-    installmentsLeft: Math.max(0, plan.amounts.length - paidAmountsMkd.length),
+    remainingMinor: Math.max(0, plan.contractTotalMinor - paid),
+    installmentsLeft: Math.max(0, plan.amounts.length - paidAmountsMinor.length),
   };
 }

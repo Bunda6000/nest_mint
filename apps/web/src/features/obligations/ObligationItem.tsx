@@ -164,8 +164,8 @@ export function ObligationItem({
   const today = localDay();
   // A loan shows the payment in force now, which a rate change may have moved.
   const payment = isLoan
-    ? currentLoanTerms(obligation, today.slice(0, 7)).monthlyPaymentMkd
-    : obligation.expectedAmountMkd;
+    ? currentLoanTerms(obligation, today.slice(0, 7)).monthlyPaymentMinor
+    : obligation.expectedAmountMinor;
   const stillOwed = isLoan ? estimateStillOwed(obligation, today.slice(0, 7)) : null;
   const paidOff = obligation.loan ? payoffDay(obligation.loan) !== null : false;
   const label = `${obligation.name}, ${formatMoney(payment)}`;

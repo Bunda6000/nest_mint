@@ -31,7 +31,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
   const [incomePercent, setIncomePercent] = useState('');
   const [expenseChange, setExpenseChange] = useState('');
   const [cutRows, setCutRows] = useState<CutRow[]>([
-    { categoryId: preset?.categoryId ?? '', amount: preset ? String(preset.amountMkd) : '' },
+    { categoryId: preset?.categoryId ?? '', amount: preset ? String(preset.amountMinor) : '' },
   ]);
   const changeRow = (index: number, change: Partial<CutRow>) =>
     setCutRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
@@ -66,7 +66,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
     if (expenseChange.trim() !== '') {
       const value = parseInt10(expenseChange);
       if (value === null) return setProblem(t('forecast.errSpending'));
-      body.expenseChangeMkd = value;
+      body.expenseChangeMinor = value;
     }
     const picked = cutRows.filter((row) => row.categoryId !== '');
     if (new Set(picked.map((row) => row.categoryId)).size < picked.length)
@@ -76,7 +76,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
       for (const row of picked) {
         const amount = parseInt10(row.amount);
         if (amount === null || amount <= 0) return setProblem(t('forecast.errCut'));
-        cuts.push({ categoryId: row.categoryId, reduceMkd: amount });
+        cuts.push({ categoryId: row.categoryId, reduceMinor: amount });
       }
       body.cuts = cuts;
     }
@@ -198,8 +198,8 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
 function ScenarioResult({ result, months }: { result: ScenarioResponse; months: number }) {
   const { t } = useT();
   const money = (mkd: number) => formatMoney(mkd);
-  const { extraPerMonthMkd, extraSavedMkd } = result;
-  const same = extraPerMonthMkd === 0;
+  const { extraPerMonthMinor, extraSavedMinor } = result;
+  const same = extraPerMonthMinor === 0;
   return (
     <div className="mt-4 text-sm" aria-label={t('forecast.result')}>
       <p>
@@ -208,8 +208,8 @@ function ScenarioResult({ result, months }: { result: ScenarioResponse; months: 
         ) : (
           <>
             <strong>
-              {extraSavedMkd > 0 ? '+' : ''}
-              {money(extraSavedMkd)}
+              {extraSavedMinor > 0 ? '+' : ''}
+              {money(extraSavedMinor)}
             </strong>{' '}
             {t('forecast.overMonths', { months })}
           </>
@@ -217,30 +217,30 @@ function ScenarioResult({ result, months }: { result: ScenarioResponse; months: 
       </p>
       {!same && (
         <p className="mt-1 text-gray-600">
-          {t(extraPerMonthMkd > 0 ? 'forecast.calcMore' : 'forecast.calcLess', {
-            amount: money(Math.abs(extraPerMonthMkd)),
+          {t(extraPerMonthMinor > 0 ? 'forecast.calcMore' : 'forecast.calcLess', {
+            amount: money(Math.abs(extraPerMonthMinor)),
             months,
-            total: money(extraSavedMkd),
+            total: money(extraSavedMinor),
           })}
         </p>
       )}
       <p className="mt-2">
-        {t('forecast.putAside', { months })} {money(result.baseline.totalNetMkd)} →{' '}
-        <strong>{money(result.scenario.totalNetMkd)}</strong>
+        {t('forecast.putAside', { months })} {money(result.baseline.totalNetMinor)} →{' '}
+        <strong>{money(result.scenario.totalNetMinor)}</strong>
       </p>
-      {result.scenario.endBalanceMkd !== null && result.baseline.endBalanceMkd !== null && (
+      {result.scenario.endBalanceMinor !== null && result.baseline.endBalanceMinor !== null && (
         <p>
-          {t('forecast.accountBalance')} {money(result.baseline.endBalanceMkd)} →{' '}
-          <strong>{money(result.scenario.endBalanceMkd)}</strong>
+          {t('forecast.accountBalance')} {money(result.baseline.endBalanceMinor)} →{' '}
+          <strong>{money(result.scenario.endBalanceMinor)}</strong>
         </p>
       )}
       {result.cuts.map((c) => (
         <p key={c.categoryId} className="text-gray-600">
           {t('forecast.cutLine', {
             name: c.categoryName,
-            from: money(c.usualMkd),
-            to: money(c.usualMkd - c.reduceMkd),
-            yearly: money(c.reduceMkd * 12),
+            from: money(c.usualMinor),
+            to: money(c.usualMinor - c.reduceMinor),
+            yearly: money(c.reduceMinor * 12),
           })}
         </p>
       ))}

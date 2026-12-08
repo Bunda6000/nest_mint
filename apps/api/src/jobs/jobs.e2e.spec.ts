@@ -34,7 +34,7 @@ describe.skipIf(!process.env.DATABASE_URL)('monthly job', () => {
         name: 'Electricity',
         payee: 'EVN',
         categoryId,
-        expectedAmountMkd: 4_500,
+        expectedAmountMinor: 4_500,
         dueDay: 15,
         startMonth: '2026-01',
       })

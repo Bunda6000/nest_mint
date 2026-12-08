@@ -34,14 +34,14 @@ export class ObligationLedgerService {
 
     const amounts = records.map((r) => ({
       record: r,
-      amountMkd: billAmount({
-        paidAmount: r.paid?.amountMkd ?? null,
-        actualAmount: r.actualAmountMkd,
-        expectedAmount: r.expectedAmountMkd,
+      amountMinor: billAmount({
+        paidAmount: r.paid?.amountMinor ?? null,
+        actualAmount: r.actualAmountMinor,
+        expectedAmount: r.expectedAmountMinor,
       }),
     }));
     const totals = obligationTotals(
-      amounts.map((a) => ({ periodMonth: a.record.period, amountMkd: a.amountMkd })),
+      amounts.map((a) => ({ periodMonth: a.record.period, amountMinor: a.amountMinor })),
     );
     const inYear = amounts.filter((a) => a.record.period.startsWith(`${shownYear}-`));
     const years = [...new Set([...totals.byYear.map((y) => y.year), shownYear])].sort(
@@ -55,17 +55,17 @@ export class ObligationLedgerService {
       categoryName: first?.categoryName ?? obligation!.categoryName,
       year: shownYear,
       years,
-      rows: inYear.map(({ record, amountMkd }) => ({
+      rows: inYear.map(({ record, amountMinor }) => ({
         billId: record.id,
         period: record.period,
         dueDate: record.dueDate,
         invoiceRef: record.invoiceRef,
-        amountMkd,
+        amountMinor,
         paidOn: record.paid?.paidOn ?? null,
       })),
-      yearTotalMkd: inYear.reduce((sum, a) => sum + a.amountMkd, 0),
-      yearPaidMkd: inYear.filter((a) => a.record.paid).reduce((sum, a) => sum + a.amountMkd, 0),
-      lifetimeMkd: totals.lifetimeMkd,
+      yearTotalMinor: inYear.reduce((sum, a) => sum + a.amountMinor, 0),
+      yearPaidMinor: inYear.filter((a) => a.record.paid).reduce((sum, a) => sum + a.amountMinor, 0),
+      lifetimeMinor: totals.lifetimeMinor,
     };
   }
 }

@@ -6,25 +6,25 @@ describe('parseBudgetGrid', () => {
   const parsed = parseBudgetGrid(sampleGrid(), 2025);
 
   it('reads income lines by month, leaving empty cells out', () => {
-    expect(parsed.income.map((l) => [l.name, l.totalMkd])).toEqual([
-      ['Плата', 381_264],
-      ['Друго', 19_220],
+    expect(parsed.income.map((l) => [l.name, l.totalMinor])).toEqual([
+      ['Плата', 38_126_400],
+      ['Друго', 1_922_000],
     ]);
-    expect(parsed.income[0]!.amountsMkd).toEqual({
-      '2025-01': 127_088,
-      '2025-02': 127_088,
-      '2025-03': 127_088,
+    expect(parsed.income[0]!.amountsMinor).toEqual({
+      '2025-01': 12_708_800,
+      '2025-02': 12_708_800,
+      '2025-03': 12_708_800,
     });
-    expect(parsed.incomeTotalMkd).toBe(400_484);
+    expect(parsed.incomeTotalMinor).toBe(40_048_400);
   });
 
   it('reads expense lines with their block and skips labels with nothing entered', () => {
-    expect(parsed.expenses.map((l) => [l.section, l.name, l.totalMkd])).toEqual([
-      ['Банки', 'Станбен', 30_937],
-      ['Банки', 'Кеш', 1_900],
-      ['Транспорт', 'Гориво', 4_200],
+    expect(parsed.expenses.map((l) => [l.section, l.name, l.totalMinor])).toEqual([
+      ['Банки', 'Станбен', 3_093_700],
+      ['Банки', 'Кеш', 190_000],
+      ['Транспорт', 'Гориво', 420_000],
     ]);
-    expect(parsed.monthlyExpensesMkd).toEqual({ '2025-01': 21_537, '2025-03': 15_500 });
+    expect(parsed.monthlyExpensesMinor).toEqual({ '2025-01': 2_153_700, '2025-03': 1_550_000 });
   });
 
   it('lists a blank month between filled ones and an error cell for review', () => {
@@ -48,7 +48,7 @@ describe('parseBudgetGrid', () => {
     grid[11]![2] = -5; // Кеш, January
     const result = parseBudgetGrid(grid, 2025);
     expect(result.anomalies).toContainEqual(expect.objectContaining({ kind: 'negative' }));
-    expect(result.expenses.find((l) => l.name === 'Кеш')!.amountsMkd).toEqual({});
+    expect(result.expenses.find((l) => l.name === 'Кеш')!.amountsMinor).toEqual({});
   });
 
   it('accepts the sheet totals when they match its lines', () => {
@@ -60,9 +60,9 @@ describe('parseBudgetGrid', () => {
     grid[5]![2] = 999; // January income "Вкупно"
     const result = parseBudgetGrid(grid, 2025);
     expect(result.warnings).toEqual([
-      "Прилив, 2025-01: the sheet's total is 999 but its lines add up to 146308",
+      "Прилив, 2025-01: the sheet's total is 999 but its lines add up to 146,308",
     ]);
-    expect(result.incomeTotalMkd).toBe(400_484);
+    expect(result.incomeTotalMinor).toBe(40_048_400);
   });
 
   it('returns nothing for a sheet without month headers', () => {

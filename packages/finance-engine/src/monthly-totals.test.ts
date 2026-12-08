@@ -3,7 +3,7 @@ import { type IncomeSource, incomeInMonth, monthlyTotals } from './monthly-total
 
 const salary = (over: Partial<IncomeSource> = {}): IncomeSource => ({
   recurrence: 'monthly',
-  amountMkd: 100_000,
+  amountMinor: 100_000,
   receivedOn: null,
   startMonth: '2026-01',
   endMonth: null,
@@ -12,7 +12,7 @@ const salary = (over: Partial<IncomeSource> = {}): IncomeSource => ({
 
 const oneOff = (over: Partial<IncomeSource> = {}): IncomeSource => ({
   recurrence: 'one_off',
-  amountMkd: 30_000,
+  amountMinor: 30_000,
   receivedOn: '2026-11-03',
   startMonth: null,
   endMonth: null,
@@ -66,8 +66,8 @@ describe('incomeInMonth: one-off income', () => {
 
   it('puts the last and first day of a month in the right months', () => {
     const sources = [
-      oneOff({ amountMkd: 1, receivedOn: '2026-11-30' }),
-      oneOff({ amountMkd: 10, receivedOn: '2026-12-01' }),
+      oneOff({ amountMinor: 1, receivedOn: '2026-11-30' }),
+      oneOff({ amountMinor: 10, receivedOn: '2026-12-01' }),
     ];
     expect(incomeInMonth(sources, '2026-11')).toBe(1);
     expect(incomeInMonth(sources, '2026-12')).toBe(10);
@@ -77,11 +77,11 @@ describe('incomeInMonth: one-off income', () => {
 describe('incomeInMonth: several sources', () => {
   it('adds up everything that belongs to the month', () => {
     const sources = [
-      salary({ amountMkd: 100_000 }),
-      salary({ amountMkd: 20_000, startMonth: '2026-06' }),
-      oneOff({ amountMkd: 5_000, receivedOn: '2026-07-15' }),
-      oneOff({ amountMkd: 700, receivedOn: '2026-07-28' }),
-      oneOff({ amountMkd: 99, receivedOn: '2026-08-01' }),
+      salary({ amountMinor: 100_000 }),
+      salary({ amountMinor: 20_000, startMonth: '2026-06' }),
+      oneOff({ amountMinor: 5_000, receivedOn: '2026-07-15' }),
+      oneOff({ amountMinor: 700, receivedOn: '2026-07-28' }),
+      oneOff({ amountMinor: 99, receivedOn: '2026-08-01' }),
     ];
     expect(incomeInMonth(sources, '2026-05')).toBe(100_000);
     expect(incomeInMonth(sources, '2026-07')).toBe(100_000 + 20_000 + 5_000 + 700);
@@ -90,8 +90,8 @@ describe('incomeInMonth: several sources', () => {
 
   it('counts each month once when a salary is replaced by a raise', () => {
     const sources = [
-      salary({ amountMkd: 100_000, startMonth: '2026-01', endMonth: '2026-05' }),
-      salary({ amountMkd: 120_000, startMonth: '2026-06' }),
+      salary({ amountMinor: 100_000, startMonth: '2026-01', endMonth: '2026-05' }),
+      salary({ amountMinor: 120_000, startMonth: '2026-06' }),
     ];
     const year = Array.from({ length: 12 }, (_, i) =>
       incomeInMonth(sources, `2026-${String(i + 1).padStart(2, '0')}`),
@@ -137,9 +137,9 @@ describe('incomeInMonth: refuses bad input', () => {
   });
 
   it('refuses fractions and negative amounts, even in a month where they would not count', () => {
-    expect(() => incomeInMonth([salary({ amountMkd: 100.5 })], '2026-11')).toThrow(RangeError);
-    expect(() => incomeInMonth([salary({ amountMkd: -1 })], '2026-11')).toThrow(RangeError);
-    expect(() => incomeInMonth([oneOff({ amountMkd: -1 })], '2020-01')).toThrow(RangeError);
+    expect(() => incomeInMonth([salary({ amountMinor: 100.5 })], '2026-11')).toThrow(RangeError);
+    expect(() => incomeInMonth([salary({ amountMinor: -1 })], '2026-11')).toThrow(RangeError);
+    expect(() => incomeInMonth([oneOff({ amountMinor: -1 })], '2020-01')).toThrow(RangeError);
   });
 
   it('refuses an unknown recurrence', () => {
@@ -152,7 +152,7 @@ describe('monthlyTotals', () => {
   it('matches Budget.xlsx January 2025 (income 146,308, tracked expenses 82,272)', () => {
     const totals = monthlyTotals(
       '2025-01',
-      [salary({ amountMkd: 146_308, startMonth: '2024-06' })],
+      [salary({ amountMinor: 146_308, startMonth: '2024-06' })],
       82_272,
     );
     expect(totals).toMatchObject({
@@ -187,7 +187,7 @@ describe('monthlyTotals', () => {
   });
 
   it('shows a negative net and savings rate when more is spent than earned', () => {
-    const totals = monthlyTotals('2026-11', [salary({ amountMkd: 10_000 })], 12_500);
+    const totals = monthlyTotals('2026-11', [salary({ amountMinor: 10_000 })], 12_500);
     expect(totals.net).toBe(-2_500);
     expect(totals.savingsRate).toBe(-0.25);
   });

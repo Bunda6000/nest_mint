@@ -8,13 +8,13 @@ const groups = [
   { id: 'kid', name: 'Дете' },
 ];
 
-const salary = (amountMkd: number, startMonth = '2025-01', endMonth: string | null = null) =>
-  ({ recurrence: 'monthly', amountMkd, receivedOn: null, startMonth, endMonth }) as IncomeSource;
+const salary = (amountMinor: number, startMonth = '2025-01', endMonth: string | null = null) =>
+  ({ recurrence: 'monthly', amountMinor, receivedOn: null, startMonth, endMonth }) as IncomeSource;
 
-const oneOff = (amountMkd: number, receivedOn: string) =>
+const oneOff = (amountMinor: number, receivedOn: string) =>
   ({
     recurrence: 'one_off',
-    amountMkd,
+    amountMinor,
     receivedOn,
     startMonth: null,
     endMonth: null,

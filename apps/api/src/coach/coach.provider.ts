@@ -7,7 +7,7 @@ export interface CoachFacts {
   ideas: CoachFactResponse[];
   goals: CoachFactResponse[];
   /** Whole-number totals the answer may quote. */
-  savingsPerYearMkd: number;
+  savingsPerYearMinor: number;
   score: number | null;
 }
 

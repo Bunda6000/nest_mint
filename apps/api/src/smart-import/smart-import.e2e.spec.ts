@@ -23,10 +23,10 @@ describe.skipIf(!process.env.DATABASE_URL)('smart import', () => {
     const categoryId = await groceries(user);
     const body = {
       expenses: [
-        { categoryId, amountMkd: 1200, occurredOn: '2026-11-03', note: 'Tinex' },
-        { categoryId, amountMkd: 1200, occurredOn: '2026-11-03', note: 'Tinex' },
+        { categoryId, amountMinor: 1200, occurredOn: '2026-11-03', note: 'Tinex' },
+        { categoryId, amountMinor: 1200, occurredOn: '2026-11-03', note: 'Tinex' },
       ],
-      incomes: [{ name: 'Salary', amountMkd: 60000, receivedOn: '2026-11-05' }],
+      incomes: [{ name: 'Salary', amountMinor: 60000, receivedOn: '2026-11-05' }],
       rules: [
         { key: 'tinex', type: 'expense', categoryId },
         { key: 'salary acme', type: 'income' },
@@ -53,7 +53,7 @@ describe.skipIf(!process.env.DATABASE_URL)('smart import', () => {
     const categoryId = await groceries(owner);
     await e2e
       .post('/smart-import/commit', other, {
-        expenses: [{ categoryId, amountMkd: 100, occurredOn: '2026-11-03' }],
+        expenses: [{ categoryId, amountMinor: 100, occurredOn: '2026-11-03' }],
       })
       .expect(400);
   });

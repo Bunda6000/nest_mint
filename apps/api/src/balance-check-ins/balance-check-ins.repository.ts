@@ -4,9 +4,9 @@ export const BALANCE_CHECK_INS_REPOSITORY = Symbol('BALANCE_CHECK_INS_REPOSITORY
 export interface StoredCheckIn {
   /** "YYYY-MM". */
   month: string;
-  closingMkd: number;
+  closingMinor: number;
   /** Set only on a check-in that had no earlier one to start from. */
-  openingMkd: number | null;
+  openingMinor: number | null;
 }
 
 /**

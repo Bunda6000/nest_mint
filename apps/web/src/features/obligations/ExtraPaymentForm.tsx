@@ -54,18 +54,18 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
 
     const result = createExtraPaymentSchema.safeParse({
       paidOn,
-      amountMkd: amount.status === 'ok' ? amount.value : undefined,
+      amountMinor: amount.status === 'ok' ? amount.value : undefined,
       effect,
       ...(effect === 'lower_payment'
-        ? { newMonthlyPaymentMkd: newPayment.status === 'ok' ? newPayment.value : undefined }
+        ? { newMonthlyPaymentMinor: newPayment.status === 'ok' ? newPayment.value : undefined }
         : {}),
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
-    if (amount.status === 'invalid') found.amountMkd = amount.message;
+    if (amount.status === 'invalid') found.amountMinor = amount.message;
     if (effect === 'lower_payment' && newPayment.status === 'invalid') {
-      found.newMonthlyPaymentMkd = newPayment.message;
+      found.newMonthlyPaymentMinor = newPayment.message;
     }
-    if (!result.success || amount.status === 'invalid' || found.newMonthlyPaymentMkd) {
+    if (!result.success || amount.status === 'invalid' || found.newMonthlyPaymentMinor) {
       setErrors(found);
       return;
     }
@@ -116,10 +116,10 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
             autoFocus
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
-            aria-invalid={errors.amountMkd ? true : undefined}
+            aria-invalid={errors.amountMinor ? true : undefined}
             className={input}
           />
-          <FieldError message={errors.amountMkd} />
+          <FieldError message={errors.amountMinor} />
         </div>
       </div>
 
@@ -157,10 +157,10 @@ export function ExtraPaymentForm({ loan, onSave, onCancel }: ExtraPaymentFormPro
             autoComplete="off"
             value={newPaymentText}
             onChange={(event) => setNewPaymentText(event.target.value)}
-            aria-invalid={errors.newMonthlyPaymentMkd ? true : undefined}
+            aria-invalid={errors.newMonthlyPaymentMinor ? true : undefined}
             className={input}
           />
-          <FieldError message={errors.newMonthlyPaymentMkd} />
+          <FieldError message={errors.newMonthlyPaymentMinor} />
         </div>
       )}
 

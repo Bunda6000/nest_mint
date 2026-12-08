@@ -7,20 +7,20 @@ import type { InstallmentDetails } from '@nestmint/shared';
  * both show the same numbers.
  */
 export function installmentDetailsOf(
-  contractTotalMkd: number,
-  firstInstallmentMkd: number,
-  regularInstallmentMkd: number,
-  paidAmountsMkd: readonly number[],
+  contractTotalMinor: number,
+  firstInstallmentMinor: number,
+  regularInstallmentMinor: number,
+  paidAmountsMinor: readonly number[],
 ): InstallmentDetails {
-  const plan = installmentPlan(contractTotalMkd, firstInstallmentMkd, regularInstallmentMkd);
-  const progress = installmentProgress(plan, paidAmountsMkd);
+  const plan = installmentPlan(contractTotalMinor, firstInstallmentMinor, regularInstallmentMinor);
+  const progress = installmentProgress(plan, paidAmountsMinor);
   return {
-    contractTotalMkd,
-    firstInstallmentMkd,
+    contractTotalMinor,
+    firstInstallmentMinor,
     installmentCount: plan.amounts.length,
-    paidCount: paidAmountsMkd.length,
-    paidMkd: paidAmountsMkd.reduce((sum, amount) => sum + amount, 0),
-    remainingMkd: progress.remainingMkd,
+    paidCount: paidAmountsMinor.length,
+    paidMinor: paidAmountsMinor.reduce((sum, amount) => sum + amount, 0),
+    remainingMinor: progress.remainingMinor,
     installmentsLeft: progress.installmentsLeft,
   };
 }

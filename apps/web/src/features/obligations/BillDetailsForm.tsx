@@ -8,14 +8,14 @@ import { parseAmount } from '../spending/amount';
 
 export interface BillDetailsValues {
   /** `null` takes the actual amount away again. */
-  actualAmountMkd: number | null;
+  actualAmountMinor: number | null;
   /** `null` clears the invoice reference. */
   invoiceRef: string | null;
 }
 
 interface BillDetailsFormProps {
-  expectedAmountMkd: number;
-  actualAmountMkd: number | null;
+  expectedAmountMinor: number;
+  actualAmountMinor: number | null;
   invoiceRef: string | null;
   /** Called with checked values. Throw the ApiError to show the server's message in the form. */
   onSave: (values: BillDetailsValues) => Promise<void>;
@@ -27,7 +27,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
   const { t } = useT();
   const id = useId();
   const [amountText, setAmountText] = useState(
-    props.actualAmountMkd === null ? '' : String(props.actualAmountMkd),
+    props.actualAmountMinor === null ? '' : String(props.actualAmountMinor),
   );
   const [ref, setRef] = useState(props.invoiceRef ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -41,12 +41,12 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
 
     const parsed = parseAmount(amountText);
     if (parsed.status === 'invalid') {
-      setErrors({ actualAmountMkd: parsed.message });
+      setErrors({ actualAmountMinor: parsed.message });
       return;
     }
     // An empty amount box means "no actual amount": back to the expected amount.
     const result = updateBillSchema.safeParse({
-      actualAmountMkd: parsed.status === 'ok' ? parsed.value : null,
+      actualAmountMinor: parsed.status === 'ok' ? parsed.value : null,
       invoiceRef: ref,
     });
     if (!result.success) {
@@ -61,7 +61,7 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
     setSaving(true);
     try {
       await props.onSave({
-        actualAmountMkd: result.data.actualAmountMkd ?? null,
+        actualAmountMinor: result.data.actualAmountMinor ?? null,
         invoiceRef: result.data.invoiceRef ?? null,
       });
     } catch (error) {
@@ -93,16 +93,16 @@ export function BillDetailsForm(props: BillDetailsFormProps) {
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
-          aria-invalid={errors.actualAmountMkd ? true : undefined}
+          aria-invalid={errors.actualAmountMinor ? true : undefined}
           aria-describedby={`${id}-hint`}
           className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
         />
         <p id={`${id}-hint`} className="mt-1 text-sm text-gray-500">
-          {t('bills.expectedHint', { amount: formatMoney(props.expectedAmountMkd) })}
+          {t('bills.expectedHint', { amount: formatMoney(props.expectedAmountMinor) })}
         </p>
-        {errors.actualAmountMkd && (
+        {errors.actualAmountMinor && (
           <p role="alert" className="text-sm text-red-700">
-            {errors.actualAmountMkd}
+            {errors.actualAmountMinor}
           </p>
         )}
       </div>

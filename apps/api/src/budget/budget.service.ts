@@ -12,9 +12,9 @@ import {
   type TransactionsRepository,
 } from '../transactions/transactions.repository.js';
 
-const cell = (c: GridCell): BudgetCellResponse => ({ plannedMkd: c.planned, actualMkd: c.actual });
+const cell = (c: GridCell): BudgetCellResponse => ({ plannedMinor: c.planned, actualMinor: c.actual });
 const amounts = (totals: GroupMonthTotal[]) =>
-  totals.map((t) => ({ month: t.month, groupId: t.groupId, amount: t.amountMkd }));
+  totals.map((t) => ({ month: t.month, groupId: t.groupId, amount: t.amountMinor }));
 
 @Injectable()
 export class BudgetService {
@@ -52,8 +52,8 @@ export class BudgetService {
     return {
       year: grid.year,
       months: grid.months,
-      incomeMkd: grid.income,
-      incomeTotalMkd: grid.incomeTotal,
+      incomeMinor: grid.income,
+      incomeTotalMinor: grid.incomeTotal,
       groups: grid.groups.map((g) => ({
         groupId: g.id,
         groupName: g.name,
@@ -62,8 +62,8 @@ export class BudgetService {
       })),
       expenses: grid.expenses.map(cell),
       expensesTotal: cell(grid.expensesTotal),
-      netMkd: grid.net,
-      netTotalMkd: grid.netTotal,
+      netMinor: grid.net,
+      netTotalMinor: grid.netTotal,
       savingsRate: grid.savingsRate,
       savingsRateTotal: grid.savingsRateTotal,
     };

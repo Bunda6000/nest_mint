@@ -45,17 +45,17 @@ interface Basis extends ForecastBasisResponse {
 const toTotals = (f: Forecast): ForecastTotalsResponse => ({
   months: f.months.map((m) => ({
     month: m.month,
-    incomeMkd: m.income,
-    expensesMkd: m.expenses,
-    netMkd: m.net,
-    cumulativeNetMkd: m.cumulativeNet,
-    balanceMkd: m.balance,
+    incomeMinor: m.income,
+    expensesMinor: m.expenses,
+    netMinor: m.net,
+    cumulativeNetMinor: m.cumulativeNet,
+    balanceMinor: m.balance,
   })),
-  totalIncomeMkd: f.totalIncome,
-  totalExpensesMkd: f.totalExpenses,
-  totalNetMkd: f.totalNet,
-  endBalanceMkd: f.endBalance,
-  averageNetMkd: f.averageNet,
+  totalIncomeMinor: f.totalIncome,
+  totalExpensesMinor: f.totalExpenses,
+  totalNetMinor: f.totalNet,
+  endBalanceMinor: f.endBalance,
+  averageNetMinor: f.averageNet,
 });
 
 @Injectable()
@@ -87,14 +87,14 @@ export class ForecastService {
     ]);
 
     const withSpending = baselineWindow.filter((m) => (spent[m] ?? 0) > 0);
-    const usualExpensesMkd = usualSpending(withSpending.map((m) => spent[m]!));
+    const usualExpensesMinor = usualSpending(withSpending.map((m) => spent[m]!));
 
-    let startingBalanceMkd: number | null = null;
+    let startingBalanceMinor: number | null = null;
     let startingBalanceFrom: string | null = null;
     if (checkIn) {
-      startingBalanceMkd = checkIn.closingMkd;
+      startingBalanceMinor = checkIn.closingMinor;
       for (let m = shiftMonth(checkIn.month, 1); m <= previous; m = shiftMonth(m, 1)) {
-        startingBalanceMkd += incomeInMonth(sources, m) - (spent[m] ?? 0);
+        startingBalanceMinor += incomeInMonth(sources, m) - (spent[m] ?? 0);
       }
       startingBalanceFrom = checkIn.month;
     }
@@ -103,18 +103,18 @@ export class ForecastService {
       current,
       pastMonths: withSpending,
       basedOnMonths: withSpending,
-      usualExpensesMkd,
-      startingBalanceMkd,
+      usualExpensesMinor,
+      startingBalanceMinor,
       startingBalanceFrom,
-      input: { startMonth: current, sources, usualExpensesMkd, startingBalanceMkd },
+      input: { startMonth: current, sources, usualExpensesMinor, startingBalanceMinor },
     };
   }
 
   private describe(b: Basis): ForecastBasisResponse {
     return {
       basedOnMonths: b.basedOnMonths,
-      usualExpensesMkd: b.usualExpensesMkd,
-      startingBalanceMkd: b.startingBalanceMkd,
+      usualExpensesMinor: b.usualExpensesMinor,
+      startingBalanceMinor: b.startingBalanceMinor,
       startingBalanceFrom: b.startingBalanceFrom,
     };
   }
@@ -132,8 +132,8 @@ export class ForecastService {
     const cuts = await this.resolveCuts(userId, request, basis);
     const adjustments: Adjustments = {
       incomeChange: (request.incomeChangePercent ?? 0) / 100,
-      expenseChangeMkd:
-        (request.expenseChangeMkd ?? 0) - cuts.reduce((total, c) => total + c.reduceMkd, 0),
+      expenseChangeMinor:
+        (request.expenseChangeMinor ?? 0) - cuts.reduce((total, c) => total + c.reduceMinor, 0),
     };
     const compared = compareScenario({ ...basis.input, months: request.months }, adjustments);
 
@@ -143,17 +143,17 @@ export class ForecastService {
       this.goals.list(userId),
     ]);
 
-    const extra = Math.max(0, compared.extraPerMonthMkd);
+    const extra = Math.max(0, compared.extraPerMonthMinor);
     const impacts: GoalImpactResponse[] = goals
-      .filter((g) => g.kind !== 'monthly' && g.targetMkd !== null && g.status !== 'done')
+      .filter((g) => g.kind !== 'monthly' && g.targetMinor !== null && g.status !== 'done')
       .map((g) => {
         const after = goalProgress({
           kind: g.kind,
-          targetMkd: g.targetMkd,
+          targetMinor: g.targetMinor,
           targetMonth: g.targetMonth,
-          monthlyMkd: null,
-          savedMkd: g.savedMkd,
-          recentPaceMkd: g.paceMkd + extra,
+          monthlyMinor: null,
+          savedMinor: g.savedMinor,
+          recentPaceMinor: g.paceMinor + extra,
           currentMonth: basis.current,
         });
         const before = g.completionMonth;
@@ -172,8 +172,8 @@ export class ForecastService {
       ...this.describe(basis),
       baseline: toTotals(compared.baseline),
       scenario: toTotals(compared.scenario),
-      extraSavedMkd: compared.extraSavedMkd,
-      extraPerMonthMkd: compared.extraPerMonthMkd,
+      extraSavedMinor: compared.extraSavedMinor,
+      extraPerMonthMinor: compared.extraPerMonthMinor,
       cuts,
       goals: impacts,
       healthBefore,
@@ -200,22 +200,22 @@ export class ForecastService {
     for (const rows of perMonth) {
       for (const row of rows) {
         const entry = usual.get(row.categoryId) ?? { name: row.categoryName, total: 0 };
-        entry.total += row.amountMkd;
+        entry.total += row.amountMinor;
         usual.set(row.categoryId, entry);
       }
     }
     return wanted.map((cut) => {
       const entry = usual.get(cut.categoryId);
-      const usualMkd = entry ? Math.round(entry.total / Math.max(1, months.length)) : 0;
+      const usualMinor = entry ? Math.round(entry.total / Math.max(1, months.length)) : 0;
       if (!entry) throw badCuts('You have not spent anything in that category recently');
-      if (cut.reduceMkd > usualMkd) {
-        throw badCuts(`${entry.name} usually costs ${usualMkd} a month; you cannot cut more`);
+      if (cut.reduceMinor > usualMinor) {
+        throw badCuts(`${entry.name} usually costs ${usualMinor} a month; you cannot cut more`);
       }
       return {
         categoryId: cut.categoryId,
         categoryName: entry.name,
-        reduceMkd: cut.reduceMkd,
-        usualMkd,
+        reduceMinor: cut.reduceMinor,
+        usualMinor,
       };
     });
   }

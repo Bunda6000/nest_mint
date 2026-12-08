@@ -103,7 +103,7 @@ export function LedgerPage() {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="font-medium">{formatMoney(row.amountMkd)}</p>
+                    <p className="font-medium">{formatMoney(row.amountMinor)}</p>
                   </div>
                 </li>
               ))}
@@ -112,11 +112,11 @@ export function LedgerPage() {
 
           <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 rounded-xl bg-gray-50 p-4 text-sm">
             <dt>{t('led.billed', { year: data.year })}</dt>
-            <dd className="text-right">{formatMoney(data.yearTotalMkd)}</dd>
+            <dd className="text-right">{formatMoney(data.yearTotalMinor)}</dd>
             <dt>{t('led.paidIn', { year: data.year })}</dt>
-            <dd className="text-right">{formatMoney(data.yearPaidMkd)}</dd>
+            <dd className="text-right">{formatMoney(data.yearPaidMinor)}</dd>
             <dt className="font-medium">{t('led.all')}</dt>
-            <dd className="text-right font-medium">{formatMoney(data.lifetimeMkd)}</dd>
+            <dd className="text-right font-medium">{formatMoney(data.lifetimeMinor)}</dd>
           </dl>
         </>
       )}

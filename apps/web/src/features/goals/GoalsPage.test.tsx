@@ -14,15 +14,15 @@ const goal = (over: Partial<GoalResponse> = {}): GoalResponse => ({
   kind: 'target_date',
   priority: 2,
   archived: false,
-  targetMkd: 120_000,
+  targetMinor: 120_000,
   targetMonth: '2027-10',
-  monthlyMkd: null,
-  savedMkd: 24_000,
-  remainingMkd: 96_000,
+  monthlyMinor: null,
+  savedMinor: 24_000,
+  remainingMinor: 96_000,
   progress: 0.2,
   monthsLeft: 12,
-  requiredMonthlyMkd: 8_000,
-  paceMkd: 4_000,
+  requiredMonthlyMinor: 8_000,
+  paceMinor: 4_000,
   completionMonth: '2028-10',
   achievability: 50,
   status: 'behind',
@@ -64,7 +64,7 @@ describe('GoalsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add money to Car' }));
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('POST', '/goals/g1/contributions', {
-        amountMkd: 5000,
+        amountMinor: 5000,
         occurredOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       }),
     );
@@ -79,7 +79,7 @@ describe('GoalsPage', () => {
       expect(auth.authedSend).toHaveBeenCalledWith(
         'POST',
         '/goals/g1/contributions',
-        expect.objectContaining({ amountMkd: -1000 }),
+        expect.objectContaining({ amountMinor: -1000 }),
       ),
     );
   });
@@ -96,7 +96,7 @@ describe('GoalsPage', () => {
         kind: 'target_date',
         name: 'Holiday',
         priority: 2,
-        targetMkd: 60000,
+        targetMinor: 60000,
         targetMonth: '2027-06',
       }),
     );
@@ -106,8 +106,8 @@ describe('GoalsPage', () => {
     auth.authedGet.mockResolvedValue({
       goals: [
         goal(),
-        goal({ id: 'g2', name: 'Fund', savedMkd: 6_000, paceMkd: 1_000 }),
-        goal({ id: 'g3', name: 'Old', archived: true, savedMkd: 99_000, paceMkd: 9_000 }),
+        goal({ id: 'g2', name: 'Fund', savedMinor: 6_000, paceMinor: 1_000 }),
+        goal({ id: 'g3', name: 'Old', archived: true, savedMinor: 99_000, paceMinor: 9_000 }),
       ],
     });
     renderPage();
@@ -129,7 +129,7 @@ describe('GoalsPage', () => {
     const { ApiError } = await import('../../api/client');
     auth.authedSend.mockRejectedValueOnce(
       new ApiError(400, 'VALIDATION_FAILED', 'Some fields are invalid.', {
-        amountMkd: 'You cannot take out more than is saved',
+        amountMinor: 'You cannot take out more than is saved',
       }),
     );
     renderPage();

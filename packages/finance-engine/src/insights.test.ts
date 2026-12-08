@@ -3,19 +3,19 @@ import { donutSlices, monthlyHistory, monthsEndingAt, OTHER_KEY, shiftMonth } fr
 import type { IncomeSource } from './monthly-totals.js';
 
 const salary = (
-  amountMkd: number,
+  amountMinor: number,
   startMonth: string,
   endMonth: string | null = null,
 ): IncomeSource => ({
   recurrence: 'monthly',
-  amountMkd,
+  amountMinor,
   receivedOn: null,
   startMonth,
   endMonth,
 });
-const bonus = (amountMkd: number, receivedOn: string): IncomeSource => ({
+const bonus = (amountMinor: number, receivedOn: string): IncomeSource => ({
   recurrence: 'one_off',
-  amountMkd,
+  amountMinor,
   receivedOn,
   startMonth: null,
   endMonth: null,

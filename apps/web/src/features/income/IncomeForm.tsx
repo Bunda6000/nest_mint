@@ -39,7 +39,7 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
   const today = localDay();
   const [recurrence, setRecurrence] = useState<IncomeRecurrence>(initial?.recurrence ?? 'monthly');
   const [name, setName] = useState(initial?.name ?? '');
-  const [amountText, setAmountText] = useState(initial ? String(initial.amountMkd) : '');
+  const [amountText, setAmountText] = useState(initial ? String(initial.amountMinor) : '');
   const [payDay, setPayDay] = useState(initial?.payDay ? String(initial.payDay) : '');
   const [startMonth, setStartMonth] = useState(initial?.startMonth ?? today.slice(0, 7));
   const [endMonth, setEndMonth] = useState(initial?.endMonth ?? '');
@@ -54,22 +54,22 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
     if (saving) return;
     setProblem(null);
 
-    const amountMkd = parsed.status === 'ok' ? parsed.value : undefined;
+    const amountMinor = parsed.status === 'ok' ? parsed.value : undefined;
     const result = createIncomeSchema.safeParse(
       recurrence === 'monthly'
         ? {
             recurrence,
             name,
-            amountMkd,
+            amountMinor,
             startMonth,
             endMonth: endMonth === '' ? null : endMonth,
             payDay: payDay.trim() === '' ? undefined : Number(payDay),
           }
-        : { recurrence, name, amountMkd, receivedOn },
+        : { recurrence, name, amountMinor, receivedOn },
     );
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
     // The box holds text, so a typo like "12.5" needs its own, clearer message than "Enter an amount".
-    if (parsed.status === 'invalid') found.amountMkd = parsed.message;
+    if (parsed.status === 'invalid') found.amountMinor = parsed.message;
     if (!result.success || parsed.status === 'invalid') {
       setErrors(found);
       return;
@@ -158,10 +158,10 @@ export function IncomeForm({ initial, submitLabel, onSave, onCancel }: IncomeFor
           autoComplete="off"
           value={amountText}
           onChange={(event) => setAmountText(event.target.value)}
-          aria-invalid={errors.amountMkd ? true : undefined}
+          aria-invalid={errors.amountMinor ? true : undefined}
           className={input}
         />
-        <FieldError message={errors.amountMkd} />
+        <FieldError message={errors.amountMinor} />
       </div>
 
       {recurrence === 'monthly' ? (

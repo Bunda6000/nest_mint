@@ -17,7 +17,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
   const salary = (over: Record<string, unknown> = {}) => ({
     recurrence: 'monthly',
     name: 'Salary',
-    amountMkd: 120_000,
+    amountMinor: 120_000,
     startMonth: '2026-01',
     payDay: 25,
     ...over,
@@ -25,7 +25,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
   const bonus = (over: Record<string, unknown> = {}) => ({
     recurrence: 'one_off',
     name: 'Bonus',
-    amountMkd: 30_000,
+    amountMinor: 30_000,
     receivedOn: '2026-11-03',
     ...over,
   });
@@ -40,7 +40,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const id = randomUUID();
       await e2e.http().get('/api/v1/income').expect(401);
       await e2e.http().post('/api/v1/income').send(salary()).expect(401);
-      await e2e.http().patch(`/api/v1/income/${id}`).send({ amountMkd: 1 }).expect(401);
+      await e2e.http().patch(`/api/v1/income/${id}`).send({ amountMinor: 1 }).expect(401);
       await e2e.http().delete(`/api/v1/income/${id}`).expect(401);
     });
   });
@@ -52,7 +52,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       expect(saved).toEqual({
         id: expect.stringMatching(/^[0-9a-f-]{36}$/),
         name: 'Salary',
-        amountMkd: 120_000,
+        amountMinor: 120_000,
         recurrence: 'monthly',
         receivedOn: null,
         startMonth: '2026-01',
@@ -89,10 +89,10 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
         ['unknown recurrence', bonus({ recurrence: 'weekly' }), 'recurrence'],
         ['empty name', salary({ name: '  ' }), 'name'],
         ['long name', salary({ name: 'x'.repeat(61) }), 'name'],
-        ['zero amount', salary({ amountMkd: 0 }), 'amountMkd'],
-        ['decimal amount', salary({ amountMkd: 1.5 }), 'amountMkd'],
-        ['text amount', salary({ amountMkd: '5' }), 'amountMkd'],
-        ['huge amount', salary({ amountMkd: 100_000_001 }), 'amountMkd'],
+        ['zero amount', salary({ amountMinor: 0 }), 'amountMinor'],
+        ['decimal amount', salary({ amountMinor: 1.5 }), 'amountMinor'],
+        ['text amount', salary({ amountMinor: '5' }), 'amountMinor'],
+        ['huge amount', salary({ amountMinor: 100_000_001 }), 'amountMinor'],
         ['pay day 0', salary({ payDay: 0 }), 'payDay'],
         ['pay day 32', salary({ payDay: 32 }), 'payDay'],
         ['no pay day', salary({ payDay: undefined }), 'payDay'],
@@ -137,10 +137,10 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
     it("never shows one user's income to another", async () => {
       const alice = await e2e.newUser();
       const bob = await e2e.newUser();
-      await add(alice, salary({ amountMkd: 111 }));
-      await add(bob, salary({ amountMkd: 222 }));
-      expect((await list(alice)).map((i) => i.amountMkd)).toEqual([111]);
-      expect((await list(bob)).map((i) => i.amountMkd)).toEqual([222]);
+      await add(alice, salary({ amountMinor: 111 }));
+      await add(bob, salary({ amountMinor: 222 }));
+      expect((await list(alice)).map((i) => i.amountMinor)).toEqual([111]);
+      expect((await list(bob)).map((i) => i.amountMinor)).toEqual([222]);
     });
   });
 
@@ -149,10 +149,10 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const user = await e2e.newUser();
       const saved = await add(user, salary());
       const response = await e2e
-        .patch(`/income/${saved.id}`, user, { amountMkd: 130_000 })
+        .patch(`/income/${saved.id}`, user, { amountMinor: 130_000 })
         .expect(200);
-      expect(response.body).toEqual({ ...saved, amountMkd: 130_000 });
-      expect(await list(user)).toEqual([{ ...saved, amountMkd: 130_000 }]);
+      expect(response.body).toEqual({ ...saved, amountMinor: 130_000 });
+      expect(await list(user)).toEqual([{ ...saved, amountMinor: 130_000 }]);
     });
 
     it('can change several fields, end a salary, and take the end away', async () => {
@@ -189,7 +189,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const user = await e2e.newUser();
       const saved = await add(user, salary());
       await new Promise((resolve) => setTimeout(resolve, 25));
-      await e2e.patch(`/income/${saved.id}`, user, { amountMkd: 1 }).expect(200);
+      await e2e.patch(`/income/${saved.id}`, user, { amountMinor: 1 }).expect(200);
       const row = await e2e.prisma.income.findUniqueOrThrow({ where: { id: saved.id } });
       expect(row.updatedAt.getTime()).toBeGreaterThan(row.createdAt.getTime());
     });
@@ -200,7 +200,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const oneOff = await add(user, bonus());
       const cases: Array<[string, string, Record<string, unknown>, string]> = [
         ['nothing to change', monthly.id, {}, 'form'],
-        ['zero amount', monthly.id, { amountMkd: 0 }, 'amountMkd'],
+        ['zero amount', monthly.id, { amountMinor: 0 }, 'amountMinor'],
         ['empty name', monthly.id, { name: '' }, 'name'],
         ['pay day 40', monthly.id, { payDay: 40 }, 'payDay'],
         ['end before start', monthly.id, { endMonth: '2026-02' }, 'endMonth'],
@@ -223,15 +223,15 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
 
     it('answers "not found" for an unknown id and for an id that is not a UUID', async () => {
       const user = await e2e.newUser();
-      await e2e.patch(`/income/${randomUUID()}`, user, { amountMkd: 1 }).expect(404);
-      await e2e.patch('/income/not-a-uuid', user, { amountMkd: 1 }).expect(404);
+      await e2e.patch(`/income/${randomUUID()}`, user, { amountMinor: 1 }).expect(404);
+      await e2e.patch('/income/not-a-uuid', user, { amountMinor: 1 }).expect(404);
     });
 
     it("cannot change another user's income", async () => {
       const alice = await e2e.newUser();
       const bob = await e2e.newUser();
       const saved = await add(alice, salary());
-      const response = await e2e.patch(`/income/${saved.id}`, bob, { amountMkd: 1 });
+      const response = await e2e.patch(`/income/${saved.id}`, bob, { amountMinor: 1 });
       expect(response.status).toBe(404);
       expect(errorOf(response.body).code).toBe('NOT_FOUND');
       expect(await list(alice)).toEqual([saved]);
@@ -286,7 +286,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const repo = repository();
 
       expect(await repo.find(bob.id, saved.id)).toBeNull();
-      expect(await repo.update(bob.id, saved.id, { amountMkd: 1 })).toBeNull();
+      expect(await repo.update(bob.id, saved.id, { amountMinor: 1 })).toBeNull();
       expect(await repo.delete(bob.id, saved.id)).toBe(false);
       expect(await repo.list(bob.id)).toEqual([]);
       expect(await repo.find(alice.id, saved.id)).toEqual(saved);
@@ -297,9 +297,9 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
       const saved = await add(alice, salary());
       const repo = repository();
       expect(
-        await repo.update(alice.id, saved.id, { amountMkd: 5, endMonth: '2026-06' }),
+        await repo.update(alice.id, saved.id, { amountMinor: 5, endMonth: '2026-06' }),
       ).toMatchObject({
-        amountMkd: 5,
+        amountMinor: 5,
         endMonth: '2026-06',
       });
       expect(await repo.delete(alice.id, saved.id)).toBe(true);
@@ -314,7 +314,7 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
           id: randomUUID(),
           userId: user.id,
           name: 'Salary',
-          amountMkd: 5,
+          amountMinor: 5,
           recurrence: 'monthly',
           startMonth: new Date('2026-01-01T00:00:00Z'),
           payDay: 25,
@@ -337,9 +337,9 @@ describe.skipIf(!process.env.DATABASE_URL)('income', () => {
 
     it('refuses an amount outside 1 to 100,000,000, a bad name, and a bad pay day', async () => {
       const user = await e2e.newUser();
-      for (const amountMkd of [0, -1, 100_000_001])
-        await expect(insert(user, { amountMkd })).rejects.toThrow();
-      await expect(insert(user, { amountMkd: 100_000_000 })).resolves.toBeDefined();
+      for (const amountMinor of [0, -1, 100_000_001])
+        await expect(insert(user, { amountMinor })).rejects.toThrow();
+      await expect(insert(user, { amountMinor: 100_000_000 })).resolves.toBeDefined();
       await expect(insert(user, { name: '   ' })).rejects.toThrow();
       await expect(insert(user, { name: 'x'.repeat(61) })).rejects.toThrow();
       for (const payDay of [0, 32]) await expect(insert(user, { payDay })).rejects.toThrow();

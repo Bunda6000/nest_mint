@@ -20,7 +20,7 @@ interface CategoryDonutProps {
 export function CategoryDonut({ categories, month }: CategoryDonutProps) {
   const { t, category } = useT();
   const slices = donutSlices(
-    categories.map((c) => ({ key: c.groupId, label: c.groupName, amount: c.amountMkd })),
+    categories.map((c) => ({ key: c.groupId, label: c.groupName, amount: c.amountMinor })),
     MAX_SLICES,
   );
   if (slices.length === 0) {

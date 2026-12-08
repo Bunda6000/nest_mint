@@ -12,8 +12,8 @@ export interface CategoryTotalResponse {
   categoryName: string;
   groupId: string;
   groupName: string;
-  /** Whole denars, above 0. */
-  amountMkd: number;
+  /** In hundredths, above 0. */
+  amountMinor: number;
 }
 
 /** Where one month's spending went: by category, and the biggest single transactions. */
@@ -29,11 +29,11 @@ export interface MonthBreakdownResponse {
 export interface HistoryMonthResponse {
   /** "YYYY-MM". */
   month: string;
-  incomeMkd: number;
-  expensesMkd: number;
-  netMkd: number;
+  incomeMinor: number;
+  expensesMinor: number;
+  netMinor: number;
   /** Net of this and every earlier month in the window; starts from 0 at its first month. */
-  cumulativeNetMkd: number;
+  cumulativeNetMinor: number;
   /** Net ÷ income as a fraction; null when there was no income. */
   savingsRate: number | null;
 }
@@ -57,8 +57,8 @@ export interface SavingsIdeaResponse {
   /** How the saving was worked out. */
   method: string;
   /** Per month, 0 for information only. */
-  monthlyImpactMkd: number;
-  yearlyImpactMkd: number;
+  monthlyImpactMinor: number;
+  yearlyImpactMinor: number;
 }
 
 export interface SavingsIdeasResponse {
@@ -66,6 +66,6 @@ export interface SavingsIdeasResponse {
   months: string[];
   ideas: SavingsIdeaResponse[];
   /** Sum of the monthly impact of all ideas. */
-  totalMonthlyMkd: number;
-  totalYearlyMkd: number;
+  totalMonthlyMinor: number;
+  totalYearlyMinor: number;
 }

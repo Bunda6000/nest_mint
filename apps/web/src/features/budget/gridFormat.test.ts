@@ -17,13 +17,13 @@ describe('gridAmount', () => {
 
 describe('isOverPlan', () => {
   it('is true only when something was planned and more was spent', () => {
-    expect(isOverPlan({ plannedMkd: 100, actualMkd: 101 })).toBe(true);
-    expect(isOverPlan({ plannedMkd: 100, actualMkd: 100 })).toBe(false);
-    expect(isOverPlan({ plannedMkd: 100, actualMkd: 0 })).toBe(false);
-    expect(isOverPlan({ plannedMkd: 0, actualMkd: 1 })).toBe(true);
+    expect(isOverPlan({ plannedMinor: 100, actualMinor: 101 })).toBe(true);
+    expect(isOverPlan({ plannedMinor: 100, actualMinor: 100 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: 100, actualMinor: 0 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: 0, actualMinor: 1 })).toBe(true);
   });
 
   it('is never true without a plan', () => {
-    expect(isOverPlan({ plannedMkd: null, actualMkd: 1_000_000 })).toBe(false);
+    expect(isOverPlan({ plannedMinor: null, actualMinor: 1_000_000 })).toBe(false);
   });
 });

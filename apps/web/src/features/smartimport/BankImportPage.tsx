@@ -127,7 +127,7 @@ export function BankImportPage() {
   const known = (group: Group) => answers[group.id] === undefined && learned(group) !== '';
   const open = groups.filter((g) => answerOf(g) === '');
 
-  const toMkd = (amount: number) => Math.max(1, Math.round(Math.abs(amount)));
+  const toMinor = (amount: number) => Math.max(1, Math.round(Math.abs(amount)));
 
   async function save() {
     if (data.status !== 'ready' || open.length > 0) return;
@@ -143,7 +143,7 @@ export function BankImportPage() {
         for (const r of group.rows) {
           incomes.push({
             name: r.description.slice(0, 60) || group.label,
-            amountMkd: toMkd(r.amount),
+            amountMinor: toMinor(r.amount),
             receivedOn: r.date,
           });
         }
@@ -152,7 +152,7 @@ export function BankImportPage() {
         for (const r of group.rows) {
           expenses.push({
             categoryId: answer,
-            amountMkd: toMkd(r.amount),
+            amountMinor: toMinor(r.amount),
             occurredOn: r.date,
             note: r.description.slice(0, 200),
             ...(looksLikeCashWithdrawal(r.description) ? { kind: 'cash_withdrawal' } : {}),

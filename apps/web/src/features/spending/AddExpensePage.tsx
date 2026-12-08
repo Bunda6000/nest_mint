@@ -145,7 +145,7 @@ export function AddExpensePage() {
           {saved && (
             <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
               {t('exp.saved', {
-                amount: formatMoney(saved.amountMkd),
+                amount: formatMoney(saved.amountMinor),
                 category: label(saved.categoryName),
               })}
             </p>

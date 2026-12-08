@@ -28,9 +28,9 @@ beforeEach(async () => {
 const categoryId = (name: string, user = A): string =>
   categories.categories.find((c) => c.userId === user && c.name === name)!.id;
 
-const expense = (name: string, amountMkd: number, occurredOn = TODAY, note?: string) => ({
+const expense = (name: string, amountMinor: number, occurredOn = TODAY, note?: string) => ({
   categoryId: categoryId(name),
-  amountMkd,
+  amountMinor,
   occurredOn,
   ...(note !== undefined ? { note } : {}),
 });
@@ -54,7 +54,7 @@ describe('createExpense', () => {
     expect(saved).toMatchObject({
       categoryId: categoryId('Groceries'),
       categoryName: 'Groceries',
-      amountMkd: 450,
+      amountMinor: 450,
       occurredOn: '2026-11-07',
       note: 'Vero',
     });
@@ -67,14 +67,14 @@ describe('createExpense', () => {
 
   it('answers "not found" for an unknown category and for another user\'s category', async () => {
     const unknown = await failure(
-      service.createExpense(A, { categoryId: 'missing', amountMkd: 10, occurredOn: TODAY }),
+      service.createExpense(A, { categoryId: 'missing', amountMinor: 10, occurredOn: TODAY }),
     );
     expect(unknown.getStatus()).toBe(404);
 
     const others = await failure(
       service.createExpense(A, {
         categoryId: categoryId('Groceries', B),
-        amountMkd: 10,
+        amountMinor: 10,
         occurredOn: TODAY,
       }),
     );
@@ -119,7 +119,7 @@ describe('listRecent', () => {
     await service.createExpense(A, expense('Groceries', 4, '2026-11-06'));
 
     const { transactions } = await service.listRecent(A);
-    expect(transactions.map((t) => t.amountMkd)).toEqual([3, 2, 4, 1]);
+    expect(transactions.map((t) => t.amountMinor)).toEqual([3, 2, 4, 1]);
   });
 
   it("shows only the user's own expenses", async () => {
@@ -129,8 +129,8 @@ describe('listRecent', () => {
       categoryId: categoryId('Groceries', B),
     });
 
-    expect((await service.listRecent(A)).transactions.map((t) => t.amountMkd)).toEqual([111]);
-    expect((await service.listRecent(B)).transactions.map((t) => t.amountMkd)).toEqual([222]);
+    expect((await service.listRecent(A)).transactions.map((t) => t.amountMinor)).toEqual([111]);
+    expect((await service.listRecent(B)).transactions.map((t) => t.amountMinor)).toEqual([222]);
   });
 
   it('returns an empty list when there is nothing yet', async () => {
@@ -180,21 +180,21 @@ describe('listMonth', () => {
   it('holds exactly the calendar month, first and last day included, newest first', async () => {
     const result = await service.listMonth(A, '2025-11');
     expect(result.month).toBe('2025-11');
-    expect(result.transactions.map((t) => t.amountMkd)).toEqual([4000, 300, 20]);
-    expect(result.totalMkd).toBe(4320);
+    expect(result.transactions.map((t) => t.amountMinor)).toEqual([4000, 300, 20]);
+    expect(result.totalMinor).toBe(4320);
   });
 
   it('narrows the list and the total to one category', async () => {
     const result = await service.listMonth(A, '2025-11', categoryId('Groceries'));
-    expect(result.transactions.map((t) => t.amountMkd)).toEqual([4000, 20]);
-    expect(result.totalMkd).toBe(4020);
+    expect(result.transactions.map((t) => t.amountMinor)).toEqual([4000, 20]);
+    expect(result.totalMinor).toBe(4020);
   });
 
   it('has a total of 0 for a month without expenses', async () => {
     expect(await service.listMonth(A, '2025-09')).toEqual({
       month: '2025-09',
       transactions: [],
-      totalMkd: 0,
+      totalMinor: 0,
     });
   });
 
@@ -204,7 +204,7 @@ describe('listMonth', () => {
       categoryId: categoryId('Groceries', B),
     });
     const mine = await service.listMonth(A, '2025-11');
-    expect(mine.totalMkd).toBe(4320);
+    expect(mine.totalMinor).toBe(4320);
     expect(mine.transactions).toHaveLength(3);
     // Asking for the other user's category shows nothing, not their data.
     expect(
@@ -218,22 +218,22 @@ describe('updateExpense', () => {
 
   it('changes only what was sent', async () => {
     const saved = await addOne();
-    const updated = await service.updateExpense(A, saved.id, { amountMkd: 500 });
-    expect(updated).toEqual({ ...saved, amountMkd: 500 });
+    const updated = await service.updateExpense(A, saved.id, { amountMinor: 500 });
+    expect(updated).toEqual({ ...saved, amountMinor: 500 });
   });
 
   it('can change several fields at once, including the category', async () => {
     const saved = await addOne();
     const updated = await service.updateExpense(A, saved.id, {
       categoryId: categoryId('Water'),
-      amountMkd: 640,
+      amountMinor: 640,
       occurredOn: '2026-11-01',
       note: 'Oct bill',
     });
     expect(updated).toMatchObject({
       categoryId: categoryId('Water'),
       categoryName: 'Water',
-      amountMkd: 640,
+      amountMinor: 640,
       occurredOn: '2026-11-01',
       note: 'Oct bill',
     });
@@ -251,19 +251,19 @@ describe('updateExpense', () => {
       ...expense('Cash withdrawal', 5000),
       kind: 'cash_withdrawal',
     });
-    const updated = await service.updateExpense(A, withdrawal.id, { amountMkd: 6000 });
+    const updated = await service.updateExpense(A, withdrawal.id, { amountMinor: 6000 });
     expect(updated.kind).toBe('cash_withdrawal');
   });
 
   it('answers "not found" for an unknown id and for another user\'s expense, changing nothing', async () => {
     const saved = await addOne();
-    const unknown = await failure(service.updateExpense(A, 'tx-999', { amountMkd: 1 }));
+    const unknown = await failure(service.updateExpense(A, 'tx-999', { amountMinor: 1 }));
     expect(unknown.getStatus()).toBe(404);
 
-    const others = await failure(service.updateExpense(B, saved.id, { amountMkd: 1 }));
+    const others = await failure(service.updateExpense(B, saved.id, { amountMinor: 1 }));
     expect(others.getStatus()).toBe(404);
     expect(codeOf(others)).toBe(ErrorCode.NotFound);
-    expect((await service.listRecent(A)).transactions[0]!.amountMkd).toBe(450);
+    expect((await service.listRecent(A)).transactions[0]!.amountMinor).toBe(450);
   });
 
   it("refuses a move to an archived category, and to another user's category", async () => {
@@ -288,9 +288,9 @@ describe('updateExpense', () => {
 
     const sameCategory = await service.updateExpense(A, saved.id, {
       categoryId: categoryId('Groceries'),
-      amountMkd: 777,
+      amountMinor: 777,
     });
-    expect(sameCategory.amountMkd).toBe(777);
+    expect(sameCategory.amountMinor).toBe(777);
     expect((await service.updateExpense(A, saved.id, { note: 'still ok' })).note).toBe('still ok');
   });
 

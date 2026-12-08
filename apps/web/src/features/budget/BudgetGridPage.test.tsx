@@ -8,9 +8,9 @@ import { routes } from '../../routes';
 import { mockApi, session } from '../../testing/mock-api';
 import { AuthProvider } from '../auth/AuthContext';
 
-const cell = (actualMkd: number, plannedMkd: number | null = null): BudgetCellResponse => ({
-  plannedMkd,
-  actualMkd,
+const cell = (actualMinor: number, plannedMinor: number | null = null): BudgetCellResponse => ({
+  plannedMinor,
+  actualMinor,
 });
 const zeros = (): BudgetCellResponse[] => Array.from({ length: 12 }, () => cell(0));
 const row = (first: BudgetCellResponse, total: BudgetCellResponse) => {
@@ -26,21 +26,21 @@ function gridFor(year: number): BudgetGridResponse {
   const child = row(cell(61_500), cell(61_500));
   const expenses = zeros();
   expenses[0] = cell(73_800, 6_150);
-  const net = income.map((v, i) => v - expenses[i]!.actualMkd);
+  const net = income.map((v, i) => v - expenses[i]!.actualMinor);
   net[0] = 123_000 - 73_800;
   return {
     year,
     months: Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`),
-    incomeMkd: income,
-    incomeTotalMkd: 123_000 * 12,
+    incomeMinor: income,
+    incomeTotalMinor: 123_000 * 12,
     groups: [
       { groupId: 'home', groupName: 'Home', ...home },
       { groupId: 'child', groupName: 'Child', ...child },
     ],
     expenses,
     expensesTotal: cell(73_800, 6_150),
-    netMkd: net,
-    netTotalMkd: 123_000 * 12 - 73_800,
+    netMinor: net,
+    netTotalMinor: 123_000 * 12 - 73_800,
     savingsRate: net.map((v, i) => v / income[i]!),
     savingsRateTotal: (123_000 * 12 - 73_800) / (123_000 * 12),
   };
@@ -144,8 +144,8 @@ describe('the budget grid page', () => {
 
   it('shows a month without income as "—" for the savings rate and a loss in minus', async () => {
     const grid = gridFor(2026);
-    grid.incomeMkd[1] = 0;
-    grid.netMkd[1] = -6_150;
+    grid.incomeMinor[1] = 0;
+    grid.netMinor[1] = -6_150;
     grid.savingsRate[1] = null;
     setup({ 2026: grid });
     await table();

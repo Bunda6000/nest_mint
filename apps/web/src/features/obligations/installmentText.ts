@@ -12,15 +12,15 @@ const tr = (key: MessageKey, params?: Record<string, string | number>) =>
 
 export function describeInstallmentPlan(plan: InstallmentDetails): string {
   return tr('inst.plan', {
-    total: formatMoney(plan.contractTotalMkd),
+    total: formatMoney(plan.contractTotalMinor),
     count: plan.installmentCount,
-    first: formatMoney(plan.firstInstallmentMkd),
+    first: formatMoney(plan.firstInstallmentMinor),
   });
 }
 
 /** "Paid 28 of 50 · 65,225 MKD left · 22 installments left", or "Fully paid". */
 export function describeInstallmentProgress(plan: InstallmentDetails): string {
-  if (plan.installmentsLeft === 0 && plan.remainingMkd === 0) return tr('inst.fullyPaid');
+  if (plan.installmentsLeft === 0 && plan.remainingMinor === 0) return tr('inst.fullyPaid');
   const left =
     plan.installmentsLeft === 1
       ? tr('inst.oneLeft')
@@ -28,7 +28,7 @@ export function describeInstallmentProgress(plan: InstallmentDetails): string {
   return tr('inst.progress', {
     paid: plan.paidCount,
     count: plan.installmentCount,
-    remaining: formatMoney(plan.remainingMkd),
+    remaining: formatMoney(plan.remainingMinor),
     left,
   });
 }
@@ -38,19 +38,19 @@ export function describeInstallmentProgress(plan: InstallmentDetails): string {
  * the smaller last one and the last month. `null` while the numbers do not make a plan yet.
  */
 export function previewInstallmentPlan(
-  contractTotalMkd: number,
-  firstInstallmentMkd: number,
-  regularInstallmentMkd: number,
+  contractTotalMinor: number,
+  firstInstallmentMinor: number,
+  regularInstallmentMinor: number,
   startMonth: string,
 ): string | null {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(startMonth)) return null;
-  if (firstInstallmentMkd > contractTotalMkd) return null;
+  if (firstInstallmentMinor > contractTotalMinor) return null;
   try {
-    const plan = installmentPlan(contractTotalMkd, firstInstallmentMkd, regularInstallmentMkd);
+    const plan = installmentPlan(contractTotalMinor, firstInstallmentMinor, regularInstallmentMinor);
     const count = plan.amounts.length;
     const last = plan.amounts[count - 1]!;
     const lastText =
-      count > 1 && last !== regularInstallmentMkd
+      count > 1 && last !== regularInstallmentMinor
         ? tr('inst.lastOne', { amount: formatMoney(last) })
         : '';
     return tr('inst.preview', {

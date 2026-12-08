@@ -44,24 +44,24 @@ const groupId = (name: string, user = A) =>
 const spend = (
   user: string,
   categoryName: string,
-  amountMkd: number,
+  amountMinor: number,
   occurredOn: string,
   kind: 'expense' | 'cash_withdrawal' = 'expense',
 ) =>
   transactions.create(user, {
     kind,
     categoryId: category(categoryName, user).id,
-    amountMkd,
+    amountMinor,
     occurredOn,
     note: null,
   });
 
-async function expectBill(user: string, categoryName: string, amountMkd: number, period: string) {
+async function expectBill(user: string, categoryName: string, amountMinor: number, period: string) {
   const o = await obligations.create(user, {
     name: `${categoryName} bill`,
     payee: null,
     categoryId: category(categoryName, user).id,
-    expectedAmountMkd: amountMkd,
+    expectedAmountMinor: amountMinor,
     dueDay: 10,
     recurrence: 'monthly',
     everyNMonths: null,
@@ -70,14 +70,14 @@ async function expectBill(user: string, categoryName: string, amountMkd: number,
     endMonth: null,
   });
   await bills.createMissing(user, [
-    { obligationId: o.id, period, dueDate: `${period}-10`, expectedAmountMkd: amountMkd },
+    { obligationId: o.id, period, dueDate: `${period}-10`, expectedAmountMinor: amountMinor },
   ]);
 }
 
 const salary = (user: string, over: Partial<NewIncome> = {}) =>
   income.create(user, {
     name: 'Salary',
-    amountMkd: 100_000,
+    amountMinor: 100_000,
     recurrence: 'monthly',
     receivedOn: null,
     startMonth: '2026-01',
@@ -96,8 +96,8 @@ describe('BudgetService.year', () => {
     expect(grid.months).toHaveLength(12);
     expect(grid.groups.map((g) => g.groupName).slice(0, 3)).toEqual(['Banks', 'Home', 'Child']);
     expect(grid.groups.every((g) => g.months.length === 12)).toBe(true);
-    expect(grid.expensesTotal).toEqual({ plannedMkd: null, actualMkd: 0 });
-    expect(grid.netTotalMkd).toBe(0);
+    expect(grid.expensesTotal).toEqual({ plannedMinor: null, actualMinor: 0 });
+    expect(grid.netTotalMinor).toBe(0);
     expect(grid.savingsRateTotal).toBeNull();
   });
 
@@ -107,12 +107,12 @@ describe('BudgetService.year', () => {
     await spend(A, 'Electricity', 4_881, '2026-02-03');
     await spend(A, 'Cash withdrawal', 1_900, '2026-01-05', 'cash_withdrawal');
     const grid = await service.year(A, 2026);
-    expect(row(grid, 'Home').months[0]!.actualMkd).toBe(4_165);
-    expect(row(grid, 'Home').months[1]!.actualMkd).toBe(4_881);
-    expect(row(grid, 'Home').total.actualMkd).toBe(9_046);
-    expect(row(grid, 'Banks').months[0]!.actualMkd).toBe(1_900);
-    expect(grid.expenses[0]!.actualMkd).toBe(6_065);
-    expect(grid.expensesTotal.actualMkd).toBe(10_946);
+    expect(row(grid, 'Home').months[0]!.actualMinor).toBe(4_165);
+    expect(row(grid, 'Home').months[1]!.actualMinor).toBe(4_881);
+    expect(row(grid, 'Home').total.actualMinor).toBe(9_046);
+    expect(row(grid, 'Banks').months[0]!.actualMinor).toBe(1_900);
+    expect(grid.expenses[0]!.actualMinor).toBe(6_065);
+    expect(grid.expensesTotal.actualMinor).toBe(10_946);
   });
 
   it('ignores spending of other years and of other users', async () => {
@@ -120,8 +120,8 @@ describe('BudgetService.year', () => {
     await spend(A, 'Electricity', 200, '2027-01-01');
     await spend(B, 'Electricity', 999, '2026-03-03');
     const grid = await service.year(A, 2026);
-    expect(grid.expensesTotal.actualMkd).toBe(0);
-    expect((await service.year(B, 2026)).expensesTotal.actualMkd).toBe(999);
+    expect(grid.expensesTotal.actualMinor).toBe(0);
+    expect((await service.year(B, 2026)).expensesTotal.actualMinor).toBe(999);
   });
 
   it('takes the plan from the expected amounts of bills, paid or not, and keeps "no plan" null', async () => {
@@ -130,35 +130,35 @@ describe('BudgetService.year', () => {
     await expectBill(A, 'Kindergarten', 19_500, '2026-04');
     await expectBill(B, 'Electricity', 1, '2026-03');
     const grid = await service.year(A, 2026);
-    expect(row(grid, 'Home').months[2]!.plannedMkd).toBe(4_700);
-    expect(row(grid, 'Home').months[0]!.plannedMkd).toBeNull();
-    expect(row(grid, 'Child').months[3]!.plannedMkd).toBe(19_500);
-    expect(row(grid, 'Banks').total.plannedMkd).toBeNull();
-    expect(grid.expensesTotal.plannedMkd).toBe(24_200);
+    expect(row(grid, 'Home').months[2]!.plannedMinor).toBe(4_700);
+    expect(row(grid, 'Home').months[0]!.plannedMinor).toBeNull();
+    expect(row(grid, 'Child').months[3]!.plannedMinor).toBe(19_500);
+    expect(row(grid, 'Banks').total.plannedMinor).toBeNull();
+    expect(grid.expensesTotal.plannedMinor).toBe(24_200);
   });
 
   it('shows planned and actual of a group side by side', async () => {
     await expectBill(A, 'Electricity', 4_000, '2026-03');
     await spend(A, 'Electricity', 4_250, '2026-03-12');
     const march = row(await service.year(A, 2026), 'Home').months[2]!;
-    expect(march).toEqual({ plannedMkd: 4_000, actualMkd: 4_250 });
+    expect(march).toEqual({ plannedMinor: 4_000, actualMinor: 4_250 });
   });
 
   it('works out income, net and savings rate by month and for the year', async () => {
-    await salary(A, { amountMkd: 127_088 });
+    await salary(A, { amountMinor: 127_088 });
     await spend(A, 'Electricity', 27_088, '2026-02-10');
     const grid = await service.year(A, 2026);
-    expect(grid.incomeMkd[0]).toBe(127_088);
-    expect(grid.incomeTotalMkd).toBe(127_088 * 12);
-    expect(grid.netMkd[1]).toBe(100_000);
+    expect(grid.incomeMinor[0]).toBe(127_088);
+    expect(grid.incomeTotalMinor).toBe(127_088 * 12);
+    expect(grid.netMinor[1]).toBe(100_000);
     expect(grid.savingsRate[1]).toBeCloseTo(100_000 / 127_088);
-    expect(grid.netTotalMkd).toBe(127_088 * 12 - 27_088);
+    expect(grid.netTotalMinor).toBe(127_088 * 12 - 27_088);
     expect(grid.savingsRate[0]).toBe(1);
   });
 
   it("does not show another user's income", async () => {
     await salary(B);
-    expect((await service.year(A, 2026)).incomeTotalMkd).toBe(0);
+    expect((await service.year(A, 2026)).incomeTotalMinor).toBe(0);
   });
 
   it('shows an archived group only when it has amounts that year', async () => {
@@ -169,6 +169,6 @@ describe('BudgetService.year', () => {
     const names = grid.groups.map((g) => g.groupName);
     expect(names).toContain('Home');
     expect(names).not.toContain('Child');
-    expect(grid.expensesTotal.actualMkd).toBe(500);
+    expect(grid.expensesTotal.actualMinor).toBe(500);
   });
 });

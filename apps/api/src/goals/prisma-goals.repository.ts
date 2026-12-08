@@ -20,9 +20,9 @@ interface GoalRow {
   kind: string;
   priority: number;
   archivedAt: Date | null;
-  targetMkd: number | null;
+  targetMinor: bigint | null;
   targetMonth: Date | null;
-  monthlyMkd: number | null;
+  monthlyMinor: bigint | null;
 }
 
 const toGoal = (row: GoalRow): StoredGoal => ({
@@ -31,21 +31,21 @@ const toGoal = (row: GoalRow): StoredGoal => ({
   kind: row.kind as GoalKind,
   priority: row.priority as 1 | 2 | 3,
   archived: row.archivedAt !== null,
-  targetMkd: row.targetMkd,
+  targetMinor: row.targetMinor === null ? null : Number(row.targetMinor),
   targetMonth: row.targetMonth ? row.targetMonth.toISOString().slice(0, 7) : null,
-  monthlyMkd: row.monthlyMkd,
+  monthlyMinor: row.monthlyMinor === null ? null : Number(row.monthlyMinor),
 });
 
 const toContribution = (row: {
   id: string;
   goalId: string;
-  amountMkd: number;
+  amountMinor: bigint;
   occurredOn: Date;
   note: string | null;
 }): StoredContribution => ({
   id: row.id,
   goalId: row.goalId,
-  amountMkd: row.amountMkd,
+  amountMinor: Number(row.amountMinor),
   occurredOn: row.occurredOn.toISOString().slice(0, 10),
   note: row.note,
 });
@@ -76,9 +76,9 @@ export class PrismaGoalsRepository implements GoalsRepository {
           name: goal.name,
           kind: goal.kind,
           priority: goal.priority,
-          targetMkd: goal.targetMkd,
+          targetMinor: goal.targetMinor,
           targetMonth: goal.targetMonth ? monthStart(goal.targetMonth) : null,
-          monthlyMkd: goal.monthlyMkd,
+          monthlyMinor: goal.monthlyMinor,
         },
       });
       if (starting) {
@@ -87,7 +87,7 @@ export class PrismaGoalsRepository implements GoalsRepository {
             id: randomUUID(),
             userId,
             goalId: row.id,
-            amountMkd: starting.amountMkd,
+            amountMinor: starting.amountMinor,
             occurredOn: day(starting.occurredOn),
             note: starting.note,
           },
@@ -101,9 +101,9 @@ export class PrismaGoalsRepository implements GoalsRepository {
     const data = {
       ...(change.name !== undefined ? { name: change.name } : {}),
       ...(change.priority !== undefined ? { priority: change.priority } : {}),
-      ...(change.targetMkd !== undefined ? { targetMkd: change.targetMkd } : {}),
+      ...(change.targetMinor !== undefined ? { targetMinor: change.targetMinor } : {}),
       ...(change.targetMonth !== undefined ? { targetMonth: monthStart(change.targetMonth) } : {}),
-      ...(change.monthlyMkd !== undefined ? { monthlyMkd: change.monthlyMkd } : {}),
+      ...(change.monthlyMinor !== undefined ? { monthlyMinor: change.monthlyMinor } : {}),
       ...(change.archived !== undefined ? { archivedAt: change.archived ? new Date() : null } : {}),
     };
     const result = await this.prisma.savingsGoal.updateMany({
@@ -137,7 +137,7 @@ export class PrismaGoalsRepository implements GoalsRepository {
         id: randomUUID(),
         userId,
         goalId,
-        amountMkd: contribution.amountMkd,
+        amountMinor: contribution.amountMinor,
         occurredOn: day(contribution.occurredOn),
         note: contribution.note,
       },

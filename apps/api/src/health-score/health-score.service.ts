@@ -28,7 +28,7 @@ export class HealthScoreService {
    */
   async compute(
     userId: string,
-    what?: { incomeChange?: number; expenseChangeMkd?: number },
+    what?: { incomeChange?: number; expenseChangeMinor?: number },
   ): Promise<HealthScoreResponse> {
     const current = this.clock.now().toISOString().slice(0, 7);
     const window = monthsEndingAt(shiftMonth(current, -1), HEALTH_MONTHS);
@@ -49,9 +49,9 @@ export class HealthScoreService {
     const result = healthScore({
       months: used.map((t) => ({
         income: Math.round(t.income * (1 + (what?.incomeChange ?? 0))),
-        expenses: Math.max(0, t.expenses + (what?.expenseChangeMkd ?? 0)),
+        expenses: Math.max(0, t.expenses + (what?.expenseChangeMinor ?? 0)),
       })),
-      savedMkd: goals.reduce((total, g) => total + g.savedMkd, 0),
+      savedMinor: goals.reduce((total, g) => total + g.savedMinor, 0),
       goalStatuses: goals.map((g) => g.status),
     });
     return { ...result, months: used.map((t) => t.month) };

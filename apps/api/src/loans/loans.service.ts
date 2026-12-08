@@ -67,7 +67,7 @@ export class LoansService {
     const updated = await this.obligations.upsertRateChange(userId, id, {
       effectiveMonth: input.effectiveMonth,
       annualRateBp: input.annualRateBp,
-      monthlyPaymentMkd: input.monthlyPaymentMkd,
+      monthlyPaymentMinor: input.monthlyPaymentMinor,
     });
     if (!updated) throw notFound();
 
@@ -97,8 +97,8 @@ export class LoansService {
 
     const row = loanSchedule(loanDefinitionOf(loan)!).find((r) => r.month === month);
     if (!row) throw invalid('paidOn', 'The loan was already paid off by then');
-    if (input.amountMkd >= row.closingMkd) {
-      throw invalid('amountMkd', 'That pays off the whole loan. Use Pay off instead.');
+    if (input.amountMinor >= row.closingMinor) {
+      throw invalid('amountMinor', 'That pays off the whole loan. Use Pay off instead.');
     }
     // The loan's last month always pays what is left, so an extra payment there is a payoff and
     // was refused above; any other month has a later month to carry a lower payment.
@@ -107,13 +107,13 @@ export class LoansService {
     await this.transactions.create(userId, {
       kind: 'expense',
       categoryId: loan.categoryId,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       occurredOn: input.paidOn,
       note: `Extra payment · ${loan.name}`,
     });
     const saved = await this.obligations.addExtraPayment(userId, id, {
       paidOn: input.paidOn,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       kind: 'extra',
     });
     if (!saved) throw notFound();
@@ -121,14 +121,14 @@ export class LoansService {
     if (input.effect === 'shorten') await this.shorten(userId, saved);
     if (input.effect === 'lower_payment') {
       const rate = loanTermsInMonth(
-        { annualRateBp: saved.loan!.annualRateBp, monthlyPaymentMkd: saved.expectedAmountMkd },
+        { annualRateBp: saved.loan!.annualRateBp, monthlyPaymentMinor: saved.expectedAmountMinor },
         saved.loan!.rateChanges,
         lowerFrom,
       ).annualRateBp;
       await this.changeRate(userId, id, {
         effectiveMonth: lowerFrom,
         annualRateBp: rate,
-        monthlyPaymentMkd: input.newMonthlyPaymentMkd!,
+        monthlyPaymentMinor: input.newMonthlyPaymentMinor!,
       });
     }
     return (await this.obligations.find(userId, id)) ?? saved;
@@ -148,13 +148,13 @@ export class LoansService {
     await this.transactions.create(userId, {
       kind: 'expense',
       categoryId: loan.categoryId,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       occurredOn: input.paidOn,
       note: `Loan payoff · ${loan.name}`,
     });
     await this.obligations.addExtraPayment(userId, id, {
       paidOn: input.paidOn,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       kind: 'payoff',
     });
     await this.obligations.update(userId, id, { endMonth: month });
@@ -173,7 +173,7 @@ export class LoansService {
     await this.obligations.update(userId, loan.id, { endMonth: last.month });
     await this.bills.deleteUnpaidFromMonth(userId, loan.id, monthAfter(last.month));
     await this.bills.setUnpaidExpectedAmounts(userId, loan.id, last.month, (period) =>
-      period === last.month ? last.paymentMkd : expectedAmountInMonth(loan, period),
+      period === last.month ? last.paymentMinor : expectedAmountInMonth(loan, period),
     );
   }
 

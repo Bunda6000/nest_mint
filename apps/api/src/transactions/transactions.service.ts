@@ -43,7 +43,7 @@ export class TransactionsService {
     return this.transactions.create(userId, {
       kind: input.kind ?? 'expense',
       categoryId: input.categoryId,
-      amountMkd: input.amountMkd,
+      amountMinor: input.amountMinor,
       occurredOn: input.occurredOn,
       note: input.note ? input.note : null,
     });
@@ -62,8 +62,8 @@ export class TransactionsService {
     categoryId?: string,
   ): Promise<MonthTransactionsResponse> {
     const transactions = await this.transactions.listMonth(userId, month, categoryId);
-    const totalMkd = transactions.reduce((sum, t) => sum + t.amountMkd, 0);
-    return { month, transactions, totalMkd };
+    const totalMinor = transactions.reduce((sum, t) => sum + t.amountMinor, 0);
+    return { month, transactions, totalMinor };
   }
 
   /**
@@ -85,7 +85,7 @@ export class TransactionsService {
 
     const change: TransactionChange = {
       ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
-      ...(input.amountMkd !== undefined ? { amountMkd: input.amountMkd } : {}),
+      ...(input.amountMinor !== undefined ? { amountMinor: input.amountMinor } : {}),
       ...(input.occurredOn !== undefined ? { occurredOn: input.occurredOn } : {}),
       ...(input.note !== undefined ? { note: input.note ? input.note : null } : {}),
     };

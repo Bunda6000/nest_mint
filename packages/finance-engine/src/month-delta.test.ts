@@ -26,7 +26,7 @@ describe('amountChange', () => {
     expect(amountChange(-150, -100)).toEqual({ amount: -50, ratio: -0.5 });
   });
 
-  it('refuses fractional denars', () => {
+  it('refuses fractional amounts', () => {
     expect(() => amountChange(10.5, 10)).toThrow(RangeError);
     expect(() => amountChange(10, 9.5)).toThrow(RangeError);
   });

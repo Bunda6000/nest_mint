@@ -62,20 +62,20 @@ export function formatRateBp(basisPoints: number): string {
 export function describeLoan(loan: LoanDetails): string {
   return tr('loan.describe', {
     type: loanTypeLabel(loan.loanType),
-    principal: formatMoney(loan.principalMkd),
+    principal: formatMoney(loan.principalMinor),
     rate: formatRateBp(loan.annualRateBp),
   });
 }
 
 /** The loan's rate and payment in force in a month: the latest rate change that has started. */
 export function currentLoanTerms(
-  obligation: Pick<ObligationResponse, 'expectedAmountMkd' | 'loan'>,
+  obligation: Pick<ObligationResponse, 'expectedAmountMinor' | 'loan'>,
   month: string,
-): { annualRateBp: number; monthlyPaymentMkd: number } {
+): { annualRateBp: number; monthlyPaymentMinor: number } {
   const loan = obligation.loan;
   const initial = {
     annualRateBp: loan?.annualRateBp ?? 0,
-    monthlyPaymentMkd: obligation.expectedAmountMkd,
+    monthlyPaymentMinor: obligation.expectedAmountMinor,
   };
   return loanTermsInMonth(initial, loan?.rateChanges ?? [], month);
 }
@@ -85,25 +85,25 @@ export function describeRateChange(change: RateChangeResponse): string {
   return tr('loan.rateChange', {
     month: change.effectiveMonth,
     rate: formatRateBp(change.annualRateBp),
-    payment: formatMoney(change.monthlyPaymentMkd),
+    payment: formatMoney(change.monthlyPaymentMinor),
   });
 }
 
 /** The loan as the finance engine wants it; `null` for a bill. */
 export function loanDefinitionOf(
-  obligation: Pick<ObligationResponse, 'expectedAmountMkd' | 'loan' | 'startMonth' | 'endMonth'>,
+  obligation: Pick<ObligationResponse, 'expectedAmountMinor' | 'loan' | 'startMonth' | 'endMonth'>,
 ): LoanDefinition | null {
   const { loan, endMonth } = obligation;
   if (!loan || !endMonth) return null;
   return {
-    principalMkd: loan.principalMkd,
+    principalMinor: loan.principalMinor,
     startMonth: obligation.startMonth,
     endMonth,
-    initial: { annualRateBp: loan.annualRateBp, monthlyPaymentMkd: obligation.expectedAmountMkd },
+    initial: { annualRateBp: loan.annualRateBp, monthlyPaymentMinor: obligation.expectedAmountMinor },
     changes: loan.rateChanges,
     extras: loan.extraPayments.map((e) => ({
       month: e.paidOn.slice(0, 7),
-      amountMkd: e.amountMkd,
+      amountMinor: e.amountMinor,
     })),
   };
 }
@@ -118,7 +118,7 @@ export function payoffDay(loan: LoanDetails): string | null {
  * figures. The bank's statement is the real number. `null` when the loan is paid off or over.
  */
 export function estimateStillOwed(
-  obligation: Pick<ObligationResponse, 'expectedAmountMkd' | 'loan' | 'startMonth' | 'endMonth'>,
+  obligation: Pick<ObligationResponse, 'expectedAmountMinor' | 'loan' | 'startMonth' | 'endMonth'>,
   thisMonth: string,
 ): number | null {
   const definition = loanDefinitionOf(obligation);
@@ -130,8 +130,8 @@ export function estimateStillOwed(
 /** "Extra 20,000 MKD on 2026-05-10" / "Paid off on 2026-11-05 with 20,000 MKD". */
 export function describeExtraPayment(payment: ExtraPaymentResponse): string {
   return payment.kind === 'payoff'
-    ? tr('loan.payoffOn', { day: payment.paidOn, amount: formatMoney(payment.amountMkd) })
-    : tr('loan.extraOn', { amount: formatMoney(payment.amountMkd), day: payment.paidOn });
+    ? tr('loan.payoffOn', { day: payment.paidOn, amount: formatMoney(payment.amountMinor) })
+    : tr('loan.extraOn', { amount: formatMoney(payment.amountMinor), day: payment.paidOn });
 }
 
 const EXTRA_EFFECT_KEYS: Record<ExtraPaymentEffect, MessageKey> = {

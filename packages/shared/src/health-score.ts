@@ -16,8 +16,8 @@ export interface HealthFactorResponse {
 /** The one move worth most right now (NM-62), with what it adds to the score. */
 export interface HealthNextStepResponse {
   kind: 'emergency_fund';
-  /** Whole denars to put into savings. */
-  amountMkd: number;
+  /** Hundredths to put into savings. */
+  amountMinor: number;
   /** Points the score gains, found by scoring again with that money saved. */
   points: number;
 }

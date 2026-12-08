@@ -89,7 +89,7 @@ export function ScanBillPage() {
     try {
       const result = await authedSend<CommitImportResponse>('POST', '/smart-import/commit', {
         expenses: [
-          { categoryId, amountMkd: mkd, occurredOn: day, note: merchant.trim().slice(0, 200) },
+          { categoryId, amountMinor: mkd, occurredOn: day, note: merchant.trim().slice(0, 200) },
         ],
         rules: remember && key.length >= 2 ? [{ key, type: 'expense', categoryId }] : [],
       });

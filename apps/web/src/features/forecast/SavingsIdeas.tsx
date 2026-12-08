@@ -7,7 +7,7 @@ import { currentMonth } from '../spending/months';
 
 export interface IdeaPreset {
   categoryId: string;
-  amountMkd: number;
+  amountMinor: number;
 }
 
 /** NM-70: where the money could be saved, each idea with why it was raised and how it was calculated. */
@@ -45,10 +45,10 @@ export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void })
       className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm p-4"
     >
       <h2 className="font-display text-base font-semibold">{t('forecast.ideas.title')}</h2>
-      {data.totalMonthlyMkd > 0 && (
+      {data.totalMonthlyMinor > 0 && (
         <p className="mt-1 text-sm text-gray-700">
-          {t('forecast.ideas.following')} <strong>{formatMoney(data.totalMonthlyMkd)}</strong>{' '}
-          {t('forecast.ideas.aMonth')} <strong>{formatMoney(data.totalYearlyMkd)}</strong>{' '}
+          {t('forecast.ideas.following')} <strong>{formatMoney(data.totalMonthlyMinor)}</strong>{' '}
+          {t('forecast.ideas.aMonth')} <strong>{formatMoney(data.totalYearlyMinor)}</strong>{' '}
           {t('forecast.ideas.aYear')}
         </p>
       )}
@@ -60,11 +60,11 @@ export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void })
             <p className="mt-1 text-gray-500">
               {t('forecast.ideas.calculation', { method: idea.method })}
             </p>
-            {idea.monthlyImpactMkd > 0 && (
+            {idea.monthlyImpactMinor > 0 && (
               <button
                 type="button"
                 onClick={() =>
-                  onTry({ categoryId: idea.categoryId, amountMkd: idea.monthlyImpactMkd })
+                  onTry({ categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor })
                 }
                 aria-label={t('forecast.ideas.tryName', { title: idea.title })}
                 className="mt-2 text-emerald-700 underline"

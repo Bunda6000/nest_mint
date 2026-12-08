@@ -18,7 +18,7 @@ export interface NewTransaction {
   kind: TransactionKind;
   categoryId: string;
   /** Whole denars, above 0. */
-  amountMkd: number;
+  amountMinor: number;
   /** "YYYY-MM-DD". */
   occurredOn: string;
   note: string | null;
@@ -27,7 +27,7 @@ export interface NewTransaction {
 /** Only the fields that are present change. A `null` note clears it. */
 export interface TransactionChange {
   categoryId?: string;
-  amountMkd?: number;
+  amountMinor?: number;
   occurredOn?: string;
   note?: string | null;
 }
@@ -47,7 +47,7 @@ export interface TransactionsRepository {
   listMonth(userId: string, month: string, categoryId?: string): Promise<TransactionResponse[]>;
 
   /**
-   * The total, in whole denars, of everything the user spent in a calendar month ("YYYY-MM"):
+   * The total, in hundredths, of everything the user spent in a calendar month ("YYYY-MM"):
    * expenses and cash withdrawals alike. 0 when there is nothing.
    */
   sumMonth(userId: string, month: string): Promise<number>;

@@ -8,7 +8,7 @@ import { useT } from '../../i18n/translate';
 interface BulkPayBarProps {
   count: number;
   /** The bills' amounts added up. */
-  totalMkd: number;
+  totalMinor: number;
   /** Another action is open, so this one waits. */
   disabled: boolean;
   /** Called with the day. Throw the ApiError to show the server's message here. */
@@ -18,7 +18,7 @@ interface BulkPayBarProps {
 }
 
 /** "3 selected · 12,300 MKD": pay them all on one day, each for its own amount. */
-export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPayBarProps) {
+export function BulkPayBar({ count, totalMinor, disabled, onPay, onOpen }: BulkPayBarProps) {
   const id = useId();
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ export function BulkPayBar({ count, totalMkd, disabled, onPay, onOpen }: BulkPay
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm">
           <span className="font-medium">{t('bills.selected', { count })}</span> ·{' '}
-          {formatMoney(totalMkd)}
+          {formatMoney(totalMinor)}
         </p>
         {!open && (
           <button

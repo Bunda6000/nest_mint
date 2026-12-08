@@ -96,15 +96,15 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
       categoryId: categoryId === '' ? undefined : categoryId,
       dueDay: dueDay.trim() === '' ? undefined : Number(dueDay),
       startMonth,
-      contractTotalMkd: total.status === 'ok' ? total.value : undefined,
-      firstInstallmentMkd: first.status === 'ok' ? first.value : undefined,
-      regularInstallmentMkd: regular.status === 'ok' ? regular.value : undefined,
+      contractTotalMinor: total.status === 'ok' ? total.value : undefined,
+      firstInstallmentMinor: first.status === 'ok' ? first.value : undefined,
+      regularInstallmentMinor: regular.status === 'ok' ? regular.value : undefined,
     });
     const found: Record<string, string> = result.success ? {} : fieldErrors(result.error);
     // The boxes hold text, so a typo needs its own, clearer message than "Enter an amount".
-    if (total.status === 'invalid') found.contractTotalMkd = total.message;
-    if (first.status === 'invalid') found.firstInstallmentMkd = first.message;
-    if (regular.status === 'invalid') found.regularInstallmentMkd = regular.message;
+    if (total.status === 'invalid') found.contractTotalMinor = total.message;
+    if (first.status === 'invalid') found.firstInstallmentMinor = first.message;
+    if (regular.status === 'invalid') found.regularInstallmentMinor = regular.message;
     if (
       !result.success ||
       total.status === 'invalid' ||
@@ -178,7 +178,7 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
         title={t('isf.total')}
         value={totalText}
         onChange={setTotalText}
-        error={errors.contractTotalMkd}
+        error={errors.contractTotalMinor}
       />
 
       <div className="grid grid-cols-2 gap-3">
@@ -187,14 +187,14 @@ export function InstallmentForm({ groups, onSave, onCancel }: InstallmentFormPro
           title={t('isf.first')}
           value={firstText}
           onChange={setFirstText}
-          error={errors.firstInstallmentMkd}
+          error={errors.firstInstallmentMinor}
         />
         <AmountField
           id="plan-regular"
           title={t('isf.regular')}
           value={regularText}
           onChange={setRegularText}
-          error={errors.regularInstallmentMkd}
+          error={errors.regularInstallmentMinor}
         />
       </div>
 

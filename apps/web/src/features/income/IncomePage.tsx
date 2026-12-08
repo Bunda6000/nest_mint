@@ -45,12 +45,12 @@ export function IncomePage() {
       values.recurrence === 'monthly'
         ? {
             name: values.name,
-            amountMkd: values.amountMkd,
+            amountMinor: values.amountMinor,
             startMonth: values.startMonth,
             endMonth: values.endMonth ?? null,
             payDay: values.payDay,
           }
-        : { name: values.name, amountMkd: values.amountMkd, receivedOn: values.receivedOn };
+        : { name: values.name, amountMinor: values.amountMinor, receivedOn: values.receivedOn };
     await authedSend('PATCH', `/income/${id}`, body);
     setProblem(null);
     reload();
