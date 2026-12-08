@@ -73,10 +73,16 @@ export function findPaper(grey: ArrayLike<number>, width: number, height: number
       if (x > x1) x1 = x;
       if (y < y0) y0 = y;
       if (y > y1) y1 = y;
-      if (x > 0 && bright[p - 1] && !seen[p - 1]) ((seen[p - 1] = 1), stack.push(p - 1));
-      if (x < width - 1 && bright[p + 1] && !seen[p + 1]) ((seen[p + 1] = 1), stack.push(p + 1));
-      if (y > 0 && bright[p - width] && !seen[p - width])
-        ((seen[p - width] = 1), stack.push(p - width));
+      const next: number[] = [];
+      if (x > 0) next.push(p - 1);
+      if (x < width - 1) next.push(p + 1);
+      if (y > 0) next.push(p - width);
+      for (const q of next) {
+        if (bright[q] && !seen[q]) {
+          seen[q] = 1;
+          stack.push(q);
+        }
+      }
       if (y < height - 1 && bright[p + width] && !seen[p + width]) {
         seen[p + width] = 1;
         stack.push(p + width);
