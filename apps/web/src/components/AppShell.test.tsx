@@ -53,7 +53,7 @@ describe('AppShell', () => {
     const bar = screen.getByRole('navigation', { name: 'Quick menu' });
     const links = within(bar).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
-      'Dashboard',
+      'Home',
       'Bills',
       'Goals',
       'Forecast',

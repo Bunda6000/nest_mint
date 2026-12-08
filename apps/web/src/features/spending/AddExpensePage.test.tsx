@@ -213,7 +213,7 @@ describe('the form', () => {
     expect(noteBox().value).toBe('');
     for (const name of ['Groceries', 'Restaurants', 'Water']) expect(chip(name)).toBeTruthy();
     expect(screen.getByText('Food')).toBeTruthy();
-    expect(screen.getByText('Home')).toBeTruthy();
+    expect(screen.getAllByText('Home').length).toBeGreaterThan(0);
     // A group with nothing to pick is not shown.
     expect(screen.queryByText('Pets')).toBeNull();
   });

@@ -11,6 +11,9 @@ import { needsAttention } from './attention';
 import type { Currency } from './currency';
 import { formatAmount } from './kpi';
 
+/** Rows shown before the rest collapse into one "N more" line that opens the Bills screen. */
+const MAX_ROWS = 3;
+
 interface AttentionPanelProps {
   currency: Currency;
   /** Called after a bill was paid here, so the numbers on the page can refresh. */
@@ -87,12 +90,27 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
     );
   }
 
-  if (load.bills.length === 0) return null;
+  if (load.bills.length === 0) {
+    return (
+      <section
+        aria-label={t('att.title')}
+        className="mt-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+      >
+        <h2 className="font-display text-base font-semibold">{t('att.title')}</h2>
+        <p className="mt-2 font-medium text-emerald-700">{t('att.caught')}</p>
+        <p className="text-sm text-gray-600">{t('att.caughtText')}</p>
+      </section>
+    );
+  }
+
+  const shown = load.bills.slice(0, MAX_ROWS);
+  const rest = load.bills.slice(MAX_ROWS);
+  const restTotal = rest.reduce((sum, bill) => sum + bill.amountMkd, 0);
 
   return (
     <section
       aria-label={t('att.title')}
-      className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3"
+      className="mt-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-display text-base font-semibold">{t('att.title')}</h2>
@@ -105,18 +123,26 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
           {problem}
         </p>
       )}
-      <ul className="mt-2 divide-y divide-amber-200">
-        {load.bills.map((bill) => {
+      <ul className="mt-2 divide-y divide-gray-100">
+        {shown.map((bill) => {
           const late = bill.status === 'overdue' ? describeLate(bill.dueDate, today) : '';
+          const dueToday = !late && bill.dueDate === today;
           return (
             <li key={bill.id} className="flex items-center gap-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{bill.obligationName}</p>
-                <p className={`text-xs ${late ? 'text-red-700' : 'text-gray-600'}`}>
-                  {late
-                    ? t('att.lateDue', { late, day: formatDueDate(bill) })
-                    : t('att.due', { day: formatDueDate(bill) })}
-                  {' · '}
+                <p className="text-xs text-gray-600">
+                  <span
+                    className={`mr-1.5 inline-block rounded-full px-2 py-0.5 font-medium ${
+                      late ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'
+                    }`}
+                  >
+                    {late ||
+                      (dueToday
+                        ? t('att.badgeToday')
+                        : t('att.badgeDue', { day: formatDueDate(bill) }))}
+                  </span>
+                  {late && t('att.wasDue', { day: formatDueDate(bill) }) + ' · '}
                   {formatAmount(bill.amountMkd, currency, bill.dueDate.slice(0, 7))}
                 </p>
               </div>
@@ -125,7 +151,7 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
                 disabled={paying !== null}
                 aria-label={t('att.markPaid', { name: bill.obligationName })}
                 onClick={() => void pay(bill)}
-                className="min-h-11 rounded-xl bg-emerald-700 shadow-sm hover:bg-emerald-800 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+                className="min-h-11 rounded-xl border border-emerald-700 bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
               >
                 {t('att.paid')}
               </button>
@@ -133,6 +159,17 @@ export function AttentionPanel({ currency, onPaid }: AttentionPanelProps) {
           );
         })}
       </ul>
+      {rest.length > 0 && (
+        <Link
+          to="/bills"
+          className="mt-1 block rounded-xl bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+        >
+          {t('att.more', {
+            n: rest.length,
+            amount: formatAmount(restTotal, currency, rest[0]!.dueDate.slice(0, 7)),
+          })}
+        </Link>
+      )}
     </section>
   );
 }

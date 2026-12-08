@@ -39,6 +39,7 @@ describe('BalanceCheckInPanel', () => {
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
+    await user.click(await screen.findByRole('button', { name: 'Check my balance' }));
     await user.type(await screen.findByLabelText(/start of the month/i), '20,000');
     await user.type(screen.getByLabelText(/end of the month/i), '50000');
     await user.click(screen.getByRole('button', { name: 'Check' }));
@@ -54,7 +55,9 @@ describe('BalanceCheckInPanel', () => {
 
   it('asks only for the closing balance once an earlier check exists', async () => {
     auth.authedGet.mockResolvedValue(status({ needsOpening: false }));
+    const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
+    await user.click(await screen.findByRole('button', { name: 'Check my balance' }));
     await screen.findByLabelText(/end of the month/i);
     expect(screen.queryByLabelText(/start of the month/i)).toBeNull();
   });
@@ -76,6 +79,7 @@ describe('BalanceCheckInPanel', () => {
     const user = userEvent.setup();
     render(<BalanceCheckInPanel month="2026-10" />);
 
+    await user.click(await screen.findByRole('button', { name: 'Check my balance' }));
     const input = await screen.findByLabelText(/end of the month/i);
     await user.type(input, '12.5');
     await user.click(screen.getByRole('button', { name: 'Check' }));

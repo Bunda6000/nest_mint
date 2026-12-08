@@ -43,7 +43,7 @@ describe('login flow', () => {
     mockApi({ 'POST /auth/refresh': { status: 200, body: session } });
     renderApp('/');
 
-    expect(await screen.findByText('Hello, Filip.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /Filip/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy();
   });
 
@@ -51,7 +51,7 @@ describe('login flow', () => {
     const api = mockApi({ 'POST /auth/refresh': { status: 200, body: session } });
     renderApp('/', { strict: true });
 
-    await screen.findByText('Hello, Filip.');
+    await screen.findByRole('heading', { name: /Filip/ });
     expect(api.calls('POST /auth/refresh')).toHaveLength(1);
   });
 
@@ -65,7 +65,7 @@ describe('login flow', () => {
 
     await logIn(' Filip@Example.com ', 'correct-horse-battery');
 
-    expect(await screen.findByText('Hello, Filip.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /Filip/ })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/');
     const [, init] = api.calls('POST /auth/login')[0]!;
     expect(JSON.parse(String(init?.body))).toEqual({
@@ -125,7 +125,7 @@ describe('login flow', () => {
     mockApi({ 'POST /auth/refresh': { status: 200, body: session } });
     const router = renderApp('/login');
 
-    expect(await screen.findByText('Hello, Filip.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /Filip/ })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/');
   });
 });

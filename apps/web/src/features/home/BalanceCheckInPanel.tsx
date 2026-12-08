@@ -35,6 +35,7 @@ export function BalanceCheckInPanel({ month }: Props) {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [closing, setClosing] = useState('');
   const [opening, setOpening] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -71,9 +72,29 @@ export function BalanceCheckInPanel({ month }: Props) {
   }
 
   const { checkIn, needsOpening } = load.data;
-  const showForm = checkIn === null || editing;
+  const showForm = (checkIn === null && expanded) || editing;
   // With a saved first check-in the opening balance is already known; only a new one asks for it.
   const askOpening = needsOpening;
+
+  if (checkIn === null && !expanded) {
+    return (
+      <section
+        aria-label={t('bal.aria')}
+        className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-sm shadow-sm"
+      >
+        <h3 className="font-medium text-gray-900">
+          {t('bal.title', { month: formatMonth(month) })}
+        </h3>
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="min-h-11 rounded-xl border border-emerald-700 px-3 py-1.5 font-medium text-emerald-700 hover:bg-emerald-50"
+        >
+          {t('bal.open')}
+        </button>
+      </section>
+    );
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();

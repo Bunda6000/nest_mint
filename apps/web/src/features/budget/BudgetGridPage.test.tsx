@@ -204,7 +204,8 @@ describe('the budget grid page', () => {
   it('leads back to Home', async () => {
     setup();
     await table();
-    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
+    for (const link of screen.getAllByRole('link', { name: 'Home' }))
+      expect(link.getAttribute('href')).toBe('/');
   });
 });
 

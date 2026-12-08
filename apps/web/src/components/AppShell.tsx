@@ -15,19 +15,6 @@ interface NavItem {
   end?: boolean;
 }
 
-const LINKS: NavItem[] = [
-  { to: '/', label: 'nav.home', icon: 'home', end: true },
-  { to: '/income', label: 'nav.income', icon: 'income' },
-  { to: '/bills', label: 'nav.bills', icon: 'bills' },
-  { to: '/budget', label: 'nav.budget', icon: 'budget' },
-  { to: '/forecast', label: 'nav.forecast', icon: 'forecast' },
-  { to: '/goals', label: 'nav.goals', icon: 'goals' },
-  { to: '/coach', label: 'nav.coach', icon: 'coach' },
-  { to: '/categories', label: 'nav.categories', icon: 'categories' },
-  { to: '/import', label: 'nav.import', icon: 'import' },
-  { to: '/settings', label: 'nav.settings', icon: 'settings' },
-];
-
 /** The five screens used most, always one tap away on phones. */
 const TABS: NavItem[] = [
   { to: '/', label: 'nav.home', icon: 'home', end: true },
@@ -35,6 +22,15 @@ const TABS: NavItem[] = [
   { to: '/goals', label: 'nav.goals', icon: 'goals' },
   { to: '/forecast', label: 'nav.forecast', icon: 'forecast' },
   { to: '/coach', label: 'nav.coach', icon: 'coach' },
+];
+
+/** Less frequent screens, grouped under "More" in the side and phone menus. */
+const MORE: NavItem[] = [
+  { to: '/income', label: 'nav.income', icon: 'income' },
+  { to: '/budget', label: 'nav.budget', icon: 'budget' },
+  { to: '/categories', label: 'nav.categories', icon: 'categories' },
+  { to: '/import', label: 'nav.import', icon: 'import' },
+  { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ];
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
@@ -87,11 +83,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="font-display text-[21px] font-bold tracking-tight">NestMint</span>
         </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
-          {LINKS.map((link) => (
+          {TABS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.end}
+              className={linkClass}
+              onClick={() => setOpen(false)}
+            >
+              <NavIcon name={link.icon} size={20} />
+              {t(link.label)}
+            </NavLink>
+          ))}
+          <p className="mt-3 px-3 text-xs font-medium tracking-wide text-gray-500 uppercase">
+            {t('nav.more')}
+          </p>
+          {MORE.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
               className={linkClass}
               onClick={() => setOpen(false)}
             >

@@ -22,7 +22,7 @@ describe('DailyQuote', () => {
   it("shows today's quote and its author the first time the app is opened in a day", () => {
     render(<DailyQuote force />);
     const quote = quoteForDay('2026-12-06');
-    expect(screen.getByRole('dialog', { name: 'Thought for today' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Thought for today' })).toBeTruthy();
     expect(screen.getByText(`“${quote.text.en}”`)).toBeTruthy();
     expect(screen.getByText(`— ${quote.author.en}`)).toBeTruthy();
     expect(localStorage.getItem(QUOTE_SEEN_KEY)).toBe('2026-12-06');
@@ -32,31 +32,31 @@ describe('DailyQuote', () => {
     const user = userEvent.setup();
     render(<DailyQuote force />);
     await user.click(screen.getByRole('button', { name: 'Got it' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
 
     cleanup();
     localStorage.clear();
     render(<DailyQuote force />);
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
   it('does not show again the same day, but does the next day', () => {
     localStorage.setItem(QUOTE_SEEN_KEY, '2026-12-06');
     render(<DailyQuote force />);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
 
     cleanup();
     vi.setSystemTime(new Date(2026, 11, 7, 9, 0, 0));
     render(<DailyQuote force />);
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByRole('complementary')).toBeTruthy();
   });
 
   it('shows the sentence and the author in Macedonian', () => {
     setLanguage('mk');
     render(<DailyQuote force />);
     const quote = quoteForDay('2026-12-06');
-    expect(screen.getByRole('dialog', { name: 'Мисла за денес' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Мисла за денес' })).toBeTruthy();
     expect(screen.getByText(`“${quote.text.mk}”`)).toBeTruthy();
     expect(screen.getByText(`— ${quote.author.mk}`)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Во ред' })).toBeTruthy();
@@ -64,6 +64,6 @@ describe('DailyQuote', () => {
 
   it('stays out of the way while the test suite runs unless forced', () => {
     render(<DailyQuote />);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 });

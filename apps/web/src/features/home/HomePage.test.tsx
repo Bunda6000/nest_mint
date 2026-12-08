@@ -285,7 +285,7 @@ describe('the numbers', () => {
     expect(changeOf('Expenses')!.textContent).toContain('−€162.60 (−20%)');
     expect(changeOf('Net')!.textContent).toContain('+€650.41 (+80%)');
     expect(changeOf('Savings rate')!.textContent).toContain('+19.2 pts');
-    expect(screen.getByText('Change compared with October 2026.')).toBeTruthy();
+    expect(changeOf('Income')!.textContent).toContain('vs Oct');
     expect(screen.queryByText(/Example month/)).toBeNull();
   });
 
@@ -310,12 +310,11 @@ describe('the numbers', () => {
     expect(changeOf('Savings rate')!.textContent).toContain('−35.0 pts');
   });
 
-  it('says "No change" when a month is the same as the one before', async () => {
+  it('shows no change line when a month is the same as the one before', async () => {
     setup([summary('2026-11', 100_000, 50_000), summary('2026-10', 100_000, 50_000)]);
     await ready();
     for (const label of ['Income', 'Expenses', 'Net', 'Savings rate']) {
-      expect(changeOf(label)!.textContent).toBe('No change');
-      expect(changeOf(label)!.dataset.tone).toBe('neutral');
+      expect(changeOf(label)).toBeNull();
     }
   });
 
@@ -323,7 +322,7 @@ describe('the numbers', () => {
     setup([summary('2026-11', 0, 12_000), summary('2026-10', 100_000, 50_000)]);
     await ready();
     expect(valueIn('Savings rate')).toBe('—');
-    expect(changeOf('Savings rate')!.textContent).toBe('—');
+    expect(changeOf('Savings rate')).toBeNull();
     expect(valueIn('Net')).toBe('-€195.12');
   });
 });
@@ -484,7 +483,7 @@ describe('comparing and empty months', () => {
     await ready();
     expect(changeOf('Income')!.textContent).toContain('+€2,113.82');
     expect(changeOf('Income')!.textContent).not.toContain('%');
-    expect(changeOf('Savings rate')!.textContent).toBe('—');
+    expect(changeOf('Savings rate')).toBeNull();
   });
 
   it('says so when nothing is recorded in the month, and still shows zeros', async () => {
@@ -640,7 +639,7 @@ describe('the rest of the page', () => {
   it('greets you and links to the other screens', async () => {
     setup();
     await ready();
-    expect(screen.getByText('Hello, Filip.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Filip/ })).toBeTruthy();
     expect(
       (screen.getByRole('link', { name: 'Add expense' }) as HTMLAnchorElement).getAttribute('href'),
     ).toBe('/expenses/new');
@@ -675,12 +674,11 @@ describe('the rest of the page', () => {
 });
 
 describe('needs attention', () => {
-  const panel = () => screen.queryByRole('region', { name: 'Needs attention' });
-
-  it('shows nothing when no bill is overdue or due soon', async () => {
+  it('says all is caught up when no bill is overdue or due soon', async () => {
     setup(undefined, [bill('b1', 'Heating', '2026-11-30')]);
     await ready();
-    expect(panel()).toBeNull();
+    expect(await screen.findByText('All caught up.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Mark .* as paid/ })).toBeNull();
   });
 
   it('lists overdue bills and bills due within a week, but not later ones', async () => {
@@ -732,7 +730,8 @@ describe('needs attention', () => {
   it('hides the panel once the last bill is paid', async () => {
     const { user } = setup(undefined, [bill('b1', 'Water', '2026-11-10')]);
     await user.click(await screen.findByRole('button', { name: 'Mark Water as paid' }));
-    await waitFor(() => expect(panel()).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Water')).toBeNull());
+    expect(await screen.findByText('All caught up.')).toBeTruthy();
   });
 
   it('keeps the bill and says why when paying fails', async () => {
@@ -791,7 +790,7 @@ describe('the tabs under the numbers', () => {
   const panelOf = (name: string) =>
     document.getElementById(tab(name).getAttribute('aria-controls')!)!;
 
-  it('offers Bills, Health and Trend, opening on Health', async () => {
+  it('offers Bills, Health and Trend, opening on Bills', async () => {
     setup();
     await ready();
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
@@ -799,19 +798,19 @@ describe('the tabs under the numbers', () => {
       'Health',
       'Trend',
     ]);
-    expect(tab('Health').getAttribute('aria-selected')).toBe('true');
-    expect(tab('Bills').getAttribute('aria-selected')).toBe('false');
-    expect(panelOf('Health').dataset.active).toBe('true');
-    expect(panelOf('Bills').dataset.active).toBe('false');
+    expect(tab('Bills').getAttribute('aria-selected')).toBe('true');
+    expect(tab('Health').getAttribute('aria-selected')).toBe('false');
+    expect(panelOf('Bills').dataset.active).toBe('true');
+    expect(panelOf('Health').dataset.active).toBe('false');
   });
 
   it('shows the chosen section on a phone and keeps the others for wider screens', async () => {
     const { user } = setup(undefined, [bill('b1', 'Water', '2026-11-10')]);
     await ready();
-    await user.click(tab('Bills'));
-    expect(tab('Bills').getAttribute('aria-selected')).toBe('true');
-    expect(panelOf('Bills').className).not.toContain('hidden');
-    expect(panelOf('Health').className).toContain('hidden md:block');
+    await user.click(tab('Health'));
+    expect(tab('Health').getAttribute('aria-selected')).toBe('true');
+    expect(panelOf('Health').className).not.toContain('hidden');
+    expect(panelOf('Bills').className).toContain('hidden md:block');
     await user.click(tab('Trend'));
     expect(panelOf('Trend').className).not.toContain('hidden');
     expect(panelOf('Bills').className).toContain('hidden md:block');
