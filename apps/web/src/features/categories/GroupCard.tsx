@@ -21,6 +21,7 @@ import { useT } from '../../i18n/translate';
 import { ItemRow } from './ItemRow';
 import { NameForm } from './NameForm';
 import { SortableItem } from './Sortable';
+import { SwipeRow } from './SwipeRow';
 
 interface GroupCardProps {
   group: CategoryGroupResponse;
@@ -137,28 +138,36 @@ export function GroupCard({
                     key={category.id}
                     id={category.id}
                     name={category.name}
-                    className="bg-white py-2.5"
+                    className="bg-white"
                   >
                     {(rowHandle) => (
-                      <ItemRow
-                        handle={rowHandle}
-                        name={category.name}
-                        archived={false}
-                        canRestore={!group.archived}
-                        canMoveUp={index > 0}
-                        canMoveDown={index < activeCount - 1}
-                        busy={actions.busy}
-                        onRename={(name) => actions.rename('category', category.id, name)}
-                        onMove={(direction) =>
-                          void actions.moveCategory(group.id, category.id, direction)
-                        }
-                        onArchive={() => void actions.setArchived('category', category.id, true)}
-                        onRestore={() => void actions.setArchived('category', category.id, false)}
+                      <SwipeRow
+                        className="-mx-4"
+                        actionLabel={t('cat.archive')}
+                        actionName={t('cat.archiveName', { name: category.name })}
+                        disabled={actions.busy || group.archived}
+                        onAction={() => void actions.setArchived('category', category.id, true)}
                       >
-                        {!group.archived && (
-                          <CategoryRelocate category={category} actions={actions} />
-                        )}
-                      </ItemRow>
+                        <ItemRow
+                          handle={rowHandle}
+                          name={category.name}
+                          archived={false}
+                          canRestore={!group.archived}
+                          canMoveUp={index > 0}
+                          canMoveDown={index < activeCount - 1}
+                          busy={actions.busy}
+                          onRename={(name) => actions.rename('category', category.id, name)}
+                          onMove={(direction) =>
+                            void actions.moveCategory(group.id, category.id, direction)
+                          }
+                          onArchive={() => void actions.setArchived('category', category.id, true)}
+                          onRestore={() => void actions.setArchived('category', category.id, false)}
+                        >
+                          {!group.archived && (
+                            <CategoryRelocate category={category} actions={actions} />
+                          )}
+                        </ItemRow>
+                      </SwipeRow>
                     )}
                   </SortableItem>
                 ))}

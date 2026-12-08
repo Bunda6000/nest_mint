@@ -348,6 +348,22 @@ describe('editing categories', () => {
     ]);
   });
 
+  it('offers Undo right after archiving, and brings the item back', async () => {
+    const { user, api } = setup();
+    await startEditing(user);
+
+    await user.click(button('Archive Food'));
+    await user.click(button('Confirm archive Food'));
+    expect(await screen.findByText('Food archived')).toBeTruthy();
+
+    await user.click(button('Undo'));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Food' })).toBeTruthy());
+    expect(api.changes()).toEqual([
+      { method: 'PATCH', path: '/categories/groups/g2', body: { archived: true } },
+      { method: 'PATCH', path: '/categories/groups/g2', body: { archived: false } },
+    ]);
+  });
+
   it('shows archived items on request and restores them', async () => {
     const { user, api } = setup();
     await startEditing(user);

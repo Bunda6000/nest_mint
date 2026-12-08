@@ -52,6 +52,13 @@ export function CategoriesPage() {
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The last thing archived, so one tap can bring it back. */
+  const [undo, setUndo] = useState<{ kind: ItemKind; id: string; name: string } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(timer);
+  }, [undo]);
   /** Groups folded to just their title, in both the plain list and the editor. */
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const sensors = useSensors(
@@ -148,8 +155,17 @@ export function CategoriesPage() {
     addGroup: (name) => run(() => authedSend('POST', '/categories/groups', { name })),
     addCategory: (groupId, name) => run(() => authedSend('POST', '/categories', { groupId, name })),
     rename: (kind, id, name) => run(() => authedSend('PATCH', itemPath(kind, id), { name })),
-    setArchived: (kind, id, archived) =>
-      run(() => authedSend('PATCH', itemPath(kind, id), { archived })),
+    setArchived: async (kind, id, archived) => {
+      const done = await run(() => authedSend('PATCH', itemPath(kind, id), { archived }));
+      if (done && archived) {
+        const name =
+          kind === 'group'
+            ? groups.find((g) => g.id === id)?.name
+            : groups.flatMap((g) => g.categories).find((c) => c.id === id)?.name;
+        setUndo({ kind, id, name: name ?? '' });
+      }
+      return done;
+    },
     moveToGroup: (categoryId, groupId) =>
       run(() => authedSend('PATCH', `/categories/${categoryId}`, { groupId })),
     usage: async (categoryId) => {
@@ -364,6 +380,25 @@ export function CategoriesPage() {
             )}
           </div>
         </>
+      )}
+      {undo && (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-[132px] z-30 mx-auto flex max-w-md items-center rounded-2xl bg-gray-900 py-1.5 pl-4 pr-1.5 text-sm text-gray-50 shadow-lg lg:bottom-20"
+        >
+          <span className="mr-auto">{t('cat.archivedToast', { name: label(undo.name) })}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const item = undo;
+              setUndo(null);
+              void actions.setArchived(item.kind, item.id, false);
+            }}
+            className="min-h-11 rounded-xl px-4 font-semibold text-emerald-500"
+          >
+            {t('cat.undo')}
+          </button>
+        </div>
       )}
     </section>
   );
