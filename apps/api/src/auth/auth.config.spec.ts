@@ -22,6 +22,10 @@ describe('loadAuthConfig', () => {
       WEB_ORIGIN: 'https://a.test, https://b.test',
     });
     expect(config.cookieSecure).toBe(true);
-    expect(config.allowedOrigins).toEqual(['https://a.test', 'https://b.test']);
+    expect(config.allowedOrigins).toEqual([
+      'https://pennypeak.vercel.app',
+      'https://a.test',
+      'https://b.test',
+    ]);
   });
 });
