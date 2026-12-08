@@ -23,11 +23,11 @@ interface ItemRowProps {
 }
 
 export const smallButton =
-  'min-h-9 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40';
+  'min-h-10 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40';
 const arrowButton =
-  'flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30';
+  'flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30';
 const dangerButton =
-  'min-h-9 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40';
+  'min-h-10 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40';
 
 /** One group or category in edit mode: the name and arrows on top, the actions below. */
 export function ItemRow(props: ItemRowProps) {
@@ -35,6 +35,8 @@ export function ItemRow(props: ItemRowProps) {
   const { t } = useT();
   const [renaming, setRenaming] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // A category's buttons stay tucked away until its row is tapped, so a long list stays short.
+  const [open, setOpen] = useState(false);
 
   if (renaming) {
     return (
@@ -51,6 +53,7 @@ export function ItemRow(props: ItemRowProps) {
 
   const Name = props.heading ? 'h2' : 'span';
   const showActions = !archived && !confirming;
+  const expanded = props.heading || open;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -80,8 +83,33 @@ export function ItemRow(props: ItemRowProps) {
           </button>
         )}
 
+        {showActions && !props.heading && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t('cat.optionsFor', { name })}
+            onClick={() => setOpen((value) => !value)}
+            className={arrowButton}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={open ? 'rotate-180' : ''}
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        )}
+
         {showActions && (
-          <div className="flex gap-1">
+          <div className={`flex gap-1 ${expanded ? '' : 'hidden'}`}>
             <button
               type="button"
               disabled={busy || !props.canMoveUp}
@@ -105,7 +133,7 @@ export function ItemRow(props: ItemRowProps) {
       </div>
 
       {showActions && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`flex flex-wrap items-center gap-2 ${expanded ? '' : 'hidden'}`}>
           <button
             type="button"
             disabled={busy}

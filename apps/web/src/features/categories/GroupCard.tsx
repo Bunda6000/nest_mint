@@ -49,11 +49,15 @@ export function GroupCard({ group, position, actions }: GroupCardProps) {
         />
       </div>
 
+      {!group.archived && group.categories.length === 0 && (
+        <p className="px-4 pt-3 text-sm text-gray-600">{t('cat.emptyGroup')}</p>
+      )}
+
       <ul className="flex flex-col divide-y divide-gray-100 px-4">
         {group.categories.map((category) => {
           const index = active.findIndex((candidate) => candidate.id === category.id);
           return (
-            <li key={category.id} className="py-3">
+            <li key={category.id} className="py-2.5">
               <ItemRow
                 name={category.name}
                 archived={category.archived}

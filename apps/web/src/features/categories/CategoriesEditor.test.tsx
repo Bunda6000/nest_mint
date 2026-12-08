@@ -199,6 +199,18 @@ describe('editing categories', () => {
     expect(screen.queryByRole('button', { name: 'Rename Home' })).toBeNull();
   });
 
+  it("keeps a category's buttons tucked away until its row is opened", async () => {
+    const { user } = setup();
+    await screen.findByRole('heading', { name: 'Home' });
+    await startEditing(user);
+    const toggle = screen.getAllByRole('button', { name: /^Options for / })[0]!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await user.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    await user.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('moves a category to another group', async () => {
     const { user, api } = setup();
     await startEditing(user);

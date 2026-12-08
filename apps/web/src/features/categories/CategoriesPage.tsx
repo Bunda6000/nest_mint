@@ -113,7 +113,7 @@ export function CategoriesPage() {
       <Link to="/" className="text-sm text-emerald-700 underline">
         {t('inc.back')}
       </Link>
-      <div className="mt-3 flex items-center justify-between gap-4">
+      <div className="sticky top-0 z-10 -mx-4 mt-1 flex items-center justify-between gap-4 bg-gray-50/95 px-4 py-2 backdrop-blur md:static md:mx-0 md:px-0">
         <h1 className="font-display text-xl font-bold sm:text-2xl">{t('cat.title')}</h1>
         {load.status === 'ready' && (
           <button
@@ -182,14 +182,17 @@ export function CategoriesPage() {
               key={group.id}
               className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm"
             >
-              <h2 className="bg-emerald-50 px-4 py-3 font-display font-display text-lg font-semibold text-emerald-900">
-                {label(group.name)}
-              </h2>
+              <div className="flex items-baseline justify-between gap-3 bg-emerald-50 px-4 py-3">
+                <h2 className="font-display text-lg font-semibold text-emerald-900">
+                  {label(group.name)}
+                </h2>
+                <span className="text-sm text-gray-600">{group.categories.length}</span>
+              </div>
               <ul className="flex flex-wrap gap-2 p-4">
                 {group.categories.map((category) => (
                   <li
                     key={category.id}
-                    className="rounded-full border border-emerald-100 bg-emerald-50/50 px-3 py-1 text-sm text-gray-800"
+                    className="rounded-full border border-emerald-100 bg-emerald-50/50 px-3 py-1.5 text-sm text-gray-800"
                   >
                     {label(category.name)}
                   </li>
