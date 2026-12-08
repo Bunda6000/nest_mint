@@ -32,12 +32,16 @@ export interface InboxItemResponse {
   paidItems: InboxPaidItem[];
   /** Unpaid bills this email probably belongs to: found by invoice number, or by a sender seen before. */
   suggestedBillIds: string[];
+  /** Offer "apply automatically next time": confirmed from this sender several times and a bill matches. */
+  canTrust: boolean;
 }
 
 export interface InboxResponse {
   items: InboxItemResponse[];
   /** The address to forward bills to; null while no email domain is set up. */
   address: string | null;
+  /** Senders whose emails are applied without asking. */
+  trustedSenders: string[];
 }
 
 /** An email pasted into the app by hand, for the person's own account. */
@@ -65,5 +69,11 @@ export const confirmInboxSchema = z.object({
     .min(1, 'Choose at least one bill')
     .max(MAX_BULK_PAY)
     .refine((ids) => new Set(ids).size === ids.length, 'Each bill only once'),
+  /** Apply emails from this sender automatically from now on. */
+  trustSender: z.boolean().optional(),
 });
 export type ConfirmInboxData = z.output<typeof confirmInboxSchema>;
+
+/** Stop applying a sender's emails automatically. */
+export const untrustSenderSchema = z.object({ from: z.string().trim().min(1).max(300) });
+export type UntrustSenderData = z.output<typeof untrustSenderSchema>;

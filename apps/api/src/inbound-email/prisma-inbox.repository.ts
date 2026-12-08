@@ -148,13 +148,48 @@ export class PrismaInboxRepository implements InboxRepository {
   async knownObligation(
     userId: string,
     sender: string,
-    customerRef: string,
+    customerRef: string | null,
+    fromAddress: string,
   ): Promise<string | null> {
     const row = await this.prisma.inboundEmail.findFirst({
-      where: { userId, sender, customerRef, status: 'applied', obligationId: { not: null } },
+      where: {
+        userId,
+        status: 'applied',
+        obligationId: { not: null },
+        ...(customerRef ? { sender, customerRef } : { fromAddress }),
+      },
       orderBy: { receivedAt: 'desc' },
       select: { obligationId: true },
     });
     return row?.obligationId ?? null;
+  }
+
+  async senderHistory(userId: string, fromAddress: string) {
+    const [applied, ignored] = await Promise.all([
+      this.prisma.inboundEmail.count({ where: { userId, fromAddress, status: 'applied' } }),
+      this.prisma.inboundEmail.count({ where: { userId, fromAddress, status: 'ignored' } }),
+    ]);
+    return { applied, ignored };
+  }
+
+  async listTrusted(userId: string): Promise<string[]> {
+    const rows = await this.prisma.trustedSender.findMany({
+      where: { userId },
+      orderBy: { fromAddress: 'asc' },
+      select: { fromAddress: true },
+    });
+    return rows.map((r) => r.fromAddress);
+  }
+
+  async trust(userId: string, fromAddress: string): Promise<void> {
+    await this.prisma.trustedSender.upsert({
+      where: { userId_fromAddress: { userId, fromAddress } },
+      create: { userId, fromAddress },
+      update: {},
+    });
+  }
+
+  async untrust(userId: string, fromAddress: string): Promise<void> {
+    await this.prisma.trustedSender.deleteMany({ where: { userId, fromAddress } });
   }
 }

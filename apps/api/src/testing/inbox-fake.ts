@@ -79,17 +79,55 @@ export class InMemoryInbox implements InboxRepository {
     return Promise.resolve(true);
   }
 
-  knownObligation(userId: string, sender: string, customerRef: string): Promise<string | null> {
+  knownObligation(
+    userId: string,
+    sender: string,
+    customerRef: string | null,
+    fromAddress: string,
+  ): Promise<string | null> {
     const hit = this.rows
       .filter(
         (r) =>
           r.userId === userId &&
-          r.sender === sender &&
-          r.customerRef === customerRef &&
           r.status === 'applied' &&
-          r.obligationId,
+          r.obligationId &&
+          (customerRef
+            ? r.sender === sender && r.customerRef === customerRef
+            : r.fromAddress === fromAddress),
       )
       .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0];
     return Promise.resolve(hit?.obligationId ?? null);
+  }
+
+  senderHistory(userId: string, fromAddress: string) {
+    const mine = this.rows.filter((r) => r.userId === userId && r.fromAddress === fromAddress);
+    return Promise.resolve({
+      applied: mine.filter((r) => r.status === 'applied').length,
+      ignored: mine.filter((r) => r.status === 'ignored').length,
+    });
+  }
+
+  readonly trusted: { userId: string; fromAddress: string }[] = [];
+
+  listTrusted(userId: string): Promise<string[]> {
+    return Promise.resolve(
+      this.trusted
+        .filter((t) => t.userId === userId)
+        .map((t) => t.fromAddress)
+        .sort(),
+    );
+  }
+
+  trust(userId: string, fromAddress: string): Promise<void> {
+    if (!this.trusted.some((t) => t.userId === userId && t.fromAddress === fromAddress)) {
+      this.trusted.push({ userId, fromAddress });
+    }
+    return Promise.resolve();
+  }
+
+  untrust(userId: string, fromAddress: string): Promise<void> {
+    const i = this.trusted.findIndex((t) => t.userId === userId && t.fromAddress === fromAddress);
+    if (i >= 0) this.trusted.splice(i, 1);
+    return Promise.resolve();
   }
 }

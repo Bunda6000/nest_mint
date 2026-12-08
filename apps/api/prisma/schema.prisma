@@ -44,6 +44,7 @@ model User {
   merchantRules     MerchantRule[]
 
     inboundEmails InboundEmail[]
+  trustedSenders TrustedSender[]
 
   @@map("users")
 }
@@ -481,4 +482,17 @@ model InboundEmail {
   @@index([userId, status, receivedAt(sort: Desc)])
   @@index([userId, sender, customerRef])
   @@map("inbound_emails")
+}
+
+/// A sender whose bill emails are applied without asking, because the person said so.
+model TrustedSender {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  fromAddress String   @map("from_address")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fromAddress])
+  @@map("inbox_trusted_senders")
 }

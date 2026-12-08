@@ -8,7 +8,12 @@ import { FakeClock, InMemoryCategories } from '../testing/fakes.js';
 import { InMemoryInbox } from '../testing/inbox-fake.js';
 import { InMemoryObligations } from '../testing/obligations-fake.js';
 import { InMemoryTransactions } from '../testing/transactions-fake.js';
-import { addressFor, InboundEmailService, tokenFromAddress } from './inbound-email.service.js';
+import {
+  addressFor,
+  InboundEmailService,
+  senderAddress,
+  tokenFromAddress,
+} from './inbound-email.service.js';
 import { isInboundAuthorized } from './inbound-email.controller.js';
 
 const A = 'user-a';
@@ -206,5 +211,79 @@ describe('ignore', () => {
     const after = await service.ignore(A, inbox.rows[0]!.id);
     expect(after.items).toHaveLength(0);
     expect(inbox.rows[0]!.status).toBe('ignored');
+  });
+});
+
+describe('learning from what the person does', () => {
+  const confirmOne = async (text: string, billId: string, trust = false) => {
+    await service.paste(A, { ...TELEKOM_INVOICE, text });
+    const id = inbox.rows.at(-1)!.id;
+    await service.confirm(A, id, [billId], trust);
+  };
+
+  it('normalises the sender address', () => {
+    expect(senderAddress('Telekom <E-Smetka@Telekom.MK>')).toBe('e-smetka@telekom.mk');
+    expect(senderAddress('plain@x.test')).toBe('plain@x.test');
+  });
+
+  it('matches a sender without a customer number to the bill it was confirmed for before', async () => {
+    const { bill } = await phoneBill();
+    const noCustomer = (n: string) =>
+      TELEKOM_INVOICE.text
+        .replace('Код на претплатник:\n1.00000001\n', '')
+        .replace('100000000001', n);
+    await confirmOne(noCustomer('100000000001'), bill.id);
+    await service.paste(A, { ...TELEKOM_INVOICE, text: noCustomer('100000000002') });
+    expect((await service.list(A)).items[0]!.suggestedBillIds).toEqual([bill.id]);
+  });
+
+  it('hides a sender the person keeps ignoring, but not one they have applied', async () => {
+    const mail = (n: number) => ({
+      from: 'promo@shop.test',
+      subject: 'Your bill',
+      text: `Amount due: $${n}.00 Invoice number: P-${n}000`,
+    });
+    for (let n = 1; n <= 3; n += 1) {
+      await service.paste(A, mail(n));
+      await service.ignore(A, inbox.rows.at(-1)!.id);
+    }
+    await service.paste(A, mail(4));
+    expect((await service.list(A)).items).toHaveLength(0);
+    expect(inbox.rows.at(-1)!.status).toBe('ignored');
+  });
+
+  it('offers auto-apply after three confirmations, and applies a trusted sender on arrival', async () => {
+    const { bill } = await phoneBill();
+    const text = (n: number) => TELEKOM_INVOICE.text.replace('100000000001', `10000000000${n}`);
+    await confirmOne(text(1), bill.id);
+    await service.paste(A, { ...TELEKOM_INVOICE, text: text(2) });
+    await service.ignore(A, inbox.rows.at(-1)!.id);
+    expect((await service.list(A)).items).toHaveLength(0);
+    // Two more confirmations for the same bill-month so the history reaches three.
+    await confirmOne(text(3), bill.id);
+    await service.paste(A, { ...TELEKOM_INVOICE, text: text(4) });
+    expect((await service.list(A)).items[0]!.canTrust).toBe(false);
+    await service.confirm(A, inbox.rows.at(-1)!.id, [bill.id]);
+    await service.paste(A, { ...TELEKOM_INVOICE, text: text(5) });
+    const offered = (await service.list(A)).items[0]!;
+    expect(offered.canTrust).toBe(true);
+
+    await service.confirm(A, offered.id, [bill.id], true);
+    expect((await service.list(A)).trustedSenders).toEqual(['e-smetka@smetki.telekom.mk']);
+
+    await service.paste(A, { ...TELEKOM_INVOICE, text: text(6) });
+    expect((await service.list(A)).items).toHaveLength(0);
+    expect(inbox.rows.at(-1)).toMatchObject({ status: 'applied', reference: '100000000006' });
+  });
+
+  it('can stop trusting a sender', async () => {
+    await inbox.trust(A, 'e-smetka@smetki.telekom.mk');
+    const after = await service.untrust(A, 'E-Smetka@smetki.telekom.mk');
+    expect(after.trustedSenders).toEqual([]);
+  });
+
+  it("keeps one user's trust to themselves", async () => {
+    await inbox.trust(A, 'e-smetka@smetki.telekom.mk');
+    expect((await service.list(B)).trustedSenders).toEqual([]);
   });
 });

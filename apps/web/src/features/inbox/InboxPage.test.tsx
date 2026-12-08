@@ -44,6 +44,7 @@ const item = (over: Record<string, unknown> = {}) => ({
   hasInterest: false,
   paidItems: [],
   suggestedBillIds: ['b1'],
+  canTrust: false,
   ...over,
 });
 
@@ -73,10 +74,13 @@ describe('Review inbox', () => {
     setLanguage('en');
     let items: unknown[] = [item()];
     const handlers: Handlers = {
-      'GET /inbox': () => ({ status: 200, body: { items, address: 'bills-abc@example.test' } }),
+      'GET /inbox': () => ({
+        status: 200,
+        body: { items, address: 'bills-abc@example.test', trustedSenders: [] },
+      }),
       'POST /inbox/e1/confirm': () => {
         items = [];
-        return { status: 200, body: { items, address: null } };
+        return { status: 200, body: { items, address: null, trustedSenders: [] } };
       },
     };
     const today = new Date();
@@ -110,12 +114,12 @@ describe('Review inbox', () => {
       ].join('-');
     })();
     const api = start({
-      'GET /inbox': () => ({ status: 200, body: { items, address: null } }),
+      'GET /inbox': () => ({ status: 200, body: { items, address: null, trustedSenders: [] } }),
       [`GET /bills/inbox?tab=due&asOf=${asOf}`]: billsInbox('due', [bill]),
       [`GET /bills/inbox?tab=overdue&asOf=${asOf}`]: billsInbox('overdue', []),
       'POST /inbox/e1/ignore': () => {
         items = [];
-        return { status: 200, body: { items, address: null } };
+        return { status: 200, body: { items, address: null, trustedSenders: [] } };
       },
     });
 
@@ -129,5 +133,50 @@ describe('Review inbox', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ignore' }));
     await waitFor(() => expect(screen.getByText('Nothing to review.')).toBeTruthy());
     expect(api.calls('POST /inbox/e1/ignore')).toHaveLength(1);
+  });
+
+  it('offers to apply a trusted sender automatically, and lists trusted senders to stop', async () => {
+    setLanguage('en');
+    let items: unknown[] = [item({ canTrust: true })];
+    let trusted: string[] = [];
+    const asOf = (() => {
+      const d = new Date();
+      return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0'),
+      ].join('-');
+    })();
+    const api = start({
+      'GET /inbox': () => ({
+        status: 200,
+        body: { items, address: null, trustedSenders: trusted },
+      }),
+      [`GET /bills/inbox?tab=due&asOf=${asOf}`]: billsInbox('due', [bill]),
+      [`GET /bills/inbox?tab=overdue&asOf=${asOf}`]: billsInbox('overdue', []),
+      'POST /inbox/e1/confirm': () => {
+        items = [];
+        trusted = ['e-smetka@smetki.telekom.mk'];
+        return { status: 200, body: {} };
+      },
+      'POST /inbox/untrust': () => {
+        trusted = [];
+        return { status: 200, body: {} };
+      },
+    });
+
+    await userEvent.click(
+      await screen.findByLabelText(/Apply emails from this sender automatically/),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    const [, init] = api.calls('POST /inbox/e1/confirm')[0]!;
+    expect(JSON.parse(String(init?.body))).toEqual({ billIds: ['b1'], trustSender: true });
+
+    expect(await screen.findByText('e-smetka@smetki.telekom.mk')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    await waitFor(() => expect(screen.queryByText('Applied automatically')).toBeNull());
+    expect(JSON.parse(String(api.calls('POST /inbox/untrust')[0]![1]?.body))).toEqual({
+      from: 'e-smetka@smetki.telekom.mk',
+    });
   });
 });

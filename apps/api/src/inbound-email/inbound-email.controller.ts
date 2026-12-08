@@ -8,6 +8,8 @@ import {
   type InboxResponse,
   type PasteEmailData,
   pasteEmailSchema,
+  type UntrustSenderData,
+  untrustSenderSchema,
 } from '@pennypeak/shared';
 import { timingSafeEqual } from 'node:crypto';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
@@ -76,7 +78,17 @@ export class InboxController {
     @Param('id', UuidParamPipe) id: string,
     @Body(new ZodValidationPipe<ConfirmInboxData>(confirmInboxSchema)) body: ConfirmInboxData,
   ): Promise<InboxResponse> {
-    return this.emails.confirm(user.id, id, body.billIds);
+    return this.emails.confirm(user.id, id, body.billIds, body.trustSender);
+  }
+
+  /** Stop applying a sender's emails automatically. */
+  @Post('untrust')
+  @HttpCode(HttpStatus.OK)
+  untrust(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe<UntrustSenderData>(untrustSenderSchema)) body: UntrustSenderData,
+  ): Promise<InboxResponse> {
+    return this.emails.untrust(user.id, body.from);
   }
 
   @Post(':id/ignore')

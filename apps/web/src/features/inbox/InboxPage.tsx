@@ -38,12 +38,13 @@ function Card({
   item: InboxItemResponse;
   bills: BillResponse[];
   busy: boolean;
-  onConfirm: (ids: string[]) => void;
+  onConfirm: (ids: string[], trust: boolean) => void;
   onIgnore: () => void;
 }) {
   const { t } = useT();
   const [fixing, setFixing] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
+  const [trust, setTrust] = useState(false);
   const suggested = item.suggestedBillIds
     .map((id) => bills.find((b) => b.id === id))
     .filter((b): b is BillResponse => b !== undefined);
@@ -105,13 +106,25 @@ function Card({
         </fieldset>
       )}
 
+      {item.canTrust && !fixing && (
+        <label className="mt-2 flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} />
+          {t('inbox.trustNext')}
+        </label>
+      )}
+
       <div className="mt-3 flex flex-wrap gap-2">
         {ready && (
           <button
             type="button"
             className={primary}
             disabled={busy}
-            onClick={() => onConfirm(suggested.map((b) => b.id))}
+            onClick={() =>
+              onConfirm(
+                suggested.map((b) => b.id),
+                trust,
+              )
+            }
           >
             {t('inbox.confirm')}
           </button>
@@ -121,7 +134,7 @@ function Card({
             type="button"
             className={primary}
             disabled={busy || chosen.length === 0}
-            onClick={() => onConfirm(chosen)}
+            onClick={() => onConfirm(chosen, trust)}
           >
             {t('inbox.confirm')}
           </button>
@@ -233,13 +246,39 @@ export function InboxPage() {
                   item={item}
                   bills={load.bills}
                   busy={busy}
-                  onConfirm={(ids) =>
-                    act(() => authedSend('POST', `/inbox/${item.id}/confirm`, { billIds: ids }))
+                  onConfirm={(ids, trust) =>
+                    act(() =>
+                      authedSend('POST', `/inbox/${item.id}/confirm`, {
+                        billIds: ids,
+                        ...(trust && { trustSender: true }),
+                      }),
+                    )
                   }
                   onIgnore={() => act(() => authedSend('POST', `/inbox/${item.id}/ignore`, {}))}
                 />
               ))}
             </ul>
+          )}
+
+          {load.inbox.trustedSenders.length > 0 && (
+            <div className="mt-6">
+              <h2 className="font-display text-base font-semibold">{t('inbox.trustedTitle')}</h2>
+              <ul className="mt-2 space-y-1">
+                {load.inbox.trustedSenders.map((from) => (
+                  <li key={from} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="min-w-0 truncate">{from}</span>
+                    <button
+                      type="button"
+                      className={quiet}
+                      disabled={busy}
+                      onClick={() => act(() => authedSend('POST', '/inbox/untrust', { from }))}
+                    >
+                      {t('inbox.untrust')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           <div className="mt-6">

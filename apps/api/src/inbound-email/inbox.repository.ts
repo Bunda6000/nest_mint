@@ -61,6 +61,21 @@ export interface InboxRepository {
     obligationId: string | null,
   ): Promise<boolean>;
 
-  /** The obligation the user last confirmed an email from this sender and customer for. */
-  knownObligation(userId: string, sender: string, customerRef: string): Promise<string | null>;
+  /**
+   * The obligation the user last confirmed an email for: from this sender and customer number when
+   * there is one, else from the same sender address.
+   */
+  knownObligation(
+    userId: string,
+    sender: string,
+    customerRef: string | null,
+    fromAddress: string,
+  ): Promise<string | null>;
+
+  /** How many emails from this address the user applied and ignored, to learn what they care about. */
+  senderHistory(userId: string, fromAddress: string): Promise<{ applied: number; ignored: number }>;
+
+  listTrusted(userId: string): Promise<string[]>;
+  trust(userId: string, fromAddress: string): Promise<void>;
+  untrust(userId: string, fromAddress: string): Promise<void>;
 }
