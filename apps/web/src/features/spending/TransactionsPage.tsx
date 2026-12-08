@@ -157,7 +157,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
             <LoadErrorText message="exp.categoriesError" />{' '}
             <button
               type="button"
-              className="underline"
+              className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
               onClick={() => {
                 setCategories({ status: 'loading' });
                 setCategoriesAttempt((n) => n + 1);

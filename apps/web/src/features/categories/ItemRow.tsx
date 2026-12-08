@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { useT } from '../../i18n/translate';
+import { swipeIcons } from '../../components/SwipeRow';
 import { NameForm } from './NameForm';
 
 interface ItemRowProps {
@@ -137,7 +138,11 @@ export function ItemRow(props: ItemRowProps) {
         )}
 
         {showActions && (
-          <div className={`flex gap-1 ${expanded ? '' : 'hidden'}`}>
+          <div
+            className={`flex gap-1 ${expanded ? '' : 'hidden'} ${
+              props.heading ? '[@media(pointer:coarse)]:hidden' : ''
+            }`}
+          >
             <button
               type="button"
               disabled={busy || !props.canMoveUp}
@@ -158,9 +163,21 @@ export function ItemRow(props: ItemRowProps) {
             </button>
           </div>
         )}
+
+        {showActions && props.heading && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setConfirming(true)}
+            aria-label={t('cat.archiveName', { name })}
+            className={`${arrowButton} text-red-700`}
+          >
+            {swipeIcons.archive}
+          </button>
+        )}
       </div>
 
-      {showActions && (
+      {showActions && !props.heading && (
         <div className={`flex flex-wrap items-center gap-2 ${expanded ? '' : 'hidden'}`}>
           {props.children}
           <button

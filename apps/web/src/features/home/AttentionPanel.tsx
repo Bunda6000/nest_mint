@@ -80,7 +80,7 @@ export function AttentionPanel({ onPaid }: AttentionPanelProps) {
             setLoad({ status: 'loading' });
             setAttempt((n) => n + 1);
           }}
-          className="underline"
+          className="ml-1 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           {t('home.tryAgain')}
         </button>

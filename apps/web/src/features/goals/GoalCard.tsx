@@ -105,7 +105,7 @@ export function GoalCard({ goal, busy, onContribute, onArchive }: Props) {
         aria-label={t(goal.archived ? 'goals.restoreName' : 'goals.archiveName', {
           name: goal.name,
         })}
-        className="mt-3 text-sm text-gray-600 underline"
+        className="mt-3 inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
       >
         {t(goal.archived ? 'goals.restore' : 'goals.archive')}
       </button>

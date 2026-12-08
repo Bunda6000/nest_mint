@@ -170,7 +170,7 @@ export function ScenarioPanel({ months, preset }: { months: number; preset?: Ide
           <button
             type="button"
             onClick={() => setCutRows((rows) => [...rows, { categoryId: '', amount: '' }])}
-            className="self-start text-emerald-700 underline"
+            className="self-start inline-flex min-h-10 items-center rounded-xl border border-emerald-500 bg-white px-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
           >
             {t('forecast.addCategory')}
           </button>

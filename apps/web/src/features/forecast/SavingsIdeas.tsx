@@ -67,7 +67,7 @@ export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void })
                   onTry({ categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor })
                 }
                 aria-label={t('forecast.ideas.tryName', { title: idea.title })}
-                className="mt-2 text-emerald-700 underline"
+                className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-emerald-500 bg-white px-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
               >
                 {t('forecast.ideas.try')}
               </button>
