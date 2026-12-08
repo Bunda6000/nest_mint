@@ -13,5 +13,5 @@
 ## Monthly job (NM-20)
 
 - Bills were already created when a user opens Bills or Home (ADR-014). Now a **daily job** (`GET /api/v1/jobs/monthly`, 03:15 UTC, Vercel Cron) runs the same catch-up for every user, so bills exist and show as overdue even for someone who has not opened the app.
-- It is not a user endpoint: it needs `Authorization: Bearer $CRON_SECRET` (compared in constant time) and is closed when no secret of at least 16 characters is set. **Action for the owner:** add `CRON_SECRET` to the `nestmint-api` Vercel project (Production).
+- It is not a user endpoint: it needs `Authorization: Bearer $CRON_SECRET` (compared in constant time) and is closed when no secret of at least 16 characters is set. **Action for the owner:** add `CRON_SECRET` to the `pennypeak-api` Vercel project (Production).
 - One user failing does not stop the others; the result lists users, bills created and failures. Running it twice creates nothing the second time (unique key on obligation and month, ADR-014).

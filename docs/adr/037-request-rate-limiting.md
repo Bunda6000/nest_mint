@@ -10,4 +10,4 @@ Status: accepted
 
 ## Consequences
 
-**Owner action (optional, stronger):** add a Vercel Firewall rate-limit rule on the `nestmint-api` project (for example 60 requests/minute on `/api/v1/auth/*`). That layer is shared across instances and blocks before the function runs.
+**Owner action (optional, stronger):** add a Vercel Firewall rate-limit rule on the `pennypeak-api` project (for example 60 requests/minute on `/api/v1/auth/*`). That layer is shared across instances and blocks before the function runs.
