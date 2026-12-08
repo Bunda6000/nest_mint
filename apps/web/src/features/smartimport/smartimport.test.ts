@@ -134,3 +134,33 @@ describe('readBillText', () => {
     expect(readBillText('Shop\n12,00\n45,50\n8,00').amount).toBe(45.5);
   });
 });
+
+describe('readBillText on a Macedonian fiscal receipt', () => {
+  const receipt = [
+    'ФИСКАЛНА СМЕТКА',
+    '#0104',
+    'КОТОН МАГАЗАЦИЛИК ДООЕЛ СКОПЈЕ',
+    'ЖЕЛЕЗНИЧКА 31,ТЦ ДИА',
+    'PS10000018 ПАКЕТ STN 1 x 15,00 A',
+    'TROUSERS 33 1 x 999,00 A',
+    'TROUSERS 34 1 x 1799,00 A',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР. 0,00',
+    'ВКУПНО ДДВ 429,10',
+    'ВКУПЕН ПРОМЕТ 2813,00',
+    'ВКУПНО ДДВ А=18,00% 429,10',
+    'СО КАРТИЧКА 2813,00',
+    '8174469 ДАТУМ 08.12.2026',
+  ].join('\n');
+
+  it('takes the total from the "ВКУПЕН ПРОМЕТ" line, not a barcode number', () => {
+    expect(readBillText(receipt).amount).toBe(2813);
+  });
+
+  it('names the company, not the "ФИСКАЛНА СМЕТКА" heading', () => {
+    expect(readBillText(receipt).merchant).toContain('КОТОН');
+  });
+
+  it('without a total line, uses the amount printed most often', () => {
+    expect(readBillText('Shop\n99,00\n2813,00\nкартичка 2813,00').amount).toBe(2813);
+  });
+});

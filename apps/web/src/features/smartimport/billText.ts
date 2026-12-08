@@ -10,7 +10,10 @@ export interface ReadBill {
 }
 
 const TOTAL =
-  /(total|вкупно|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos)/i;
+  /(total|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos)/i;
+/** Lines every fiscal receipt starts with, which say nothing about who sold. */
+const GENERIC = /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]/i;
+const COMPANY = /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh/i;
 const NUMBER = /\d[\d.,\s]*\d|\d/g;
 
 /** The amounts on a line, ignoring dates and things like tax percentages. */
@@ -49,8 +52,18 @@ export function readBillText(text: string): ReadBill {
     if (candidates.length) amount = Math.max(...candidates);
   }
   if (amount === null) {
-    const all = lines.flatMap(amountsIn).filter((v) => /[.,]\d{1,2}\b/.test(String(v)) || v >= 10);
-    if (all.length) amount = Math.max(...all);
+    // No "total" line was read. The total is printed several times (sum, tax base, payment), so the
+    // amount that shows up most often, with cents, is the best guess; the biggest breaks ties.
+    const counts = new Map<number, number>();
+    for (const line of lines) {
+      if (/ддв|dds|vat|tax/i.test(line)) continue;
+      for (const m of line.matchAll(/\d[\d\s]*[.,]\d{2}(?!\d)/g)) {
+        const v = parseAmount(m[0].replace(/\s+/g, ''));
+        if (v !== null && v > 0) counts.set(v, (counts.get(v) ?? 0) + 1);
+      }
+    }
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    if (ranked.length) amount = ranked[0]![0];
   }
 
   let date: string | null = null;
@@ -65,10 +78,19 @@ export function readBillText(text: string): ReadBill {
     if (date) break;
   }
 
-  const merchantLine =
-    lines
-      .slice(0, 6)
-      .find((l) => /\p{L}{3,}/u.test(l) && !/^\d/.test(l) && merchantKey(l) !== '') ?? '';
+  const usable = (l: string) => {
+    const letters = l.match(/\p{L}/gu)?.length ?? 0;
+    return (
+      letters >= 3 &&
+      letters / l.replace(/\s/g, '').length > 0.6 &&
+      !/^\d/.test(l) &&
+      !GENERIC.test(l) &&
+      merchantKey(l) !== ''
+    );
+  };
+  const top = lines.slice(0, 8);
+  // A company line (ДООЕЛ, ДОО, АД, d.o.o.) names the seller better than a bare first line does.
+  const merchantLine = top.find((l) => usable(l) && COMPANY.test(l)) ?? top.find(usable) ?? '';
   const merchant = merchantLine.replace(/\s+/g, ' ').slice(0, 60);
 
   return { merchant, amount, currency, date };

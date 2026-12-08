@@ -6,6 +6,7 @@ import { formatMkd, localDay } from '../../format';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { readBillText } from './billText';
+import { readPhoto } from './readPhoto';
 import { CategorySelect } from './CategorySelect';
 import { merchantKey } from './merchant';
 import { useSmartData } from './useSmartData';
@@ -66,9 +67,7 @@ export function ScanBillPage() {
     setPreview(url);
     setStep({ name: 'reading' });
     try {
-      const { recognize } = (await import('tesseract.js')).default;
-      const { data: result } = await recognize(file, 'mkd+eng');
-      const bill = readBillText(result.text);
+      const bill = readBillText(await readPhoto(file));
       setMerchant(bill.merchant);
       setAmount(bill.amount === null ? '' : String(bill.amount).replace('.', ','));
       setCurrency(bill.currency);
