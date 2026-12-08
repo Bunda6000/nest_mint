@@ -86,7 +86,11 @@ export class AuthController {
     try {
       return this.respondWith(res, await this.sessions.refresh(token));
     } catch (error) {
-      clearRefreshCookie(res, this.config.cookieSecure);
+      // Only a refusal ends the saved login. A server fault (database hiccup, timeout) says
+      // nothing about the session, so the cookie stays and the next open can try again.
+      if (error instanceof ApiException && error.getStatus() === HttpStatus.UNAUTHORIZED) {
+        clearRefreshCookie(res, this.config.cookieSecure);
+      }
       throw error;
     }
   }
