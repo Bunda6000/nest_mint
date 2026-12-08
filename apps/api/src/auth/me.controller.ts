@@ -2,6 +2,8 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Res } from '@ne
 import {
   type UpdateCurrencyData,
   updateCurrencySchema,
+  type UpdateNavBarData,
+  updateNavBarSchema,
   type UserResponse,
 } from '@nestmint/shared';
 import type { Response } from 'express';
@@ -32,6 +34,15 @@ export class MeController {
     @Body(new ZodValidationPipe<UpdateCurrencyData>(updateCurrencySchema)) body: UpdateCurrencyData,
   ): Promise<UserResponse> {
     return this.auth.setCurrency(user.id, body.currency);
+  }
+
+  /** The screens on the phone's bottom bar, in the user's order. Follows the account to every device. */
+  @Put('nav-bar')
+  setNavBar(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe<UpdateNavBarData>(updateNavBarSchema)) body: UpdateNavBarData,
+  ): Promise<UserResponse> {
+    return this.auth.setNavBar(user.id, body.items);
   }
 
   /** Log out everywhere: every refresh token of the user is revoked, this device's cookie cleared. */

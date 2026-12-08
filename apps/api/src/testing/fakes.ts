@@ -47,9 +47,20 @@ export class InMemoryUsers implements UsersRepository {
     if (row) row.baseCurrency = currency;
   }
 
+  async setNavBar(id: string, items: string[]): Promise<void> {
+    const row = this.rows.find((u) => u.id === id);
+    if (row) row.navBar = items;
+  }
+
   async create(user: NewUser): Promise<User> {
     if (this.raceOnCreate) throw new DuplicateEmailError();
-    const row: User = { id: `id-${this.rows.length + 1}`, displayName: null, baseCurrency: 'USD', ...user };
+    const row: User = {
+      id: `id-${this.rows.length + 1}`,
+      displayName: null,
+      baseCurrency: 'USD',
+      navBar: [],
+      ...user,
+    };
     this.rows.push(row);
     return row;
   }

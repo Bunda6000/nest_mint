@@ -26,7 +26,25 @@ export interface UserResponse {
   email: string;
   displayName: string | null;
   currency: CurrencyCode;
+  /** The screens pinned to the phone's bottom bar, in order. Empty means the default bar. */
+  navBar: string[];
 }
+
+/** At most four screens fit the bar (the fifth slot is More); no screen twice. */
+export const NAV_BAR_MAX = 4;
+export const updateNavBarSchema = z.object({
+  items: z
+    .array(
+      z
+        .string()
+        .regex(/^\/[a-z-]*$/, 'Not a screen')
+        .max(40),
+    )
+    .min(1)
+    .max(NAV_BAR_MAX)
+    .refine((items) => new Set(items).size === items.length, 'Each screen only once'),
+});
+export type UpdateNavBarData = z.output<typeof updateNavBarSchema>;
 
 /** Returns the first message per field, e.g. { password: 'Password must be…' }. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {

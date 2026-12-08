@@ -46,6 +46,7 @@ describe.skipIf(!process.env.DATABASE_URL)('POST /api/v1/auth/register', () => {
       email: 'filip@register-test.example',
       displayName: 'Filip',
       currency: 'USD',
+      navBar: [],
     });
     const row = await prisma.user.findUniqueOrThrow({
       where: { email: 'filip@register-test.example' },

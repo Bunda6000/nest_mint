@@ -47,13 +47,25 @@ export function saveBar(next: string[]): void {
   window.dispatchEvent(new Event(CHANGED));
 }
 
-/** Pins or unpins a screen. Pinning is refused when the bar is full; the last pin cannot be removed. */
-export function togglePin(to: string, all: string[], current: string[]): void {
+/**
+ * The bar after pinning or unpinning a screen, or null when nothing may change: the bar is full, or
+ * it is the last pin. A new pin goes at the end; the user's own order is kept.
+ */
+export function pinned(to: string, current: string[]): string[] | null {
   if (current.includes(to)) {
-    if (current.length > 1) saveBar(all.filter((item) => item !== to && current.includes(item)));
-  } else if (current.length < BAR_SLOTS) {
-    saveBar(all.filter((item) => item === to || current.includes(item)));
+    return current.length > 1 ? current.filter((item) => item !== to) : null;
   }
+  return current.length < BAR_SLOTS ? [...current, to] : null;
+}
+
+/** The bar after moving one pinned screen a step left (-1) or right (1). */
+export function moved(to: string, by: -1 | 1, current: string[]): string[] {
+  const from = current.indexOf(to);
+  const target = from + by;
+  if (from < 0 || target < 0 || target >= current.length) return current;
+  const next = [...current];
+  [next[from], next[target]] = [next[target]!, next[from]!];
+  return next;
 }
 
 function subscribe(listener: () => void): () => void {

@@ -252,7 +252,11 @@ export class InMemoryBills implements BillsRepository {
       actualAmountMinor: row.actualAmountMinor,
       invoiceRef: row.invoiceRef,
       paid: expense
-        ? { transactionId: expense.id, paidOn: expense.occurredOn, amountMinor: expense.amountMinor }
+        ? {
+            transactionId: expense.id,
+            paidOn: expense.occurredOn,
+            amountMinor: expense.amountMinor,
+          }
         : null,
     };
   }

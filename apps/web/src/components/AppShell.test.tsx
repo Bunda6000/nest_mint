@@ -4,11 +4,15 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from './AppShell';
 
-const auth = vi.hoisted(() => ({ logout: vi.fn() }));
+const auth = vi.hoisted(() => ({ logout: vi.fn(), send: vi.fn(() => Promise.resolve(null)) }));
 vi.mock('../features/auth/AuthContext', () => ({
   useAuth: () => ({
-    state: { status: 'authenticated', user: { id: '1', email: 'a@b.com', displayName: 'Filip' } },
+    state: {
+      status: 'authenticated',
+      user: { id: '1', email: 'a@b.com', displayName: 'Filip', navBar: [] },
+    },
     logout: auth.logout,
+    authedSend: auth.send,
   }),
 }));
 
@@ -86,6 +90,24 @@ describe('AppShell', () => {
       '/goals',
       '/income',
     ]);
+  });
+
+  it('lets you put the bar in your own order and saves it to your account', async () => {
+    renderShell();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Customise bottom bar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Move Coach left in the bar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Move Coach left in the bar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    const bar = screen.getByRole('navigation', { name: 'Quick menu' });
+    expect(
+      within(bar)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Home', 'Coach', 'Bills', 'Goals']);
+    expect(auth.send).toHaveBeenLastCalledWith('PUT', '/me/nav-bar', {
+      items: ['/', '/coach', '/bills', '/goals'],
+    });
   });
 
   it('keeps at least one screen on the bar', async () => {

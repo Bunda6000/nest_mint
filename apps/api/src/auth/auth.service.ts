@@ -78,6 +78,11 @@ export class AuthService {
     return this.getProfile(userId);
   }
 
+  async setNavBar(userId: string, items: string[]): Promise<UserResponse> {
+    await this.users.setNavBar(userId, items);
+    return this.getProfile(userId);
+  }
+
   async getProfile(userId: string): Promise<UserResponse> {
     const user = await this.users.findById(userId);
     if (!user) {
@@ -100,4 +105,3 @@ function emailTaken(): ApiException {
     { email: 'An account with this email already exists' },
   );
 }
-

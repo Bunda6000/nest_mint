@@ -35,7 +35,13 @@ describe('AuthService.register', () => {
     expect(stored.passwordHash).not.toContain(input.password);
     expect(stored.passwordHash.startsWith('$argon2id$')).toBe(true);
     expect(await hasher.verify(stored.passwordHash, input.password)).toBe(true);
-    expect(result).toEqual({ id: 'id-1', email: input.email, displayName: null, currency: 'USD' });
+    expect(result).toEqual({
+      id: 'id-1',
+      email: input.email,
+      displayName: null,
+      currency: 'USD',
+      navBar: [],
+    });
   });
 
   it('rejects an email that is already registered', async () => {

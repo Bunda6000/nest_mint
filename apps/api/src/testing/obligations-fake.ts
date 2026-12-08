@@ -90,14 +90,16 @@ export class InMemoryObligations implements ObligationsRepository {
       row.categoryName = this.categoryName(userId, change.categoryId);
     }
     if (change.groupId !== undefined) row.groupId = change.groupId;
-    if (change.expectedAmountMinor !== undefined) row.expectedAmountMinor = change.expectedAmountMinor;
+    if (change.expectedAmountMinor !== undefined)
+      row.expectedAmountMinor = change.expectedAmountMinor;
     if (change.dueDay !== undefined) row.dueDay = change.dueDay;
     if (change.startMonth !== undefined) row.startMonth = change.startMonth;
     if (change.endMonth !== undefined) row.endMonth = change.endMonth;
     if (change.everyNMonths !== undefined) row.everyNMonths = change.everyNMonths;
     if (change.months !== undefined) row.months = [...change.months];
     if (row.loan && change.loanType !== undefined) row.loan.loanType = change.loanType;
-    if (row.loan && change.principalMinor !== undefined) row.loan.principalMinor = change.principalMinor;
+    if (row.loan && change.principalMinor !== undefined)
+      row.loan.principalMinor = change.principalMinor;
     return this.response(row);
   }
 

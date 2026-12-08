@@ -18,6 +18,8 @@ model User {
   displayName        String?   @map("display_name")
   baseCurrency       String    @default("USD") @map("base_currency") @db.Char(3)
   locale             String    @default("en")
+  /// The screens pinned to the phone's bottom bar, in order. Empty = the default bar.
+  navBar             String[]  @default([]) @map("nav_bar")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
   /// Set once when the default categories were created; never seeded again after that.

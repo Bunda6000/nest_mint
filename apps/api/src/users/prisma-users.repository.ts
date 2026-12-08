@@ -4,8 +4,13 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { NewUser, User } from './user.entity.js';
 import { DuplicateEmailError, type UsersRepository } from './users.repository.js';
 
-const userFields = { id: true, email: true, passwordHash: true, displayName: true,
+const userFields = {
+  id: true,
+  email: true,
+  passwordHash: true,
+  displayName: true,
   baseCurrency: true,
+  navBar: true,
 } as const;
 
 @Injectable()
@@ -34,6 +39,10 @@ export class PrismaUsersRepository implements UsersRepository {
 
   async setCurrency(id: string, currency: string): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { baseCurrency: currency } });
+  }
+
+  async setNavBar(id: string, items: string[]): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { navBar: items } });
   }
 
   async create(user: NewUser): Promise<User> {

@@ -4,7 +4,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
 import { useT } from '../i18n/translate';
-import { BAR_SLOTS, togglePin, useBar } from '../navBar';
+import { BAR_SLOTS, getBar, moved, pinned as pinnedBar, saveBar, useBar } from '../navBar';
 import { OfflineBanner } from './OfflineBanner';
 import { Toaster } from './Toaster';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
@@ -56,12 +56,26 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
  * a fixed side menu, so every screen is one click away and the content gets the rest of the width.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const { state, logout } = useAuth();
+  const { state, logout, authedSend } = useAuth();
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const [customising, setCustomising] = useState(false);
   const pinned = useBar(ALL_PATHS);
-  const bar = ALL.filter((item) => pinned.includes(item.to));
+  const bar = pinned.flatMap((to) => ALL.filter((item) => item.to === to));
+  const serverBar = state.status === 'authenticated' ? state.user.navBar : null;
+  // The bar follows the account: what the server holds wins over what this device remembers.
+  useEffect(() => {
+    if (!serverBar || serverBar.length === 0) return;
+    const valid = serverBar.filter((to) => ALL_PATHS.includes(to));
+    if (valid.length > 0 && valid.join() !== getBar(ALL_PATHS).join()) saveBar(valid);
+  }, [serverBar]);
+  const changeBar = (next: string[] | null) => {
+    if (!next) return;
+    saveBar(next);
+    void authedSend('PUT', '/me/nav-bar', { items: next }).catch(() => {
+      // Kept on this device; it is sent again with the next change.
+    });
+  };
   const { pathname } = useLocation();
   // Not on the screens that are forms themselves, where the button would sit on top of the fields.
   const showAdd = !NO_ADD_BUTTON.some((prefix) => pathname.startsWith(prefix));
@@ -92,12 +106,31 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <NavIcon name={link.icon} size={20} />
           <span className="mr-auto">{t(link.label)}</span>
+          {isPinned &&
+            ([-1, 1] as const).map((by) => {
+              const index = pinned.indexOf(link.to);
+              const edge = by === -1 ? index === 0 : index === pinned.length - 1;
+              return (
+                <button
+                  key={by}
+                  type="button"
+                  disabled={edge}
+                  aria-label={t(by === -1 ? 'nav.moveLeft' : 'nav.moveRight', {
+                    name: t(link.label),
+                  })}
+                  onClick={() => changeBar(moved(link.to, by, pinned))}
+                  className="flex h-11 w-9 items-center justify-center rounded-xl text-gray-600 disabled:opacity-25"
+                >
+                  <span aria-hidden="true">{by === -1 ? '←' : '→'}</span>
+                </button>
+              );
+            })}
           <button
             type="button"
             aria-pressed={isPinned}
             aria-label={t(isPinned ? 'nav.unpin' : 'nav.pin', { name: t(link.label) })}
             disabled={full || (isPinned && pinned.length === 1)}
-            onClick={() => togglePin(link.to, ALL_PATHS, pinned)}
+            onClick={() => changeBar(pinnedBar(link.to, pinned))}
             className={`flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-30 ${
               isPinned ? 'text-emerald-700' : 'text-gray-500'
             }`}
