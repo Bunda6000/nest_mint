@@ -1,0 +1,289 @@
+import type {
+  BillResponse,
+  BillsInboxResponse,
+  InboxItemResponse,
+  InboxResponse,
+} from '@pennypeak/shared';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { localDay } from '../../format';
+import { useT } from '../../i18n/translate';
+import { formatMoney } from '../../money';
+import { useAuth } from '../auth/AuthContext';
+import { formatDueDate } from '../obligations/obligationText';
+
+type Load =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; inbox: InboxResponse; bills: BillResponse[] };
+
+const button = 'min-h-11 rounded-xl px-4 text-sm font-medium disabled:opacity-50';
+const primary = `${button} bg-emerald-700 text-white shadow-sm hover:bg-emerald-800`;
+const quiet = `${button} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`;
+
+/** "4 Dec" style day for a "YYYY-MM-DD" string. */
+const dayText = (value: string) => formatDueDate({ dueDate: value });
+
+function billLabel(bill: BillResponse): string {
+  return `${bill.obligationName} · ${formatDueDate(bill)} · ${formatMoney(bill.amountMinor)}`;
+}
+
+function Card({
+  item,
+  bills,
+  busy,
+  onConfirm,
+  onIgnore,
+}: {
+  item: InboxItemResponse;
+  bills: BillResponse[];
+  busy: boolean;
+  onConfirm: (ids: string[]) => void;
+  onIgnore: () => void;
+}) {
+  const { t } = useT();
+  const [fixing, setFixing] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const suggested = item.suggestedBillIds
+    .map((id) => bills.find((b) => b.id === id))
+    .filter((b): b is BillResponse => b !== undefined);
+  const invoice = item.kind === 'invoice';
+  const headline = invoice
+    ? t('inbox.invoice', {
+        amount: item.amountMinor === null ? '?' : formatMoney(item.amountMinor),
+        due: item.dueDate ? dayText(item.dueDate) : '?',
+      })
+    : t('inbox.payment', {
+        amount: item.amountMinor === null ? '?' : formatMoney(item.amountMinor),
+        day: item.paidOn ? dayText(item.paidOn) : t('inbox.today'),
+      });
+  const ready = !fixing && suggested.length > 0 && item.amountMinor !== null;
+
+  return (
+    <li className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+      <p className="text-xs uppercase tracking-wide text-gray-500">{item.from}</p>
+      <p className="mt-1 font-medium">{headline}</p>
+      {item.reference && (
+        <p className="text-sm text-gray-600">{t('inbox.ref', { ref: item.reference })}</p>
+      )}
+      {item.hasInterest && <p className="text-sm text-amber-700">{t('inbox.interest')}</p>}
+
+      {ready && (
+        <p className="mt-2 text-sm text-gray-800">
+          {t(invoice ? 'inbox.setOn' : 'inbox.markPaid', {
+            bill: suggested.map(billLabel).join(', '),
+          })}
+        </p>
+      )}
+      {!ready && !fixing && <p className="mt-2 text-sm text-gray-600">{t('inbox.noMatch')}</p>}
+
+      {fixing && (
+        <fieldset className="mt-2">
+          <legend className="text-sm text-gray-700">
+            {t(invoice ? 'inbox.pickOne' : 'inbox.pickMany')}
+          </legend>
+          {bills.length === 0 && <p className="text-sm text-gray-600">{t('inbox.noBills')}</p>}
+          {bills.map((bill) => (
+            <label key={bill.id} className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type={invoice ? 'radio' : 'checkbox'}
+                name={`pick-${item.id}`}
+                checked={chosen.includes(bill.id)}
+                onChange={(e) =>
+                  setChosen((now) =>
+                    invoice
+                      ? [bill.id]
+                      : e.target.checked
+                        ? [...now, bill.id]
+                        : now.filter((id) => id !== bill.id),
+                  )
+                }
+              />
+              {billLabel(bill)}
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {ready && (
+          <button
+            type="button"
+            className={primary}
+            disabled={busy}
+            onClick={() => onConfirm(suggested.map((b) => b.id))}
+          >
+            {t('inbox.confirm')}
+          </button>
+        )}
+        {fixing ? (
+          <button
+            type="button"
+            className={primary}
+            disabled={busy || chosen.length === 0}
+            onClick={() => onConfirm(chosen)}
+          >
+            {t('inbox.confirm')}
+          </button>
+        ) : (
+          <button type="button" className={quiet} disabled={busy} onClick={() => setFixing(true)}>
+            {t('inbox.fix')}
+          </button>
+        )}
+        <button type="button" className={quiet} disabled={busy} onClick={onIgnore}>
+          {t('inbox.ignore')}
+        </button>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Emails read from forwarded bills and payment confirmations. Nothing changes until the person
+ * confirms a card; an invoice sets the real amount and number on its bill, a payment marks it paid.
+ */
+export function InboxPage() {
+  const { authedGet, authedSend } = useAuth();
+  const { t } = useT();
+  const [load, setLoad] = useState<Load>({ status: 'loading' });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [pasting, setPasting] = useState(false);
+  const [paste, setPaste] = useState({ from: '', subject: '', text: '' });
+
+  const fetchAll = useCallback(async (): Promise<Load> => {
+    const asOf = localDay();
+    const [inbox, due, overdue] = await Promise.all([
+      authedGet<InboxResponse>('/inbox'),
+      authedGet<BillsInboxResponse>(`/bills/inbox?tab=due&asOf=${asOf}`),
+      authedGet<BillsInboxResponse>(`/bills/inbox?tab=overdue&asOf=${asOf}`),
+    ]);
+    return { status: 'ready', inbox, bills: [...overdue.bills, ...due.bills] };
+  }, [authedGet]);
+
+  useEffect(() => {
+    let active = true;
+    fetchAll()
+      .then((next) => active && setLoad(next))
+      .catch(() => active && setLoad({ status: 'error' }));
+    return () => {
+      active = false;
+    };
+  }, [fetchAll]);
+
+  async function act(run: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await run();
+      setLoad(await fetchAll());
+    } catch {
+      setMessage(t('inbox.failed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitPaste(event: FormEvent) {
+    event.preventDefault();
+    await act(async () => {
+      const result = await authedSend<InboxResponse & { accepted: boolean }>(
+        'POST',
+        '/inbox/paste',
+        paste,
+      );
+      setMessage(result.accepted ? null : t('inbox.notBill'));
+      setPaste({ from: '', subject: '', text: '' });
+      setPasting(false);
+    });
+  }
+
+  return (
+    <section className="mx-auto max-w-md p-4 md:p-6">
+      <Link to="/bills" className="text-sm text-emerald-700 underline">
+        {t('exp.backBills')}
+      </Link>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl">{t('inbox.title')}</h1>
+
+      {load.status === 'loading' && <p className="mt-4 text-gray-600">{t('inbox.loading')}</p>}
+      {load.status === 'error' && (
+        <p role="alert" className="mt-4 text-red-700">
+          {t('inbox.loadFailed')}
+        </p>
+      )}
+      {load.status === 'ready' && (
+        <>
+          <p className="mt-1 text-sm text-gray-600">
+            {load.inbox.address
+              ? t('inbox.forward', { address: load.inbox.address })
+              : t('inbox.noAddress')}
+          </p>
+          {message && (
+            <p role="status" className="mt-3 text-sm text-gray-800">
+              {message}
+            </p>
+          )}
+          {load.inbox.items.length === 0 ? (
+            <p className="mt-4 text-gray-700">{t('inbox.empty')}</p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {load.inbox.items.map((item) => (
+                <Card
+                  key={item.id}
+                  item={item}
+                  bills={load.bills}
+                  busy={busy}
+                  onConfirm={(ids) =>
+                    act(() => authedSend('POST', `/inbox/${item.id}/confirm`, { billIds: ids }))
+                  }
+                  onIgnore={() => act(() => authedSend('POST', `/inbox/${item.id}/ignore`, {}))}
+                />
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-6">
+            {!pasting ? (
+              <button type="button" className={quiet} onClick={() => setPasting(true)}>
+                {t('inbox.pasteOpen')}
+              </button>
+            ) : (
+              <form onSubmit={submitPaste} className="space-y-2">
+                <label className="block text-sm">
+                  {t('inbox.pasteFrom')}
+                  <input
+                    className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
+                    value={paste.from}
+                    onChange={(e) => setPaste({ ...paste, from: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="block text-sm">
+                  {t('inbox.pasteSubject')}
+                  <input
+                    className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
+                    value={paste.subject}
+                    onChange={(e) => setPaste({ ...paste, subject: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="block text-sm">
+                  {t('inbox.pasteText')}
+                  <textarea
+                    className="mt-1 h-40 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
+                    value={paste.text}
+                    onChange={(e) => setPaste({ ...paste, text: e.target.value })}
+                    required
+                  />
+                </label>
+                <button type="submit" className={primary} disabled={busy}>
+                  {t('inbox.pasteRead')}
+                </button>
+              </form>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

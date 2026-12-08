@@ -1,0 +1,95 @@
+import type {
+  InboxEmailRecord,
+  InboxRepository,
+  NewInboxEmail,
+} from '../inbound-email/inbox.repository.js';
+
+/** Keeps each user's forwarded emails apart, like the database's user_id filter does. */
+export class InMemoryInbox implements InboxRepository {
+  readonly rows: (InboxEmailRecord & { userId: string })[] = [];
+  readonly tokens = new Map<string, string>();
+  private counter = 0;
+
+  tokenFor(userId: string): Promise<string> {
+    let token = this.tokens.get(userId);
+    if (!token) {
+      token = `tok${String(this.tokens.size + 1).padStart(8, '0')}`;
+      this.tokens.set(userId, token);
+    }
+    return Promise.resolve(token);
+  }
+
+  findUserIdByToken(token: string): Promise<string | null> {
+    for (const [userId, t] of this.tokens) if (t === token) return Promise.resolve(userId);
+    return Promise.resolve(null);
+  }
+
+  create(userId: string, email: NewInboxEmail): Promise<InboxEmailRecord> {
+    this.counter += 1;
+    const row = {
+      ...email,
+      userId,
+      id: `inbox-${this.counter}`,
+      receivedAt: new Date(Date.UTC(2026, 11, 8, 12, 0, this.counter)).toISOString(),
+      status: 'pending' as const,
+      obligationId: null,
+    };
+    this.rows.push(row);
+    return Promise.resolve(row);
+  }
+
+  existsSame(userId: string, email: NewInboxEmail): Promise<boolean> {
+    if (!email.reference && email.paidItems.length === 0) return Promise.resolve(false);
+    return Promise.resolve(
+      this.rows.some(
+        (r) =>
+          r.userId === userId &&
+          r.status !== 'ignored' &&
+          r.kind === email.kind &&
+          r.sender === email.sender &&
+          r.reference === email.reference &&
+          r.amountMinor === email.amountMinor &&
+          r.paidOn === email.paidOn,
+      ),
+    );
+  }
+
+  listPending(userId: string): Promise<InboxEmailRecord[]> {
+    return Promise.resolve(
+      this.rows
+        .filter((r) => r.userId === userId && r.status === 'pending')
+        .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)),
+    );
+  }
+
+  find(userId: string, id: string): Promise<InboxEmailRecord | null> {
+    return Promise.resolve(this.rows.find((r) => r.userId === userId && r.id === id) ?? null);
+  }
+
+  finish(
+    userId: string,
+    id: string,
+    status: 'applied' | 'ignored',
+    obligationId: string | null,
+  ): Promise<boolean> {
+    const row = this.rows.find((r) => r.userId === userId && r.id === id);
+    if (!row || row.status !== 'pending') return Promise.resolve(false);
+    row.status = status;
+    row.obligationId = obligationId;
+    return Promise.resolve(true);
+  }
+
+  knownObligation(userId: string, sender: string, customerRef: string): Promise<string | null> {
+    const hit = this.rows
+      .filter(
+        (r) =>
+          r.userId === userId &&
+          r.sender === sender &&
+          r.customerRef === customerRef &&
+          r.status === 'applied' &&
+          r.obligationId,
+      )
+      .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))[0];
+    return Promise.resolve(hit?.obligationId ?? null);
+  }
+}

@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+import { parseDay, parseMoney, readEmail } from './email-reader.js';
+
+// Invented numbers and names, laid out the way the real emails are.
+const WATER_INVOICE = `Почитувани,
+Вашата сметка за месец 11-2026 со број 95000000000001 и рок на плаќање 20.12.2026 за број на претплатник 0000001 изнесува 999.00 денари. Во прилог можете да ја погледнете содржината на Вашата сметка во PDF формат.
+Плаќањето на Вашите сметки без провизија може да го извршите онлајн.`;
+
+const WATER_PAYMENT = `Потврда за извршена уплата
+Број на трансакција: 1234567 во износ од: 1,818.00 денари
+Сметки:
+ВМБ
+Фолио број
+Месец-година
+Износ
+0000001
+95000000000002
+8-2026
+824.00
+0000001
+95000000000003
+9-2026
+994.00
+Со почит,`;
+
+const TELEKOM_INVOICE = `
+   Е-СМЕТКА
+   ЗА ИНТЕГРИРАНИ УСЛУГИ ЗА
+МЕСЕЦ 11/2026
+Код на претплатник:
+1.00000001
+Број на сметка:
+100000000001
+Рок за плаќање:
+21.12.2026
+Износ:
+4520 ден.
+   Платете`;
+
+const TELEKOM_PAYMENT = `Makedonski Telekom - Потврда за плаќање
+Вашето електронско плаќање сметки преку Telekom MK мобилната апликација е успешно извршено на 05.12.2026 09:57.
+#
+Сметка
+Тип на сметка
+Износ
+Статус
+1
+100000000001
+Сметка за мобилни или интегрирани услуги
+4.520,00
+ПЛАТЕНО
+Вкупен износ:
+4.520,00 ден.`;
+
+describe('parseMoney', () => {
+  it.each([
+    ['999.00', 99_900],
+    ['4.520,00', 452_000],
+    ['1,818.00', 181_800],
+    ['4520', 452_000],
+    ['1.234.567', 123_456_700],
+  ])('reads %s', (text, minor) => expect(parseMoney(text)).toBe(minor));
+
+  it('refuses what is not an amount', () => {
+    expect(parseMoney('abc')).toBeNull();
+    expect(parseMoney('0')).toBeNull();
+    expect(parseMoney('')).toBeNull();
+  });
+});
+
+describe('parseDay', () => {
+  it('reads day.month.year and day/month/year', () => {
+    expect(parseDay('20.12.2026')).toBe('2026-12-20');
+    expect(parseDay('5/1/2027')).toBe('2027-01-05');
+  });
+  it('refuses days that do not exist', () => {
+    expect(parseDay('31.02.2026')).toBeNull();
+    expect(parseDay('hello')).toBeNull();
+  });
+});
+
+describe('readEmail: water company', () => {
+  const from = '"JP Vodovod" <no-reply@vodovod-skopje.com.mk>';
+
+  it('reads an invoice', () => {
+    const r = readEmail({ from, subject: 'Достава на сметка', text: WATER_INVOICE });
+    expect(r).toMatchObject({
+      kind: 'invoice',
+      sender: 'vodovod',
+      amountMinor: 99_900,
+      dueDate: '2026-12-20',
+      reference: '95000000000001',
+      customerRef: '0000001',
+    });
+  });
+
+  it('reads a payment that covers two invoices', () => {
+    const r = readEmail({
+      from,
+      subject: 'Емаил за успешно плаќање сметки',
+      text: WATER_PAYMENT,
+    });
+    expect(r.kind).toBe('payment');
+    expect(r.amountMinor).toBe(181_800);
+    expect(r.paid).toEqual([
+      { reference: '95000000000002', amountMinor: 82_400, period: '2026-08' },
+      { reference: '95000000000003', amountMinor: 99_400, period: '2026-09' },
+    ]);
+  });
+
+  it('notes late interest on an invoice', () => {
+    const r = readEmail({
+      from,
+      subject: 'Достава на сметка',
+      text: `${WATER_INVOICE} Камата: 10.00`,
+    });
+    expect(r.hasInterest).toBe(true);
+  });
+});
+
+describe('readEmail: Telekom', () => {
+  const from = 'Makedonski Telekom <e-smetka@smetki.telekom.mk>';
+
+  it('reads an invoice', () => {
+    const r = readEmail({
+      from,
+      subject: 'Вашата електронска сметка за интегрирани услуги',
+      text: TELEKOM_INVOICE,
+    });
+    expect(r).toMatchObject({
+      kind: 'invoice',
+      sender: 'telekom',
+      amountMinor: 452_000,
+      dueDate: '2026-12-21',
+      reference: '100000000001',
+      customerRef: '1.00000001',
+    });
+  });
+
+  it('reads a payment confirmation and the day it was paid', () => {
+    const r = readEmail({
+      from: '<esmetka@telekom.mk>',
+      subject: 'Потврда за плаќање',
+      text: TELEKOM_PAYMENT,
+    });
+    expect(r).toMatchObject({
+      kind: 'payment',
+      sender: 'telekom',
+      paidOn: '2026-12-05',
+      amountMinor: 452_000,
+    });
+    expect(r.paid).toEqual([{ reference: '100000000001', amountMinor: 452_000, period: null }]);
+  });
+});
+
+describe('readEmail: other senders', () => {
+  it('guesses amount and due date from the words', () => {
+    const r = readEmail({
+      from: 'billing@power.example',
+      subject: 'Your invoice',
+      text: 'Invoice number: INV-2026-77. Amount due: 58.20 EUR. Due date: 14.12.2026',
+    });
+    expect(r).toMatchObject({
+      kind: 'invoice',
+      sender: 'generic',
+      dueDate: '2026-12-14',
+      reference: 'INV-2026-77',
+    });
+    expect(r.amountMinor).toBe(5_820);
+  });
+
+  it('says unknown for mail that is not a bill', () => {
+    expect(
+      readEmail({ from: 'friend@example.com', subject: 'Lunch?', text: 'Are you free on Friday?' }),
+    ).toMatchObject({
+      kind: 'unknown',
+      amountMinor: null,
+    });
+  });
+});

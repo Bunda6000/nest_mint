@@ -23,6 +23,7 @@ import { BulkPayBar } from './BulkPayBar';
 import { ObligationsPage } from './ObligationsPage';
 import { TransactionsPage } from '../spending/TransactionsPage';
 import { AddMenu } from './AddMenu';
+import { InboxBanner } from '../inbox/InboxBanner';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inbox: BillsInboxResponse };
@@ -216,6 +217,8 @@ export function BillsPage() {
         </div>
         <AddMenu />
       </div>
+
+      {!listed && <InboxBanner />}
 
       {!listed && (
         <div className="mt-4 flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-2 py-1 shadow-sm">

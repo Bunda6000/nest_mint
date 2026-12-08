@@ -11,6 +11,7 @@ import { CoachPage } from './features/coach/CoachPage';
 import { ForecastPage } from './features/forecast/ForecastPage';
 import { GoalsPage } from './features/goals/GoalsPage';
 import { HomePage } from './features/home/HomePage';
+import { InboxPage } from './features/inbox/InboxPage';
 import { ImportPage } from './features/import/ImportPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { IncomePage } from './features/income/IncomePage';
@@ -66,6 +67,14 @@ const appRoutes: RouteObject[] = [
     element: (
       <RequireAuth>
         <ImportPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/inbox',
+    element: (
+      <RequireAuth>
+        <InboxPage />
       </RequireAuth>
     ),
   },

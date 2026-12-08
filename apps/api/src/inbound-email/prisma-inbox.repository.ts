@@ -1,0 +1,160 @@
+import { Injectable } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type { PaidItem } from './email-reader.js';
+import type {
+  InboxEmailRecord,
+  InboxRepository,
+  InboxStatus,
+  NewInboxEmail,
+} from './inbox.repository.js';
+
+const toDay = (value: string | null) => (value ? new Date(`${value}T00:00:00.000Z`) : null);
+const day = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
+
+interface Row {
+  id: string;
+  receivedAt: Date;
+  fromAddress: string;
+  subject: string;
+  status: InboxStatus;
+  kind: string;
+  sender: string;
+  amountMinor: bigint | null;
+  dueDate: Date | null;
+  paidOn: Date | null;
+  reference: string | null;
+  customerRef: string | null;
+  hasInterest: boolean;
+  paidItems: unknown;
+  obligationId: string | null;
+}
+
+function toRecord(row: Row): InboxEmailRecord {
+  return {
+    id: row.id,
+    receivedAt: row.receivedAt.toISOString(),
+    fromAddress: row.fromAddress,
+    subject: row.subject,
+    status: row.status,
+    kind: row.kind as InboxEmailRecord['kind'],
+    sender: row.sender,
+    amountMinor: row.amountMinor === null ? null : Number(row.amountMinor),
+    dueDate: day(row.dueDate),
+    paidOn: day(row.paidOn),
+    reference: row.reference,
+    customerRef: row.customerRef,
+    hasInterest: row.hasInterest,
+    paidItems: Array.isArray(row.paidItems) ? (row.paidItems as PaidItem[]) : [],
+    obligationId: row.obligationId,
+  };
+}
+
+@Injectable()
+export class PrismaInboxRepository implements InboxRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async tokenFor(userId: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { inboxToken: true },
+    });
+    if (user?.inboxToken) return user.inboxToken;
+    const token = randomBytes(8).toString('hex');
+    // Only set when still empty, so two requests at once end up with the same token.
+    await this.prisma.user.updateMany({
+      where: { id: userId, inboxToken: null },
+      data: { inboxToken: token },
+    });
+    const saved = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { inboxToken: true },
+    });
+    return saved.inboxToken!;
+  }
+
+  async findUserIdByToken(token: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { inboxToken: token },
+      select: { id: true },
+    });
+    return user?.id ?? null;
+  }
+
+  async create(userId: string, email: NewInboxEmail): Promise<InboxEmailRecord> {
+    const row = await this.prisma.inboundEmail.create({
+      data: {
+        userId,
+        fromAddress: email.fromAddress,
+        subject: email.subject,
+        kind: email.kind,
+        sender: email.sender,
+        amountMinor: email.amountMinor,
+        dueDate: toDay(email.dueDate),
+        paidOn: toDay(email.paidOn),
+        reference: email.reference,
+        customerRef: email.customerRef,
+        hasInterest: email.hasInterest,
+        paidItems: email.paidItems as unknown as object,
+      },
+    });
+    return toRecord(row as unknown as Row);
+  }
+
+  async existsSame(userId: string, email: NewInboxEmail): Promise<boolean> {
+    if (!email.reference && email.paidItems.length === 0) return false;
+    const found = await this.prisma.inboundEmail.findFirst({
+      where: {
+        userId,
+        kind: email.kind,
+        sender: email.sender,
+        reference: email.reference,
+        amountMinor: email.amountMinor,
+        paidOn: toDay(email.paidOn),
+        status: { not: 'ignored' },
+      },
+      select: { id: true },
+    });
+    return found !== null;
+  }
+
+  async listPending(userId: string): Promise<InboxEmailRecord[]> {
+    const rows = await this.prisma.inboundEmail.findMany({
+      where: { userId, status: 'pending' },
+      orderBy: [{ receivedAt: 'desc' }, { id: 'asc' }],
+      take: 100,
+    });
+    return rows.map((r) => toRecord(r as unknown as Row));
+  }
+
+  async find(userId: string, id: string): Promise<InboxEmailRecord | null> {
+    const row = await this.prisma.inboundEmail.findFirst({ where: { id, userId } });
+    return row ? toRecord(row as unknown as Row) : null;
+  }
+
+  async finish(
+    userId: string,
+    id: string,
+    status: 'applied' | 'ignored',
+    obligationId: string | null,
+  ): Promise<boolean> {
+    const result = await this.prisma.inboundEmail.updateMany({
+      where: { id, userId, status: 'pending' },
+      data: { status, obligationId },
+    });
+    return result.count === 1;
+  }
+
+  async knownObligation(
+    userId: string,
+    sender: string,
+    customerRef: string,
+  ): Promise<string | null> {
+    const row = await this.prisma.inboundEmail.findFirst({
+      where: { userId, sender, customerRef, status: 'applied', obligationId: { not: null } },
+      orderBy: { receivedAt: 'desc' },
+      select: { obligationId: true },
+    });
+    return row?.obligationId ?? null;
+  }
+}

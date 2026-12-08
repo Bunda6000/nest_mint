@@ -20,6 +20,8 @@ model User {
   locale             String    @default("en")
   /// The screens pinned to the phone's bottom bar, in order. Empty = the default bar.
   navBar             String[]  @default([]) @map("nav_bar")
+  /// Secret part of the address bills are forwarded to ("bills-<token>@..."). Made when first needed.
+  inboxToken         String?   @unique @map("inbox_token")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
   /// Set once when the default categories were created; never seeded again after that.
@@ -40,6 +42,8 @@ model User {
   loanExtraPayments LoanExtraPayment[]
   loanRateChanges   LoanRateChange[]
   merchantRules     MerchantRule[]
+
+    inboundEmails InboundEmail[]
 
   @@map("users")
 }
@@ -438,4 +442,43 @@ model MerchantRule {
 
   @@unique([userId, key])
   @@map("merchant_rules")
+}
+
+enum InboundEmailStatus {
+  pending
+  applied
+  ignored
+
+  @@map("inbound_email_status")
+}
+
+/// A forwarded email the app has read and the person has not yet confirmed. Only what was read is
+/// stored (amounts, dates, invoice number), never the text of the email.
+model InboundEmail {
+  id           String             @id @default(uuid()) @db.Uuid
+  userId       String             @map("user_id") @db.Uuid
+  receivedAt   DateTime           @default(now()) @map("received_at")
+  fromAddress  String             @map("from_address")
+  subject      String
+  status       InboundEmailStatus @default(pending)
+  /// invoice, payment or unknown.
+  kind         String
+  /// The sender layout that was used: vodovod, telekom or generic.
+  sender       String
+  amountMinor  BigInt?            @map("amount_minor")
+  dueDate      DateTime?          @map("due_date") @db.Date
+  paidOn       DateTime?          @map("paid_on") @db.Date
+  reference    String?
+  customerRef  String?            @map("customer_ref")
+  hasInterest  Boolean            @default(false) @map("has_interest")
+  /// For payment confirmations: the invoices it covered, as [{reference, amountMinor, period}].
+  paidItems    Json               @default("[]") @map("paid_items")
+  /// The obligation the person confirmed this email for; the next email from the same sender and customer is matched to it.
+  obligationId String?            @map("obligation_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, receivedAt(sort: Desc)])
+  @@index([userId, sender, customerRef])
+  @@map("inbound_emails")
 }
