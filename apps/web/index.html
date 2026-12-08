@@ -10,9 +10,18 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 16px; background: #fff; color: #0f5f46;
+        font: 600 22px/1 'Space Grotesk', system-ui, sans-serif; }
+      #boot .ring { width: 56px; height: 56px; border-radius: 50%; border: 5px solid #d7ebe2;
+        border-top-color: #0f5f46; animation: boot-spin 0.9s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #boot .ring { animation-duration: 3s; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot" role="status"><div class="ring"></div>NestMint</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

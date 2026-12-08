@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { AppShell } from '../../components/AppShell';
-import { LoadingStatus } from '../../components/LoadingStatus';
+import { SplashScreen } from '../../components/SplashScreen';
 import { DailyQuote } from '../quotes/DailyQuote';
 import { setCurrency } from '../../money';
 import { useAuth } from './AuthContext';
@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (state.status === 'loading') {
-    return <LoadingStatus />;
+    return <SplashScreen />;
   }
   // Remember where the user was, so logging in again (e.g. after the session expired) returns there.
   if (state.status === 'anonymous') {
