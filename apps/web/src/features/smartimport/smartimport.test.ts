@@ -172,3 +172,20 @@ describe('readBillText with OCR slips from slashed zeros', () => {
     expect(readBillText(text).amount).toBe(2813);
   });
 });
+
+describe('readBillText on a noisy read of a real receipt', () => {
+  const noisy = [
+    'КОТОН МАГАЗАЦИЛИК ДООЕЛ СКОПЈЕ',
+    'BKYMHO MIB B=10, 00% 0,00',
+    'ВКУПЕН ПРОМЕТ 2813,68',
+    'СО КАРТИЧКА 2813,00',
+    'ДАТУМ 06-12-2826 18:47:52',
+  ].join('\n');
+
+  it('corrects the cents from the payment line, the year from the century, and keeps the shop', () => {
+    const bill = readBillText(noisy);
+    expect(bill.amount).toBe(2813);
+    expect(bill.date).toBe('2026-12-06');
+    expect(bill.merchant).toContain('КОТОН');
+  });
+});

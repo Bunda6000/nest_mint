@@ -53,6 +53,18 @@ export function readBillText(text: string): ReadBill {
     const candidates = here.length ? here : next;
     if (candidates.length) amount = Math.max(...candidates);
   }
+  // The same total is printed again on the payment line (card or cash). When the two disagree only in
+  // the cents, one of them was misread; whole denars are what shops almost always charge.
+  if (amount !== null) {
+    for (const line of lines) {
+      if (!/картич|готовин|kartic|gotovin|card|cash/i.test(line)) continue;
+      for (const other of amountsIn(line)) {
+        if (Math.trunc(other) === Math.trunc(amount) && other !== amount && other % 1 === 0) {
+          amount = other;
+        }
+      }
+    }
+  }
   if (amount === null) {
     // No "total" line was read. The total is printed several times (sum, tax base, payment), so the
     // amount that shows up most often, with cents, is the best guess; the biggest breaks ties.
@@ -73,7 +85,8 @@ export function readBillText(text: string): ReadBill {
   let date: string | null = null;
   for (const line of lines) {
     for (const match of line.matchAll(/\d{1,4}[./-]\d{1,2}[./-]\d{2,4}/g)) {
-      const parsed = parseDate(match[0]);
+      // A slashed zero read as 8 turns the year 2026 into 2826.
+      const parsed = parseDate(match[0].replace(/[./-]2[1-9](\d\d)$/, (m, yy) => `${m[0]}20${yy}`));
       if (parsed) {
         date = parsed;
         break;

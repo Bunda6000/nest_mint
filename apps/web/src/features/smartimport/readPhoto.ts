@@ -30,22 +30,39 @@ function draw(bitmap: ImageBitmap, side: number, quarter: number): HTMLCanvasEle
 
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const px = image.data;
-  const histogram = new Uint32Array(256);
-  for (let i = 0; i < px.length; i += 4) {
-    const grey = (px[i]! * 299 + px[i + 1]! * 587 + px[i + 2]! * 114) / 1000;
-    px[i] = grey;
-    histogram[Math.round(grey)]!++;
+  const { width, height } = canvas;
+  const grey = new Float32Array(width * height);
+  for (let i = 0; i < grey.length; i++) {
+    grey[i] = (px[i * 4]! * 299 + px[i * 4 + 1]! * 587 + px[i * 4 + 2]! * 114) / 1000;
   }
-  // Stretch between the 2nd and 98th percentile so a dim or shadowed receipt gets full contrast.
-  const total = px.length / 4;
-  let low = 0;
-  let high = 255;
-  for (let sum = 0; low < 255 && (sum += histogram[low]!) < total * 0.02; low++);
-  for (let sum = 0; high > 0 && (sum += histogram[high]!) < total * 0.02; high--);
-  const range = Math.max(high - low, 1);
-  for (let i = 0; i < px.length; i += 4) {
-    const v = Math.max(0, Math.min(255, ((px[i]! - low) * 255) / range));
-    px[i] = px[i + 1] = px[i + 2] = v;
+  // Adaptive black and white: a pixel is ink when clearly darker than its surroundings. Printed
+  // letters pass; the soft grain of a table under the receipt does not.
+  const radius = Math.max(8, Math.round(Math.max(width, height) / 80));
+  const stride = width + 1;
+  const sums = new Float64Array(stride * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let row = 0;
+    for (let x = 0; x < width; x++) {
+      row += grey[y * width + x]!;
+      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1]! + row;
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(height, y + radius + 1);
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(width, x + radius + 1);
+      const sum =
+        sums[y1 * stride + x1]! -
+        sums[y0 * stride + x1]! -
+        sums[y1 * stride + x0]! +
+        sums[y0 * stride + x0]!;
+      const mean = sum / ((x1 - x0) * (y1 - y0));
+      const v = grey[y * width + x]! < mean * 0.82 ? 0 : 255;
+      const i = (y * width + x) * 4;
+      px[i] = px[i + 1] = px[i + 2] = v;
+    }
   }
   ctx.putImageData(image, 0, 0);
   return canvas;
