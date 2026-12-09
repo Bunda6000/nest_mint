@@ -183,3 +183,28 @@ describe('Scan a bill: live camera', () => {
     expect(screen.queryByTestId('live-camera')).toBeNull();
   });
 });
+
+describe('Scan a bill: suggested category', () => {
+  it('fills in a category guessed from the shop and asks for a check instead of one-tap saving', async () => {
+    setLanguage('en');
+    renderScan({
+      'GET /categories': {
+        status: 200,
+        body: {
+          groups: [
+            {
+              id: 'g1',
+              name: 'Home',
+              categories: [{ id: 'c1', groupId: 'g1', name: 'Phone & internet', archived: false }],
+            },
+          ],
+        },
+      },
+      'GET /smart-import/rules': { status: 200, body: { rules: [] } },
+    });
+    await uploadInvoice();
+
+    expect(await screen.findByText(/Suggested from “/)).toBeTruthy();
+    expect((screen.getByLabelText(/which category/i) as HTMLSelectElement).value).toBe('c1');
+  });
+});

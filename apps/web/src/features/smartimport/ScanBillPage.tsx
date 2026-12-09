@@ -10,6 +10,7 @@ import { parseMinor } from '../spending/amount';
 import { readInvoiceText } from './invoiceText';
 import { readPdf } from './readPdf';
 import { readPhoto } from './readPhoto';
+import { suggestCategory } from './suggestCategory';
 import { CategorySelect } from './CategorySelect';
 import { LiveCamera, liveCameraSupported } from './LiveCamera';
 import { merchantKey } from './merchant';
@@ -56,6 +57,8 @@ export function ScanBillPage() {
   const [error, setError] = useState<string | null>(null);
   /** How far the reading has got, 0 to 1. */
   const [progress, setProgress] = useState(0);
+  /** Everything the reader found on the bill, kept so the category can be guessed from its items. */
+  const [scanText, setScanText] = useState('');
   const previewRef = useRef<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -75,7 +78,13 @@ export function ScanBillPage() {
   // When the merchant is one the app has learned, its category is chosen for the person.
   const learnedCategory = rule?.type === 'expense' ? (rule.categoryId ?? '') : '';
   const remembered = picked === null && learnedCategory !== '';
-  const categoryId = picked ?? learnedCategory;
+  // Not learned yet: guess from the shop and what was bought. A guess only fills the form in; it is
+  // never saved on one tap, the person confirms it.
+  const suggestion =
+    data.status === 'ready' && picked === null && learnedCategory === ''
+      ? suggestCategory(merchant, scanText, data.groups)
+      : null;
+  const categoryId = picked ?? (learnedCategory || (suggestion?.categoryId ?? ''));
   const setCategoryId = setPicked;
 
   async function onFile(file: File | undefined) {
@@ -96,9 +105,9 @@ export function ScanBillPage() {
     setProgress(0.02);
     setStep({ name: 'reading' });
     try {
-      const bill = readInvoiceText(
-        await (isPdf ? readPdf(file, setProgress) : readPhoto(file, setProgress)),
-      );
+      const text = await (isPdf ? readPdf(file, setProgress) : readPhoto(file, setProgress));
+      setScanText(text);
+      const bill = readInvoiceText(text);
       setMerchant(bill.merchant);
       setAmount(bill.amount === null ? '' : String(bill.amount).replace('.', ','));
       // An expense cannot be in the future, and an invoice's own date is often its due date.
@@ -194,7 +203,7 @@ export function ScanBillPage() {
     merchant.trim() !== '' &&
     minor !== null &&
     minor >= 1 &&
-    categoryId !== '';
+    remembered;
   const liveCamera = liveCameraSupported() && !cameraFailed;
   const bar = 'absolute inset-x-0 top-0 flex h-16 items-center justify-between px-2';
   const barButton = 'flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-white';
@@ -543,6 +552,11 @@ export function ScanBillPage() {
             />
           </div>
           {remembered && <p className="mt-1 text-xs text-emerald-800">{t('scan.remembered')}</p>}
+          {suggestion && (
+            <p className="mt-1 text-xs text-emerald-800">
+              {t('scan.suggested', { word: suggestion.because })}
+            </p>
+          )}
 
           {key && (
             <label className="mt-3 flex items-center gap-2 text-sm">
