@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { localDay } from '../../format';
 import { useT } from '../../i18n/translate';
-import { quoteForDay } from './quotes';
+import { inLanguage, quoteForDay } from './quotes';
 
 export const QUOTE_SEEN_KEY = 'pennypeak.quote.seen';
 
@@ -59,9 +59,9 @@ export function DailyQuote({ force = false }: DailyQuoteProps) {
         {t('quote.title')}
       </p>
       <blockquote className="mt-2 text-base leading-snug font-semibold text-gray-900">
-        “{quote.text[language]}”
+        “{inLanguage(quote.text, language)}”
       </blockquote>
-      <p className="mt-2 text-sm text-gray-600">— {quote.author[language]}</p>
+      <p className="mt-2 text-sm text-gray-600">— {inLanguage(quote.author, language)}</p>
       <button
         ref={close}
         type="button"

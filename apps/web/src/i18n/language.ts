@@ -1,13 +1,21 @@
 import { useSyncExternalStore } from 'react';
 
-export type Language = 'en' | 'mk';
+export type Language = 'en' | 'mk' | 'de' | 'fr';
 
-export const LANGUAGES: readonly Language[] = ['en', 'mk'];
+export const LANGUAGES: readonly Language[] = ['en', 'mk', 'de', 'fr'];
 export const LANGUAGE_KEY = 'pennypeak.language';
 const DEFAULT_LANGUAGE: Language = 'en';
 
 /** The locale that numbers and dates are formatted with for each language. */
-const LOCALES: Record<Language, string> = { en: 'en-US', mk: 'mk-MK' };
+const LOCALES: Record<Language, string> = {
+  en: 'en-US',
+  mk: 'mk-MK',
+  de: 'de-DE',
+  fr: 'fr-FR',
+};
+
+/** The locale for dates and numbers in `language`. */
+export const localeOf = (language: Language): string => LOCALES[language];
 
 function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
   try {
@@ -20,7 +28,7 @@ function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
 function read(): Language {
   try {
     const stored = browserStorage()?.getItem(LANGUAGE_KEY);
-    return stored === 'en' || stored === 'mk' ? stored : DEFAULT_LANGUAGE;
+    return LANGUAGES.find((language) => language === stored) ?? DEFAULT_LANGUAGE;
   } catch {
     return DEFAULT_LANGUAGE;
   }

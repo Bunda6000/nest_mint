@@ -1,9 +1,9 @@
 import { LANGUAGES, type Language, setLanguage } from './language';
 import { useT } from './translate';
 
-const NAMES: Record<Language, string> = { en: 'EN', mk: 'МК' };
+const NAMES: Record<Language, string> = { en: 'EN', mk: 'МК', de: 'DE', fr: 'FR' };
 
-/** English / Macedonian toggle. The choice is remembered on this device. */
+/** Language buttons: English, Macedonian, German, French. The choice is remembered on this device. */
 export function LanguageSwitch() {
   const { t, language } = useT();
   return (

@@ -7,6 +7,8 @@ import { formatMonth } from '../features/spending/months';
 import { LanguageSwitch } from './LanguageSwitch';
 import { getLanguage, LANGUAGE_KEY, resetLanguage, setLanguage } from './language';
 import { en, mk, mkCategoryNames } from './messages';
+import { de, deCategoryNames } from './messages.de';
+import { fr, frCategoryNames } from './messages.fr';
 import { categoryLabel, translate } from './translate';
 
 beforeEach(() => {
@@ -42,6 +44,26 @@ describe('translate', () => {
     for (const key of Object.keys(mk)) expect(key in en).toBe(true);
   });
 
+  it.each([
+    ['de', de, deCategoryNames],
+    ['fr', fr, frCategoryNames],
+  ] as const)('has a complete %s catalog with the same placeholders', (_l, catalog, names) => {
+    const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      expect(catalog[key], key).toBeTruthy();
+      expect(placeholders(catalog[key] as string), key).toBe(placeholders(en[key]));
+    }
+    expect(Object.keys(names)).toEqual(Object.keys(mkCategoryNames));
+  });
+
+  it('translates German and French and falls back to English', () => {
+    expect(translate('de', 'nav.coach')).toBe('Coach');
+    expect(translate('de', 'bills.title')).toBe('Rechnungen');
+    expect(translate('fr', 'bills.title')).toBe('Factures');
+    expect(categoryLabel('de', 'Groceries')).toBe('Lebensmittel');
+    expect(categoryLabel('fr', 'Groceries')).toBe('Courses alimentaires');
+  });
+
   it('translates only the exact default category names', () => {
     expect(categoryLabel('mk', 'Electricity')).toBe('Струја');
     expect(categoryLabel('mk', 'My own thing')).toBe('My own thing');
@@ -75,5 +97,15 @@ describe('language choice', () => {
     await user.click(screen.getByRole('button', { name: 'МК' }));
     expect(getLanguage()).toBe('mk');
     expect(screen.getByRole('group', { name: 'Јазик' })).toBeTruthy();
+  });
+
+  it('offers German and French', async () => {
+    const user = userEvent.setup();
+    render(<LanguageSwitch />);
+    await user.click(screen.getByRole('button', { name: 'DE' }));
+    expect(getLanguage()).toBe('de');
+    expect(document.documentElement.lang).toBe('de');
+    await user.click(screen.getByRole('button', { name: 'FR' }));
+    expect(getLanguage()).toBe('fr');
   });
 });

@@ -1,10 +1,17 @@
 import type { Language } from '../../i18n/language';
 
+/** English and Macedonian are always written; other languages fall back to English. */
+type Translated = Record<'en' | 'mk', string> & Partial<Record<Language, string>>;
+
+export function inLanguage(value: Translated, language: Language): string {
+  return value[language] ?? value.en;
+}
+
 export interface Quote {
   /** The sentence in each language. */
-  text: Record<Language, string>;
+  text: Translated;
   /** The author's name in each language. */
-  author: Record<Language, string>;
+  author: Translated;
 }
 
 const BUFFETT = { en: 'Warren Buffett', mk: 'Ворен Бафет' };

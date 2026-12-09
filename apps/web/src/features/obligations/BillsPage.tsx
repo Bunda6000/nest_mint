@@ -13,6 +13,8 @@ import { localDay } from '../../format';
 import { formatMoney } from '../../money';
 import { formatMonth, shiftMonth } from '../spending/months';
 import type { MessageKey } from '../../i18n/messages';
+import { localeOf } from '../../i18n/language';
+import { ordinal } from '../income/incomeText';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import type { BillDetailsValues } from './BillDetailsForm';
@@ -27,14 +29,6 @@ import { InboxBanner } from '../inbox/InboxBanner';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inbox: BillsInboxResponse };
-
-/** 1st, 2nd, 3rd, 4th … in English; "7-ти" in Macedonian. */
-function dayWord(n: number, language: string): string {
-  if (language === 'mk') return `${n}-ти`;
-  const rest = n % 100;
-  if (rest >= 11 && rest <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
-}
 
 type Section = BillStatus | 'expenses' | 'recurring';
 
@@ -206,13 +200,13 @@ export function BillsPage() {
         <div>
           <h1 className="font-display text-xl font-bold sm:text-2xl">{t('bills.title')}</h1>
           <p className="mt-1 text-sm text-gray-600">
-            {new Intl.DateTimeFormat(language === 'mk' ? 'mk' : 'en', {
+            {new Intl.DateTimeFormat(localeOf(language), {
               month: 'long',
               year: 'numeric',
               timeZone: 'UTC',
             }).format(new Date(`${today}T00:00:00Z`))}
             {' · '}
-            {t('bills.todayIs', { day: dayWord(Number(today.slice(8)), language) })}
+            {t('bills.todayIs', { day: ordinal(Number(today.slice(8)), language) })}
           </p>
         </div>
         <AddMenu />

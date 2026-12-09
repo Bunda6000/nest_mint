@@ -1,4 +1,5 @@
 import type { BillResponse, BillStatus } from '@pennypeak/shared';
+import { localeOf } from '../../i18n/language';
 import { useT } from '../../i18n/translate';
 import { formatMonth } from '../spending/months';
 import { calendarCells } from './calendar';
@@ -23,7 +24,7 @@ export function BillsCalendar({
 
   const cells = calendarCells(month, bills, today);
   const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(language === 'mk' ? 'mk' : 'en', {
+    new Intl.DateTimeFormat(localeOf(language), {
       weekday: 'short',
       timeZone: 'UTC',
     }).format(new Date(Date.UTC(2026, 5, 1 + i))),

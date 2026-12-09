@@ -35,8 +35,45 @@ export const MONTH_NAMES_MK = [
   'Дек',
 ] as const;
 
+export const MONTH_NAMES_DE = [
+  'Jan',
+  'Feb',
+  'Mär',
+  'Apr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Dez',
+] as const;
+
+export const MONTH_NAMES_FR = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+] as const;
+
+const MONTH_NAMES_BY_LANGUAGE = {
+  en: MONTH_NAMES_EN,
+  mk: MONTH_NAMES_MK,
+  de: MONTH_NAMES_DE,
+  fr: MONTH_NAMES_FR,
+} as const;
+
 /** The short month names in the language in use. */
-export const monthNames = () => (getLanguage() === 'mk' ? MONTH_NAMES_MK : MONTH_NAMES_EN);
+export const monthNames = () => MONTH_NAMES_BY_LANGUAGE[getLanguage()];
 export const MONTH_NAMES = MONTH_NAMES_EN;
 
 /** How often a bill comes: "Every month", "Every 3 months", or the chosen months in calendar order. */
