@@ -50,11 +50,20 @@ export function readBillText(text: string): ReadBill {
   let amount: number | null = null;
   for (let i = lines.length - 1; i >= 0 && amount === null; i--) {
     const line = lines[i]!;
-    if (!TOTAL.test(line) || /ддв|dds|vat|tax|македон|make[dд]/i.test(line)) continue;
+    // A percent sign means a tax-rate line, even when OCR garbled the word "ддв" on it.
+    if (!TOTAL.test(line) || /ддв|dds|vat|tax|македон|make[dд]|%/i.test(line)) continue;
     const here = amountsIn(line);
     const next = i + 1 < lines.length ? amountsIn(lines[i + 1]!) : [];
     const candidates = here.length ? here : next;
     if (candidates.length) amount = Math.max(...candidates);
+  }
+  // Paying by card charges exactly the total, and that line is short and clean even when the lines
+  // above it are not. A card amount bigger than what was found means the total line was misread.
+  const card = /^\W*(со\s+|by\s+|paid\s+by\s+)?(картич|kartic|card)/i;
+  for (const line of lines) {
+    if (!card.test(line)) continue;
+    const paid = Math.max(0, ...amountsIn(line));
+    if (paid > (amount ?? 0)) amount = paid;
   }
   // The same total is printed again on the payment line (card or cash). When the two disagree only in
   // the cents, one of them was misread; whole denars are what shops almost always charge.

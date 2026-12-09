@@ -54,6 +54,8 @@ export function ScanBillPage() {
   const [picked, setPicked] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /** How far the reading has got, 0 to 1. */
+  const [progress, setProgress] = useState(0);
   const previewRef = useRef<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -91,9 +93,12 @@ export function ScanBillPage() {
     }
     setInvoice(null);
     setEditing(false);
+    setProgress(0.02);
     setStep({ name: 'reading' });
     try {
-      const bill = readInvoiceText(await (isPdf ? readPdf(file) : readPhoto(file)));
+      const bill = readInvoiceText(
+        await (isPdf ? readPdf(file, setProgress) : readPhoto(file, setProgress)),
+      );
       setMerchant(bill.merchant);
       setAmount(bill.amount === null ? '' : String(bill.amount).replace('.', ','));
       // An expense cannot be in the future, and an invoice's own date is often its due date.
@@ -377,9 +382,32 @@ export function ScanBillPage() {
               className="absolute inset-0 size-full object-contain opacity-50"
             />
           )}
-          <p role="status" className="relative rounded-full bg-black/70 px-5 py-3 font-medium">
-            {t('scan.reading')}
-          </p>
+          {/* Plain colours on purpose: the theme turns "text-white" dark, which hid this text. */}
+          <div
+            className="relative w-full max-w-xs rounded-3xl px-6 py-5"
+            style={{ background: 'rgba(11,11,10,0.88)', color: '#f4efe0' }}
+          >
+            <p role="status" className="text-lg font-semibold">
+              {t('scan.reading')}
+            </p>
+            <div
+              role="progressbar"
+              aria-label={t('scan.reading')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+              className="mt-4 h-3 overflow-hidden rounded-full"
+              style={{ background: '#2a2312' }}
+            >
+              <div
+                className="h-full rounded-full transition-[width] duration-300 ease-out"
+                style={{ width: `${Math.round(progress * 100)}%`, background: '#f4c04e' }}
+              />
+            </div>
+            <p className="mt-2 text-right text-sm tabular-nums" style={{ color: '#a39c85' }}>
+              {Math.round(progress * 100)}%
+            </p>
+          </div>
         </div>
       )}
 

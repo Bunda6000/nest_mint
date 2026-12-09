@@ -12,6 +12,8 @@ const WHOLE: Area = { x0: 0, y0: 0, x1: 1, y1: 1 };
 const PROBE_SIDE = 1400;
 /** Below this, a pass found hardly any readable words. */
 const MIN_SCORE = 600;
+/** Surroundings darker than this share of the paper's brightness are not paper. */
+const PAPER_BACKGROUND = 0.68;
 
 async function load(file: Blob): Promise<ImageBitmap> {
   try {
@@ -84,19 +86,27 @@ function draw(bitmap: ImageBitmap, area: Area, scale: number, quarter: number): 
       sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1]! + row;
     }
   }
+  const meanAround = (x: number, y: number, r: number) => {
+    const y0 = Math.max(0, y - r);
+    const y1 = Math.min(height, y + r + 1);
+    const x0 = Math.max(0, x - r);
+    const x1 = Math.min(width, x + r + 1);
+    const sum =
+      sums[y1 * stride + x1]! -
+      sums[y0 * stride + x1]! -
+      sums[y1 * stride + x0]! +
+      sums[y0 * stride + x0]!;
+    return sum / ((x1 - x0) * (y1 - y0));
+  };
+  // The paper is the brightest thing in the frame. Where the wide surroundings are clearly darker
+  // (the table, a thumb) nothing is ink, so grain and skin never turn into fake letters.
+  const sorted = Float32Array.from(grey).sort();
+  const paper = sorted[Math.floor(sorted.length * 0.9)]!;
+  const wide = radius * 3;
   for (let y = 0; y < height; y++) {
-    const y0 = Math.max(0, y - radius);
-    const y1 = Math.min(height, y + radius + 1);
     for (let x = 0; x < width; x++) {
-      const x0 = Math.max(0, x - radius);
-      const x1 = Math.min(width, x + radius + 1);
-      const sum =
-        sums[y1 * stride + x1]! -
-        sums[y0 * stride + x1]! -
-        sums[y1 * stride + x0]! +
-        sums[y0 * stride + x0]!;
-      const mean = sum / ((x1 - x0) * (y1 - y0));
-      const v = grey[y * width + x]! < mean * 0.82 ? 0 : 255;
+      const onPaper = meanAround(x, y, wide) >= paper * PAPER_BACKGROUND;
+      const v = onPaper && grey[y * width + x]! < meanAround(x, y, radius) * 0.82 ? 0 : 255;
       const i = (y * width + x) * 4;
       px[i] = px[i + 1] = px[i + 2] = v;
     }
@@ -138,24 +148,65 @@ function textRunsVertically(bitmap: ImageBitmap, area: Area, cut: boolean): bool
   return spread(rows) > spread(cols);
 }
 
+interface OcrWord {
+  text: string;
+  confidence: number;
+}
+interface OcrData {
+  text: string;
+  confidence: number;
+  blocks?: { paragraphs: { lines: { words: OcrWord[] }[] }[] }[] | null;
+}
 interface Worker {
-  recognize(image: HTMLCanvasElement): Promise<{ data: { text: string; confidence: number } }>;
+  recognize(
+    image: HTMLCanvasElement,
+    options?: object,
+    output?: object,
+  ): Promise<{ data: OcrData }>;
   terminate(): Promise<unknown>;
 }
 
-/** How much readable text a pass found: upright photos give many confident words, sideways ones few. */
-function score(text: string, confidence: number): number {
-  const words = text.match(/\p{L}{3,}/gu)?.length ?? 0;
-  return words * confidence;
+/** Words the reader is sure about. Noise (wood grain, a sideways page) comes out as many words, all unsure. */
+const SURE = 70;
+
+/** How much readable text a pass found: only words the reader is confident about count. */
+function score(data: OcrData): number {
+  const words = (data.blocks ?? []).flatMap((b) =>
+    b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)),
+  );
+  let total = 0;
+  for (const word of words) {
+    if (word.confidence >= SURE && (word.text.match(/[\p{L}\d]/gu)?.length ?? 0) >= 3) {
+      total += word.confidence;
+    }
+  }
+  return total;
 }
 
 /**
  * Reads the text of a bill photo on this device. Phones often hand over a photo lying on its side,
  * so the direction of the text lines is measured first, then the two turns that fit are tried and the better one is read at full size.
  */
-export async function readPhoto(file: Blob): Promise<string> {
+export async function readPhoto(
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<string> {
+  // Progress is a share of the whole job: engine start-up, the quick passes that find which way up
+  // the photo is, then the full read. It never goes backwards.
+  let shown = 0;
+  let from = 0;
+  let to = 0.1;
+  const report = (fraction: number) => {
+    shown = Math.max(shown, Math.min(fraction, 0.99));
+    onProgress?.(shown);
+  };
   const { createWorker } = (await import('tesseract.js')).default;
-  const worker = (await createWorker('mkd+eng')) as unknown as Worker;
+  const worker = (await createWorker('mkd+eng', 1, {
+    logger: (m: { status: string; progress: number }) => {
+      if (m.status === 'recognizing text') report(from + (to - from) * m.progress);
+    },
+  })) as unknown as Worker;
+  report(0.08);
   try {
     const bitmap = await load(file);
     // A bill photographed on a table is a thin strip of paper in the frame; cut the paper out first.
@@ -169,10 +220,14 @@ export async function readPhoto(file: Blob): Promise<string> {
     const unlikely = [0, 1, 2, 3].filter((q) => !likely.includes(q));
     const tryTurns = async (turns: number[]) => {
       for (const quarter of turns) {
+        from = Math.min(shown, 0.35);
+        to = Math.min(from + 0.15, 0.4);
         const { data } = await worker.recognize(
           draw(bitmap, area, scaleFor(sw, sh, cut, PROBE_SIDE), quarter),
+          {},
+          { blocks: true },
         );
-        const s = score(data.text, data.confidence);
+        const s = score(data);
         if (s > bestScore) {
           bestScore = s;
           best = quarter;
@@ -182,6 +237,8 @@ export async function readPhoto(file: Blob): Promise<string> {
     await tryTurns(likely);
     // Little readable text: the line direction guess was probably wrong, so try the other turns too.
     if (bestScore < MIN_SCORE) await tryTurns(unlikely);
+    from = 0.4;
+    to = 0.98;
     const { data } = await worker.recognize(
       draw(bitmap, area, scaleFor(sw, sh, cut, cut ? PAPER_LONG_SIDE : MAX_SIDE), best),
     );

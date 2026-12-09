@@ -14,7 +14,10 @@ interface TextItem {
  * Reads a PDF on this device. A PDF made by a billing system already holds its text, which is read
  * directly and is exact. A scanned PDF has none, so its first page is drawn and read like a photo.
  */
-export async function readPdf(file: Blob): Promise<string> {
+export async function readPdf(
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<string> {
   const pdfjs = await import('pdfjs-dist');
   pdfjs.GlobalWorkerOptions.workerSrc = (
     await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
@@ -25,6 +28,7 @@ export async function readPdf(file: Blob): Promise<string> {
     const pages = Math.min(doc.numPages, MAX_PAGES);
     let text = '';
     for (let n = 1; n <= pages; n++) {
+      onProgress?.(0.1 + (0.5 * (n - 1)) / pages);
       const content = await (await doc.getPage(n)).getTextContent();
       for (const item of content.items as TextItem[]) {
         text += (item.str ?? '') + (item.hasEOL ? '\n' : ' ');
@@ -42,7 +46,7 @@ export async function readPdf(file: Blob): Promise<string> {
     const picture = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/png'),
     );
-    return picture ? await readPhoto(picture) : '';
+    return picture ? await readPhoto(picture, (f) => onProgress?.(0.6 + f * 0.4)) : '';
   } finally {
     void task.destroy();
   }

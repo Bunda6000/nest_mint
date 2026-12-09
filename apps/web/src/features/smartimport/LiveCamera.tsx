@@ -29,7 +29,16 @@ export function LiveCamera({ onCapture, onUnavailable, children, shutterRef }: P
     let stream: MediaStream | null = null;
     let cancelled = false;
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      // Without a size the browser opens a small preview stream (often 640 px), too blurry to read
+      // receipt print from. Ask for the sharpest the camera gives; it falls back on its own.
+      .getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 3840 },
+          height: { ideal: 2160 },
+        },
+        audio: false,
+      })
       .then((opened) => {
         if (cancelled) {
           opened.getTracks().forEach((track) => track.stop());
