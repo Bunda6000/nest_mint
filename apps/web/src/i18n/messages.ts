@@ -321,7 +321,8 @@ export const en = {
   'scan.hint':
     'Straight, well lit and the whole bill in view reads best. You can fix anything it gets wrong.',
   'scan.reading': 'Reading the bill…',
-  'scan.readFailed': 'I could not read much from this picture. Please fill in the details.',
+  'scan.readFailed':
+    'I could not find a total on this picture. Is it a bill? Try again with it flat and well lit, or fill in the details.',
   'scan.photoAlt': 'The bill you chose',
   'scan.check': 'Check what was read',
   'scan.merchant': 'Shop or company',
@@ -1196,7 +1197,8 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'scan.hint':
     'Најдобро се чита права, добро осветлена слика на целата сметка. Можете да поправите што ќе погреши.',
   'scan.reading': 'Ја читам сметката…',
-  'scan.readFailed': 'Не можев многу да прочитам од сликата. Внесете ги податоците.',
+  'scan.readFailed':
+    'Не најдов износ на сликата. Дали е сметка? Обидете се пак со рамна сметка и добро осветлување, или внесете ги податоците.',
   'scan.photoAlt': 'Сметката што ја избравте',
   'scan.check': 'Проверете што е прочитано',
   'scan.merchant': 'Продавница или фирма',

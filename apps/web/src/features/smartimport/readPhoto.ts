@@ -169,6 +169,29 @@ interface Worker {
 /** Words the reader is sure about. Noise (wood grain, a sideways page) comes out as many words, all unsure. */
 const SURE = 70;
 
+/** Below this a word is a guess; with digits in it a lower bar, because prices print small. */
+const UNSURE = 40;
+const UNSURE_NUMBER = 25;
+
+/**
+ * The text of a read without its guesses. A photo of a room or a screen still makes the reader
+ * invent a few words ("EERE"); keeping only the sure ones turns that into an empty read, so the
+ * person is told there is no bill instead of being handed made-up fields.
+ */
+function sureText(data: OcrData): string {
+  if (!data.blocks) return data.text;
+  return data.blocks
+    .flatMap((b) => b.paragraphs.flatMap((p) => p.lines))
+    .map((line) =>
+      line.words
+        .filter((w) => w.confidence >= (/\d/.test(w.text) ? UNSURE_NUMBER : UNSURE))
+        .map((w) => w.text)
+        .join(' '),
+    )
+    .filter((line) => line.trim() !== '')
+    .join('\n');
+}
+
 /** How much readable text a pass found: only words the reader is confident about count. */
 function score(data: OcrData): number {
   const words = (data.blocks ?? []).flatMap((b) =>
@@ -241,9 +264,11 @@ export async function readPhoto(
     to = 0.98;
     const { data } = await worker.recognize(
       draw(bitmap, area, scaleFor(sw, sh, cut, cut ? PAPER_LONG_SIDE : MAX_SIDE), best),
+      {},
+      { blocks: true },
     );
     bitmap.close();
-    return data.text;
+    return sureText(data);
   } finally {
     void worker.terminate();
   }

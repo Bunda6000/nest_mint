@@ -113,7 +113,7 @@ export function ScanBillPage() {
       // An expense cannot be in the future, and an invoice's own date is often its due date.
       setDay(bill.date && bill.date <= localDay() ? bill.date : localDay());
       setInvoice(bill.isInvoice ? { reference: bill.reference, dueDate: bill.dueDate } : null);
-      setStep({ name: 'review', readFailed: bill.amount === null && !bill.merchant });
+      setStep({ name: 'review', readFailed: bill.amount === null });
     } catch {
       setStep({ name: 'review', readFailed: true });
     }
