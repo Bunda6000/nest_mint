@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUOTES, quoteForDay } from './quotes';
+import { inLanguage, QUOTES, quoteForDay } from './quotes';
 
 describe('quoteForDay', () => {
   it('gives the same quote all day and a different one the next day', () => {
@@ -22,11 +22,11 @@ describe('quoteForDay', () => {
 });
 
 describe('QUOTES', () => {
-  it('has a sentence and an author in both languages, each sentence short', () => {
+  it('has a sentence and an author in every language, each sentence short', () => {
     for (const quote of QUOTES) {
-      for (const language of ['en', 'mk'] as const) {
-        expect(quote.text[language].trim()).not.toBe('');
-        expect(quote.author[language].trim()).not.toBe('');
+      for (const language of ['en', 'mk', 'de', 'fr'] as const) {
+        expect((quote.text[language] ?? '').trim()).not.toBe('');
+        expect(inLanguage(quote.author, language).trim()).not.toBe('');
       }
       expect(quote.text.en.split(/\s+/).length).toBeLessThanOrEqual(20);
     }

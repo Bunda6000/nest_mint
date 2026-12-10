@@ -61,4 +61,11 @@ describe('suggestCategory', () => {
   it('says which word it went by', () => {
     expect(suggestCategory('Аптека Зегин', '', groups)?.because).toBe('аптека');
   });
+
+  it('knows German and French shops', () => {
+    expect(suggestCategory('REWE Markt', '', groups)?.categoryId).toBe('Food/Groceries');
+    expect(suggestCategory('Apotheke am Markt', '', groups)?.categoryId).toBe('Health/Pharmacy');
+    expect(suggestCategory('Pharmacie du Centre', '', groups)?.categoryId).toBe('Health/Pharmacy');
+    expect(suggestCategory('Station-service Total', '', groups)?.categoryId).toBe('Transport/Fuel');
+  });
 });

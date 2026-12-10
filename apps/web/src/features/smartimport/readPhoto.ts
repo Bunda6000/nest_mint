@@ -1,3 +1,4 @@
+import { getLanguage, type Language } from '../../i18n/language';
 import { type Area, findPaper } from './paper';
 
 /** Longest side a whole photo is scaled to before reading: sharp enough for small print, small enough to be quick. */
@@ -207,6 +208,16 @@ function score(data: OcrData): number {
 }
 
 /**
+ * The language packs the reader loads. Macedonian and English are always there, since that is what
+ * most bills are printed in; German or French is added when the app is used in that language, so
+ * people who do not need them never download them.
+ */
+export function ocrLanguages(language: Language): string {
+  const extra = { en: '', mk: '', de: '+deu', fr: '+fra' }[language];
+  return `mkd+eng${extra}`;
+}
+
+/**
  * Reads the text of a bill photo on this device. Phones often hand over a photo lying on its side,
  * so the direction of the text lines is measured first, then the two turns that fit are tried and the better one is read at full size.
  */
@@ -224,7 +235,7 @@ export async function readPhoto(
     onProgress?.(shown);
   };
   const { createWorker } = (await import('tesseract.js')).default;
-  const worker = (await createWorker('mkd+eng', 1, {
+  const worker = (await createWorker(ocrLanguages(getLanguage()), 1, {
     logger: (m: { status: string; progress: number }) => {
       if (m.status === 'recognizing text') report(from + (to - from) * m.progress);
     },

@@ -2,7 +2,7 @@ import type { CategoryGroupResponse } from '@pennypeak/shared';
 
 /**
  * Words that point to a category, as [group, category] of the default categories. Macedonian
- * (Cyrillic and Latin) and English. A word of up to three letters must stand alone; a longer one
+ * (Cyrillic and Latin) and English; German and French words are in MORE_WORDS below. A word of up to three letters must stand alone; a longer one
  * counts as the start of a word, so "ресторан" also finds "ресторанот".
  */
 const KEYWORDS: ReadonlyArray<{ group: string; category: string; words: string[] }> = [
@@ -233,6 +233,130 @@ const KEYWORDS: ReadonlyArray<{ group: string; category: string; words: string[]
   },
 ];
 
+/** German and French words, added to the Macedonian and English ones above by "group/category". */
+const MORE_WORDS: Readonly<Record<string, string[]>> = {
+  'Food/Groceries': [
+    'supermarkt',
+    'lebensmittel',
+    'bäckerei',
+    'metzgerei',
+    'edeka',
+    'rewe',
+    'aldi',
+    'lidl',
+    'kaufland',
+    'milch',
+    'brot',
+    'käse',
+    'obst',
+    'gemüse',
+    'supermarché',
+    'épicerie',
+    'boulangerie',
+    'boucherie',
+    'carrefour',
+    'auchan',
+    'leclerc',
+    'intermarché',
+    'monoprix',
+    'lait',
+    'pain',
+    'fromage',
+    'fruits',
+    'légumes',
+  ],
+  'Food/Restaurants': [
+    'gaststätte',
+    'restaurant',
+    'imbiss',
+    'kneipe',
+    'brasserie',
+    'bistro',
+    'pizzeria',
+    'café',
+    'boulangerie-café',
+    'crêperie',
+  ],
+  'Transport/Fuel': [
+    'tankstelle',
+    'kraftstoff',
+    'benzin',
+    'diesel',
+    'super e10',
+    'shell',
+    'aral',
+    'esso',
+    'total energies',
+    'station-service',
+    'carburant',
+    'gazole',
+    'sans plomb',
+  ],
+  'Transport/Tyres': ['reifen', 'pneu', 'pneus'],
+  'Health/Pharmacy': ['apotheke', 'pharmacie', 'medikament', 'médicament'],
+  'Health/Doctor': [
+    'arzt',
+    'praxis',
+    'zahnarzt',
+    'klinik',
+    'krankenhaus',
+    'médecin',
+    'docteur',
+    'dentiste',
+    'clinique',
+    'hôpital',
+    'cabinet médical',
+  ],
+  'Home/Electricity': ['strom', 'stadtwerke', 'energie', 'électricité', 'edf', 'engie'],
+  'Home/Water': ['wasser', 'wasserwerk', 'eau', 'eaux'],
+  'Home/Heating': ['heizung', 'fernwärme', 'heizöl', 'chauffage', 'fioul'],
+  'Home/Phone & internet': [
+    'telekom',
+    'vodafone',
+    'mobilfunk',
+    'internet',
+    'orange',
+    'sfr',
+    'bouygues',
+    'forfait mobile',
+  ],
+  'Home/Insurance': ['versicherung', 'allianz', 'assurance', 'axa', 'macif', 'maif'],
+  'Entertainment/Streaming': ['netflix', 'spotify', 'disney', 'prime video', 'canal+'],
+  'Entertainment/Subscriptions': ['abonnement', 'abo', 'mitgliedschaft'],
+  'Online/Online shopping': [
+    'amazon',
+    'zalando',
+    'ebay',
+    'otto',
+    'cdiscount',
+    'versand',
+    'livraison',
+  ],
+  'Other/Clothing': [
+    'kleidung',
+    'bekleidung',
+    'schuhe',
+    'mode',
+    'vêtements',
+    'chaussures',
+    'h&m',
+    'zara',
+  ],
+  'Household/Household goods': [
+    'haushaltswaren',
+    'baumarkt',
+    'möbel',
+    'ikea',
+    'obi',
+    'hornbach',
+    'bricolage',
+    'quincaillerie',
+    'leroy merlin',
+    'meubles',
+  ],
+  'Child/Kindergarten': ['kita', 'kindergarten', 'crèche', 'maternelle', 'garderie'],
+};
+
 export interface CategorySuggestion {
   categoryId: string;
   /** The word that led to it, shown to the person: "suggested from …". */
@@ -252,7 +376,9 @@ function pattern(word: string): RegExp {
 
 const COMPILED = KEYWORDS.map((entry) => ({
   ...entry,
-  patterns: entry.words.map((word) => ({ word, regex: pattern(word) })),
+  patterns: [...entry.words, ...(MORE_WORDS[`${entry.group}/${entry.category}`] ?? [])].map(
+    (word) => ({ word, regex: pattern(word) }),
+  ),
 }));
 
 /**

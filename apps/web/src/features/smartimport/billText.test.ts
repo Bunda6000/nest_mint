@@ -52,3 +52,41 @@ $i е“
     expect(read.amount).toBe(120);
   });
 });
+
+describe('readBillText in German and French', () => {
+  it('reads a German receipt', () => {
+    const bill = readBillText(
+      [
+        'REWE Markt GmbH',
+        'Musterstr. 1',
+        '10.12.2026',
+        'Milch 1,19',
+        'Brot 2,49',
+        'Summe EUR 3,68',
+        'MwSt 7% 0,24',
+        'Gesamt 3,68',
+        'Kartenzahlung 3,68',
+      ].join('\n'),
+    );
+    expect(bill.amount).toBe(3.68);
+    expect(bill.currency).toBe('EUR');
+    expect(bill.date).toBe('2026-12-10');
+    expect(bill.merchant).toMatch(/REWE/);
+  });
+
+  it('reads a French receipt', () => {
+    const bill = readBillText(
+      [
+        'Boulangerie Dupont SARL',
+        '10/12/2026',
+        'Baguette 1,10',
+        'Total TTC 12,50 €',
+        'TVA 5,5% 0,65',
+        'Carte bancaire 12,50',
+      ].join('\n'),
+    );
+    expect(bill.amount).toBe(12.5);
+    expect(bill.currency).toBe('EUR');
+    expect(bill.date).toBe('2026-12-10');
+  });
+});

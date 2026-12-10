@@ -10,13 +10,16 @@ export interface ReadBill {
 }
 
 const TOTAL =
-  /(total|[pnп][pр][oо][mм][eе][tт]|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos)/i;
+  /(total|[pnп][pр][oо][mм][eе][tт]|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos|gesamt|summe|endbetrag|zu\s*zahlen|zahlbetrag|rechnungsbetrag|montant|à\s*payer|a\s*payer|net\s*à\s*payer|somme|ttc)/i;
 /** Lines every fiscal receipt starts with, which say nothing about who sold. */
-const GENERIC = /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]/i;
-const COMPANY = /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh/i;
+const GENERIC =
+  /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]|rechnung|kassenbon|quittung|beleg|kassenzettel|facture|ticket\s*de\s*caisse|reçu|recu\b/i;
+const COMPANY =
+  /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh|\bag\b|\bkg\b|\bug\b|\bsarl\b|\bsas\b|\bsa\b/i;
 /** "Д.О.О.Е.Л." as printed with dots, and as OCR often misreads its letters as zeros. */
 const LEGAL_FORM = /\s+д\.\s?[о0]\.\s?[о0]\.\s?е\.\s?[л0n]\.?(?=\s|$).*$/iu;
-const PAYMENT = /картич|готов[оа]|kartic|gotov|card|cash/i;
+const PAYMENT =
+  /картич|готов[оа]|kartic|gotov|card|cash|\bbar\b|karte|carte|esp[eè]ces|bargeld|bezahlt/i;
 const NUMBER = /\d[\d.,\s]*\d|\d/g;
 
 /** The amounts on a line, ignoring dates and things like tax percentages. */
@@ -51,7 +54,11 @@ export function readBillText(text: string): ReadBill {
   for (let i = lines.length - 1; i >= 0 && amount === null; i--) {
     const line = lines[i]!;
     // A percent sign means a tax-rate line, even when OCR garbled the word "ддв" on it.
-    if (!TOTAL.test(line) || /ддв|dds|vat|tax|македон|make[dд]|%/i.test(line)) continue;
+    if (
+      !TOTAL.test(line) ||
+      /ддв|dds|vat|tax|mwst|ust\b|tva|taxe|steuer|македон|make[dд]|%/i.test(line)
+    )
+      continue;
     const here = amountsIn(line);
     const next = i + 1 < lines.length ? amountsIn(lines[i + 1]!) : [];
     const candidates = here.length ? here : next;
@@ -59,7 +66,8 @@ export function readBillText(text: string): ReadBill {
   }
   // Paying by card charges exactly the total, and that line is short and clean even when the lines
   // above it are not. A card amount bigger than what was found means the total line was misread.
-  const card = /^\W*(со\s+|by\s+|paid\s+by\s+)?(картич|kartic|card)/i;
+  const card =
+    /^\W*(со\s+|by\s+|paid\s+by\s+|mit\s+|par\s+)?(картич|kartic|card|ec-?karte|kartenzahlung|karte|carte)/i;
   for (const line of lines) {
     if (!card.test(line)) continue;
     const paid = Math.max(0, ...amountsIn(line));
@@ -90,7 +98,7 @@ export function readBillText(text: string): ReadBill {
     // amount that shows up most often, with cents, is the best guess; the biggest breaks ties.
     const counts = new Map<number, number>();
     for (const line of lines) {
-      if (/ддв|dds|vat|tax/i.test(line)) continue;
+      if (/ддв|dds|vat|tax|mwst|tva|steuer/i.test(line)) continue;
       for (const m of line
         .replace(/([.,])(88|08|80)(?!\d)/g, '$100')
         .matchAll(/\d[\d\s]*[.,]\d{2}(?!\d)/g)) {
