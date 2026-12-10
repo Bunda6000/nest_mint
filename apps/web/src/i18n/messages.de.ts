@@ -547,6 +547,21 @@ export const de: Partial<Record<MessageKey, string>> = {
     'Ein Gerät verloren oder einen fremden Computer benutzt? Damit wirst du auf allen Geräten abgemeldet, auch auf diesem.',
   'set.logoutAll': 'Überall abmelden',
   'set.logoutFailed': 'Du konntest nicht überall abgemeldet werden. Bitte versuche es erneut.',
+  'del.title': 'Konto löschen',
+  'del.text':
+    'Damit werden dein Konto und alles darin endgültig gelöscht: Ausgaben, Einnahmen, Rechnungen, Kredite, Ziele, Kategorien und Rechnungs-E-Mails. Das kann nicht rückgängig gemacht werden.',
+  'del.start': 'Mein Konto löschen…',
+  'del.confirmText':
+    'Gib zur Bestätigung dein Passwort ein. Deine Daten werden sofort gelöscht und du wirst auf allen Geräten abgemeldet.',
+  'del.password': 'Dein Passwort',
+  'del.confirm': 'Endgültig löschen',
+  'del.deleting': 'Wird gelöscht…',
+  'del.cancel': 'Abbrechen',
+  'del.wrongPassword': 'Das Passwort ist nicht richtig.',
+  'del.failed': 'Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut.',
+  'del.done': 'Dein Konto und alle seine Daten wurden gelöscht.',
+  'legal.privacy': 'Datenschutzerklärung',
+  'legal.deleteHelp': 'Konto löschen',
   'grid.title': 'Budget',
   'grid.intro':
     'Was jeden Monat hereingekommen und ausgegangen ist, nach Gruppen. Zahlungen zählen an dem Tag, an dem sie erfolgt sind.',

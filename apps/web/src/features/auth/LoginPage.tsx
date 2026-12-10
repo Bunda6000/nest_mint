@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { errorText } from '../../api/errorMessage';
 import { TextField } from '../../components/TextField';
 import { useT } from '../../i18n/translate';
+import { LegalLinks } from '../legal/LegalLinks';
 import { useAuth } from './AuthContext';
 
 type Errors = Record<string, string>;
@@ -48,6 +49,11 @@ export function LoginPage() {
     <section className="mx-auto max-w-sm p-4 md:p-6 md:mt-20">
       <h1 className="font-display text-xl font-bold sm:text-2xl">{t('auth.logIn')}</h1>
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        {state.status === 'anonymous' && state.deleted && !errors.form && (
+          <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+            {t('del.done')}
+          </p>
+        )}
         {state.status === 'anonymous' && state.expired && !errors.form && (
           <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             {t('state.sessionExpired')}
@@ -93,6 +99,7 @@ export function LoginPage() {
           {t('auth.createOne')}
         </Link>
       </p>
+      <LegalLinks />
     </section>
   );
 }

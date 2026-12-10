@@ -1,5 +1,6 @@
 import { CURRENCY_CODES, type CurrencyCode } from '@pennypeak/shared';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import type { MessageKey } from '../../i18n/messages';
 import { currentLocale } from '../../i18n/language';
 import { PageHeader } from '../../components/PageHeader';
@@ -7,6 +8,7 @@ import { useT } from '../../i18n/translate';
 import { getCurrency } from '../../money';
 import { type ThemePreference, useThemePreference } from '../../theme';
 import { useAuth } from '../auth/AuthContext';
+import { DeleteAccount } from './DeleteAccount';
 
 /** "USD – US Dollar", named in the app's language. */
 function currencyName(code: CurrencyCode): string {
@@ -125,6 +127,14 @@ export function SettingsPage() {
       >
         {t('set.logoutAll')}
       </button>
+
+      <DeleteAccount />
+
+      <p className="mt-8 text-sm">
+        <Link to="/privacy" className="text-emerald-700 underline">
+          {t('legal.privacy')}
+        </Link>
+      </p>
     </section>
   );
 }

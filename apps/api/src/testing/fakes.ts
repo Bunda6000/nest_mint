@@ -52,6 +52,11 @@ export class InMemoryUsers implements UsersRepository {
     if (row) row.navBar = items;
   }
 
+  async delete(id: string): Promise<void> {
+    const index = this.rows.findIndex((u) => u.id === id);
+    if (index >= 0) this.rows.splice(index, 1);
+  }
+
   async create(user: NewUser): Promise<User> {
     if (this.raceOnCreate) throw new DuplicateEmailError();
     const row: User = {

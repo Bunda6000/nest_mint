@@ -8,6 +8,7 @@ import { SettingsPage } from './SettingsPage';
 const auth = vi.hoisted(() => ({
   changeCurrency: vi.fn(),
   logoutEverywhere: vi.fn(),
+  deleteAccount: vi.fn(),
 }));
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => auth }));
 
@@ -67,6 +68,16 @@ describe('SettingsPage', () => {
     renderPage();
     await userEvent.click(screen.getByRole('button', { name: 'Log out everywhere' }));
     expect(auth.logoutEverywhere).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SettingsPage account deletion and privacy', () => {
+  it('offers to delete the account and links the privacy policy', () => {
+    renderPage();
+    expect(screen.getByRole('button', { name: 'Delete my account…' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Privacy policy' }).getAttribute('href')).toBe(
+      '/privacy',
+    );
   });
 });
 

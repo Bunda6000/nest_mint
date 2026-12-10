@@ -10,6 +10,7 @@ import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError, apiPost } from '../../api/client';
 import { TextField } from '../../components/TextField';
+import { LegalLinks } from '../legal/LegalLinks';
 
 type Errors = Record<string, string>;
 
@@ -113,6 +114,7 @@ export function RegisterPage() {
           {t('auth.logIn')}
         </Link>
       </p>
+      <LegalLinks />
     </section>
   );
 }

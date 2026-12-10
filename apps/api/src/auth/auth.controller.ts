@@ -14,7 +14,7 @@ import {
 import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AuthConfig } from './auth.config.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, clientIp } from './auth.service.js';
 import { OriginGuard } from './origin.guard.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { Public } from './public.decorator.js';
@@ -108,10 +108,4 @@ export class AuthController {
     setRefreshCookie(res, issued.refreshToken, issued.refreshExpiresAt, this.config.cookieSecure);
     return issued.session;
   }
-}
-
-function clientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
-  return first || req.ip || 'unknown';
 }

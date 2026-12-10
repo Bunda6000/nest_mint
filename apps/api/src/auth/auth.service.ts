@@ -6,6 +6,7 @@ import {
   type RegisterData,
   type UserResponse,
 } from '@pennypeak/shared';
+import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { ApiException } from '../common/api.exception.js';
 import type { User } from '../users/user.entity.js';
@@ -83,6 +84,32 @@ export class AuthService {
     return this.getProfile(userId);
   }
 
+  /**
+   * Deletes the account and all of its data for good (Google Play's account deletion rule). The
+   * password is asked again; wrong answers count towards the same limit as failed logins.
+   */
+  async deleteAccount(userId: string, password: string, clientIp: string): Promise<void> {
+    const key = `${clientIp}|delete|${userId}`;
+    this.rateLimiter.assertAllowed(key);
+    const user = await this.users.findById(userId);
+    if (!user) {
+      throw new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.Unauthorized, 'Please log in.');
+    }
+    if (!(await this.hasher.verify(user.passwordHash, password))) {
+      this.rateLimiter.recordFailure(key);
+      // 403, not 401: the session is fine, only the password is wrong, so the app must not log out.
+      throw new ApiException(
+        HttpStatus.FORBIDDEN,
+        ErrorCode.InvalidCredentials,
+        'That password is not right.',
+        { password: 'That password is not right' },
+      );
+    }
+    this.rateLimiter.reset(key);
+    await this.users.delete(userId);
+    this.logger.log(`Account deleted: ${userId}`);
+  }
+
   async getProfile(userId: string): Promise<UserResponse> {
     const user = await this.users.findById(userId);
     if (!user) {
@@ -95,6 +122,13 @@ export class AuthService {
     this.dummyHash ??= this.hasher.hash(randomUUID());
     return this.dummyHash;
   }
+}
+
+/** The caller's address, for rate limits: the first hop Vercel reports, else the socket's. */
+export function clientIp(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
+  return first || req.ip || 'unknown';
 }
 
 function emailTaken(): ApiException {

@@ -128,3 +128,43 @@ describe('AuthService.setCurrency', () => {
     expect((await service.getProfile('id-1')).currency).toBe('JPY');
   });
 });
+
+describe('AuthService.deleteAccount', () => {
+  it('deletes the user when the password is right', async () => {
+    const { users, service } = setup();
+    const { id } = await service.register(input);
+    await service.deleteAccount(id, input.password, '1.2.3.4');
+    expect(users.rows).toHaveLength(0);
+  });
+
+  it('refuses a wrong password with 403 and keeps the user', async () => {
+    const { users, service } = setup();
+    const { id } = await service.register(input);
+    const error = errorOf(
+      await service.deleteAccount(id, 'wrong-password', '1.2.3.4').catch((e: unknown) => e),
+    );
+    expect(error.status).toBe(403);
+    expect(error.code).toBe(ErrorCode.InvalidCredentials);
+    expect(users.rows).toHaveLength(1);
+  });
+
+  it('stops guessing after too many wrong passwords', async () => {
+    const { service } = setup();
+    const { id } = await service.register(input);
+    for (let i = 0; i < 10; i++) {
+      await service.deleteAccount(id, `wrong-${i}`, '1.2.3.4').catch(() => undefined);
+    }
+    const error = errorOf(
+      await service.deleteAccount(id, input.password, '1.2.3.4').catch((e: unknown) => e),
+    );
+    expect(error.code).toBe(ErrorCode.TooManyRequests);
+  });
+
+  it('asks a user who is already gone to log in', async () => {
+    const { service } = setup();
+    const error = errorOf(
+      await service.deleteAccount('nobody', input.password, '1.2.3.4').catch((e: unknown) => e),
+    );
+    expect(error.status).toBe(401);
+  });
+});

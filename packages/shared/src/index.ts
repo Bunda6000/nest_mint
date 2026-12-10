@@ -17,6 +17,7 @@ export * from './health-score.js';
 export * from './forecast.js';
 export * from './coach.js';
 export * from './auth/password-reset.js';
+export * from './auth/delete-account.js';
 export * from './smart-import.js';
 export * from './inbox.js';
 export * from './bill-reader.js';

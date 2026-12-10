@@ -532,6 +532,21 @@ export const en = {
     'Lost a device or used a shared computer? This logs you out on every device, including this one.',
   'set.logoutAll': 'Log out everywhere',
   'set.logoutFailed': 'Could not log you out everywhere. Please try again.',
+  'del.title': 'Delete account',
+  'del.text':
+    'This deletes your account and everything in it for good: expenses, income, bills, loans, goals, categories and bill emails. It cannot be undone.',
+  'del.start': 'Delete my account…',
+  'del.confirmText':
+    'To confirm, enter your password. Your data is deleted at once and you are logged out on every device.',
+  'del.password': 'Your password',
+  'del.confirm': 'Delete forever',
+  'del.deleting': 'Deleting…',
+  'del.cancel': 'Cancel',
+  'del.wrongPassword': 'That password is not right.',
+  'del.failed': 'Could not delete your account. Please try again.',
+  'del.done': 'Your account and all its data were deleted.',
+  'legal.privacy': 'Privacy policy',
+  'legal.deleteHelp': 'Delete your account',
   'grid.title': 'Budget',
   'grid.intro':
     'What came in and went out each month, by group. Payments count on the day they were made.',
@@ -1409,6 +1424,21 @@ export const mk: Partial<Record<MessageKey, string>> = {
     'Изгубен уред или заеднички компјутер? Ова ве одјавува на сите уреди, вклучувајќи го и овој.',
   'set.logoutAll': 'Одјавете се насекаде',
   'set.logoutFailed': 'Не успеавме да ве одјавиме насекаде. Обидете се повторно.',
+  'del.title': 'Бришење на профилот',
+  'del.text':
+    'Ова засекогаш го брише вашиот профил и сè во него: трошоци, приходи, сметки, кредити, цели, категории и е-пошта со сметки. Не може да се врати.',
+  'del.start': 'Избриши го мојот профил…',
+  'del.confirmText':
+    'За потврда, внесете ја лозинката. Податоците се бришат веднаш и се одјавувате на сите уреди.',
+  'del.password': 'Вашата лозинка',
+  'del.confirm': 'Избриши засекогаш',
+  'del.deleting': 'Се брише…',
+  'del.cancel': 'Откажи',
+  'del.wrongPassword': 'Лозинката не е точна.',
+  'del.failed': 'Не успеавме да го избришеме профилот. Обидете се повторно.',
+  'del.done': 'Вашиот профил и сите негови податоци се избришани.',
+  'legal.privacy': 'Политика за приватност',
+  'legal.deleteHelp': 'Избришете го профилот',
   'grid.title': 'Буџет',
   'grid.intro':
     'Што влегло и излегло секој месец, по групи. Плаќањата се сметаат на денот кога се направени.',
