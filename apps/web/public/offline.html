@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PennyPeak</title>
+    <meta name="theme-color" content="#faf6ea" />
+    <!-- Shown by the service worker when a page cannot load. Everything it needs is in this
+         file, because nothing else is stored on the phone. -->
+    <style>
+      :root {
+        --bg: #faf6ea;
+        --text: #14110a;
+        --muted: #5e5846;
+        --button-bg: #14110a;
+        --button-text: #faf6ea;
+        --logo-bg: #14110a;
+        --logo-house: #f5f1e6;
+        --logo-door: #f2c14e;
+      }
+      :root[data-theme='dark'] {
+        --bg: #000;
+        --text: #f5f1e6;
+        --muted: #a8a294;
+        --button-bg: #f2c14e;
+        --button-text: #14110a;
+        --logo-bg: #f2c14e;
+        --logo-house: #14110a;
+        --logo-door: #14110a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 340px;
+      }
+      h1 {
+        margin: 20px 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+      button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--button-bg);
+        color: var(--button-text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pennypeak-theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (dark)
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="10" style="fill: var(--logo-bg)" />
+        <path
+          d="M8 21v-9l8-5 8 5v9"
+          fill="none"
+          style="stroke: var(--logo-house)"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M12 21v-5h8v5"
+          fill="none"
+          style="stroke: var(--logo-door)"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <h1 id="title">You are offline</h1>
+      <p id="body">
+        PennyPeak needs an internet connection. Your data is safe. Check your connection and try
+        again.
+      </p>
+      <button id="retry" type="button">Try again</button>
+    </main>
+    <script>
+      (function () {
+        var texts = {
+          mk: {
+            title: 'Немате интернет',
+            body: 'За PennyPeak е потребна интернет врска. Вашите податоци се безбедни. Проверете ја врската и обидете се повторно.',
+            retry: 'Обидете се повторно',
+          },
+          de: {
+            title: 'Du bist offline',
+            body: 'PennyPeak braucht eine Internetverbindung. Deine Daten sind sicher. Prüfe die Verbindung und versuche es erneut.',
+            retry: 'Erneut versuchen',
+          },
+          fr: {
+            title: 'Vous êtes hors ligne',
+            body: 'PennyPeak a besoin d’une connexion Internet. Vos données sont en sécurité. Vérifiez la connexion et réessayez.',
+            retry: 'Réessayer',
+          },
+        };
+        try {
+          var language = localStorage.getItem('pennypeak.language');
+          var t = texts[language];
+          if (t) {
+            document.documentElement.lang = language;
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('body').textContent = t.body;
+            document.getElementById('retry').textContent = t.retry;
+          }
+        } catch (e) {}
+        document.getElementById('retry').addEventListener('click', function () {
+          location.reload();
+        });
+        // Opens the app again by itself as soon as the connection is back.
+        window.addEventListener('online', function () {
+          location.reload();
+        });
+      })();
+    </script>
+  </body>
+</html>
