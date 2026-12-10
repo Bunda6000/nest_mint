@@ -45,6 +45,11 @@ export class PrismaUsersRepository implements UsersRepository {
     await this.prisma.user.update({ where: { id }, data: { navBar: items } });
   }
 
+  async delete(id: string): Promise<void> {
+    // deleteMany: a second request (double tap, retry) finds nothing and is not an error.
+    await this.prisma.user.deleteMany({ where: { id } });
+  }
+
   async create(user: NewUser): Promise<User> {
     try {
       return await this.prisma.user.create({ data: user, select: userFields });

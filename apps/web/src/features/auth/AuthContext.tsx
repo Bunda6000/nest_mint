@@ -13,8 +13,11 @@ import { announceMutation } from '../../api/mutated';
 
 type AuthState =
   | { status: 'loading' }
-  /** `expired`: the user was logged in and the server ended their session (not a normal logout). */
-  | { status: 'anonymous'; expired?: boolean }
+  /**
+   * `expired`: the user was logged in and the server ended their session (not a normal logout).
+   * `deleted`: the user just deleted their account.
+   */
+  | { status: 'anonymous'; expired?: boolean; deleted?: boolean }
   | { status: 'authenticated'; user: UserResponse; accessToken: string };
 
 interface AuthContextValue {
@@ -23,6 +26,11 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   /** Ends every session of the user, on all devices, then leaves the app. */
   logoutEverywhere: () => Promise<void>;
+  /**
+   * Deletes the account and all of its data for good, after checking the password again, then
+   * leaves the app. A wrong password rejects with a 403 ApiError and keeps the session.
+   */
+  deleteAccount: (password: string) => Promise<void>;
   /** Saves the currency amounts are shown in. Nothing is converted. */
   changeCurrency: (currency: CurrencyCode) => Promise<void>;
   /**
@@ -59,6 +67,20 @@ function restoreSession(): Promise<SessionResponse | null> {
       pendingRefresh = null;
     });
   return pendingRefresh;
+}
+
+/**
+ * What this device remembered about the deleted account: the pinned bottom bar, dismissed savings
+ * ideas and the day's quote. Theme and language are about the device, not the account, and stay.
+ */
+const ACCOUNT_KEYS = ['pennypeak-bar', 'pennypeak.dismissedIdeas', 'pennypeak.quote.seen'];
+
+function forgetAccountOnThisDevice(): void {
+  try {
+    for (const key of ACCOUNT_KEYS) window.localStorage.removeItem(key);
+  } catch {
+    // Storage blocked (private mode): there is nothing to forget.
+  }
 }
 
 function toAuthenticated(session: SessionResponse): AuthState {
@@ -140,6 +162,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'anonymous' });
   }, [authedSend]);
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await authedSend<null>('DELETE', '/me', { password });
+      forgetAccountOnThisDevice();
+      setState({ status: 'anonymous', deleted: true });
+    },
+    [authedSend],
+  );
+
   const changeCurrency = useCallback(
     async (currency: CurrencyCode) => {
       const user = await authedSend<UserResponse>('PUT', '/me/currency', { currency });
@@ -149,8 +180,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ state, login, logout, logoutEverywhere, changeCurrency, authedGet, authedSend }),
-    [state, login, logout, logoutEverywhere, changeCurrency, authedGet, authedSend],
+    () => ({
+      state,
+      login,
+      logout,
+      logoutEverywhere,
+      deleteAccount,
+      changeCurrency,
+      authedGet,
+      authedSend,
+    }),
+    [state, login, logout, logoutEverywhere, deleteAccount, changeCurrency, authedGet, authedSend],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

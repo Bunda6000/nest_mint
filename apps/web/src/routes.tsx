@@ -12,6 +12,8 @@ import { ForecastPage } from './features/forecast/ForecastPage';
 import { GoalsPage } from './features/goals/GoalsPage';
 import { HomePage } from './features/home/HomePage';
 import { InboxPage } from './features/inbox/InboxPage';
+import { DeleteAccountPage } from './features/legal/DeleteAccountPage';
+import { PrivacyPolicyPage } from './features/legal/PrivacyPolicyPage';
 import { ImportPage } from './features/import/ImportPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { IncomePage } from './features/income/IncomePage';
@@ -162,6 +164,9 @@ const appRoutes: RouteObject[] = [
   { path: '/register', element: <RegisterPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  // Public: Google Play links to both, and they must open without logging in.
+  { path: '/privacy', element: <PrivacyPolicyPage /> },
+  { path: '/delete-account', element: <DeleteAccountPage /> },
 ];
 
 /** A crash in any page shows RouteError, and an unknown address shows the not-found page. */

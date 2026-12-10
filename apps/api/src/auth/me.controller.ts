@@ -1,17 +1,30 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Res } from '@nestjs/common';
 import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Put,
+  Req,
+  Res,
+} from '@nestjs/common';
+import {
+  type DeleteAccountData,
+  deleteAccountSchema,
   type UpdateCurrencyData,
   updateCurrencySchema,
   type UpdateNavBarData,
   updateNavBarSchema,
   type UserResponse,
 } from '@pennypeak/shared';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AuthConfig } from './auth.config.js';
 import { clearRefreshCookie } from './refresh-cookie.js';
 import { SessionService } from './session.service.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, clientIp } from './auth.service.js';
 import { type AuthenticatedUser, CurrentUser } from './current-user.decorator.js';
 
 @Controller('me')
@@ -43,6 +56,22 @@ export class MeController {
     @Body(new ZodValidationPipe<UpdateNavBarData>(updateNavBarSchema)) body: UpdateNavBarData,
   ): Promise<UserResponse> {
     return this.auth.setNavBar(user.id, body.items);
+  }
+
+  /**
+   * Deletes the account and everything in it, after the password is given again. Every login goes
+   * with it (the refresh tokens are the user's rows) and this device's cookie is cleared.
+   */
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteAccount(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe<DeleteAccountData>(deleteAccountSchema)) body: DeleteAccountData,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.deleteAccount(user.id, body.password, clientIp(req));
+    clearRefreshCookie(res, this.config.cookieSecure);
   }
 
   /** Log out everywhere: every refresh token of the user is revoked, this device's cookie cleared. */

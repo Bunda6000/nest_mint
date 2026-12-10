@@ -19,4 +19,9 @@ export interface UsersRepository {
   setNavBar(id: string, items: string[]): Promise<void>;
   /** @throws DuplicateEmailError */
   create(user: NewUser): Promise<User>;
+  /**
+   * Deletes the user and, through the database's cascades, every row that belongs to them
+   * (docs/adr/040-account-deletion.md). Deleting a user that is already gone does nothing.
+   */
+  delete(id: string): Promise<void>;
 }

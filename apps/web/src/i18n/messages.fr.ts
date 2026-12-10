@@ -546,6 +546,21 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Appareil perdu ou ordinateur partagé utilisé ? Cela vous déconnecte de tous les appareils, y compris celui-ci.',
   'set.logoutAll': 'Se déconnecter partout',
   'set.logoutFailed': 'Impossible de vous déconnecter partout. Veuillez réessayer.',
+  'del.title': 'Supprimer le compte',
+  'del.text':
+    'Cela supprime définitivement votre compte et tout son contenu : dépenses, revenus, factures, prêts, objectifs, catégories et e-mails de factures. C’est irréversible.',
+  'del.start': 'Supprimer mon compte…',
+  'del.confirmText':
+    'Pour confirmer, saisissez votre mot de passe. Vos données sont supprimées aussitôt et vous êtes déconnecté de tous les appareils.',
+  'del.password': 'Votre mot de passe',
+  'del.confirm': 'Supprimer définitivement',
+  'del.deleting': 'Suppression…',
+  'del.cancel': 'Annuler',
+  'del.wrongPassword': 'Ce mot de passe n’est pas correct.',
+  'del.failed': 'Impossible de supprimer votre compte. Veuillez réessayer.',
+  'del.done': 'Votre compte et toutes ses données ont été supprimés.',
+  'legal.privacy': 'Politique de confidentialité',
+  'legal.deleteHelp': 'Supprimer votre compte',
   'grid.title': 'Budget',
   'grid.intro':
     'Ce qui est entré et sorti chaque mois, par groupe. Les paiements comptent le jour où ils ont été faits.',

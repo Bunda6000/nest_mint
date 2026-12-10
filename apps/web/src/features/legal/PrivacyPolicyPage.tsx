@@ -1,0 +1,221 @@
+import { Link } from 'react-router';
+import { H2, LegalPage, List } from './LegalPage';
+import { POLICY } from './policy';
+
+/**
+ * The public privacy policy (Google Play User Data policy). It describes what the code actually
+ * stores and which services are involved; change it together with the code when that changes.
+ * English only: it is a legal text, and one version avoids translations that drift apart.
+ */
+export function PrivacyPolicyPage() {
+  const mail = (
+    <a href={`mailto:${POLICY.contactEmail}`} className="text-emerald-700 underline">
+      {POLICY.contactEmail}
+    </a>
+  );
+
+  return (
+    <LegalPage title="PennyPeak Privacy Policy">
+      <p className="text-sm text-gray-600">Last updated: {POLICY.lastUpdated}</p>
+      <p>
+        PennyPeak is a personal finance app that helps you track bills, loans, installments,
+        spending and savings goals. It is available on the web at {POLICY.appUrl} and as an Android
+        app published on Google Play by {POLICY.developerName}. This policy explains what
+        information PennyPeak collects, why, who it is shared with, how long it is kept and how you
+        can delete it.
+      </p>
+
+      <H2 id="who">Who is responsible for your data</H2>
+      <p>
+        PennyPeak is run by {POLICY.owner}, based in {POLICY.country} (&ldquo;we&rdquo;,
+        &ldquo;us&rdquo;). We decide how your data is used and are responsible for it. For any
+        privacy question or request, write to {mail}.
+      </p>
+
+      <H2 id="collect">What we collect</H2>
+      <p>
+        <strong>Your account.</strong> Your email address and password when you sign up, and an
+        optional display name. We never store your password itself, only a one-way scrambled form of
+        it (an Argon2id hash) that cannot be turned back into the password. We also store the
+        currency you choose, your language and the screens you pin to the bottom bar.
+      </p>
+      <p>
+        <strong>The financial information you enter.</strong> Everything you add to PennyPeak so it
+        can work for you: expenses and cash withdrawals (amount, date, category and an optional
+        note), income, recurring bills and their payments, invoice references, loans (amount,
+        interest rate, payments), installment plans, the account balances you record in monthly
+        check-ins, savings goals and the money you put into them, and your categories. When you
+        import bank transactions or scan bills, PennyPeak also remembers which category you chose
+        for a shop, so it can suggest it next time.
+      </p>
+      <p>
+        <strong>Bill emails.</strong> If you forward bills to your personal PennyPeak address or
+        paste an email into the app, PennyPeak reads it to find the bill. It keeps only the
+        sender&rsquo;s address, the subject and what it read (amounts, dates, invoice and customer
+        numbers), not the text of the email. It also keeps the list of senders you chose to trust.
+      </p>
+      <p>
+        <strong>Files you import.</strong> A budget spreadsheet you upload is read on our server and
+        only the entries you confirm are saved; the file itself is not kept. Bank statements and
+        photos or PDFs of bills are read on your own device. The photos are never uploaded: only the
+        entries you confirm are sent and saved. Reading photos needs a text recognition engine that
+        your device downloads from the jsDelivr network the first time you scan.
+      </p>
+      <p>
+        <strong>Camera.</strong> If you scan a bill with the camera, the picture is used on your
+        device only and is not uploaded or stored by us.
+      </p>
+      <p>
+        <strong>Login and security records.</strong> To keep you logged in we store a scrambled
+        (hashed) form of your login token with its expiry date, and when you ask for a password
+        reset, a hashed form of the one-hour reset link. Your IP address is used to limit repeated
+        login attempts; it is held in server memory only and not saved in our database.
+      </p>
+      <p>
+        <strong>Technical logs.</strong> Our hosting provider records basic request logs (such as
+        the time, the address requested, your IP address and browser type) to run and protect the
+        service. These logs are kept for a short time by the provider.
+      </p>
+      <p>
+        <strong>On your device.</strong> PennyPeak keeps a few settings in your browser&rsquo;s
+        storage: your theme, language, bottom bar, the savings ideas you dismissed and whether you
+        have seen today&rsquo;s quote. It sets one cookie, which is needed to keep you logged in.
+        PennyPeak uses no advertising, no analytics or tracking cookies, and does not follow you
+        across other apps or websites.
+      </p>
+
+      <H2 id="use">How we use it</H2>
+      <List>
+        <li>
+          To provide the app: show your budget, bills, forecasts, health score and coach tips.
+        </li>
+        <li>To keep your account secure and stop misuse, such as password guessing.</li>
+        <li>To send you emails you ask for, such as a password reset link.</li>
+        <li>To fix problems and keep the service running.</li>
+      </List>
+      <p>
+        We do not sell your data, do not use it for advertising and do not use it to build profiles
+        for anyone else. The coach&rsquo;s answers and the forecasts are calculated by PennyPeak
+        itself from your own numbers; your data is not sent to any AI service.
+      </p>
+      <p>
+        If you live in the European Union, the United Kingdom or a country with similar law, we
+        process your data because it is needed to provide the service you signed up for, and, for
+        security and logs, because of our legitimate interest in keeping the service safe.
+      </p>
+
+      <H2 id="share">Who we share it with</H2>
+      <p>
+        We only share your data with the service providers that run PennyPeak for us. They may use
+        it only to provide their service to us:
+      </p>
+      <List>
+        <li>
+          <strong>Vercel Inc.</strong> hosts the app and its server. Requests may be handled on
+          servers in the United States and the European Union.
+        </li>
+        <li>
+          <strong>Supabase Inc.</strong> hosts our database, on servers in Frankfurt, Germany
+          (European Union).
+        </li>
+        <li>
+          <strong>Our email providers</strong>, which send the emails you ask for (such as password
+          reset links) and receive the bill emails you forward to your PennyPeak address.
+        </li>
+        <li>
+          <strong>Google Fonts</strong> (Google LLC) supplies the app&rsquo;s fonts. Your browser
+          downloads them from Google, which receives your IP address and browser details when it
+          does.
+        </li>
+        <li>
+          <strong>jsDelivr</strong> supplies the text recognition engine for scanning bills. Your
+          device downloads it from jsDelivr, which receives your IP address; your photos are not
+          sent.
+        </li>
+      </List>
+      <p>
+        Some of these providers are outside your country, including in the United States. Where the
+        law requires it, transfers are covered by the providers&rsquo; standard data protection
+        terms, such as the European Commission&rsquo;s standard contractual clauses. We may also
+        disclose data if the law requires us to, for example to answer a valid court order.
+      </p>
+
+      <H2 id="security">How we protect it</H2>
+      <List>
+        <li>All traffic between your device and PennyPeak is encrypted (HTTPS).</li>
+        <li>Passwords, login tokens and reset links are stored only in hashed form.</li>
+        <li>
+          Every record belongs to one account, and the server only ever shows you your own data.
+        </li>
+        <li>
+          The database cannot be read through its public interface; only our server can reach it.
+        </li>
+        <li>Repeated login and password attempts are limited.</li>
+      </List>
+
+      <H2 id="retention">How long we keep it</H2>
+      <p>
+        We keep your data for as long as you have a PennyPeak account. Expired and ended login
+        tokens are deleted automatically after 30 days, and password reset links stop working after
+        one hour. When you delete your account, everything described in this policy is deleted from
+        our database straight away, as explained below. Copies may remain for a limited time in our
+        database provider&rsquo;s automatic backups and in the hosting provider&rsquo;s short term
+        logs until they expire; they are not used for anything else.
+      </p>
+
+      <H2 id="delete">Deleting your account and data</H2>
+      <p>You can delete your account and all of its data at any time:</p>
+      <List>
+        <li>
+          <strong>In the app:</strong> open <strong>Settings</strong> and choose{' '}
+          <strong>Delete account</strong>, then confirm with your password.
+        </li>
+        <li>
+          <strong>On the web, without the app:</strong> go to{' '}
+          <Link to="/delete-account" className="text-emerald-700 underline">
+            {POLICY.appUrl}/delete-account
+          </Link>
+          , log in and confirm.
+        </li>
+        <li>
+          <strong>By email:</strong> if you cannot log in, write to {mail} from the email address of
+          your account and ask us to delete it. We will confirm the request and delete the account
+          within 30 days.
+        </li>
+      </List>
+      <p>
+        Deleting your account removes your login, your profile and every expense, income, bill,
+        loan, installment plan, balance check-in, savings goal, category, bill email and shop
+        suggestion you saved. It cannot be undone. You can sign up again later with the same email,
+        but you will start with an empty account. The settings kept in your browser can be removed
+        by clearing the site&rsquo;s data in your browser or by uninstalling the app.
+      </p>
+
+      <H2 id="rights">Your rights</H2>
+      <p>
+        You can see and correct your data in the app at any time. Depending on where you live, you
+        may also have the right to ask for a copy of your data, to have it deleted, to restrict or
+        object to how we use it, and to receive it in a portable format. To use any of these rights,
+        write to {mail}. You also have the right to complain to your local data protection
+        authority.
+      </p>
+
+      <H2 id="children">Children</H2>
+      <p>
+        PennyPeak is not meant for children under 16 and we do not knowingly collect data from them.
+        If you believe a child has created an account, write to {mail} and we will delete it.
+      </p>
+
+      <H2 id="changes">Changes to this policy</H2>
+      <p>
+        If we change this policy, we will update the date at the top of this page. If the change is
+        important, we will also tell you in the app before it applies.
+      </p>
+
+      <H2 id="contact">Contact</H2>
+      <p>
+        {POLICY.owner}, {POLICY.country}. Email: {mail}.
+      </p>
+    </LegalPage>
+  );
+}
