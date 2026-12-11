@@ -42,17 +42,59 @@ describe.skipIf(!process.env.DATABASE_URL)('POST /api/v1/auth/register', () => {
     }).expect(201);
 
     expect(response.body).toEqual({
-      id: expect.any(String),
-      email: 'filip@register-test.example',
-      displayName: 'Filip',
-      currency: 'USD',
-      navBar: [],
+      accessToken: expect.any(String),
+      expiresIn: expect.any(Number),
+      user: {
+        id: expect.any(String),
+        email: 'filip@register-test.example',
+        displayName: 'Filip',
+        currency: 'USD',
+        navBar: [],
+      },
     });
     const row = await prisma.user.findUniqueOrThrow({
       where: { email: 'filip@register-test.example' },
     });
     expect(row.passwordHash.startsWith('$argon2id$')).toBe(true);
     expect(row.baseCurrency).toBe('USD');
+  });
+
+  it('logs the new user in at once: a refresh cookie comes with the access token', async () => {
+    const response = await register({
+      email: 'cookie@register-test.example',
+      password: 'correct-horse-battery',
+    }).expect(201);
+
+    const cookies = ([] as string[]).concat(response.headers['set-cookie'] ?? []);
+    expect(cookies.some((cookie) => cookie.includes('HttpOnly'))).toBe(true);
+    const me = await request(app.getHttpServer())
+      .get('/api/v1/me')
+      .set('Authorization', `Bearer ${response.body.accessToken}`)
+      .expect(200);
+    expect(me.body.email).toBe('cookie@register-test.example');
+  });
+
+  it('starts the account in the currency picked on the form', async () => {
+    const response = await register({
+      email: 'denar@register-test.example',
+      password: 'correct-horse-battery',
+      currency: 'MKD',
+    }).expect(201);
+
+    expect(response.body.user.currency).toBe('MKD');
+    const row = await prisma.user.findUniqueOrThrow({
+      where: { email: 'denar@register-test.example' },
+    });
+    expect(row.baseCurrency).toBe('MKD');
+  });
+
+  it('refuses a currency it does not know', async () => {
+    const response = await register({
+      email: 'odd@register-test.example',
+      password: 'correct-horse-battery',
+      currency: 'XYZ',
+    }).expect(400);
+    expect(response.body.error.details.currency).toBeDefined();
   });
 
   it('returns 409 for an existing email, ignoring letter case', async () => {

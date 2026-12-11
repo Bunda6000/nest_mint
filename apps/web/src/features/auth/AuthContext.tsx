@@ -1,4 +1,10 @@
-import type { CurrencyCode, LoginInput, SessionResponse, UserResponse } from '@pennypeak/shared';
+import type {
+  CurrencyCode,
+  LoginInput,
+  RegisterInput,
+  SessionResponse,
+  UserResponse,
+} from '@pennypeak/shared';
 import {
   createContext,
   type ReactNode,
@@ -10,6 +16,8 @@ import {
 } from 'react';
 import { ApiError, apiGet, apiPost, apiSend } from '../../api/client';
 import { announceMutation } from '../../api/mutated';
+import { localDay } from '../../format';
+import { QUOTE_SEEN_KEY } from '../quotes/DailyQuote';
 
 type AuthState =
   | { status: 'loading' }
@@ -23,6 +31,8 @@ type AuthState =
 interface AuthContextValue {
   state: AuthState;
   login: (input: LoginInput) => Promise<void>;
+  /** Creates the account and logs the new user in at once (ADR-042). */
+  register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   /** Ends every session of the user, on all devices, then leaves the app. */
   logoutEverywhere: () => Promise<void>;
@@ -73,7 +83,13 @@ function restoreSession(): Promise<SessionResponse | null> {
  * What this device remembered about the deleted account: the pinned bottom bar, dismissed savings
  * ideas and the day's quote. Theme and language are about the device, not the account, and stay.
  */
-const ACCOUNT_KEYS = ['pennypeak-bar', 'pennypeak.dismissedIdeas', 'pennypeak.quote.seen'];
+const ACCOUNT_KEYS = [
+  'pennypeak-bar',
+  'pennypeak.dismissedIdeas',
+  'pennypeak.quote.seen',
+  'pennypeak.start',
+  'pennypeak.addChosen',
+];
 
 function forgetAccountOnThisDevice(): void {
   try {
@@ -105,6 +121,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (input: LoginInput) => {
     const session = await apiPost<SessionResponse>('/auth/login', input);
+    setState(toAuthenticated(session));
+  }, []);
+
+  const register = useCallback(async (input: RegisterInput) => {
+    const session = await apiPost<SessionResponse>('/auth/register', input);
+    // A new account first sees the get-started steps; the daily quote waits until tomorrow.
+    try {
+      window.localStorage.setItem(QUOTE_SEEN_KEY, localDay());
+    } catch {
+      // Storage blocked: the quote may show today, nothing else changes.
+    }
     setState(toAuthenticated(session));
   }, []);
 
@@ -183,6 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       login,
+      register,
       logout,
       logoutEverywhere,
       deleteAccount,
@@ -190,7 +218,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authedGet,
       authedSend,
     }),
-    [state, login, logout, logoutEverywhere, deleteAccount, changeCurrency, authedGet, authedSend],
+    [
+      state,
+      login,
+      register,
+      logout,
+      logoutEverywhere,
+      deleteAccount,
+      changeCurrency,
+      authedGet,
+      authedSend,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

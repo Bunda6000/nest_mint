@@ -22,6 +22,7 @@ import { LedgerPage } from './features/obligations/LedgerPage';
 import { AddExpensePage } from './features/spending/AddExpensePage';
 import { ScanBillPage } from './features/smartimport/ScanBillPage';
 import { BankImportPage } from './features/smartimport/BankImportPage';
+import { WelcomePage } from './features/welcome/WelcomePage';
 
 const appRoutes: RouteObject[] = [
   {
@@ -160,6 +161,7 @@ const appRoutes: RouteObject[] = [
       </RequireAuth>
     ),
   },
+  { path: '/welcome', element: <WelcomePage /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },

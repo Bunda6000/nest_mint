@@ -16,7 +16,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
   }, [hash]);
   return (
     <main className="mx-auto max-w-2xl p-4 pb-16 md:p-8">
-      <Link to={state.status === 'authenticated' ? '/' : '/login'} className="inline-flex">
+      <Link to={state.status === 'authenticated' ? '/' : '/welcome'} className="inline-flex">
         <Logo />
       </Link>
       <h1 className="mt-6 font-display text-2xl font-bold sm:text-3xl">{title}</h1>

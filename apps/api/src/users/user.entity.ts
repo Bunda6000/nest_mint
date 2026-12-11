@@ -13,4 +13,6 @@ export interface NewUser {
   email: string;
   passwordHash: string;
   displayName?: string;
+  /** Left out, the account starts in the default currency. */
+  baseCurrency?: string;
 }

@@ -2,23 +2,13 @@ import { CURRENCY_CODES, type CurrencyCode } from '@pennypeak/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { MessageKey } from '../../i18n/messages';
-import { currentLocale } from '../../i18n/language';
+import { currencyName } from '../../currencyName';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { getCurrency } from '../../money';
 import { type ThemePreference, useThemePreference } from '../../theme';
 import { useAuth } from '../auth/AuthContext';
 import { DeleteAccount } from './DeleteAccount';
-
-/** "USD – US Dollar", named in the app's language. */
-function currencyName(code: CurrencyCode): string {
-  try {
-    const name = new Intl.DisplayNames(currentLocale(), { type: 'currency' }).of(code);
-    return name ? `${code} – ${name}` : code;
-  } catch {
-    return code;
-  }
-}
 
 const THEMES: { value: ThemePreference; label: MessageKey; text: MessageKey }[] = [
   { value: 'light', label: 'set.themeLight', text: 'set.themeLightText' },

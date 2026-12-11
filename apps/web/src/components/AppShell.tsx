@@ -15,7 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { SortableItem } from '../features/categories/Sortable';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
@@ -23,6 +23,7 @@ import { useT } from '../i18n/translate';
 import { BAR_SLOTS, getBar, pinned as pinnedBar, saveBar, useBar } from '../navBar';
 import { OfflineBanner } from './OfflineBanner';
 import { Toaster } from './Toaster';
+import { AddButton } from './AddButton';
 import { Logo, NavIcon, type NavIconName } from './NavIcon';
 
 interface NavItem {
@@ -268,25 +269,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="pb-28 lg:pb-0 lg:pl-60">{children}</main>
       <Toaster />
       {showAdd && !open && (
-        <Link
-          to="/bills/scan"
-          aria-label={t('scan.fab')}
-          className="fixed right-4 bottom-[68px] z-30 flex size-[70px] items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8"
-        >
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z" />
-          </svg>
-        </Link>
+        <AddButton
+          icon={
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z" />
+            </svg>
+          }
+        />
       )}
 
       <nav
