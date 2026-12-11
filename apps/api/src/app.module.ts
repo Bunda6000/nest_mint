@@ -5,6 +5,7 @@ import { RequestRateLimitGuard } from './common/request-rate-limit.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { CoachModule } from './coach/coach.module.js';
+import { FeedbackModule } from './feedback/feedback.module.js';
 import { ForecastModule } from './forecast/forecast.module.js';
 import { GoalsModule } from './goals/goals.module.js';
 import { HealthScoreModule } from './health-score/health-score.module.js';
@@ -42,6 +43,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     JobsModule,
     ForecastModule,
     CoachModule,
+    FeedbackModule,
     GoalsModule,
     HealthScoreModule,
     BudgetImportModule,

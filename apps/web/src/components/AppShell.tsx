@@ -15,7 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { SortableItem } from '../features/categories/Sortable';
 import { type ReactNode, useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../features/auth/AuthContext';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { type MessageKey } from '../i18n/messages';
@@ -56,7 +56,14 @@ const ALL: NavItem[] = [...TABS, ...MORE];
 const ALL_PATHS = ALL.map((item) => item.to);
 
 /** Screens where the floating add button is hidden. */
-const NO_ADD_BUTTON = ['/expenses/new', '/bills/scan', '/bills/import', '/import', '/settings'];
+const NO_ADD_BUTTON = [
+  '/expenses/new',
+  '/bills/scan',
+  '/bills/import',
+  '/import',
+  '/settings',
+  '/feedback',
+];
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] ${
@@ -252,6 +259,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <div className="mt-4 flex flex-col gap-3 border-t pt-4 lg:mt-auto">
+          <Link
+            to="/feedback"
+            state={{ from: pathname }}
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 items-center rounded-xl px-3 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            {t('fb.link')}
+          </Link>
           <p className="truncate px-3 text-xs text-gray-600">{name}</p>
           <div className="flex items-center justify-between gap-2 px-3">
             <button

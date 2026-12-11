@@ -45,6 +45,7 @@ model User {
 
     inboundEmails InboundEmail[]
   trustedSenders TrustedSender[]
+  feedback       Feedback[]
 
   @@map("users")
 }
@@ -495,4 +496,22 @@ model TrustedSender {
 
   @@unique([userId, fromAddress])
   @@map("inbox_trusted_senders")
+}
+
+/// A suggestion or bug report from a signed-in user. Also emailed to the owner; this copy means a
+/// failed email never loses it.
+model Feedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// suggestion | bug | other
+  kind      String
+  message   String
+  /// The screen it was written on.
+  page      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("feedback")
 }

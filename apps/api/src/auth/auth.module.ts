@@ -46,6 +46,6 @@ import { SessionService } from './session.service.js';
     PasswordHasher,
     SessionService,
   ],
-  exports: [SessionService],
+  exports: [SessionService, EMAIL_SENDER],
 })
 export class AuthModule {}

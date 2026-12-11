@@ -8,6 +8,7 @@ import { RequireAuth } from './features/auth/RequireAuth';
 import { BudgetGridPage } from './features/budget/BudgetGridPage';
 import { CategoriesPage } from './features/categories/CategoriesPage';
 import { CoachPage } from './features/coach/CoachPage';
+import { FeedbackPage } from './features/feedback/FeedbackPage';
 import { ForecastPage } from './features/forecast/ForecastPage';
 import { GoalsPage } from './features/goals/GoalsPage';
 import { HomePage } from './features/home/HomePage';
@@ -86,6 +87,14 @@ const appRoutes: RouteObject[] = [
     element: (
       <RequireAuth>
         <SettingsPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/feedback',
+    element: (
+      <RequireAuth>
+        <FeedbackPage />
       </RequireAuth>
     ),
   },

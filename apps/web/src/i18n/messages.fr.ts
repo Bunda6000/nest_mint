@@ -921,6 +921,24 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'kpi.pts': '{sign}{points} pts',
   'quote.title': 'Pensée du jour',
   'quote.close': 'Compris',
+  'fb.link': 'Envoyer un avis',
+  'fb.title': 'Envoyer un avis',
+  'fb.intro':
+    'Un bug ou une idée ? Dites-le-moi. Votre message arrive directement à la personne qui construit PennyPeak.',
+  'fb.kind': 'De quoi s’agit-il ?',
+  'fb.kind.suggestion': 'Suggestion',
+  'fb.kind.bug': 'Bug',
+  'fb.kind.other': 'Autre chose',
+  'fb.message': 'Votre message',
+  'fb.placeholder': 'Que s’est-il passé, ou que souhaiteriez-vous voir ?',
+  'fb.count': '{n} / {max}',
+  'fb.tooShort': 'Veuillez écrire au moins {min} caractères.',
+  'fb.reply': 'L’e-mail de votre compte est joint, afin que je puisse vous répondre.',
+  'fb.send': 'Envoyer',
+  'fb.sending': 'Envoi…',
+  'fb.thanks': 'Merci ! Votre avis a bien été envoyé.',
+  'fb.another': 'Envoyer un autre avis',
+  'fb.failed': 'Impossible d’envoyer votre avis. Veuillez réessayer.',
 };
 
 export const frCategoryNames: Readonly<Record<string, string>> = {

@@ -55,6 +55,11 @@ export function PrivacyPolicyPage() {
         numbers), not the text of the email. It also keeps the list of senders you chose to trust.
       </p>
       <p>
+        <strong>Feedback you send.</strong> If you send a suggestion or bug report from the app, we
+        keep your message and the screen you sent it from, and we email it to us together with your
+        account email address so we can reply.
+      </p>
+      <p>
         <strong>Files you import.</strong> A budget spreadsheet you upload is read on our server and
         only the entries you confirm are saved; the file itself is not kept. Bank statements and
         photos or PDFs of bills are read on your own device. The photos are never uploaded: only the
@@ -185,10 +190,10 @@ export function PrivacyPolicyPage() {
       </List>
       <p>
         Deleting your account removes your login, your profile and every expense, income, bill,
-        loan, installment plan, balance check-in, savings goal, category, bill email and shop
-        suggestion you saved. It cannot be undone. You can sign up again later with the same email,
-        but you will start with an empty account. The settings kept in your browser can be removed
-        by clearing the site&rsquo;s data in your browser or by uninstalling the app.
+        loan, installment plan, balance check-in, savings goal, category, bill email, feedback
+        message and shop suggestion you saved. It cannot be undone. You can sign up again later with
+        the same email, but you will start with an empty account. The settings kept in your browser
+        can be removed by clearing the site&rsquo;s data in your browser or by uninstalling the app.
       </p>
 
       <H2 id="rights">Your rights</H2>

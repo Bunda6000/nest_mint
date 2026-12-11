@@ -919,6 +919,24 @@ export const de: Partial<Record<MessageKey, string>> = {
   'kpi.pts': '{sign}{points} Pkt.',
   'quote.title': 'Gedanke des Tages',
   'quote.close': 'Verstanden',
+  'fb.link': 'Feedback senden',
+  'fb.title': 'Feedback senden',
+  'fb.intro':
+    'Einen Fehler gefunden oder eine Idee? Sag es mir. Es geht direkt an die Person, die PennyPeak baut.',
+  'fb.kind': 'Worum geht es?',
+  'fb.kind.suggestion': 'Vorschlag',
+  'fb.kind.bug': 'Fehler',
+  'fb.kind.other': 'Etwas anderes',
+  'fb.message': 'Deine Nachricht',
+  'fb.placeholder': 'Was ist passiert, oder was wünschst du dir?',
+  'fb.count': '{n} / {max}',
+  'fb.tooShort': 'Bitte schreibe mindestens {min} Zeichen.',
+  'fb.reply': 'Die E-Mail-Adresse deines Kontos wird mitgesendet, damit ich dir antworten kann.',
+  'fb.send': 'Feedback senden',
+  'fb.sending': 'Wird gesendet…',
+  'fb.thanks': 'Danke! Dein Feedback wurde gesendet.',
+  'fb.another': 'Weiteres Feedback senden',
+  'fb.failed': 'Dein Feedback konnte nicht gesendet werden. Bitte versuche es erneut.',
 };
 
 export const deCategoryNames: Readonly<Record<string, string>> = {

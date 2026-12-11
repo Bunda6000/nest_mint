@@ -900,6 +900,24 @@ export const en = {
   'kpi.pts': '{sign}{points} pts',
   'quote.title': 'Thought for today',
   'quote.close': 'Got it',
+  'fb.link': 'Send feedback',
+  'fb.title': 'Send feedback',
+  'fb.intro':
+    'Found a bug or have an idea? Tell me. It goes straight to the person building PennyPeak.',
+  'fb.kind': 'What is it about?',
+  'fb.kind.suggestion': 'Suggestion',
+  'fb.kind.bug': 'Bug',
+  'fb.kind.other': 'Something else',
+  'fb.message': 'Your message',
+  'fb.placeholder': 'What happened, or what would you like to see?',
+  'fb.count': '{n} / {max}',
+  'fb.tooShort': 'Please write at least {min} characters.',
+  'fb.reply': 'Your account email is sent along, so I can reply to you.',
+  'fb.send': 'Send feedback',
+  'fb.sending': 'Sending…',
+  'fb.thanks': 'Thank you! Your feedback was sent.',
+  'fb.another': 'Send more feedback',
+  'fb.failed': 'Could not send your feedback. Please try again.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1808,6 +1826,23 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'kpi.pts': '{sign}{points} п.п.',
   'quote.title': 'Мисла за денес',
   'quote.close': 'Во ред',
+  'fb.link': 'Испрати повратна информација',
+  'fb.title': 'Испрати повратна информација',
+  'fb.intro':
+    'Најдовте грешка или имате идеја? Кажете ми. Оди директно до оној што го гради PennyPeak.',
+  'fb.kind': 'За што станува збор?',
+  'fb.kind.suggestion': 'Предлог',
+  'fb.kind.bug': 'Грешка',
+  'fb.kind.other': 'Нешто друго',
+  'fb.message': 'Вашата порака',
+  'fb.placeholder': 'Што се случи или што би сакале да видите?',
+  'fb.tooShort': 'Напишете најмалку {min} знаци.',
+  'fb.reply': 'Е-поштата од профилот се праќа заедно, за да можам да ви одговорам.',
+  'fb.send': 'Испрати',
+  'fb.sending': 'Се испраќа…',
+  'fb.thanks': 'Ви благодариме! Вашата порака е испратена.',
+  'fb.another': 'Испрати уште',
+  'fb.failed': 'Не успеавме да ја испратиме пораката. Обидете се повторно.',
 };
 
 /**

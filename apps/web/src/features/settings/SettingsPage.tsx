@@ -184,6 +184,11 @@ export function SettingsPage() {
       <DeleteAccount />
 
       <p className="mt-8 text-sm">
+        <Link to="/feedback" state={{ from: '/settings' }} className="text-emerald-700 underline">
+          {t('fb.link')}
+        </Link>
+      </p>
+      <p className="mt-3 text-sm">
         <Link to="/privacy" className="text-emerald-700 underline">
           {t('legal.privacy')}
         </Link>
