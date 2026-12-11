@@ -90,9 +90,9 @@
   --chart-line: #5e5846;
   --chart-axis: #9ca3af;
   --chart-neg: #dc2626;
-  --logo-bg: #14110a;
-  --logo-house: #f5f1e6;
-  --logo-door: #f2c14e;
+  --logo-bg: #36332e;
+  --logo-coin: #f2c14e;
+  --logo-line: #36332e;
   --tile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%2314110a' stroke-opacity='0.07' stroke-width='1.5'%3E%3Ccircle cx='48' cy='48' r='30'/%3E%3Ccircle cx='48' cy='48' r='19'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0v9M48 87v9M0 48h9M87 48h9'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='96' cy='0' r='9'/%3E%3Ccircle cx='0' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3C/g%3E%3C/svg%3E");
 }
 :root[data-theme='dark'] {
@@ -108,9 +108,9 @@
   --chart-line: #f5f1e6;
   --chart-axis: #7a7568;
   --chart-neg: #ff8f80;
-  --logo-bg: #f2c14e;
-  --logo-house: #14110a;
-  --logo-door: #14110a;
+  --logo-bg: #36332e;
+  --logo-coin: #f2c14e;
+  --logo-line: #36332e;
   --tile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%23f2c14e' stroke-opacity='0.1' stroke-width='1.5'%3E%3Ccircle cx='48' cy='48' r='30'/%3E%3Ccircle cx='48' cy='48' r='19'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3Cpath d='M0 0L18 18M96 0L78 18M0 96L18 78M96 96L78 78M48 0v9M48 87v9M0 48h9M87 48h9'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='96' cy='0' r='9'/%3E%3Ccircle cx='0' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3C/g%3E%3C/svg%3E");
 }
 

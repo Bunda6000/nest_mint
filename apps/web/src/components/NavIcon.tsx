@@ -35,32 +35,73 @@ export function NavIcon({ name, size = 22 }: { name: NavIconName; size?: number 
   );
 }
 
-/** The PennyPeak mark: a house in a rounded green square. */
+const LOGO_PEAK =
+  'M17.5 39.5 C21 38 23.5 33.5 25.5 29.5 C27.5 25.5 29 22.5 31 22.5 C33 22.5 34.5 25.5 36.3 28.8 C37.3 30.5 38.6 31 40.2 30.2 C42.3 32 44 36 46.5 39.5';
+
+/**
+ * PennyPeak logo: a minted penny with the peak stamped on it.
+ * Below 48 px it drops the ridges and uses a bolder line so it stays clear.
+ */
 export function Logo({ size = 32 }: { size?: number }) {
+  const detailed = size >= 48;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 64 64"
       role="img"
       aria-label="PennyPeak"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="10" style={{ fill: 'var(--logo-bg)' }} />
-      <path
-        d="M8 21v-9l8-5 8 5v9"
-        fill="none"
-        style={{ stroke: 'var(--logo-house)' }}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 21v-5h8v5"
-        fill="none"
-        style={{ stroke: 'var(--logo-door)' }}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
+      <rect width="64" height="64" rx="14" style={{ fill: 'var(--logo-bg)' }} />
+      {detailed ? (
+        <>
+          <circle cx="32" cy="32" r="20.5" style={{ fill: 'var(--logo-coin)' }} />
+          {/* The ridged edge: 36 round dots made by a dashed circle. */}
+          <circle
+            cx="32"
+            cy="32"
+            r="18.2"
+            fill="none"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeDasharray="0 3.1765"
+            strokeOpacity="0.35"
+            style={{ stroke: 'var(--logo-line)' }}
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r="15.6"
+            fill="none"
+            strokeOpacity="0.22"
+            strokeWidth="1"
+            style={{ stroke: 'var(--logo-line)' }}
+          />
+          <path
+            d={LOGO_PEAK}
+            fill="none"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ stroke: 'var(--logo-line)' }}
+          />
+        </>
+      ) : (
+        <>
+          <circle cx="32" cy="32" r="25" style={{ fill: 'var(--logo-coin)' }} />
+          <g transform="translate(32 32) scale(1.28) translate(-32 -31)">
+            <path
+              d={LOGO_PEAK}
+              fill="none"
+              strokeWidth="3.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ stroke: 'var(--logo-line)' }}
+            />
+          </g>
+        </>
+      )}
     </svg>
   );
 }

@@ -3,7 +3,7 @@
 // update that is deployed shows up straight away. See docs/adr/041-installable-app.md.
 
 // Bump the version only when offline.html changes; the old copy is then deleted.
-const CACHE = 'pennypeak-offline-v1';
+const CACHE = 'pennypeak-offline-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
