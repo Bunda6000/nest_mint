@@ -44,7 +44,7 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
     return (
       <div
         data-testid="home-hero"
-        className="rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm lg:col-span-1"
+        className="pp-hero rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm lg:col-span-1"
       >
         <p className="text-sm text-emerald-50/80">{t('home.netMonth')}</p>
         <p className="font-display mt-1 text-3xl font-bold sm:text-4xl">{formatMoney(netMinor)}</p>
@@ -91,7 +91,7 @@ export function HomeHero({ month, netMinor }: HomeHeroProps) {
       role="group"
       aria-label={t('home.pace')}
       data-testid="home-hero"
-      className="rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm"
+      className="pp-hero rounded-2xl bg-emerald-900 p-4 sm:p-5 text-white shadow-sm"
     >
       <p className="text-sm text-emerald-50/80">
         {!closed && left < 0 ? t('home.leftOver') : label}

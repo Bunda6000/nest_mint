@@ -1,17 +1,42 @@
 import { useSyncExternalStore } from 'react';
 
-/** What the person chose. "system" follows the phone's own light/dark setting. */
-export type ThemePreference = 'light' | 'dark' | 'system';
+/** The four styles beside the classic look. Each is built on light or dark, see STYLE_MODE. */
+export const STYLES = ['glass', 'minted', 'ledger', 'blocks'] as const;
+export type Style = (typeof STYLES)[number];
+/** The look on the page: "classic" is the plain Ink & Gold look. */
+export type Look = 'classic' | Style;
+
+/** What the person chose. "system" follows the phone's own light/dark setting; a style sets both. */
+export type ThemePreference = 'light' | 'dark' | 'system' | Style;
 export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_KEY = 'pennypeak-theme';
 const CHANGED = 'pennypeak-theme-changed';
-const META_COLOR: Record<ResolvedTheme, string> = { light: '#faf6ea', dark: '#000000' };
+const PREFERENCES: readonly string[] = ['light', 'dark', 'system', ...STYLES];
+
+/** Frosted Peak and Minted sit on the dark colours, Paper Ledger and Peak Blocks on the light. */
+export const STYLE_MODE: Record<Style, ResolvedTheme> = {
+  glass: 'dark',
+  minted: 'dark',
+  ledger: 'light',
+  blocks: 'light',
+};
+
+/** The browser bar colour, matched to each look's page background. */
+const META_COLOR: Record<Look, Record<ResolvedTheme, string>> = {
+  classic: { light: '#faf6ea', dark: '#000000' },
+  glass: { light: '#1f1c19', dark: '#1f1c19' },
+  minted: { light: '#24211d', dark: '#24211d' },
+  ledger: { light: '#f4efe3', dark: '#f4efe3' },
+  blocks: { light: '#f3eee4', dark: '#f3eee4' },
+};
+
+const isStyle = (value: string): value is Style => (STYLES as readonly string[]).includes(value);
 
 export function getPreference(): ThemePreference {
   try {
     const stored = localStorage.getItem(THEME_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+    if (stored !== null && PREFERENCES.includes(stored)) return stored as ThemePreference;
   } catch {
     // Storage can be blocked (private mode); the default still works.
   }
@@ -26,14 +51,28 @@ function systemTheme(): ResolvedTheme {
 }
 
 export function resolveTheme(preference: ThemePreference): ResolvedTheme {
-  return preference === 'system' ? systemTheme() : preference;
+  if (preference === 'system') return systemTheme();
+  return isStyle(preference) ? STYLE_MODE[preference] : preference;
 }
 
-/** Puts the theme on the page: the data-theme attribute the colours hang on, and the browser bar colour. */
+export function lookOf(preference: ThemePreference): Look {
+  return isStyle(preference) ? preference : 'classic';
+}
+
+/**
+ * Puts the theme on the page: data-theme (light or dark) for the colours, data-look for a style's
+ * own surfaces, and the browser bar colour.
+ */
 export function applyTheme(preference: ThemePreference = getPreference()): ResolvedTheme {
   const resolved = resolveTheme(preference);
-  document.documentElement.dataset.theme = resolved;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META_COLOR[resolved]);
+  const look = lookOf(preference);
+  const root = document.documentElement;
+  root.dataset.theme = resolved;
+  if (look === 'classic') delete root.dataset.look;
+  else root.dataset.look = look;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', META_COLOR[look][resolved]);
   return resolved;
 }
 
