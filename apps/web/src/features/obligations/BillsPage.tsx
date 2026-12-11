@@ -19,7 +19,6 @@ import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import type { BillDetailsValues } from './BillDetailsForm';
 import type { PaymentValues } from './BillPayForm';
-import { BillsCalendar } from './BillsCalendar';
 import { BillsList } from './BillsList';
 import { BulkPayBar } from './BulkPayBar';
 import { ObligationsPage } from './ObligationsPage';
@@ -257,9 +256,7 @@ export function BillsPage() {
         </dl>
       )}
 
-      <div className={listed ? '' : 'lg:grid lg:grid-cols-[5fr_6fr] lg:items-start lg:gap-6'}>
-        {!listed && <BillsCalendar today={today} month={month} bills={monthBills ?? []} />}
-
+      <div>
         <div>
           <div
             role="tablist"
