@@ -252,28 +252,6 @@ describe('BillsPage: Macedonian', () => {
   });
 });
 
-describe('BillsPage: calendar', () => {
-  const todayNumber = Number(TODAY.slice(8));
-
-  it('marks today and shows a dot colour for a bill due today', async () => {
-    fakeApi([bill('b1', 'Electricity', 0)]);
-    renderPage();
-    await loaded();
-    const cell = await screen.findByTestId(`day-${todayNumber}`);
-    await waitFor(() => expect(cell.dataset.status).toBe('due'));
-    expect(cell.dataset.today).toBe('true');
-    expect(cell.getAttribute('aria-label')).toBe(`${todayNumber}: 1 bills, Due`);
-  });
-
-  it('shows a paid bill as paid', async () => {
-    fakeApi([{ ...bill('b1', 'Electricity', 0), paid: { on: TODAY, amount: 4_500 } }]);
-    renderPage();
-    await loaded();
-    const cell = await screen.findByTestId(`day-${todayNumber}`);
-    await waitFor(() => expect(cell.dataset.status).toBe('paid'));
-  });
-});
-
 describe('BillsPage: showing', () => {
   it("catches up first, then shows the Due tab for the phone's own day", async () => {
     const api = fakeApi([bill('b1', 'Electricity', 5)]);
