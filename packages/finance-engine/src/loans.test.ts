@@ -124,7 +124,9 @@ describe('loanSchedule', () => {
     const rows = loanSchedule(tenYears([change('2029-03', 800, 12_500)]));
     for (let i = 0; i < rows.length; i += 1) {
       const row = rows[i]!;
-      expect(row.openingMinor + row.interestMinor - row.paymentMinor - row.extraMinor).toBe(row.closingMinor);
+      expect(row.openingMinor + row.interestMinor - row.paymentMinor - row.extraMinor).toBe(
+        row.closingMinor,
+      );
       if (i > 0) expect(row.openingMinor).toBe(rows[i - 1]!.closingMinor);
     }
   });
@@ -222,7 +224,9 @@ describe('extra payments', () => {
     );
     expect(rows.find((r) => r.month === '2027-01')!.extraMinor).toBe(15_000);
     for (const row of rows) {
-      expect(row.openingMinor + row.interestMinor - row.paymentMinor - row.extraMinor).toBe(row.closingMinor);
+      expect(row.openingMinor + row.interestMinor - row.paymentMinor - row.extraMinor).toBe(
+        row.closingMinor,
+      );
     }
   });
 
@@ -246,7 +250,9 @@ describe('extra payments', () => {
     expect(() => loanSchedule(withExtras([{ month: '2026-02', amountMinor: 0 }]))).toThrow(
       RangeError,
     );
-    expect(() => loanSchedule(withExtras([{ month: '2026-2', amountMinor: 5 }]))).toThrow(RangeError);
+    expect(() => loanSchedule(withExtras([{ month: '2026-2', amountMinor: 5 }]))).toThrow(
+      RangeError,
+    );
   });
 
   it('is taken into account by the balance and the suggested payment', () => {

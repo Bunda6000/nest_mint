@@ -15,7 +15,12 @@ const salary = {
   startMonth: '2026-01',
   payDay: 25,
 };
-const bonus = { recurrence: 'one_off', name: 'Bonus', amountMinor: 30_000, receivedOn: '2026-11-03' };
+const bonus = {
+  recurrence: 'one_off',
+  name: 'Bonus',
+  amountMinor: 30_000,
+  receivedOn: '2026-11-03',
+};
 
 function errorsOf(schema: typeof createIncomeSchema | typeof updateIncomeSchema, input: unknown) {
   const result = schema.safeParse(input);

@@ -103,7 +103,9 @@ describe('payBillsSchema', () => {
 
 describe('updateBillSchema', () => {
   it('accepts an amount, a reference, or both', () => {
-    expect(updateBillSchema.parse({ actualAmountMinor: 4_820 })).toEqual({ actualAmountMinor: 4_820 });
+    expect(updateBillSchema.parse({ actualAmountMinor: 4_820 })).toEqual({
+      actualAmountMinor: 4_820,
+    });
     expect(updateBillSchema.parse({ invoiceRef: 'INV-2026/118' })).toEqual({
       invoiceRef: 'INV-2026/118',
     });
@@ -114,7 +116,9 @@ describe('updateBillSchema', () => {
   });
 
   it('takes the amount away with null and clears the reference with null or empty text', () => {
-    expect(updateBillSchema.parse({ actualAmountMinor: null })).toEqual({ actualAmountMinor: null });
+    expect(updateBillSchema.parse({ actualAmountMinor: null })).toEqual({
+      actualAmountMinor: null,
+    });
     expect(updateBillSchema.parse({ invoiceRef: null })).toEqual({ invoiceRef: null });
     expect(updateBillSchema.parse({ invoiceRef: '   ' })).toEqual({ invoiceRef: null });
   });

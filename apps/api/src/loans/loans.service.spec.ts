@@ -307,7 +307,9 @@ describe('extra payments', () => {
 
   it('refuses an amount that pays off everything, saving nothing', async () => {
     const saved = await simple();
-    const error = await failure(service.addExtraPayment(A, saved.id, extra({ amountMinor: 70_000 })));
+    const error = await failure(
+      service.addExtraPayment(A, saved.id, extra({ amountMinor: 70_000 })),
+    );
     expect(error.getStatus()).toBe(400);
     expect(detailsOf(error)).toHaveProperty('amountMinor');
     expect(transactions.rows).toHaveLength(0);

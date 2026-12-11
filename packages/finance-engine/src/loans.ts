@@ -154,7 +154,8 @@ export function loanSchedule(loan: LoanDefinition): LoanScheduleRow[] {
     const terms = loanTermsInMonth(loan.initial, loan.changes, month);
     const interestMinor = Math.round((owed * terms.annualRateBp) / 120_000);
     const dueMinor = owed + interestMinor;
-    const paymentMinor = i === months - 1 ? dueMinor : Math.min(terms.monthlyPaymentMinor, dueMinor);
+    const paymentMinor =
+      i === months - 1 ? dueMinor : Math.min(terms.monthlyPaymentMinor, dueMinor);
     const extraMinor = Math.min(extraIn(loan.extras, month), dueMinor - paymentMinor);
     rows.push({
       month,

@@ -223,7 +223,9 @@ export class PrismaBillsRepository implements BillsRepository {
         // "transactionId: null" again: a bill paid a moment ago is left alone.
         const { count } = await tx.bill.updateMany({
           where: { id: bill.id, userId, transactionId: null },
-          data: { expectedAmountMinor: amountForPeriod(bill.periodMonth.toISOString().slice(0, 7)) },
+          data: {
+            expectedAmountMinor: amountForPeriod(bill.periodMonth.toISOString().slice(0, 7)),
+          },
         });
         changed += count;
       }
@@ -236,7 +238,9 @@ export class PrismaBillsRepository implements BillsRepository {
     const { count } = await this.prisma.bill.updateMany({
       where: { id, userId, transactionId: null },
       data: {
-        ...(change.actualAmountMinor !== undefined && { actualAmountMinor: change.actualAmountMinor }),
+        ...(change.actualAmountMinor !== undefined && {
+          actualAmountMinor: change.actualAmountMinor,
+        }),
         ...(change.invoiceRef !== undefined && { invoiceRef: change.invoiceRef }),
       },
     });

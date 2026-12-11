@@ -86,7 +86,15 @@ export function recentPace(
 }
 
 export function goalProgress(input: GoalInput): GoalProgress {
-  const { kind, targetMinor, targetMonth, monthlyMinor, savedMinor, recentPaceMinor, currentMonth } = input;
+  const {
+    kind,
+    targetMinor,
+    targetMonth,
+    monthlyMinor,
+    savedMinor,
+    recentPaceMinor,
+    currentMonth,
+  } = input;
   assertMoney(savedMinor, 'savedMinor');
   const paceMinor = monthlyMinor ?? recentPaceMinor;
 

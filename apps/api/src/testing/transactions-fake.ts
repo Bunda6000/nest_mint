@@ -1,4 +1,8 @@
-import type { CategoryTotalResponse, GroupMonthTotal, TransactionResponse } from '@pennypeak/shared';
+import type {
+  CategoryTotalResponse,
+  GroupMonthTotal,
+  TransactionResponse,
+} from '@pennypeak/shared';
 import {
   type NewTransaction,
   type TransactionChange,

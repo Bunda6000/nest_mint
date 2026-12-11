@@ -25,7 +25,8 @@ export interface BalanceCheckInResult {
 }
 
 function assertWhole(value: number, name: string): void {
-  if (!Number.isInteger(value)) throw new RangeError(`${name} must be a whole number of hundredths`);
+  if (!Number.isInteger(value))
+    throw new RangeError(`${name} must be a whole number of hundredths`);
 }
 
 /** Balance check-in: reconciles the books with the real balance of the main salary account. */

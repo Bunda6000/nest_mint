@@ -74,11 +74,17 @@ describe('installmentProgress', () => {
   it('reproduces the spreadsheet: 28 installments paid leave 65,225 and 22 installments', () => {
     const paid = [5_500, ...Array<number>(27).fill(3_075)];
     expect(paid.reduce((a, b) => a + b, 0)).toBe(88_525);
-    expect(installmentProgress(plan, paid)).toEqual({ remainingMinor: 65_225, installmentsLeft: 22 });
+    expect(installmentProgress(plan, paid)).toEqual({
+      remainingMinor: 65_225,
+      installmentsLeft: 22,
+    });
   });
 
   it('starts with everything left and ends at zero', () => {
-    expect(installmentProgress(plan, [])).toEqual({ remainingMinor: 153_750, installmentsLeft: 50 });
+    expect(installmentProgress(plan, [])).toEqual({
+      remainingMinor: 153_750,
+      installmentsLeft: 50,
+    });
     expect(installmentProgress(plan, plan.amounts)).toEqual({
       remainingMinor: 0,
       installmentsLeft: 0,

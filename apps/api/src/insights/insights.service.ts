@@ -1,4 +1,9 @@
-import { monthlyHistory, monthsEndingAt, savingsIdeas, shiftMonth } from '@pennypeak/finance-engine';
+import {
+  monthlyHistory,
+  monthsEndingAt,
+  savingsIdeas,
+  shiftMonth,
+} from '@pennypeak/finance-engine';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   HISTORY_MONTHS,

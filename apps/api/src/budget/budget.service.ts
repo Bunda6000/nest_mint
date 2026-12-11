@@ -12,7 +12,10 @@ import {
   type TransactionsRepository,
 } from '../transactions/transactions.repository.js';
 
-const cell = (c: GridCell): BudgetCellResponse => ({ plannedMinor: c.planned, actualMinor: c.actual });
+const cell = (c: GridCell): BudgetCellResponse => ({
+  plannedMinor: c.planned,
+  actualMinor: c.actual,
+});
 const amounts = (totals: GroupMonthTotal[]) =>
   totals.map((t) => ({ month: t.month, groupId: t.groupId, amount: t.amountMinor }));
 

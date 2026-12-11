@@ -539,7 +539,11 @@ describe('pay: one bill', () => {
   it('pays the actual amount when it was entered, and its invoice reference goes into the note', async () => {
     await service.update(A, billId, { actualAmountMinor: 4_820, invoiceRef: 'INV-118' });
     const paid = await service.pay(A, billId, {});
-    expect(paid).toMatchObject({ amountMinor: 4_820, actualAmountMinor: 4_820, invoiceRef: 'INV-118' });
+    expect(paid).toMatchObject({
+      amountMinor: 4_820,
+      actualAmountMinor: 4_820,
+      invoiceRef: 'INV-118',
+    });
     expect(expensesOf()[0]).toMatchObject({ amountMinor: 4_820, note: 'Electricity · INV-118' });
   });
 

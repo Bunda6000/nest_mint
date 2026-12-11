@@ -211,7 +211,11 @@ describe('history', () => {
     await bonus(A, 30_000, '2026-11-15');
     await spend(A, 10_000, '2026-11-16', 'rent', 'cash_withdrawal');
     const november = (await service.history(A, '2026-11')).months[11]!;
-    expect(november).toMatchObject({ incomeMinor: 30_000, expensesMinor: 10_000, netMinor: 20_000 });
+    expect(november).toMatchObject({
+      incomeMinor: 30_000,
+      expensesMinor: 10_000,
+      netMinor: 20_000,
+    });
   });
 
   it('ignores spending outside the twelve months', async () => {

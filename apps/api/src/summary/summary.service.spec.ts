@@ -138,7 +138,10 @@ describe('month', () => {
     await bonus(B, 5, '2026-11-02');
     await spend(B, 22_000, '2026-11-10');
 
-    expect(await service.month(A, '2026-11')).toMatchObject({ incomeMinor: 111, expensesMinor: 11 });
+    expect(await service.month(A, '2026-11')).toMatchObject({
+      incomeMinor: 111,
+      expensesMinor: 11,
+    });
     expect(await service.month(B, '2026-11')).toMatchObject({
       incomeMinor: 222_005,
       expensesMinor: 22_000,

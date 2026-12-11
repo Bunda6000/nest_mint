@@ -30,6 +30,8 @@ describe('obligationTotals', () => {
     expect(() => obligationTotals([{ periodMonth: '2026-03', amountMinor: 1.5 }])).toThrow(
       RangeError,
     );
-    expect(() => obligationTotals([{ periodMonth: '2026-03', amountMinor: -1 }])).toThrow(RangeError);
+    expect(() => obligationTotals([{ periodMonth: '2026-03', amountMinor: -1 }])).toThrow(
+      RangeError,
+    );
   });
 });
