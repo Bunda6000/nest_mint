@@ -920,6 +920,7 @@ export const de: Partial<Record<MessageKey, string>> = {
   'quote.title': 'Gedanke des Tages',
   'quote.close': 'Verstanden',
   'fb.link': 'Feedback senden',
+  'fb.short': 'Feedback',
   'fb.title': 'Feedback senden',
   'fb.intro':
     'Einen Fehler gefunden oder eine Idee? Sag es mir. Es geht direkt an die Person, die PennyPeak baut.',

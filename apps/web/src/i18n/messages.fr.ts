@@ -922,6 +922,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'quote.title': 'Pensée du jour',
   'quote.close': 'Compris',
   'fb.link': 'Envoyer un avis',
+  'fb.short': 'Avis',
   'fb.title': 'Envoyer un avis',
   'fb.intro':
     'Un bug ou une idée ? Dites-le-moi. Votre message arrive directement à la personne qui construit PennyPeak.',

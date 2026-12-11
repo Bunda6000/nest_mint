@@ -183,18 +183,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
-  /** A speech-bubble icon next to the app name, on phones and in the side menu. */
+  /** A pill with a speech bubble and the word "Feedback": in the phone's top bar and under the name in the side menu. */
   const feedbackLink = (
     <Link
       to="/feedback"
       state={{ from: pathname }}
-      aria-label={t('fb.link')}
-      title={t('fb.link')}
-      className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-emerald-600 bg-white px-3 text-sm font-medium text-emerald-800 hover:bg-emerald-50"
     >
       <svg
-        width="22"
-        height="22"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -205,6 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
       </svg>
+      {t('fb.short')}
     </Link>
   );
 
@@ -235,8 +234,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p className="hidden items-center gap-2.5 px-2 lg:flex">
           <Logo size={34} />
           <span className="font-display text-[21px] font-bold tracking-tight">PennyPeak</span>
-          {feedbackLink}
         </p>
+        {/* Phones show the button in the top bar; here it sits under the name. */}
+        <div className="hidden px-2 lg:mt-4 lg:block">{feedbackLink}</div>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
           {customising ? (
             <>

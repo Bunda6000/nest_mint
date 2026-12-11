@@ -901,6 +901,7 @@ export const en = {
   'quote.title': 'Thought for today',
   'quote.close': 'Got it',
   'fb.link': 'Send feedback',
+  'fb.short': 'Feedback',
   'fb.title': 'Send feedback',
   'fb.intro':
     'Found a bug or have an idea? Tell me. It goes straight to the person building PennyPeak.',
@@ -1827,6 +1828,7 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'quote.title': 'Мисла за денес',
   'quote.close': 'Во ред',
   'fb.link': 'Испрати повратна информација',
+  'fb.short': 'Мислење',
   'fb.title': 'Испрати повратна информација',
   'fb.intro':
     'Најдовте грешка или имате идеја? Кажете ми. Оди директно до оној што го гради PennyPeak.',
