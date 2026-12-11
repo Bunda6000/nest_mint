@@ -31,6 +31,11 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterData): Promise<UserResponse> {
+    return toUserResponse(await this.createAccount(input));
+  }
+
+  /** Creates the account; sign-up then starts a session with it straight away (ADR-042). */
+  async createAccount(input: RegisterData): Promise<User> {
     if (await this.users.findByEmail(input.email)) {
       throw emailTaken();
     }
@@ -41,9 +46,10 @@ export class AuthService {
         email: input.email,
         passwordHash,
         ...(input.displayName ? { displayName: input.displayName } : {}),
+        ...(input.currency ? { baseCurrency: input.currency } : {}),
       });
       this.logger.log(`User registered: ${user.id}`);
-      return toUserResponse(user);
+      return user;
     } catch (error) {
       if (error instanceof DuplicateEmailError) throw emailTaken();
       throw error;

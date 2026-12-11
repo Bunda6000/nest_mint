@@ -31,9 +31,24 @@ async function logIn(email: string, password: string) {
 }
 
 describe('login flow', () => {
-  it('sends a visitor without a session from the home page to the login page', async () => {
+  it('shows a visitor without a session the welcome screen, with a way to sign up and to log in', async () => {
     mockApi({ 'POST /auth/refresh': unauthorized });
     const router = renderApp('/');
+
+    expect(await screen.findByRole('heading', { name: 'PennyPeak' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/welcome');
+    expect(screen.getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe(
+      '/register',
+    );
+    expect(
+      screen.getByRole('link', { name: 'I already have an account' }).getAttribute('href'),
+    ).toBe('/login');
+    expect(screen.queryByRole('link', { name: 'Delete your account' })).toBeNull();
+  });
+
+  it('sends a deep link without a session to the login page, to come back after', async () => {
+    mockApi({ 'POST /auth/refresh': unauthorized });
+    const router = renderApp('/goals');
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
     expect(router.state.location.pathname).toBe('/login');
@@ -107,7 +122,7 @@ describe('login flow', () => {
     expect(api.calls('POST /auth/login')).toHaveLength(0);
   });
 
-  it('logs out and returns to the login page', async () => {
+  it('logs out and returns to the welcome screen', async () => {
     const api = mockApi({
       'POST /auth/refresh': { status: 200, body: session },
       'POST /auth/logout': { status: 204 },
@@ -117,7 +132,7 @@ describe('login flow', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'I already have an account' })).toBeTruthy();
     expect(api.calls('POST /auth/logout')).toHaveLength(1);
   });
 

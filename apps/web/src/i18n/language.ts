@@ -25,19 +25,38 @@ function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
   }
 }
 
+/** The languages the phone or browser asks for, most wanted first ("mk-MK", "de", …). */
+export function deviceLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  if (navigator.languages && navigator.languages.length > 0) return navigator.languages;
+  return navigator.language ? [navigator.language] : [];
+}
+
+/** The first of the device's languages that the app speaks, or English. */
+export function detectLanguage(wanted: readonly string[] = deviceLanguages()): Language {
+  for (const tag of wanted) {
+    const base = tag.toLowerCase().split(/[-_]/)[0];
+    const match = LANGUAGES.find((language) => language === base);
+    if (match) return match;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+/** The saved choice; before the person picks one, the language of their phone (when the app has it). */
 function read(): Language {
   try {
     const stored = browserStorage()?.getItem(LANGUAGE_KEY);
-    return LANGUAGES.find((language) => language === stored) ?? DEFAULT_LANGUAGE;
+    return LANGUAGES.find((language) => language === stored) ?? detectLanguage();
   } catch {
-    return DEFAULT_LANGUAGE;
+    return detectLanguage();
   }
 }
 
 let current: Language = read();
+if (typeof document !== 'undefined') document.documentElement.lang = current;
 const listeners = new Set<() => void>();
 
-/** The language in use. English until the user picks another; remembered on this device. */
+/** The language in use: the phone's language until the user picks another; remembered on this device. */
 export const getLanguage = (): Language => current;
 
 export const currentLocale = (): string => LOCALES[current];

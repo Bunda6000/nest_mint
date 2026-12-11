@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CurrencyCode } from '../currency.js';
+import { CURRENCY_CODES, type CurrencyCode } from '../currency.js';
 
 export const PASSWORD_MIN_LENGTH = 10;
 
@@ -15,6 +15,8 @@ export const registerSchema = z.object({
     .max(80, 'Name must be at most 80 characters')
     .transform((value) => value || undefined)
     .optional(),
+  /** Picked on the sign-up form; the account starts in USD when it is left out (ADR-042). */
+  currency: z.enum(CURRENCY_CODES).optional(),
 });
 
 export type RegisterInput = z.input<typeof registerSchema>;

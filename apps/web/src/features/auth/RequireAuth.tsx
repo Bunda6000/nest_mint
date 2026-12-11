@@ -19,6 +19,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
   // Remember where the user was, so logging in again (e.g. after the session expired) returns there.
   if (state.status === 'anonymous') {
+    // Someone who simply opens the app without an account meets the welcome screen first; a session
+    // that ended, or a deep link, goes straight to the login form.
+    if (location.pathname === '/' && !location.search && !state.expired && !state.deleted) {
+      return <Navigate to="/welcome" replace />;
+    }
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
   setCurrency(state.user.currency);

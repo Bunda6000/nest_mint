@@ -9,7 +9,6 @@ import {
   type RegisterData,
   registerSchema,
   type SessionResponse,
-  type UserResponse,
 } from '@pennypeak/shared';
 import type { Request, Response } from 'express';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -33,12 +32,15 @@ export class AuthController {
     private readonly passwordReset: PasswordResetService,
   ) {}
 
+  /** Creates the account and logs the new user in at once, like login does (ADR-042). */
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  register(
+  async register(
     @Body(new ZodValidationPipe<RegisterData>(registerSchema)) body: RegisterData,
-  ): Promise<UserResponse> {
-    return this.auth.register(body);
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SessionResponse> {
+    const user = await this.auth.createAccount(body);
+    return this.respondWith(res, await this.sessions.start(user));
   }
 
   @Post('login')

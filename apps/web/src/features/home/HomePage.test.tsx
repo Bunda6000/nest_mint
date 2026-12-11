@@ -239,6 +239,8 @@ function fakeApi(months: Summary[] = [november(), october()], bills: BillRespons
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem('pennypeak.start', 'hidden');
+  localStorage.setItem('pennypeak.addChosen', '1');
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 10, 8, 12, 0, 0)); // 8 Nov 2026, local time
 });
@@ -357,7 +359,10 @@ describe('the month arrows', () => {
   });
 
   it('crosses a year boundary going back', async () => {
-    const { api, user } = setup([summary('2026-01', 50_000, 20_000)]);
+    const { api, user } = setup([
+      summary('2026-11', 80_000, 30_000),
+      summary('2026-01', 50_000, 20_000),
+    ]);
     await ready();
     for (const heading of ['October 2026', 'September 2026']) {
       await user.click(screen.getByRole('button', { name: 'Previous month' }));
@@ -423,10 +428,22 @@ describe('comparing and empty months', () => {
     expect(changeOf('Savings rate')).toBeNull();
   });
 
-  it('says so when nothing is recorded in the month, and still shows zeros', async () => {
+  it('shows a brand-new account no empty numbers, sections or comparisons', async () => {
     setup([]);
+    await screen.findByRole('heading', { name: /Filip/ });
+    await waitFor(() => expect(screen.queryByText('Loading…')).toBeNull());
+    expect(screen.queryByRole('group', { name: 'Income' })).toBeNull();
+    expect(screen.queryByText(/Nothing recorded/)).toBeNull();
+    expect(screen.queryByText(/to compare with/)).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('says so when nothing is recorded in a past month, and still shows zeros', async () => {
+    const { user } = setup([october()]);
     await ready();
-    expect(screen.getByText('Nothing recorded in November 2026 yet.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(await screen.findByText('Nothing recorded in September 2026 yet.')).toBeTruthy();
     expect(valueIn('Income')).toBe('MKD 0');
     expect(valueIn('Savings rate')).toBe('—');
   });

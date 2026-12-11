@@ -103,6 +103,14 @@ export function HomePage() {
         }
       : undefined;
 
+  // A brand-new account: nothing this month or last. The screen then shows only the first steps and
+  // the bills, not empty numbers, charts and a score that cannot be worked out yet.
+  const fresh =
+    month === thisMonth &&
+    load.status === 'ready' &&
+    !hasData(load.current) &&
+    !hasData(load.previous);
+
   const comparison =
     load.status === 'ready' && hasData(load.previous)
       ? compareMonths(load.current, load.previous)
@@ -153,44 +161,48 @@ export function HomePage() {
         </div>
       </header>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <HomeHero month={month} netMinor={load.status === 'ready' ? load.current.net : null} />
+      {month === thisMonth && <GetStartedCard />}
 
-        {load.status === 'ready' && (
-          <div className="grid grid-cols-2 gap-3">
-            <KpiCard
-              label={t('home.income')}
-              value={formatMoney(load.current.income)}
-              change={vs(comparison && amountChangeView('income', comparison.income))}
-            />
-            <KpiCard
-              label={t('home.expenses')}
-              value={formatMoney(load.current.expenses)}
-              change={vs(comparison && amountChangeView('expenses', comparison.expenses))}
-            />
-            <div className={`contents ${showAll ? '' : 'max-lg:hidden'}`}>
+      {!fresh && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <HomeHero month={month} netMinor={load.status === 'ready' ? load.current.net : null} />
+
+          {load.status === 'ready' && (
+            <div className="grid grid-cols-2 gap-3">
               <KpiCard
-                label={t('home.net')}
-                value={formatMoney(load.current.net)}
-                change={vs(comparison && amountChangeView('net', comparison.net))}
+                label={t('home.income')}
+                value={formatMoney(load.current.income)}
+                change={vs(comparison && amountChangeView('income', comparison.income))}
               />
               <KpiCard
-                label={t('home.savingsRate')}
-                value={formatRate(load.current.savingsRate)}
-                change={vs(comparison && rateChangeView(comparison.savingsRate))}
+                label={t('home.expenses')}
+                value={formatMoney(load.current.expenses)}
+                change={vs(comparison && amountChangeView('expenses', comparison.expenses))}
               />
+              <div className={`contents ${showAll ? '' : 'max-lg:hidden'}`}>
+                <KpiCard
+                  label={t('home.net')}
+                  value={formatMoney(load.current.net)}
+                  change={vs(comparison && amountChangeView('net', comparison.net))}
+                />
+                <KpiCard
+                  label={t('home.savingsRate')}
+                  value={formatRate(load.current.savingsRate)}
+                  change={vs(comparison && rateChangeView(comparison.savingsRate))}
+                />
+              </div>
+              <button
+                type="button"
+                aria-expanded={showAll}
+                onClick={() => setShowAll((value) => !value)}
+                className="col-span-2 min-h-11 rounded-xl text-sm font-medium text-emerald-700 lg:hidden"
+              >
+                {t(showAll ? 'home.hideDetails' : 'home.showDetails')}
+              </button>
             </div>
-            <button
-              type="button"
-              aria-expanded={showAll}
-              onClick={() => setShowAll((value) => !value)}
-              className="col-span-2 min-h-11 rounded-xl text-sm font-medium text-emerald-700 lg:hidden"
-            >
-              {t(showAll ? 'home.hideDetails' : 'home.showDetails')}
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-600" role="status">
@@ -216,36 +228,35 @@ export function HomePage() {
         </div>
       )}
 
-      {load.status === 'ready' && !comparison && (
+      {load.status === 'ready' && !fresh && !comparison && (
         <p className="mt-3 text-xs text-gray-600">
           {t('home.noDataToCompare', { month: formatMonth(previousMonth) })}
         </p>
       )}
 
-      {load.status === 'ready' && !hasData(load.current) && (
-        <>
-          <p className="mt-3 text-sm text-gray-600">
-            {t('home.nothingYet', { month: formatMonth(month) })}
-          </p>
-          {month === thisMonth && <GetStartedCard />}
-        </>
+      {load.status === 'ready' && !fresh && !hasData(load.current) && (
+        <p className="mt-3 text-sm text-gray-600">
+          {t('home.nothingYet', { month: formatMonth(month) })}
+        </p>
       )}
 
-      <BalanceCheckInPanel key={month} month={month} />
+      {!fresh && <BalanceCheckInPanel key={month} month={month} />}
 
-      <HomeTabBar active={tab} onChange={setTab} />
+      {!fresh && <HomeTabBar active={tab} onChange={setTab} />}
 
       <div className="lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-4">
         <HomePanel id="bills" active={tab}>
           <AttentionPanel onPaid={() => setAttempt((n) => n + 1)} />
         </HomePanel>
 
-        <HomePanel id="health" active={tab}>
-          <HealthScoreCard />
-        </HomePanel>
+        {!fresh && (
+          <HomePanel id="health" active={tab}>
+            <HealthScoreCard />
+          </HomePanel>
+        )}
       </div>
 
-      {load.status === 'ready' && (
+      {load.status === 'ready' && !fresh && (
         <HomePanel id="trend" active={tab}>
           <ChartsSection key={`${month}-${attempt}`} month={month} />
         </HomePanel>
