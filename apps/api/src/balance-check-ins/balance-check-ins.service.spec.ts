@@ -122,13 +122,17 @@ describe('balance check-in', () => {
   it('refuses an opening balance when an earlier check-in exists', async () => {
     await service.save(A, '2026-09', { openingBalanceMinor: 0, closingBalanceMinor: 1 });
     expect(
-      await statusCode(service.save(A, '2026-10', { openingBalanceMinor: 5, closingBalanceMinor: 1 })),
+      await statusCode(
+        service.save(A, '2026-10', { openingBalanceMinor: 5, closingBalanceMinor: 1 }),
+      ),
     ).toBe(400);
   });
 
   it('refuses a month that has not started', async () => {
     expect(
-      await statusCode(service.save(A, '2026-12', { openingBalanceMinor: 0, closingBalanceMinor: 1 })),
+      await statusCode(
+        service.save(A, '2026-12', { openingBalanceMinor: 0, closingBalanceMinor: 1 }),
+      ),
     ).toBe(400);
   });
 

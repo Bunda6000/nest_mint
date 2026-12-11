@@ -44,7 +44,9 @@ describe.skipIf(!process.env.DATABASE_URL)('balance check-ins', () => {
     expect(saved).toMatchObject({ incomeMinor: 100_000, untrackedMinor: 15_000, alert: true });
 
     const replaced = (
-      await e2e.put('/balance-check-ins/2026-10', user, { closingBalanceMinor: 100_000 }).expect(200)
+      await e2e
+        .put('/balance-check-ins/2026-10', user, { closingBalanceMinor: 100_000 })
+        .expect(200)
     ).body as BalanceCheckInResponse;
     expect(replaced).toMatchObject({ untrackedMinor: 0, alert: false });
 

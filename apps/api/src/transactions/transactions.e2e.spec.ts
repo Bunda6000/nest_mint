@@ -124,10 +124,18 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
         new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
       await e2e
-        .post('/transactions', user, { categoryId: category, amountMinor: 5, occurredOn: inDays(1) })
+        .post('/transactions', user, {
+          categoryId: category,
+          amountMinor: 5,
+          occurredOn: inDays(1),
+        })
         .expect(201);
       const late = await e2e
-        .post('/transactions', user, { categoryId: category, amountMinor: 5, occurredOn: inDays(3) })
+        .post('/transactions', user, {
+          categoryId: category,
+          amountMinor: 5,
+          occurredOn: inDays(3),
+        })
         .expect(400);
       expect(errorOf(late.body).details).toEqual({ occurredOn: 'Date cannot be in the future' });
     });
@@ -322,7 +330,9 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const id = withdrawal.body.id as string;
 
       await e2e.patch(`/transactions/${id}`, user, { kind: 'expense' }).expect(400);
-      const edited = await e2e.patch(`/transactions/${id}`, user, { amountMinor: 6000 }).expect(200);
+      const edited = await e2e
+        .patch(`/transactions/${id}`, user, { amountMinor: 6000 })
+        .expect(200);
       expect(edited.body).toMatchObject({ kind: 'cash_withdrawal', amountMinor: 6000 });
     });
   });
@@ -599,7 +609,11 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       const user = await e2e.newUser();
       const saved = (await add(user, 'Groceries', 1)).body as TransactionResponse;
       await e2e.http().delete(`/api/v1/transactions/${saved.id}`).expect(401);
-      await e2e.http().patch(`/api/v1/transactions/${saved.id}`).send({ amountMinor: 2 }).expect(401);
+      await e2e
+        .http()
+        .patch(`/api/v1/transactions/${saved.id}`)
+        .send({ amountMinor: 2 })
+        .expect(401);
       expect(await recent(user)).toEqual([saved]);
     });
   });

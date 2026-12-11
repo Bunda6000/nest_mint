@@ -68,7 +68,9 @@ export class BalanceCheckInsService {
         `Not needed: the opening balance is the balance checked in ${previous.month}`,
       );
     }
-    const openingMinor = previous ? null : (input.openingBalanceMinor ?? saved?.openingMinor ?? null);
+    const openingMinor = previous
+      ? null
+      : (input.openingBalanceMinor ?? saved?.openingMinor ?? null);
     if (!previous && openingMinor === null) {
       throw fieldError('openingBalanceMinor', 'Enter the balance at the start of the month');
     }

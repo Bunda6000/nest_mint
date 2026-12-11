@@ -206,7 +206,10 @@ describe.skipIf(!process.env.DATABASE_URL)('summary', () => {
       await bonus(bob, 5, '2026-11-02');
       await spend(bob, 22_000, '2026-11-05');
 
-      expect(await summary(alice, '2026-11')).toMatchObject({ incomeMinor: 111, expensesMinor: 11 });
+      expect(await summary(alice, '2026-11')).toMatchObject({
+        incomeMinor: 111,
+        expensesMinor: 11,
+      });
       expect(await summary(bob, '2026-11')).toMatchObject({
         incomeMinor: 222_005,
         expensesMinor: 22_000,

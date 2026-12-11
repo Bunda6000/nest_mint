@@ -121,7 +121,9 @@ const toResponse = (row: Row, paidAmounts: readonly number[] = []): ObligationRe
         }
       : null,
   installment:
-    row.kind === 'installment' && row.contractTotalMinor !== null && row.firstInstallmentMinor !== null
+    row.kind === 'installment' &&
+    row.contractTotalMinor !== null &&
+    row.firstInstallmentMinor !== null
       ? installmentDetailsOf(
           Number(row.contractTotalMinor),
           Number(row.firstInstallmentMinor),

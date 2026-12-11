@@ -25,18 +25,24 @@ describe('createExpenseSchema', () => {
 
   it('accepts the smallest and the largest amount', () => {
     expect(createExpenseSchema.safeParse({ ...valid, amountMinor: 1 }).success).toBe(true);
-    expect(createExpenseSchema.safeParse({ ...valid, amountMinor: MAX_EXPENSE_MINOR }).success).toBe(
-      true,
-    );
+    expect(
+      createExpenseSchema.safeParse({ ...valid, amountMinor: MAX_EXPENSE_MINOR }).success,
+    ).toBe(true);
   });
 
   it('asks for an amount above 0, in hundredths (minor units), within the limit', () => {
-    expect(errorsOf({ ...valid, amountMinor: 0 })).toEqual({ amountMinor: 'Enter an amount above 0' });
-    expect(errorsOf({ ...valid, amountMinor: -5 })).toEqual({ amountMinor: 'Enter an amount above 0' });
+    expect(errorsOf({ ...valid, amountMinor: 0 })).toEqual({
+      amountMinor: 'Enter an amount above 0',
+    });
+    expect(errorsOf({ ...valid, amountMinor: -5 })).toEqual({
+      amountMinor: 'Enter an amount above 0',
+    });
     expect(errorsOf({ ...valid, amountMinor: 12.5 })).toEqual({
       amountMinor: 'Enter an amount with at most two decimals',
     });
-    expect(errorsOf({ ...valid, amountMinor: MAX_EXPENSE_MINOR + 1 }).amountMinor).toContain('at most');
+    expect(errorsOf({ ...valid, amountMinor: MAX_EXPENSE_MINOR + 1 }).amountMinor).toContain(
+      'at most',
+    );
   });
 
   it('asks for an amount when it is missing or not a number', () => {

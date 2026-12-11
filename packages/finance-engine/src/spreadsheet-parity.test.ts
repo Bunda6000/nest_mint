@@ -139,7 +139,10 @@ describe('spreadsheet parity: Кирби', () => {
   });
 
   it('leaves 65,225 remaining and 22 installments', () => {
-    expect(installmentProgress(plan, paid)).toEqual({ remainingMinor: 65_225, installmentsLeft: 22 });
+    expect(installmentProgress(plan, paid)).toEqual({
+      remainingMinor: 65_225,
+      installmentsLeft: 22,
+    });
   });
 
   it('matches the regular installment the Буџет sheet shows for January to April 2025', () => {

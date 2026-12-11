@@ -116,7 +116,8 @@ describe('GoalsService', () => {
     const { service } = setup();
     const goal = await service.create(A, car);
     expect(
-      (await service.update(A, goal.id, { targetMinor: 200_000, targetMonth: '2028-01' })).targetMinor,
+      (await service.update(A, goal.id, { targetMinor: 200_000, targetMonth: '2028-01' }))
+        .targetMinor,
     ).toBe(200_000);
     const monthly = await service.create(A, {
       kind: 'monthly',
@@ -124,7 +125,9 @@ describe('GoalsService', () => {
       priority: 2,
       monthlyMinor: 100,
     });
-    expect(await failure(service.update(A, monthly.id, { targetMinor: 5 }))).toEqual({ status: 400 });
+    expect(await failure(service.update(A, monthly.id, { targetMinor: 5 }))).toEqual({
+      status: 400,
+    });
     expect(await failure(service.update(A, monthly.id, { targetMonth: '2028-01' }))).toEqual({
       status: 400,
     });

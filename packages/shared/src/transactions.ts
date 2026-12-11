@@ -55,7 +55,10 @@ export const amountMinorSchema = z
   .number({ error: 'Enter an amount' })
   .int('Enter an amount with at most two decimals')
   .min(1, 'Enter an amount above 0')
-  .max(MAX_EXPENSE_MINOR, `Amount must be at most ${(MAX_EXPENSE_MINOR / 100).toLocaleString('en-US')}`);
+  .max(
+    MAX_EXPENSE_MINOR,
+    `Amount must be at most ${(MAX_EXPENSE_MINOR / 100).toLocaleString('en-US')}`,
+  );
 
 const noteSchema = z
   .string()

@@ -11,7 +11,11 @@ const input = (over: Partial<Parameters<typeof balanceCheckIn>[0]> = {}) => ({
 
 describe('balanceCheckIn', () => {
   it('has nothing untracked when the books match the bank', () => {
-    expect(balanceCheckIn(input())).toEqual({ expectedMinor: 77_088, untrackedMinor: 0, alert: false });
+    expect(balanceCheckIn(input())).toEqual({
+      expectedMinor: 77_088,
+      untrackedMinor: 0,
+      alert: false,
+    });
   });
 
   it('shows money that left the account unrecorded as positive untracked spending', () => {
@@ -35,16 +39,27 @@ describe('balanceCheckIn', () => {
 
   it('alerts on any untracked spending in a month without income', () => {
     expect(
-      balanceCheckIn({ openingMinor: 10_000, incomeMinor: 0, expensesMinor: 0, closingMinor: 9_999 }).alert,
+      balanceCheckIn({
+        openingMinor: 10_000,
+        incomeMinor: 0,
+        expensesMinor: 0,
+        closingMinor: 9_999,
+      }).alert,
     ).toBe(true);
     expect(
-      balanceCheckIn({ openingMinor: 10_000, incomeMinor: 0, expensesMinor: 0, closingMinor: 10_000 })
-        .alert,
+      balanceCheckIn({
+        openingMinor: 10_000,
+        incomeMinor: 0,
+        expensesMinor: 0,
+        closingMinor: 10_000,
+      }).alert,
     ).toBe(false);
   });
 
   it('allows an overdraft balance', () => {
-    expect(balanceCheckIn(input({ openingMinor: -5_000, closingMinor: 22_088 })).untrackedMinor).toBe(0);
+    expect(
+      balanceCheckIn(input({ openingMinor: -5_000, closingMinor: 22_088 })).untrackedMinor,
+    ).toBe(0);
   });
 
   it('refuses fractions and negative income or expenses', () => {

@@ -40,7 +40,10 @@ const balanceSchema = (what: string) =>
   z
     .number({ error: `Enter ${what}` })
     .int('Enter an amount with at most two decimals')
-    .min(-MAX_BALANCE_MINOR, `Must be at least -${(MAX_BALANCE_MINOR / 100).toLocaleString('en-US')}`)
+    .min(
+      -MAX_BALANCE_MINOR,
+      `Must be at least -${(MAX_BALANCE_MINOR / 100).toLocaleString('en-US')}`,
+    )
     .max(MAX_BALANCE_MINOR, `Must be at most ${(MAX_BALANCE_MINOR / 100).toLocaleString('en-US')}`);
 
 /**

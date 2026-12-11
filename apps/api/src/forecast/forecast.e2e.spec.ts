@@ -114,7 +114,12 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
     ).body as ScenarioResponse;
 
     expect(result.cuts).toEqual([
-      { categoryId: restaurants, categoryName: 'Restaurants', reduceMinor: 3_000, usualMinor: 10_000 },
+      {
+        categoryId: restaurants,
+        categoryName: 'Restaurants',
+        reduceMinor: 3_000,
+        usualMinor: 10_000,
+      },
     ]);
     expect(result.extraPerMonthMinor).toBe(3_000);
     expect(result.extraSavedMinor).toBe(36_000);
@@ -135,7 +140,10 @@ describe.skipIf(!process.env.DATABASE_URL)('forecast and what-if', () => {
         })
         .expect(200)
     ).body as ScenarioResponse;
-    expect(result.scenario.months[0]).toMatchObject({ incomeMinor: 110_000, expensesMinor: 35_000 });
+    expect(result.scenario.months[0]).toMatchObject({
+      incomeMinor: 110_000,
+      expensesMinor: 35_000,
+    });
     expect(result.extraPerMonthMinor).toBe(15_000);
   });
 

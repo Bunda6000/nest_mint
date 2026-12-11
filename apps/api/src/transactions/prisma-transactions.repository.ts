@@ -140,7 +140,9 @@ export class PrismaTransactionsRepository implements TransactionsRepository {
           },
         ];
       })
-      .sort((a, b) => b.amountMinor - a.amountMinor || a.categoryName.localeCompare(b.categoryName));
+      .sort(
+        (a, b) => b.amountMinor - a.amountMinor || a.categoryName.localeCompare(b.categoryName),
+      );
   }
 
   async listBiggest(userId: string, month: string, limit: number): Promise<TransactionResponse[]> {

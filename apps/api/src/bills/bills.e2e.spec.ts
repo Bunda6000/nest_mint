@@ -650,7 +650,11 @@ describe.skipIf(!process.env.DATABASE_URL)('bills', () => {
       const kept = (
         await e2e.patch(`/bills/${bill.id}`, user, { actualAmountMinor: null }).expect(200)
       ).body as BillResponse;
-      expect(kept).toMatchObject({ actualAmountMinor: null, amountMinor: 4_500, invoiceRef: 'A-1' });
+      expect(kept).toMatchObject({
+        actualAmountMinor: null,
+        amountMinor: 4_500,
+        invoiceRef: 'A-1',
+      });
       const cleared = (
         await e2e.patch(`/bills/${bill.id}`, user, { invoiceRef: '   ' }).expect(200)
       ).body as BillResponse;

@@ -5,6 +5,7 @@
 **Context:** PennyPeak is going to Google Play as a Trusted Web Activity (a thin Android shell that opens the live site). Phones and the shell need the site to be an installable web app: a manifest, icons and a service worker. Service workers that store pages and scripts keep showing an old version of the app after a deploy, and every change to the app must show up straight away.
 
 **Decision:**
+
 - `public/manifest.webmanifest`: name and short name PennyPeak, `start_url` and `scope` `/`, `display: standalone`, the light theme colours (`#faf6ea`). All paths start at the site root and name no host, so the same files work on any domain (the own domain that the Play release needs comes later).
 - Icons are drawn from the in-app `Logo` (the house in a rounded dark square): `icons/icon-192.png` and `icon-512.png` (purpose `any`), `icons/maskable-192.png` and `maskable-512.png` (full bleed, the house inside the safe zone), `apple-touch-icon.png` (180 px), `favicon.ico` and `favicon.svg`. To change the logo, replace these files.
 - `public/sw.js` handles page loads only. It always goes to the network (with navigation preload, so it adds no wait) and, when the network fails, answers with `public/offline.html`. That page is the only thing it stores. Scripts, styles, pictures and API calls are never intercepted or stored. The offline page carries its own logo, styles and texts in the four languages, follows the saved theme and language, and reloads when the connection is back.
@@ -12,6 +13,7 @@
 - Bumping `CACHE` in `sw.js` is needed only when `offline.html` changes; the old copy is then deleted.
 
 **Consequences:**
+
 - A deploy shows up on the next page load, exactly as before: the browser's normal HTTP caching is the only caching.
 - The app does not work offline beyond the offline screen. Saving data offline would need a different design and is out of scope.
 - The Android shell can open the site and gets an offline screen instead of the browser's error page.

@@ -455,7 +455,11 @@ describe('createInstallment', () => {
     const error = await failure(
       service.createInstallment(
         A,
-        plan({ contractTotalMinor: 1_000_000, firstInstallmentMinor: 1, regularInstallmentMinor: 1 }),
+        plan({
+          contractTotalMinor: 1_000_000,
+          firstInstallmentMinor: 1,
+          regularInstallmentMinor: 1,
+        }),
       ),
     );
     expect(error.getStatus()).toBe(400);
