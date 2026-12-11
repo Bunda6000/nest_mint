@@ -32,6 +32,13 @@ afterEach(() => {
 });
 
 describe('AppShell', () => {
+  it('puts a feedback button beside the app name that opens the form from the current screen', () => {
+    renderShell();
+    const links = screen.getAllByRole('link', { name: 'Send feedback' });
+    // One in the phone's top bar, one beside the wordmark in the side menu.
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link.getAttribute('href')).toBe('/feedback');
+  });
   it('shows every screen in the main menu and marks the current one', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Main menu' });

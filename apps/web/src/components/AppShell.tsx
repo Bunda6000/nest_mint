@@ -183,16 +183,42 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
 
+  /** A speech-bubble icon next to the app name, on phones and in the side menu. */
+  const feedbackLink = (
+    <Link
+      to="/feedback"
+      state={{ from: pathname }}
+      aria-label={t('fb.link')}
+      title={t('fb.link')}
+      className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+      </svg>
+    </Link>
+  );
+
   return (
     <div className="min-h-screen">
       <div className="lg:pl-60">
         <OfflineBanner />
       </div>
-      <header className="flex items-center px-4 py-2 lg:hidden">
+      <header className="flex items-center justify-between px-4 py-2 lg:hidden">
         <span className="flex items-center gap-2">
           <Logo size={28} />
           <span className="font-display text-base font-bold tracking-tight">PennyPeak</span>
         </span>
+        {feedbackLink}
       </header>
 
       {open && (
@@ -209,6 +235,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p className="hidden items-center gap-2.5 px-2 lg:flex">
           <Logo size={34} />
           <span className="font-display text-[21px] font-bold tracking-tight">PennyPeak</span>
+          {feedbackLink}
         </p>
         <nav aria-label={t('nav.main')} className="mt-1 flex flex-col gap-1 lg:mt-6">
           {customising ? (
@@ -259,14 +286,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <div className="mt-4 flex flex-col gap-3 border-t pt-4 lg:mt-auto">
-          <Link
-            to="/feedback"
-            state={{ from: pathname }}
-            onClick={() => setOpen(false)}
-            className="flex min-h-11 items-center rounded-xl px-3 text-sm text-gray-700 hover:bg-gray-100"
-          >
-            {t('fb.link')}
-          </Link>
           <p className="truncate px-3 text-xs text-gray-600">{name}</p>
           <div className="flex items-center justify-between gap-2 px-3">
             <button
