@@ -22,7 +22,7 @@ function rememberChoice() {
 }
 
 const buttonClass =
-  'fixed right-4 bottom-[68px] z-30 flex size-[70px] items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8';
+  'pp-fab fixed right-4 bottom-[68px] z-30 flex size-[70px] items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-800 lg:right-8 lg:bottom-8';
 
 /**
  * The big green button. It opens the camera to scan a bill; the very first time it asks instead

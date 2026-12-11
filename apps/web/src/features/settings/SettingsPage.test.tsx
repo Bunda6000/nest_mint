@@ -89,3 +89,20 @@ describe('SettingsPage in Macedonian', () => {
     expect(screen.getByRole('button', { name: 'Одјавете се насекаде' })).toBeTruthy();
   });
 });
+
+describe('SettingsPage styles', () => {
+  it('offers the four styles beside the classic themes and applies the one picked', async () => {
+    localStorage.clear();
+    setLanguage('en');
+    renderPage();
+    for (const name of [/Frosted Peak/, /Minted/, /Paper Ledger/, /Peak Blocks/]) {
+      expect(screen.getByRole('radio', { name })).toBeTruthy();
+    }
+    await userEvent.click(screen.getByRole('radio', { name: /Frosted Peak/ }));
+    expect(document.documentElement.dataset.look).toBe('glass');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    await userEvent.click(screen.getByRole('radio', { name: /^Light/ }));
+    expect(document.documentElement.dataset.look).toBeUndefined();
+    localStorage.clear();
+  });
+});
