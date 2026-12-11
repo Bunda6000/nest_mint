@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { configureApp } from '../app.setup.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { hashToken } from './session.service.js';
+import { ROTATE_AFTER_MS, hashToken } from './session.service.js';
 
 const DOMAIN = '@session-test.example';
 const PASSWORD = 'correct-horse-battery';
@@ -162,7 +162,16 @@ describe.skipIf(!process.env.DATABASE_URL)('login, refresh, logout and /me', () 
     expect(blocked.body.error.code).toBe(ErrorCode.TooManyRequests);
   });
 
-  it('refresh issues a new session and rotates the cookie', async () => {
+  /** Makes the login token older than a day, so that its next use rotates it. */
+  async function ageRefreshToken(cookie: string): Promise<void> {
+    const raw = cookieHeader(cookie).slice('nm_refresh='.length);
+    await prisma.refreshToken.update({
+      where: { tokenHash: hashToken(raw) },
+      data: { createdAt: new Date(Date.now() - ROTATE_AFTER_MS - 60_000) },
+    });
+  }
+
+  it('refresh with a young token issues a new session and keeps the cookie', async () => {
     const { cookie } = await login(await newUser());
 
     const refreshed = await http()
@@ -171,7 +180,21 @@ describe.skipIf(!process.env.DATABASE_URL)('login, refresh, logout and /me', () 
       .expect(200);
     const token = (refreshed.body as SessionResponse).accessToken;
 
-    expect(refreshCookie(refreshed)).not.toBe(cookie);
+    expect(cookieHeader(refreshCookie(refreshed))).toBe(cookieHeader(cookie));
+    await http().get('/api/v1/me').set('Authorization', `Bearer ${token}`).expect(200);
+  });
+
+  it('refresh issues a new session and rotates the cookie once the token is a day old', async () => {
+    const { cookie } = await login(await newUser());
+    await ageRefreshToken(cookie);
+
+    const refreshed = await http()
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', cookieHeader(cookie))
+      .expect(200);
+    const token = (refreshed.body as SessionResponse).accessToken;
+
+    expect(cookieHeader(refreshCookie(refreshed))).not.toBe(cookieHeader(cookie));
     await http().get('/api/v1/me').set('Authorization', `Bearer ${token}`).expect(200);
   });
 
@@ -183,6 +206,7 @@ describe.skipIf(!process.env.DATABASE_URL)('login, refresh, logout and /me', () 
   it('replaying a rotated token revokes every session of the user', async () => {
     const email = await newUser();
     const { cookie: first } = await login(email);
+    await ageRefreshToken(first);
     const second = await http()
       .post('/api/v1/auth/refresh')
       .set('Cookie', cookieHeader(first))
