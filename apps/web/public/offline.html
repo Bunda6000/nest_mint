@@ -14,9 +14,9 @@
         --muted: #5e5846;
         --button-bg: #14110a;
         --button-text: #faf6ea;
-        --logo-bg: #14110a;
-        --logo-house: #f5f1e6;
-        --logo-door: #f2c14e;
+        --logo-bg: #36332e;
+        --logo-coin: #f2c14e;
+        --logo-line: #36332e;
       }
       :root[data-theme='dark'] {
         --bg: #000;
@@ -24,9 +24,9 @@
         --muted: #a8a294;
         --button-bg: #f2c14e;
         --button-text: #14110a;
-        --logo-bg: #f2c14e;
-        --logo-house: #14110a;
-        --logo-door: #14110a;
+        --logo-bg: #36332e;
+        --logo-coin: #f2c14e;
+        --logo-line: #36332e;
       }
       * {
         box-sizing: border-box;
@@ -91,20 +91,35 @@
   </head>
   <body>
     <main>
-      <svg width="64" height="64" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="10" style="fill: var(--logo-bg)" />
-        <path
-          d="M8 21v-9l8-5 8 5v9"
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" style="fill: var(--logo-bg)" />
+        <circle cx="32" cy="32" r="20.5" style="fill: var(--logo-coin)" />
+        <circle
+          cx="32"
+          cy="32"
+          r="18.2"
           fill="none"
-          style="stroke: var(--logo-house)"
-          stroke-width="2"
-          stroke-linejoin="round"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-dasharray="0 3.1765"
+          stroke-opacity="0.35"
+          style="stroke: var(--logo-line)"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r="15.6"
+          fill="none"
+          stroke-opacity="0.22"
+          stroke-width="1"
+          style="stroke: var(--logo-line)"
         />
         <path
-          d="M12 21v-5h8v5"
+          d="M17.5 39.5 C21 38 23.5 33.5 25.5 29.5 C27.5 25.5 29 22.5 31 22.5 C33 22.5 34.5 25.5 36.3 28.8 C37.3 30.5 38.6 31 40.2 30.2 C42.3 32 44 36 46.5 39.5"
           fill="none"
-          style="stroke: var(--logo-door)"
-          stroke-width="2"
+          style="stroke: var(--logo-line)"
+          stroke-width="3.2"
+          stroke-linecap="round"
           stroke-linejoin="round"
         />
       </svg>
