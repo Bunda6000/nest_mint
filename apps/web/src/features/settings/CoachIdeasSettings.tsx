@@ -8,6 +8,7 @@ import {
 } from '@pennypeak/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { MultiSelect } from '../../components/MultiSelect';
 import { useT } from '../../i18n/translate';
 import { formatMoney } from '../../money';
 import { useAuth } from '../auth/AuthContext';
@@ -75,17 +76,6 @@ export function CoachIdeasSettings() {
     }
   }
 
-  const toggle = (id: string) => {
-    if (!settings) return;
-    const has = settings.excludedCategoryIds.includes(id);
-    void save({
-      ...settings,
-      excludedCategoryIds: has
-        ? settings.excludedCategoryIds.filter((x) => x !== id)
-        : [...settings.excludedCategoryIds, id],
-    });
-  };
-
   const countText = (level: IdeaLevel) => {
     const n = ideas?.counts[level];
     if (n === undefined) return '';
@@ -152,25 +142,18 @@ export function CoachIdeasSettings() {
           </p>
 
           {categories.length > 0 && (
-            <fieldset className="mt-4" disabled={saving}>
-              <legend className="text-sm font-medium text-gray-700">{t('coach.set.never')}</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {categories.map((c) => (
-                  <label
-                    key={c.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={settings.excludedCategoryIds.includes(c.id)}
-                      onChange={() => toggle(c.id)}
-                      className="size-5 shrink-0 accent-emerald-700"
-                    />
-                    <span className="text-sm text-gray-900">{category(c.name)}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <div className="mt-4">
+              <MultiSelect
+                label={t('coach.set.never')}
+                options={categories.map((c) => ({ value: c.id, label: category(c.name) }))}
+                value={settings.excludedCategoryIds}
+                onChange={(ids) => void save({ ...settings, excludedCategoryIds: ids })}
+                emptyText={t('coach.set.neverNone')}
+                manyText={(n) => t('coach.set.neverMany', { n })}
+                removeLabel={(name) => t('coach.set.neverRemove', { name })}
+                disabled={saving}
+              />
+            </div>
           )}
         </>
       )}

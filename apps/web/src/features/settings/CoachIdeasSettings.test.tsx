@@ -63,11 +63,15 @@ describe('CoachIdeasSettings', () => {
     expect(screen.getByText('At this level you would see 4 ideas right now.')).toBeTruthy();
   });
 
-  it('lists active categories with the excluded ones ticked', async () => {
+  it('shows the excluded categories as chips and ticked boxes in the dropdown', async () => {
     renderIt();
-    expect(
-      ((await screen.findByRole('checkbox', { name: 'Groceries' })) as HTMLInputElement).checked,
-    ).toBe(true);
+    const button = await screen.findByRole('button', { name: 'Never suggest cuts in' });
+    expect(button.textContent).toContain('Groceries');
+    expect(screen.getByRole('button', { name: 'Remove Groceries' })).toBeTruthy();
+    await userEvent.click(button);
+    expect((screen.getByRole('checkbox', { name: 'Groceries' }) as HTMLInputElement).checked).toBe(
+      true,
+    );
     expect(
       (screen.getByRole('checkbox', { name: 'Restaurants' }) as HTMLInputElement).checked,
     ).toBe(false);
@@ -88,7 +92,8 @@ describe('CoachIdeasSettings', () => {
 
   it('saves a ticked category together with the level', async () => {
     renderIt();
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Restaurants' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Never suggest cuts in' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Restaurants' }));
     await waitFor(() =>
       expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/insights/settings', {
         level: 'balanced',
@@ -111,5 +116,16 @@ describe('CoachIdeasSettings', () => {
     auth.authedGet.mockRejectedValue(new Error('offline'));
     renderIt();
     expect((await screen.findByRole('alert')).textContent).toContain('Could not load');
+  });
+
+  it('removes a category with its chip', async () => {
+    renderIt();
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Groceries' }));
+    await waitFor(() =>
+      expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/insights/settings', {
+        level: 'balanced',
+        excludedCategoryIds: [],
+      }),
+    );
   });
 });

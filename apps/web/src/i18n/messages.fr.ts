@@ -356,6 +356,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'coach.set.count.one': 'À ce niveau, vous verriez 1 idée pour l’instant.',
   'coach.set.count.other': 'À ce niveau, vous verriez {n} idées pour l’instant.',
   'coach.set.never': 'Ne jamais proposer de réduction sur',
+  'coach.set.neverNone': 'Aucune catégorie',
+  'coach.set.neverMany': '{n} catégories',
+  'coach.set.neverRemove': 'Retirer {name}',
   'coach.set.note':
     'Les changements s’appliquent tout de suite. Les idées écartées restent écartées.',
   'coach.set.saved': 'Enregistré.',
