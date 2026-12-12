@@ -345,6 +345,8 @@ export function BankImportPage() {
                         <CategorySelect
                           id={`g-${group.id}`}
                           groups={data.groups}
+                          allGroups={data.allGroups}
+                          onCreate={data.addCategory}
                           value={answerOf(group)}
                           onChange={(value) => setAnswers((a) => ({ ...a, [group.id]: value }))}
                           extra={[

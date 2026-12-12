@@ -55,6 +55,12 @@ export function parseAmount(raw: string): number | null {
   return negative ? -value : value;
 }
 
+/** A cell that is a number (with an optional sign, thousands marks or a currency), not text with a digit in it. */
+const isMoney = (cell: string) =>
+  /^[()+\-−–]?\s*\d[\d\s.,']*\)?-?\s*(mkd|ден\.?|eur|€|usd|\$)?$/i.test(cell.trim()) &&
+  parseDate(cell) === null &&
+  parseAmount(cell) !== null;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** A day as "YYYY-MM-DD" from d.m.yyyy, d/m/yyyy, d-m-yyyy or yyyy-mm-dd (day first, as in Macedonia). */
@@ -86,21 +92,68 @@ const HEADERS = {
   description:
     /desc|opis|опис|namena|намена|naziv|назив|detail|payee|merchant|counterpart|partner|primatel|прим|цел|memo|narrat|објаснување/i,
   amount: /^(amount|iznos|износ|suma|сума|vrednost|вредност)/i,
-  debit: /debit|дебит|isplata|исплата|rashod|расход|должи|outflow|withdraw|paid out|задолж|трошок/i,
-  credit: /credit|кредит|uplata|уплата|prihod|приход|побарува|inflow|deposit|paid in|одобр/i,
+  debit:
+    /debit|дебит|isplata|исплата|rashod|расход|должи|должењ|outflow|withdraw|paid out|задолж|zaduz|товар|трошок|teret/i,
+  credit:
+    /credit|кредит|uplata|уплата|prihod|приход|побарува|inflow|deposit|paid in|одобр|во\s*корист|u\s*korist|в\s*корист/i,
 } as const;
+
+/**
+ * Two money columns where a line fills one or the other (debit and credit), found by what the
+ * cells hold. A running balance fills every line, so it is never taken for one of them.
+ * The column filled on more lines is the debit: most lines on a personal account are spending.
+ */
+function twinColumns(
+  rows: string[][],
+  map: Pick<ColumnMap, 'firstRow' | 'date' | 'description'>,
+  mustInclude = -1,
+): { debit: number; credit: number } | null {
+  const body = rows.slice(map.firstRow, map.firstRow + 600).filter((r) => {
+    return parseDate(r[map.date] ?? '') !== null;
+  });
+  if (body.length < 4) return null;
+  const width = Math.max(0, ...body.map((r) => r.length));
+  const filled = new Map<number, Set<number>>();
+  for (let i = 0; i < width; i++) {
+    if (i === map.date || i === map.description) continue;
+    const set = new Set<number>();
+    body.forEach((r, k) => {
+      const cell = r[i] ?? '';
+      if (isMoney(cell) && parseAmount(cell)) set.add(k);
+    });
+    if (set.size >= 2) filled.set(i, set);
+  }
+  let best: { debit: number; credit: number; union: number } | null = null;
+  const indexes = [...filled.keys()];
+  for (const a of indexes) {
+    for (const b of indexes) {
+      if (b <= a || (mustInclude >= 0 && a !== mustInclude && b !== mustInclude)) continue;
+      const sa = filled.get(a)!;
+      const sb = filled.get(b)!;
+      let both = 0;
+      for (const k of sa) if (sb.has(k)) both++;
+      const union = sa.size + sb.size - both;
+      if (both / union > 0.1 || union < body.length * 0.6) continue;
+      if (best && best.union >= union) continue;
+      best = sb.size > sa.size ? { debit: b, credit: a, union } : { debit: a, credit: b, union };
+    }
+  }
+  return best && { debit: best.debit, credit: best.credit };
+}
 
 /** Finds which column is which, from the header row when there is one, else from what the cells look like. */
 export function detectColumns(rows: string[][]): ColumnMap | null {
   const width = Math.max(0, ...rows.slice(0, 20).map((r) => r.length));
   for (let h = 0; h < Math.min(rows.length, 15); h++) {
     const cells = rows[h]!;
-    const find = (re: RegExp) => cells.findIndex((c) => re.test(c));
+    const find = (test: RegExp | ((c: string) => boolean)) =>
+      cells.findIndex((c) => (typeof test === 'function' ? test(c) : test.test(c)));
     const date = find(HEADERS.date);
     if (date < 0) continue;
-    const amount = find(HEADERS.amount);
-    const debit = find(HEADERS.debit);
-    const credit = find(HEADERS.credit);
+    const debit = find((c) => HEADERS.debit.test(c));
+    const credit = find((c) => HEADERS.credit.test(c));
+    // "Износ на должење" is a debit column, not the one signed amount.
+    const amount = cells.findIndex((c, i) => i !== debit && i !== credit && HEADERS.amount.test(c));
     if (amount < 0 && debit < 0 && credit < 0) continue;
     let description = find(HEADERS.description);
     if (description < 0 || description === date) {
@@ -109,7 +162,13 @@ export function detectColumns(rows: string[][]): ColumnMap | null {
       );
     }
     if (description < 0) continue;
-    return { firstRow: h + 1, date, description, amount, debit, credit };
+    const found = { firstRow: h + 1, date, description, amount, debit, credit };
+    if (debit < 0 && credit < 0) {
+      // One amount column by its header, but a twin beside it: really debit and credit.
+      const twin = twinColumns(rows, found, amount);
+      if (twin) return { ...found, amount: -1, ...twin };
+    }
+    return found;
   }
   // No header: guess from content.
   const body = rows.slice(0, 30);
@@ -119,7 +178,7 @@ export function detectColumns(rows: string[][]): ColumnMap | null {
       (_, i) => body.filter((r) => r[i] !== undefined && test(r[i]!)).length,
     );
   const dates = score((c) => parseDate(c) !== null);
-  const numbers = score((c) => parseAmount(c) !== null && /\d/.test(c) && parseDate(c) === null);
+  const numbers = score(isMoney);
   const date = dates.indexOf(Math.max(...dates));
   const amount = numbers.indexOf(Math.max(...numbers));
   if (date < 0 || amount < 0 || dates[date]! < 2 || numbers[amount]! < 2) return null;
@@ -128,7 +187,9 @@ export function detectColumns(rows: string[][]): ColumnMap | null {
   );
   const description = textLen.indexOf(Math.max(...textLen));
   if (description < 0 || textLen[description] === 0) return null;
-  return { firstRow: 0, date, description, amount, debit: -1, credit: -1 };
+  const found = { firstRow: 0, date, description, amount, debit: -1, credit: -1 };
+  const twin = twinColumns(rows, found);
+  return twin ? { ...found, amount: -1, ...twin } : found;
 }
 
 /**

@@ -65,7 +65,8 @@ describe('Scan a bill or invoice: PDF', () => {
     expect(screen.getByText(/Invoice number 100000000001/)).toBeTruthy();
     expect((screen.getByLabelText('Total') as HTMLInputElement).value).toBe('4520');
 
-    await userEvent.selectOptions(screen.getByLabelText(/which category/i), 'c1');
+    await userEvent.click(screen.getByLabelText(/which category/i));
+    await userEvent.click(screen.getByRole('option', { name: 'Phone' }));
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
     // The expense is sent a few seconds after the tap, so it can be taken back; leaving sends it.
     expect(await screen.findByText(/^Saved ·/)).toBeTruthy();
@@ -205,6 +206,6 @@ describe('Scan a bill: suggested category', () => {
     await uploadInvoice();
 
     expect(await screen.findByText(/Suggested from “/)).toBeTruthy();
-    expect((screen.getByLabelText(/which category/i) as HTMLSelectElement).value).toBe('c1');
+    expect(screen.getByLabelText(/which category/i).textContent).toContain('Phone');
   });
 });

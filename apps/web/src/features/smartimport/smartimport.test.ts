@@ -98,6 +98,64 @@ describe('bank statements', () => {
     expect(detectColumns(rows)).toMatchObject({ firstRow: 0, date: 0, amount: 2, description: 1 });
   });
 
+  describe('debit and credit as two unsigned columns', () => {
+    const lines = (n: number) =>
+      Array.from({ length: n }, (_, i) => {
+        const day = String(i + 1).padStart(2, '0');
+        return i % 5 === 4
+          ? `${day}.11.2026;Плата Acme;0,00;60.000,00;90.000,00`
+          : `${day}.11.2026;POS TINEX ${i};${(i + 1) * 100},00;0,00;90.000,00`;
+      });
+
+    it('reads "Износ на должење" and "Износ на побарување" as debit and credit', () => {
+      const rows = parseCsv(
+        ['Датум;Опис;Износ на должење;Износ на побарување;Салдо', ...lines(10)].join('\n'),
+      );
+      const map = detectColumns(rows)!;
+      expect(map).toMatchObject({ amount: -1, debit: 2, credit: 3 });
+      const read = readBankRows(rows, map);
+      expect(read.filter((r) => r.amount < 0)).toHaveLength(8);
+      expect(read.filter((r) => r.amount > 0).map((r) => r.amount)).toEqual([6000000, 6000000]);
+      expect(hasNoSigns(read)).toBe(false);
+    });
+
+    it('treats two columns with the same header as debit and credit when lines fill one or the other', () => {
+      const rows = parseCsv(['Датум;Опис;Износ;Износ;Салдо', ...lines(10)].join('\n'));
+      const map = detectColumns(rows)!;
+      expect(map).toMatchObject({ amount: -1, debit: 2, credit: 3 });
+    });
+
+    it('finds the pair with no header at all, the busier column being spending', () => {
+      const rows = parseCsv(lines(10).join('\n'));
+      const map = detectColumns(rows)!;
+      expect(map).toMatchObject({ firstRow: 0, amount: -1, debit: 2, credit: 3 });
+    });
+
+    it('puts the busier column first even when it is on the right', () => {
+      const rows = parseCsv(
+        Array.from({ length: 8 }, (_, i) =>
+          i < 2
+            ? `0${i + 1}.11.2026;Плата;5.000,00;`
+            : `0${i + 1}.11.2026;POS ${i};;${(i + 1) * 10},00`,
+        ).join('\n'),
+      );
+      expect(detectColumns(rows)).toMatchObject({ debit: 3, credit: 2 });
+    });
+
+    it('does not take a running balance for a second amount column', () => {
+      const rows = parseCsv(
+        [
+          'Date,Description,Amount,Balance',
+          ...Array.from(
+            { length: 8 },
+            (_, i) => `2026-11-0${i + 1},Shop ${i},-${i + 1}0.00,900.00`,
+          ),
+        ].join('\n'),
+      );
+      expect(detectColumns(rows)).toMatchObject({ amount: 2, debit: -1, credit: -1 });
+    });
+  });
+
   it('flips unsigned amounts when told they are spending', () => {
     const rows = parseCsv('Date,Description,Amount\n2026-11-05,Coffee,100');
     const map = detectColumns(rows)!;
