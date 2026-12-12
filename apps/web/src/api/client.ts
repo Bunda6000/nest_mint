@@ -79,12 +79,17 @@ export function apiGet<T>(path: string, token?: string): Promise<T> {
 export function apiSend<T>(
   method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   path: string,
-  body: unknown = {},
+  body?: unknown,
   token?: string,
 ): Promise<T> {
-  // A DELETE carries no body.
-  if (method === 'DELETE') return request<T>(method, path, token ? { token } : {});
-  return request<T>(method, path, token ? { body, token } : { body });
+  // Most DELETEs name what to remove in the address and send nothing. Deleting the account is the
+  // exception: it carries the password, and without the body the server cannot check it.
+  // The other methods send an empty object when no body is given.
+  const payload = body === undefined && method !== 'DELETE' ? {} : body;
+  return request<T>(method, path, {
+    ...(payload !== undefined ? { body: payload } : {}),
+    ...(token ? { token } : {}),
+  });
 }
 
 export function apiPost<T>(path: string, body: unknown = {}, token?: string): Promise<T> {
