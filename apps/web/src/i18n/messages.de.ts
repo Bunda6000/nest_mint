@@ -371,6 +371,7 @@ export const de: Partial<Record<MessageKey, string>> = {
   'push.denied':
     'Das Handy hat Benachrichtigungen nicht erlaubt. Du kannst sie in den Browser- oder App-Einstellungen erlauben.',
   'push.failed': 'Das hat nicht geklappt. Versuch es noch einmal.',
+  'push.gone': 'Dieses Handy ist nicht mehr angemeldet. Schalte die Hinweise bitte neu ein.',
   'push.unsupported':
     'Dieser Browser kann keine Benachrichtigungen zeigen. Meist hilft es, PennyPeak über Chrome auf Android zu installieren.',
   'push.note':

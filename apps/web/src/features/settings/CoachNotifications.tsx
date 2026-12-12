@@ -99,10 +99,13 @@ export function CoachNotifications() {
     setMessage(null);
     try {
       const { delivered } = await authedSend<{ delivered: number }>('POST', '/push/test');
-      setMessage({
-        text: delivered > 0 ? t('push.testSent') : t('push.failed'),
-        ok: delivered > 0,
-      });
+      if (delivered > 0) {
+        setMessage({ text: t('push.testSent'), ok: true });
+      } else {
+        // Nobody received it: the push service dropped this phone. Offer "Turn on" again.
+        setView((current) => (current.kind === 'ready' ? { ...current, on: false } : current));
+        setMessage({ text: t('push.gone'), ok: false });
+      }
     } catch {
       setMessage({ text: t('push.failed'), ok: false });
     } finally {

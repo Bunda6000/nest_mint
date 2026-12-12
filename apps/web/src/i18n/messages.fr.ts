@@ -373,6 +373,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'push.denied':
     'Le téléphone n’a pas autorisé les notifications. Vous pouvez les autoriser dans les réglages du navigateur ou de l’application.',
   'push.failed': 'Cela n’a pas fonctionné. Réessayez.',
+  'push.gone': 'Ce téléphone n’est plus enregistré. Réactivez les notifications.',
   'push.unsupported':
     'Ce navigateur ne peut pas afficher de notifications. Installer PennyPeak depuis Chrome sur Android règle souvent le problème.',
   'push.note':

@@ -360,6 +360,7 @@ export const en = {
   'push.denied':
     'The phone did not allow notifications. You can allow them in the browser or app settings.',
   'push.failed': 'That did not work. Try again.',
+  'push.gone': 'This phone is no longer registered. Turn notifications on again.',
   'push.unsupported':
     'This browser cannot show notifications. Installing PennyPeak from Chrome on Android usually fixes this.',
   'push.note':
@@ -1365,6 +1366,7 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'push.denied':
     'Телефонот не дозволи известувања. Можете да ги дозволите во поставките на прелистувачот или апликацијата.',
   'push.failed': 'Не успеа. Обидете се повторно.',
+  'push.gone': 'Овој телефон повеќе не е регистриран. Вклучете ги известувањата повторно.',
   'push.unsupported':
     'Овој прелистувач не може да прикажува известувања. Инсталирањето на PennyPeak од Chrome на Android обично го решава тоа.',
   'push.note':
