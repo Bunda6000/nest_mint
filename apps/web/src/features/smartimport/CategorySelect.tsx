@@ -16,6 +16,8 @@ interface Props {
   onCreate?: (groupId: string, name: string) => Promise<CategoryResponse>;
   /** With this, the group choice also offers "+ New group…". */
   onCreateGroup?: (name: string) => Promise<GroupResponse>;
+  /** Colours the field: nothing chosen yet, filled in by the app, or chosen by the person. */
+  tone?: 'empty' | 'suggested' | 'set';
 }
 
 const NEW_GROUP = '__new-group__';
@@ -24,6 +26,13 @@ const NEW_GROUP = '__new-group__';
 function plain(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
+
+const TONES = {
+  none: 'border-gray-300',
+  empty: 'border-amber-500 bg-amber-50',
+  suggested: 'border-sky-500 bg-sky-50',
+  set: 'border-emerald-600 bg-emerald-50',
+} as const;
 
 const ROW =
   'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-gray-900 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500';
@@ -42,6 +51,7 @@ export function CategorySelect({
   allGroups,
   onCreate,
   onCreateGroup,
+  tone,
 }: Props) {
   const { t, category: label } = useT();
   const [open, setOpen] = useState(false);
@@ -168,11 +178,12 @@ export function CategorySelect({
         ref={trigger}
         type="button"
         id={id}
+        data-tone={tone}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => (open ? close() : openList())}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2 text-left"
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3 py-2 text-left ${TONES[tone ?? 'none']}`}
       >
         <span className={selected ? '' : 'text-gray-600'}>{selected || placeholder}</span>
         <span aria-hidden="true" className={`text-gray-500 transition ${open ? 'rotate-180' : ''}`}>

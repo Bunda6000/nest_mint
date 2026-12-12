@@ -22,3 +22,7 @@ Similar means every word of the shorter key appears in the longer key, at least 
 - Fewer repeated questions; the number still open drops as soon as one family member is answered.
 - A wrong guess shows its reason and costs one tap to change. Saving with "remember" stores the choice shown, as before.
 - The matching is local, pure and tested in `similarMerchant.test.ts`.
+
+## Colours
+
+The category field of each bank line is coloured by who filled it: amber when nothing is chosen yet, blue when the app filled it in (a saved rule, a similar name, a word in the name, or money in as income), green when the person chose it. A small legend above the list names the three colours. The colours are drawn with the field's `data-tone` and have a rule for the glass look in `looks.css`.

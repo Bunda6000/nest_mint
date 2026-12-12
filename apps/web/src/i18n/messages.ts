@@ -489,6 +489,9 @@ export const en = {
   'bank.nothing': 'No transactions in this period.',
   'bank.questions': 'Tell me what these are ({n} left)',
   'bank.allAnswered': 'Everything is sorted. Check and save.',
+  'bank.legendEmpty': 'Needs your answer',
+  'bank.legendSuggested': 'Suggested by the app',
+  'bank.legendSet': 'Your choice',
   'bank.missing':
     '{n} still need a category. Choose one for each marked line, or pick “Don’t import”.',
   'bank.lines': '{n} transactions',
@@ -1545,6 +1548,9 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'bank.nothing': 'Нема трансакции во овој период.',
   'bank.questions': 'Кажете ми што се овие (уште {n})',
   'bank.allAnswered': 'Сè е подредено. Проверете и зачувајте.',
+  'bank.legendEmpty': 'Чека ваш одговор',
+  'bank.legendSuggested': 'Предлог од апликацијата',
+  'bank.legendSet': 'Ваш избор',
   'bank.missing':
     'Уште {n} немаат категорија. Изберете за секоја означена ставка или „Не увезувај“.',
   'bank.lines': '{n} трансакции',

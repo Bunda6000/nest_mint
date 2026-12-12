@@ -507,6 +507,9 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'bank.nothing': 'Aucune opération sur cette période.',
   'bank.questions': 'Dites-moi ce que c’est ({n} restantes)',
   'bank.allAnswered': 'Tout est classé. Vérifiez et enregistrez.',
+  'bank.legendEmpty': 'Attend votre réponse',
+  'bank.legendSuggested': 'Suggéré par l’appli',
+  'bank.legendSet': 'Votre choix',
   'bank.missing':
     '{n} n’ont pas encore de catégorie. Choisissez-en une pour chaque ligne marquée ou « Ne pas importer ».',
   'bank.lines': '{n} opérations',

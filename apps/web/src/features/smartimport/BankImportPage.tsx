@@ -141,6 +141,9 @@ export function BankImportPage() {
     return { value: '', why: '' };
   };
   const answerOf = (group: Group) => answers[group.id] ?? prefill(group).value;
+  /** Amber: still to answer. Blue: filled in by the app. Green: chosen by the person. */
+  const toneOf = (group: Group): 'empty' | 'suggested' | 'set' =>
+    answerOf(group) === '' ? 'empty' : answers[group.id] === undefined ? 'suggested' : 'set';
   /** The small note after the date: where an answer that the person has not touched came from. */
   const hint = (group: Group): string => {
     if (answers[group.id] !== undefined) return '';
@@ -365,19 +368,26 @@ export function BankImportPage() {
               <p className="text-sm font-medium text-gray-800">
                 {open.length > 0 ? t('bank.questions', { n: open.length }) : t('bank.allAnswered')}
               </p>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-700">
+                {(
+                  [
+                    ['empty', 'bank.legendEmpty', 'bg-amber-500'],
+                    ['suggested', 'bank.legendSuggested', 'bg-sky-500'],
+                    ['set', 'bank.legendSet', 'bg-emerald-600'],
+                  ] as const
+                ).map(([tone, key, dot]) => (
+                  <li key={tone} className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className={`size-2.5 rounded-full ${dot}`} />
+                    {t(key)}
+                  </li>
+                ))}
+              </ul>
               <ul className="mt-3 divide-y divide-gray-100">
                 {groups.map((group) => {
                   const total = group.rows.reduce((s, r) => s + Math.abs(r.amount), 0);
                   const first = group.rows[0]!;
                   return (
-                    <li
-                      key={group.id}
-                      className={`py-3 ${
-                        tried && answerOf(group) === ''
-                          ? '-mx-2 rounded-xl border border-amber-400 bg-amber-50/10 px-2'
-                          : ''
-                      }`}
-                    >
+                    <li key={group.id} className="py-3">
                       <div className="flex items-start justify-between gap-3">
                         <p className="min-w-0 break-words text-sm font-medium">{group.label}</p>
                         <p className="shrink-0 text-sm tabular-nums">
@@ -400,6 +410,7 @@ export function BankImportPage() {
                           onCreate={data.addCategory}
                           onCreateGroup={data.addGroup}
                           value={answerOf(group)}
+                          tone={toneOf(group)}
                           onChange={(value) => setAnswers((a) => ({ ...a, [group.id]: value }))}
                           extra={[
                             ...(group.type === 'income'

@@ -343,3 +343,18 @@
     bottom: calc(86px + env(safe-area-inset-bottom));
   }
 }
+
+/* The category field of a bank line shows who filled it: amber still to answer, blue the app's
+   suggestion, green the person's own choice. Placed after the glass field rule so it wins. */
+[data-look='glass'] .rounded-xl.bg-white[data-tone='empty'] {
+  background-color: rgb(245 158 11 / 0.2);
+  border-color: rgb(251 191 36 / 0.95);
+}
+[data-look='glass'] .rounded-xl.bg-white[data-tone='suggested'] {
+  background-color: rgb(56 189 248 / 0.18);
+  border-color: rgb(125 211 252 / 0.85);
+}
+[data-look='glass'] .rounded-xl.bg-white[data-tone='set'] {
+  background-color: rgb(52 211 153 / 0.16);
+  border-color: rgb(110 231 183 / 0.8);
+}
