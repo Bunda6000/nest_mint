@@ -8,6 +8,35 @@ export interface CategorySpend {
   amountMinor: Money;
 }
 
+/**
+ * The numbers behind an idea's wording, so the app can write the sentences in the person's own
+ * language and currency. All amounts are in hundredths. Which fields are set depends on `kind`.
+ */
+export interface IdeaParams {
+  /** trim: the suggested cut per month. */
+  cutMinor?: number;
+  /** trim, top: the recent monthly average of the category. */
+  avgMinor?: number;
+  /** trim: how many complete months the average covers. */
+  months?: number;
+  /** trim: the cut as a percentage of the average (15). */
+  cutPercent?: number;
+  /** rising: the level before, and how much it went up (amount and percent). */
+  earlierAvgMinor?: number;
+  riseMinor?: number;
+  risePercent?: number;
+  /** unusual: last month, the usual level, and the difference. */
+  lastMinor?: number;
+  usualMinor?: number;
+  excessMinor?: number;
+  /** top: all spending per month, the category's share of it (percent), and a 10% cut in money. */
+  totalMinor?: number;
+  sharePercent?: number;
+  tenthMinor?: number;
+  /** Why the idea cleared its bar: the amount, the bar, the bar as a percent of income. */
+  bar?: { amountMinor: number; barMinor: number; percent: number; estimated: boolean };
+}
+
 export interface SavingsIdea {
   /** Stable per kind and category, so the screen can key on it. */
   id: string;
@@ -20,6 +49,8 @@ export interface SavingsIdea {
   why: string;
   /** How the saving was worked out. */
   method: string;
+  /** The numbers behind the three texts above, for writing them in another language. */
+  params: IdeaParams;
   /** What it would save per month if followed; 0 for information only. */
   monthlyImpactMinor: Money;
   yearlyImpactMinor: Money;
@@ -148,6 +179,12 @@ export function savingsIdeas(
   // The reason an idea cleared its bar, so no suggestion is a black box.
   const barNote = (amount: number, bar: number, barShare: number) =>
     `Raised because ${money(amount)} is above ${money(bar)}, ${percent(barShare)} of ${basis}.`;
+  const barParams = (amount: number, bar: number, barShare: number) => ({
+    amountMinor: Math.round(amount),
+    barMinor: Math.round(bar),
+    percent: Math.round(barShare * 1000) / 10,
+    estimated: !usesIncome,
+  });
 
   for (const [id, name] of names) {
     if (excluded.has(id)) continue;
@@ -163,6 +200,13 @@ export function savingsIdeas(
         title: `Spend ${money(cut)} less a month on ${name}`,
         why: `You spend about ${money(recentAvg)} a month on ${name} (average of ${recentMonths.length} month${recentMonths.length === 1 ? '' : 's'}). It is a category where a small cut is easy to live with. ${barNote(recentAvg, bars.trimMinor, share.trim)}`,
         method: `${TRIM_SHARE * 100}% of ${money(recentAvg)} = ${money(cut)} a month; × 12 = ${money(cut * 12)} a year.`,
+        params: {
+          cutMinor: cut,
+          avgMinor: Math.round(recentAvg),
+          months: recentMonths.length,
+          cutPercent: TRIM_SHARE * 100,
+          bar: barParams(recentAvg, bars.trimMinor, share.trim),
+        },
         monthlyImpactMinor: cut,
         yearlyImpactMinor: cut * 12,
       });
@@ -180,6 +224,13 @@ export function savingsIdeas(
           title: `${name} is rising: back to the old level saves ${money(r)} a month`,
           why: `${name} went from about ${money(earlierAvg)} a month to ${money(recentAvg)} (+${Math.round((rise / earlierAvg) * 100)}%). ${barNote(rise, bars.riseMinor, share.rise)}`,
           method: `${money(recentAvg)} − ${money(earlierAvg)} = ${money(r)} a month; × 12 = ${money(r * 12)} a year.`,
+          params: {
+            avgMinor: Math.round(recentAvg),
+            earlierAvgMinor: Math.round(earlierAvg),
+            riseMinor: r,
+            risePercent: Math.round((rise / earlierAvg) * 100),
+            bar: barParams(rise, bars.riseMinor, share.rise),
+          },
           monthlyImpactMinor: r,
           yearlyImpactMinor: r * 12,
         });
@@ -198,6 +249,12 @@ export function savingsIdeas(
           title: `${name} was unusually high last month`,
           why: `Last month you spent ${money(last)} on ${name}, against a usual ${money(usual)}. ${barNote(excess, bars.excessMinor, share.excess)}`,
           method: `${money(last)} − ${money(usual)} = ${money(excess)} above usual. If it was a one-off, nothing to do; if it repeats, it is the saving to chase.`,
+          params: {
+            lastMinor: Math.round(last),
+            usualMinor: Math.round(usual),
+            excessMinor: Math.round(excess),
+            bar: barParams(excess, bars.excessMinor, share.excess),
+          },
           monthlyImpactMinor: 0,
           yearlyImpactMinor: 0,
         });
@@ -220,6 +277,12 @@ export function savingsIdeas(
       title: `${name} is your biggest cost`,
       why: `${money(top.amount)} a month is ${Math.round((top.amount / recentTotal) * 100)}% of your spending.`,
       method: `${money(top.amount)} ÷ ${money(recentTotal)} = ${Math.round((top.amount / recentTotal) * 100)}%. A 10% cut here would save ${money(top.amount * 0.1)} a month.`,
+      params: {
+        avgMinor: Math.round(top.amount),
+        totalMinor: Math.round(recentTotal),
+        sharePercent: Math.round((top.amount / recentTotal) * 100),
+        tenthMinor: Math.round(top.amount * 0.1),
+      },
       monthlyImpactMinor: 0,
       yearlyImpactMinor: 0,
     });

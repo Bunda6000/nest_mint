@@ -382,6 +382,29 @@ export const de: Partial<Record<MessageKey, string>> = {
   'data.income': 'Einnahmen herunterladen',
   'data.done': '{n} Zeilen heruntergeladen.',
   'data.failed': 'Der Download hat nicht geklappt. Versuch es noch einmal.',
+  'idea.months.one': '{n} Monat',
+  'idea.months.other': '{n} Monate',
+  'idea.bar.income':
+    'Vorgeschlagen, weil {amount} über {bar} liegt, das sind {pct} % deines Einkommens.',
+  'idea.bar.estimated':
+    'Vorgeschlagen, weil {amount} über {bar} liegt, das sind {pct} % deines Einkommens, geschätzt aus deinen Ausgaben.',
+  'idea.trim.title': 'Gib {cut} weniger im Monat für {name} aus',
+  'idea.trim.why':
+    'Du gibst etwa {avg} im Monat für {name} aus (Durchschnitt aus {months}). Hier lässt sich eine kleine Kürzung leicht verkraften. {bar}',
+  'idea.trim.method': '{share} % von {avg} = {cut} im Monat; × 12 = {year} im Jahr.',
+  'idea.rising.title': '{name} steigt: zurück auf das alte Niveau spart {r} im Monat',
+  'idea.rising.why':
+    '{name} ist von etwa {earlier} im Monat auf {recent} gestiegen (+{pct} %). {bar}',
+  'idea.rising.method': '{recent} − {earlier} = {r} im Monat; × 12 = {year} im Jahr.',
+  'idea.unusual.title': '{name} war letzten Monat ungewöhnlich hoch',
+  'idea.unusual.why':
+    'Letzten Monat hast du {last} für {name} ausgegeben, üblich sind {usual}. {bar}',
+  'idea.unusual.method':
+    '{last} − {usual} = {excess} über dem Üblichen. War es einmalig, ist nichts zu tun; wiederholt es sich, lohnt sich hier das Sparen.',
+  'idea.top.title': '{name} ist dein größter Kostenpunkt',
+  'idea.top.why': '{amount} im Monat sind {pct} % deiner Ausgaben.',
+  'idea.top.method':
+    '{amount} ÷ {total} = {pct} %. Eine Kürzung um 10 % würde hier {tenth} im Monat sparen.',
   'push.unsupported':
     'Dieser Browser kann keine Benachrichtigungen zeigen. Meist hilft es, PennyPeak über Chrome auf Android zu installieren.',
   'push.note':

@@ -47,6 +47,24 @@ export interface HistoryResponse {
 export type SavingsIdeaKind = 'trim' | 'rising' | 'unusual' | 'top';
 
 /** One suggestion from the rules in the finance engine, always with the numbers behind it (NM-70). */
+/** The numbers behind an idea's wording (see the finance engine), so the app can write it in the person's language. */
+export interface SavingsIdeaParams {
+  cutMinor?: number;
+  avgMinor?: number;
+  months?: number;
+  cutPercent?: number;
+  earlierAvgMinor?: number;
+  riseMinor?: number;
+  risePercent?: number;
+  lastMinor?: number;
+  usualMinor?: number;
+  excessMinor?: number;
+  totalMinor?: number;
+  sharePercent?: number;
+  tenthMinor?: number;
+  bar?: { amountMinor: number; barMinor: number; percent: number; estimated: boolean };
+}
+
 export interface SavingsIdeaResponse {
   id: string;
   kind: SavingsIdeaKind;
@@ -57,6 +75,8 @@ export interface SavingsIdeaResponse {
   why: string;
   /** How the saving was worked out. */
   method: string;
+  /** The numbers behind the three texts above; the app writes them again in the user's language. */
+  params: SavingsIdeaParams;
   /** Per month, 0 for information only. */
   monthlyImpactMinor: number;
   yearlyImpactMinor: number;

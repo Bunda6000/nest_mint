@@ -6,6 +6,7 @@ import { UndoToast } from '../../components/useUndoable';
 import { Link, useNavigate } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
+import { ideaText } from './ideaText';
 import { useAuth } from '../auth/AuthContext';
 import { AskCoach } from '../forecast/AskCoach';
 import { formatMoney } from '../../money';
@@ -32,7 +33,8 @@ function TuneLink({ level }: { level: IdeaLevel }) {
 
 export function CoachPage() {
   const { authedGet, state } = useAuth();
-  const { t } = useT();
+  const { t, language, category } = useT();
+  const words = (idea: SavingsIdeaResponse) => ideaText(idea, { t, language, category });
   const { note, hidden, hide } = useCoachNote();
   const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
   const navigate = useNavigate();
@@ -124,10 +126,10 @@ export function CoachPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-emerald-100">
                 {t('coach.hero')}
               </p>
-              <h2 className="mt-1 font-display text-xl font-semibold">{hero.title}</h2>
-              <p className="mt-1 text-emerald-50">{hero.why}</p>
+              <h2 className="mt-1 font-display text-xl font-semibold">{words(hero).title}</h2>
+              <p className="mt-1 text-emerald-50">{words(hero).why}</p>
               <p className="mt-1 text-sm text-emerald-100">
-                {t('forecast.ideas.calculation', { method: hero.method })}
+                {t('forecast.ideas.calculation', { method: words(hero).method })}
               </p>
               <button
                 type="button"
@@ -161,7 +163,7 @@ export function CoachPage() {
                     contentClassName="p-4 text-sm"
                     left={{
                       label: t('coach.notNow'),
-                      name: t('coach.notNowName', { title: idea.title }),
+                      name: t('coach.notNowName', { title: words(idea).title }),
                       icon: swipeIcons.later,
                       tone: 'light',
                       onAction: () => dismiss(idea),
@@ -170,7 +172,7 @@ export function CoachPage() {
                       idea.monthlyImpactMinor > 0
                         ? {
                             label: t('forecast.ideas.try'),
-                            name: t('forecast.ideas.tryName', { title: idea.title }),
+                            name: t('forecast.ideas.tryName', { title: words(idea).title }),
                             icon: swipeIcons.check,
                             tone: 'gold',
                             onAction: () => tryIt(idea),
@@ -179,23 +181,23 @@ export function CoachPage() {
                     }
                   >
                     <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-medium">{idea.title}</h3>
+                      <h3 className="font-medium">{words(idea).title}</h3>
                       {idea.monthlyImpactMinor > 0 && (
                         <span className="whitespace-nowrap font-semibold text-emerald-800">
                           {t('coach.impact', { amount: money(idea.monthlyImpactMinor) })}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-gray-700">{idea.why}</p>
+                    <p className="mt-1 text-gray-700">{words(idea).why}</p>
                     <p className="mt-1 rounded bg-gray-50 px-2 py-1 text-gray-600">
-                      {t('forecast.ideas.calculation', { method: idea.method })}
+                      {t('forecast.ideas.calculation', { method: words(idea).method })}
                     </p>
                     <div className="mt-2 flex gap-3">
                       {idea.monthlyImpactMinor > 0 && (
                         <button
                           type="button"
                           onClick={() => tryIt(idea)}
-                          aria-label={t('forecast.ideas.tryName', { title: idea.title })}
+                          aria-label={t('forecast.ideas.tryName', { title: words(idea).title })}
                           className="inline-flex min-h-10 items-center rounded-xl border border-emerald-500 bg-white px-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
                         >
                           {t('forecast.ideas.try')}
@@ -204,7 +206,7 @@ export function CoachPage() {
                       <button
                         type="button"
                         onClick={() => dismiss(idea)}
-                        aria-label={t('coach.notNowName', { title: idea.title })}
+                        aria-label={t('coach.notNowName', { title: words(idea).title })}
                         className="inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
                       >
                         {t('coach.notNow')}
@@ -221,7 +223,7 @@ export function CoachPage() {
               <button
                 type="button"
                 onClick={() => dismiss(hero)}
-                aria-label={t('coach.notNowName', { title: hero.title })}
+                aria-label={t('coach.notNowName', { title: words(hero).title })}
                 className="inline-flex min-h-10 items-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 {t('coach.notNow')}

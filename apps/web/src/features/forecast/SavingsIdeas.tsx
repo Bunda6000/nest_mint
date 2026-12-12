@@ -1,6 +1,7 @@
 import type { SavingsIdeasResponse } from '@pennypeak/shared';
 import { useEffect, useState } from 'react';
 import { useT } from '../../i18n/translate';
+import { ideaText } from '../coach/ideaText';
 import { useAuth } from '../auth/AuthContext';
 import { formatMoney } from '../../money';
 import { currentMonth } from '../spending/months';
@@ -13,7 +14,7 @@ export interface IdeaPreset {
 /** NM-70: where the money could be saved, each idea with why it was raised and how it was calculated. */
 export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void }) {
   const { authedGet } = useAuth();
-  const { t } = useT();
+  const { t, language, category } = useT();
   const [data, setData] = useState<SavingsIdeasResponse | null>(null);
 
   useEffect(() => {
@@ -53,27 +54,30 @@ export function SavingsIdeas({ onTry }: { onTry: (preset: IdeaPreset) => void })
         </p>
       )}
       <ul className="mt-3 flex flex-col gap-3 text-sm">
-        {data.ideas.map((idea) => (
-          <li key={idea.id} className="rounded-xl bg-gray-50 p-3">
-            <p className="font-medium">{idea.title}</p>
-            <p className="mt-1 text-gray-700">{idea.why}</p>
-            <p className="mt-1 text-gray-600">
-              {t('forecast.ideas.calculation', { method: idea.method })}
-            </p>
-            {idea.monthlyImpactMinor > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  onTry({ categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor })
-                }
-                aria-label={t('forecast.ideas.tryName', { title: idea.title })}
-                className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-emerald-500 bg-white px-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
-              >
-                {t('forecast.ideas.try')}
-              </button>
-            )}
-          </li>
-        ))}
+        {data.ideas.map((idea) => {
+          const text = ideaText(idea, { t, language, category });
+          return (
+            <li key={idea.id} className="rounded-xl bg-gray-50 p-3">
+              <p className="font-medium">{text.title}</p>
+              <p className="mt-1 text-gray-700">{text.why}</p>
+              <p className="mt-1 text-gray-600">
+                {t('forecast.ideas.calculation', { method: text.method })}
+              </p>
+              {idea.monthlyImpactMinor > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onTry({ categoryId: idea.categoryId, amountMinor: idea.monthlyImpactMinor })
+                  }
+                  aria-label={t('forecast.ideas.tryName', { title: text.title })}
+                  className="mt-2 inline-flex min-h-10 items-center rounded-xl border border-emerald-500 bg-white px-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+                >
+                  {t('forecast.ideas.try')}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

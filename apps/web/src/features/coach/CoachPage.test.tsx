@@ -20,6 +20,7 @@ const idea = (over: Partial<SavingsIdeaResponse> = {}): SavingsIdeaResponse => (
   title: 'Spend MKD 1,500 less on Restaurants',
   why: 'Restaurants is 15% of your spending.',
   method: '15% of 10,000 = 1,500 a month',
+  params: {},
   monthlyImpactMinor: 150_000,
   yearlyImpactMinor: 1_800_000,
   ...over,

@@ -384,6 +384,27 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'data.income': 'Télécharger les revenus',
   'data.done': '{n} lignes téléchargées.',
   'data.failed': 'Le téléchargement n’a pas fonctionné. Réessayez.',
+  'idea.months.one': '{n} mois',
+  'idea.months.other': '{n} mois',
+  'idea.bar.income': 'Proposé parce que {amount} dépasse {bar}, soit {pct} % de vos revenus.',
+  'idea.bar.estimated':
+    'Proposé parce que {amount} dépasse {bar}, soit {pct} % de vos revenus, estimés d’après vos dépenses.',
+  'idea.trim.title': 'Dépensez {cut} de moins par mois pour {name}',
+  'idea.trim.why':
+    'Vous dépensez environ {avg} par mois pour {name} (moyenne sur {months}). C’est une catégorie où une petite réduction se supporte facilement. {bar}',
+  'idea.trim.method': '{share} % de {avg} = {cut} par mois ; × 12 = {year} par an.',
+  'idea.rising.title': '{name} augmente : revenir à l’ancien niveau économise {r} par mois',
+  'idea.rising.why': '{name} est passé d’environ {earlier} par mois à {recent} (+{pct} %). {bar}',
+  'idea.rising.method': '{recent} − {earlier} = {r} par mois ; × 12 = {year} par an.',
+  'idea.unusual.title': '{name} était inhabituellement élevé le mois dernier',
+  'idea.unusual.why':
+    'Le mois dernier, vous avez dépensé {last} pour {name}, contre {usual} habituellement. {bar}',
+  'idea.unusual.method':
+    '{last} − {usual} = {excess} au-dessus de l’habituel. Si c’était exceptionnel, rien à faire ; si cela se répète, c’est l’économie à viser.',
+  'idea.top.title': '{name} est votre plus gros poste de dépenses',
+  'idea.top.why': '{amount} par mois, c’est {pct} % de vos dépenses.',
+  'idea.top.method':
+    '{amount} ÷ {total} = {pct} %. Une réduction de 10 % ici économiserait {tenth} par mois.',
   'push.unsupported':
     'Ce navigateur ne peut pas afficher de notifications. Installer PennyPeak depuis Chrome sur Android règle souvent le problème.',
   'push.note':

@@ -371,6 +371,25 @@ export const en = {
   'data.income': 'Download income',
   'data.done': 'Downloaded {n} rows.',
   'data.failed': 'The download did not work. Try again.',
+  'idea.months.one': '{n} month',
+  'idea.months.other': '{n} months',
+  'idea.bar.income': 'Raised because {amount} is above {bar}, {pct}% of your income.',
+  'idea.bar.estimated':
+    'Raised because {amount} is above {bar}, {pct}% of your income, estimated from your spending.',
+  'idea.trim.title': 'Spend {cut} less a month on {name}',
+  'idea.trim.why':
+    'You spend about {avg} a month on {name} (average of {months}). It is a category where a small cut is easy to live with. {bar}',
+  'idea.trim.method': '{share}% of {avg} = {cut} a month; × 12 = {year} a year.',
+  'idea.rising.title': '{name} is rising: back to the old level saves {r} a month',
+  'idea.rising.why': '{name} went from about {earlier} a month to {recent} (+{pct}%). {bar}',
+  'idea.rising.method': '{recent} − {earlier} = {r} a month; × 12 = {year} a year.',
+  'idea.unusual.title': '{name} was unusually high last month',
+  'idea.unusual.why': 'Last month you spent {last} on {name}, against a usual {usual}. {bar}',
+  'idea.unusual.method':
+    '{last} − {usual} = {excess} above usual. If it was a one-off, nothing to do; if it repeats, it is the saving to chase.',
+  'idea.top.title': '{name} is your biggest cost',
+  'idea.top.why': '{amount} a month is {pct}% of your spending.',
+  'idea.top.method': '{amount} ÷ {total} = {pct}%. A 10% cut here would save {tenth} a month.',
   'push.unsupported':
     'This browser cannot show notifications. Installing PennyPeak from Chrome on Android usually fixes this.',
   'push.note':
@@ -1390,6 +1409,27 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'data.income': 'Преземи приходи',
   'data.done': 'Преземени се {n} редови.',
   'data.failed': 'Преземањето не успеа. Обидете се повторно.',
+  'idea.months.one': '{n} месец',
+  'idea.months.other': '{n} месеци',
+  'idea.bar.income': 'Предложено затоа што {amount} е над {bar}, {pct}% од вашиот приход.',
+  'idea.bar.estimated':
+    'Предложено затоа што {amount} е над {bar}, {pct}% од вашиот приход, проценет според потрошувачката.',
+  'idea.trim.title': 'Потрошете {cut} помалку месечно на {name}',
+  'idea.trim.why':
+    'Трошите околу {avg} месечно на {name} (просек од {months}). Тоа е категорија во која малото кратење лесно се поднесува. {bar}',
+  'idea.trim.method': '{share}% од {avg} = {cut} месечно; × 12 = {year} годишно.',
+  'idea.rising.title': '{name} расте: враќање на старото ниво штеди {r} месечно',
+  'idea.rising.why': '{name} порасна од околу {earlier} месечно на {recent} (+{pct}%). {bar}',
+  'idea.rising.method': '{recent} − {earlier} = {r} месечно; × 12 = {year} годишно.',
+  'idea.unusual.title': '{name} беше необично висока минатиот месец',
+  'idea.unusual.why':
+    'Минатиот месец потрошивте {last} на {name}, наспроти вообичаените {usual}. {bar}',
+  'idea.unusual.method':
+    '{last} − {usual} = {excess} над вообичаеното. Ако било еднократно, нема што да се прави; ако се повторува, тоа е заштедата што вреди да се бара.',
+  'idea.top.title': '{name} е вашиот најголем трошок',
+  'idea.top.why': '{amount} месечно е {pct}% од вашата потрошувачка.',
+  'idea.top.method':
+    '{amount} ÷ {total} = {pct}%. Кратење од 10% тука би заштедило {tenth} месечно.',
   'push.unsupported':
     'Овој прелистувач не може да прикажува известувања. Инсталирањето на PennyPeak од Chrome на Android обично го решава тоа.',
   'push.note':
