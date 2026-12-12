@@ -9,6 +9,8 @@ import { type BankRow, detectColumns, hasNoSigns, readBankRows } from './bankSta
 import { CategorySelect } from './CategorySelect';
 import { readStatementRows, UnsupportedStatementError } from './readStatement';
 import { looksLikeCashWithdrawal } from './merchant';
+import { mostSimilar } from './similarMerchant';
+import { suggestCategory } from './suggestCategory';
 import { useSmartData } from './useSmartData';
 
 const primary =
@@ -102,16 +104,51 @@ export function BankImportPage() {
     return [...byId.values()].sort((a, b) => b.rows.length - a.rows.length);
   }, [inPeriod]);
 
-  /** What the app already knows for a group, else the obvious default (money in is income). */
-  const learned = (group: Group): string => {
-    if (data.status !== 'ready') return '';
+  /**
+   * What the app can say for a group before the person answers, and why: a rule it learned for
+   * this very shop, an answer the person just gave to a similar name on this page, a rule for a
+   * similar name, or a word in the name that says what the shop does ("cafe", "restaurant").
+   * Money in is income by default.
+   */
+  const prefill = (group: Group): { value: string; why: string; word?: string } => {
+    if (data.status !== 'ready') return { value: '', why: '' };
     const rule = data.rules.get(group.key);
     if (rule && rule.type === group.type)
-      return rule.type === 'income' ? INCOME : (rule.categoryId ?? '');
-    return group.type === 'income' ? INCOME : '';
+      return { value: rule.type === 'income' ? INCOME : (rule.categoryId ?? ''), why: 'rule' };
+    if (group.type === 'income') return { value: INCOME, why: '' };
+    const given = mostSimilar(
+      group.key,
+      groups.filter(
+        (g) =>
+          g.id !== group.id &&
+          g.type === group.type &&
+          answers[g.id] !== undefined &&
+          answers[g.id] !== SKIP &&
+          answers[g.id] !== '',
+      ),
+      (g) => g.key,
+    );
+    if (given) return { value: answers[given.id]!, why: 'similar' };
+    const near = mostSimilar(
+      group.key,
+      [...data.rules.values()].filter((r) => r.type === group.type && r.categoryId),
+      (r) => r.key,
+    );
+    if (near?.categoryId) return { value: near.categoryId, why: 'similar' };
+    const guess = suggestCategory(group.label, '', data.groups);
+    if (guess) return { value: guess.categoryId, why: 'guess', word: guess.because };
+    return { value: '', why: '' };
   };
-  const answerOf = (group: Group) => answers[group.id] ?? learned(group);
-  const known = (group: Group) => answers[group.id] === undefined && learned(group) !== '';
+  const answerOf = (group: Group) => answers[group.id] ?? prefill(group).value;
+  /** The small note after the date: where an answer that the person has not touched came from. */
+  const hint = (group: Group): string => {
+    if (answers[group.id] !== undefined) return '';
+    const p = prefill(group);
+    if (p.why === 'rule') return ` · ${t('scan.remembered')}`;
+    if (p.why === 'similar') return ` · ${t('bank.similar')}`;
+    if (p.why === 'guess') return ` · ${t('bank.guess', { word: p.word ?? '' })}`;
+    return '';
+  };
   const open = groups.filter((g) => answerOf(g) === '');
 
   const toMinor = (amount: number) => Math.max(1, Math.abs(amount));
@@ -334,7 +371,7 @@ export function BankImportPage() {
                       </div>
                       <p className="text-xs text-gray-600">
                         {t('bank.lines', { n: group.rows.length })} · {formatDay(first.date)}
-                        {known(group) ? ` · ${t('scan.remembered')}` : ''}
+                        {hint(group)}
                       </p>
                       <label htmlFor={`g-${group.id}`} className="sr-only">
                         {t('bank.whatIs', { name: group.label })}

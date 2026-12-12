@@ -512,6 +512,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'bank.asIncome': 'Revenu',
   'bank.skip': 'Ne pas importer',
   'bank.choose1': 'Choisir…',
+  'bank.similar': 'Comme un nom semblable que vous avez réglé',
+  'bank.guess': 'Suggéré d’après « {word} »',
   'bank.remember': 'Mémoriser mes réponses pour la prochaine fois',
   'bank.save': 'Importer',
   'bank.done': '{expenses} dépenses et {incomes} revenus ajoutés.',
