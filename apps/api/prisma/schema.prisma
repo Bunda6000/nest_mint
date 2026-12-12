@@ -50,6 +50,7 @@ model User {
   coachSetting        CoachSetting?
   ideaExclusions      IdeaExclusion[]
   pushSubscriptions   PushSubscription[]
+  ideaDismissals      IdeaDismissal[]
 
   @@map("users")
 }
@@ -582,4 +583,17 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+/// An idea the person said "Not now" to, kept on the server so it stays hidden on every device.
+model IdeaDismissal {
+  userId      String   @map("user_id") @db.Uuid
+  /// The idea's id, such as "trim:<category id>".
+  ideaId      String   @map("idea_id")
+  dismissedAt DateTime @default(now()) @map("dismissed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, ideaId])
+  @@map("idea_dismissals")
 }

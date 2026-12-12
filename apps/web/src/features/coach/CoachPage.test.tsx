@@ -31,6 +31,8 @@ function Where() {
   return <p data-testid="where">{location.pathname + JSON.stringify(location.state)}</p>;
 }
 
+let serverDismissed: string[] = [];
+
 const renderPage = () =>
   render(
     <MemoryRouter initialEntries={['/coach']}>
@@ -42,18 +44,21 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
+  serverDismissed = [];
   auth.authedGet.mockImplementation(async (path: string) =>
     path === '/coach/note'
       ? { note: null }
-      : {
-          level: 'balanced',
-          counts: { fewer: 1, balanced: 2, more: 3 },
-          trimStartMinor: { fewer: 12_800, balanced: 8_000, more: 4_800 },
-          months: ['2026-10'],
-          ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
-          totalMonthlyMinor: 300_000,
-          totalYearlyMinor: 3_600_000,
-        },
+      : path === '/coach/dismissed-ideas'
+        ? { ids: serverDismissed }
+        : {
+            level: 'balanced',
+            counts: { fewer: 1, balanced: 2, more: 3 },
+            trimStartMinor: { fewer: 12_800, balanced: 8_000, more: 4_800 },
+            months: ['2026-10'],
+            ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
+            totalMonthlyMinor: 300_000,
+            totalYearlyMinor: 3_600_000,
+          },
   );
   auth.authedSend.mockResolvedValue({
     answer: 'Start with Restaurants.',
@@ -99,6 +104,37 @@ describe('CoachPage', () => {
     );
     expect(screen.queryByText('Groceries are rising')).toBeNull();
     expect(JSON.parse(localStorage.getItem('pennypeak.dismissedIdeas')!)).toEqual(['i2']);
+  });
+
+  it('tells the server about "Not now", and brings it back on Undo', async () => {
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Hide “Groceries are rising” for now' }),
+    );
+    expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/coach/dismissed-ideas', { ids: ['i2'] });
+    await userEvent.click(await screen.findByRole('button', { name: /undo/i }));
+    expect(auth.authedSend).toHaveBeenCalledWith('DELETE', '/coach/dismissed-ideas', {
+      ids: ['i2'],
+    });
+    expect(await screen.findByText('Groceries are rising')).toBeTruthy();
+  });
+
+  it('hides what another device put aside', async () => {
+    serverDismissed = ['i2'];
+    renderPage();
+    await screen.findByLabelText('Biggest opportunity');
+    await waitFor(() => expect(screen.queryByText('Groceries are rising')).toBeNull());
+    expect(JSON.parse(localStorage.getItem('pennypeak.dismissedIdeas')!)).toEqual(['i2']);
+  });
+
+  it('sends up what only this device had put aside', async () => {
+    localStorage.setItem('pennypeak.dismissedIdeas', JSON.stringify(['i2']));
+    renderPage();
+    await waitFor(() =>
+      expect(auth.authedSend).toHaveBeenCalledWith('PUT', '/coach/dismissed-ideas', {
+        ids: ['i2'],
+      }),
+    );
   });
 
   it('says so when every idea is hidden', async () => {

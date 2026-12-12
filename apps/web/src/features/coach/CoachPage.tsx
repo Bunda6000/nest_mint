@@ -32,7 +32,7 @@ function TuneLink({ level }: { level: IdeaLevel }) {
 }
 
 export function CoachPage() {
-  const { authedGet, state } = useAuth();
+  const { authedGet, authedSend, state } = useAuth();
   const { t, language, category } = useT();
   const words = (idea: SavingsIdeaResponse) => ideaText(idea, { t, language, category });
   const { note, hidden, hide } = useCoachNote();
@@ -42,6 +42,31 @@ export function CoachPage() {
   const [attempt, setAttempt] = useState(0);
   const [dismissed, setDismissed] = useState<string[]>(() => readDismissed());
   const month = currentMonth();
+  // "Not now" is kept on the server, so it follows the person to every device. This device's own
+  // list is merged in once, so nothing put aside before the sync is lost.
+  useEffect(() => {
+    let active = true;
+    authedGet<{ ids: string[] }>('/coach/dismissed-ideas')
+      .then(({ ids }) => {
+        if (!active) return;
+        const local = readDismissed();
+        const missing = local.filter((id) => !ids.includes(id));
+        if (missing.length > 0) {
+          authedSend<null>('PUT', '/coach/dismissed-ideas', { ids: missing.slice(-200) }).catch(
+            () => undefined,
+          );
+        }
+        setDismissed((current) => {
+          const merged = [...new Set([...ids, ...local, ...current])];
+          saveDismissed(merged);
+          return merged;
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [authedGet, authedSend]);
   const money = (mkd: number) => formatMoney(mkd);
 
   useEffect(() => {
@@ -75,12 +100,16 @@ export function CoachPage() {
     setDismissed(next);
     saveDismissed(next);
     setLastDismissed(idea);
+    authedSend<null>('PUT', '/coach/dismissed-ideas', { ids: [idea.id] }).catch(() => undefined);
   };
   const bringBack = () => {
     if (!lastDismissed) return;
     const next = dismissed.filter((id) => id !== lastDismissed.id);
     setDismissed(next);
     saveDismissed(next);
+    authedSend<null>('DELETE', '/coach/dismissed-ideas', { ids: [lastDismissed.id] }).catch(
+      () => undefined,
+    );
     setLastDismissed(null);
   };
 

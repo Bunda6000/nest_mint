@@ -79,3 +79,13 @@ export interface PushConfigResponse {
   /** True when the signed-in person has at least one subscribed device. */
   subscribed: boolean;
 }
+
+/** The ideas the person said "Not now" to, on any device. */
+export interface DismissedIdeasResponse {
+  ids: string[];
+}
+
+export const dismissedIdeasSchema = z.object({
+  ids: z.array(z.string().trim().min(1).max(120)).min(1).max(200),
+});
+export type DismissedIdeasData = z.output<typeof dismissedIdeasSchema>;
