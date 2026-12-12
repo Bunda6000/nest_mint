@@ -36,6 +36,30 @@ const invalid = (details: Record<string, string>) =>
     details,
   );
 
+const MAX_CATEGORY_FILTER = 50;
+
+/** The categories to narrow a month to: `categoryId` (one) and/or `categoryIds` (comma-separated). */
+function categoryFilter(single: unknown, many: unknown): string[] | undefined {
+  if (single === undefined && many === undefined) return undefined;
+  const ids: string[] = [];
+  if (single !== undefined) {
+    if (typeof single !== 'string' || !z.uuid().safeParse(single).success) {
+      throw invalid({ categoryId: 'Choose a category' });
+    }
+    ids.push(single);
+  }
+  if (many !== undefined) {
+    const parsed = z
+      .string()
+      .transform((text) => text.split(','))
+      .pipe(z.array(z.uuid()).min(1).max(MAX_CATEGORY_FILTER))
+      .safeParse(many);
+    if (!parsed.success) throw invalid({ categoryIds: 'Choose categories' });
+    ids.push(...parsed.data);
+  }
+  return [...new Set(ids)];
+}
+
 @Controller('transactions')
 export class TransactionsController {
   constructor(private readonly transactions: TransactionsService) {}
@@ -51,7 +75,8 @@ export class TransactionsController {
   /**
    * Without `month`: the newest transactions, `?limit=` 1 to 50 (default 10; anything else falls
    * back to the default). With `?month=2026-11`: that whole month plus its total, optionally of
-   * one category (`&categoryId=`), which is only allowed together with a month.
+   * one category (`&categoryId=`) or several (`&categoryIds=id1,id2`, up to 50), which is only
+   * allowed together with a month.
    */
   @Get()
   list(
@@ -59,22 +84,22 @@ export class TransactionsController {
     @Query('limit') limit?: string,
     @Query('month') month?: unknown,
     @Query('categoryId') categoryId?: unknown,
+    @Query('categoryIds') categoryIds?: unknown,
   ): Promise<TransactionsResponse | MonthTransactionsResponse> {
     if (month === undefined) {
-      if (categoryId !== undefined) throw invalid({ month: 'Choose a month' });
+      if (categoryId !== undefined || categoryIds !== undefined) {
+        throw invalid({ month: 'Choose a month' });
+      }
       const parsed = limit !== undefined && /^\d+$/.test(limit) ? Number(limit) : undefined;
       return this.transactions.listRecent(user.id, parsed);
     }
 
     const parsedMonth = monthSchema.safeParse(month);
     if (!parsedMonth.success) throw invalid({ month: parsedMonth.error.issues[0]!.message });
-    if (categoryId !== undefined && !z.uuid().safeParse(categoryId).success) {
-      throw invalid({ categoryId: 'Choose a category' });
-    }
     return this.transactions.listMonth(
       user.id,
       parsedMonth.data,
-      categoryId === undefined ? undefined : (categoryId as string),
+      categoryFilter(categoryId, categoryIds),
     );
   }
 

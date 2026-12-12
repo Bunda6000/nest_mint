@@ -88,14 +88,14 @@ export class PrismaTransactionsRepository implements TransactionsRepository {
   async listMonth(
     userId: string,
     month: string,
-    categoryId?: string,
+    categoryIds?: readonly string[],
   ): Promise<TransactionResponse[]> {
     const { from, to } = monthRange(month);
     const rows = await this.prisma.transaction.findMany({
       where: {
         userId,
         occurredOn: { gte: from, lt: to },
-        ...(categoryId ? { categoryId } : {}),
+        ...(categoryIds && categoryIds.length > 0 ? { categoryId: { in: [...categoryIds] } } : {}),
       },
       orderBy: [...newestFirst],
       select,

@@ -386,6 +386,22 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       expect(result.totalMinor).toBe(4020);
     });
 
+    it('can be narrowed to several categories, and the total follows', async () => {
+      const user = await e2e.newUser();
+      await fill(user);
+      const groceries = await categoryId(user, 'Groceries');
+      const other = (await month(user, 'month=2025-11')).transactions.find(
+        (t) => t.categoryId !== groceries,
+      )!.categoryId;
+
+      const both = await month(user, `month=2025-11&categoryIds=${groceries},${other}`);
+      const expected = (await month(user, 'month=2025-11')).transactions.filter((t) =>
+        [groceries, other].includes(t.categoryId),
+      );
+      expect(both.transactions.map((t) => t.id)).toEqual(expected.map((t) => t.id));
+      expect(both.totalMinor).toBe(expected.reduce((sum, t) => sum + t.amountMinor, 0));
+    });
+
     it('is empty with a total of 0 when nothing was spent', async () => {
       const user = await e2e.newUser();
       expect(await month(user, 'month=2025-09')).toEqual({
@@ -405,6 +421,10 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
         ['month=2025-11&month=2025-12', 'month'],
         ['month=2025-11&categoryId=nope', 'categoryId'],
         [`categoryId=${randomUUID()}`, 'month'],
+        [`categoryIds=${randomUUID()}`, 'month'],
+        ['month=2025-11&categoryIds=nope', 'categoryIds'],
+        [`month=2025-11&categoryIds=${randomUUID()},nope`, 'categoryIds'],
+        ['month=2025-11&categoryIds=', 'categoryIds'],
       ] as const) {
         const response = await e2e.get(`/transactions?${query}`, user);
         expect(response.status, query).toBe(400);
@@ -635,7 +655,7 @@ describe.skipIf(!process.env.DATABASE_URL)('transactions', () => {
       expect(await repo.delete(bob.id, saved.id)).toBe(false);
       expect(await repo.listRecent(bob.id, 50)).toEqual([]);
       expect(await repo.listMonth(bob.id, '2025-11')).toEqual([]);
-      expect(await repo.listMonth(bob.id, '2025-11', saved.categoryId)).toEqual([]);
+      expect(await repo.listMonth(bob.id, '2025-11', [saved.categoryId])).toEqual([]);
 
       // ...and nothing happened to the owner's row.
       expect(await repo.find(alice.id, saved.id)).toEqual(saved);

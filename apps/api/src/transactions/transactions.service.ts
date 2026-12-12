@@ -59,9 +59,9 @@ export class TransactionsService {
   async listMonth(
     userId: string,
     month: string,
-    categoryId?: string,
+    categoryIds?: readonly string[],
   ): Promise<MonthTransactionsResponse> {
-    const transactions = await this.transactions.listMonth(userId, month, categoryId);
+    const transactions = await this.transactions.listMonth(userId, month, categoryIds);
     const totalMinor = transactions.reduce((sum, t) => sum + t.amountMinor, 0);
     return { month, transactions, totalMinor };
   }

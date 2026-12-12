@@ -11,6 +11,7 @@ import { currentMonth, formatMonth, shiftMonth } from './months';
 import { useUndoable } from '../../components/useUndoable';
 import { TransactionItem } from './TransactionItem';
 import { headerButton, PageHeader } from '../../components/PageHeader';
+import { MultiSelect } from '../../components/MultiSelect';
 import { useT } from '../../i18n/translate';
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
@@ -20,7 +21,7 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
   const { category: label, t } = useT();
   const thisMonth = currentMonth();
   const [month, setMonth] = useState(thisMonth);
-  const [categoryId, setCategoryId] = useState('');
+  const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [list, setList] = useState<Load<MonthTransactionsResponse>>({ status: 'loading' });
   const [categories, setCategories] = useState<Load<CategoriesResponse>>({ status: 'loading' });
   const [listAttempt, setListAttempt] = useState(0);
@@ -30,14 +31,14 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
 
   useEffect(() => {
     let active = true;
-    const filter = categoryId ? `&categoryId=${categoryId}` : '';
+    const filter = categoryIds.length > 0 ? `&categoryIds=${categoryIds.join(',')}` : '';
     authedGet<MonthTransactionsResponse>(`/transactions?month=${month}${filter}`)
       .then((data) => active && setList({ status: 'ready', data }))
       .catch(() => active && setList({ status: 'error' }));
     return () => {
       active = false;
     };
-  }, [authedGet, month, categoryId, listAttempt]);
+  }, [authedGet, month, categoryIds, listAttempt]);
 
   useEffect(() => {
     let active = true;
@@ -144,32 +145,27 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
       </div>
 
       <div className="mt-4">
-        <label htmlFor="filter" className="text-sm font-medium text-gray-700">
-          {t('exp.filter')}
-        </label>
-        <select
-          id="filter"
-          value={categoryId}
-          disabled={editing || categories.status !== 'ready'}
-          onChange={(event) => {
+        <MultiSelect
+          label={t('exp.filter')}
+          options={groups.flatMap((group) =>
+            group.categories.map((category) => ({
+              value: category.id,
+              group: label(group.name),
+              label: category.archived
+                ? `${label(category.name)} ${t('category.archivedSuffix')}`
+                : label(category.name),
+            })),
+          )}
+          value={categoryIds}
+          onChange={(next) => {
             setList({ status: 'loading' });
-            setCategoryId(event.target.value);
+            setCategoryIds(next);
           }}
-          className="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-2"
-        >
-          <option value="">{t('category.allCategories')}</option>
-          {groups.map((group) => (
-            <optgroup key={group.id} label={label(group.name)}>
-              {group.categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.archived
-                    ? `${label(category.name)} ${t('category.archivedSuffix')}`
-                    : label(category.name)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          emptyText={t('category.allCategories')}
+          manyText={(n) => t('category.many', { n })}
+          removeLabel={(name) => t('category.remove', { name })}
+          disabled={editing || categories.status !== 'ready'}
+        />
         {categories.status === 'error' && (
           <p className="mt-1 text-sm text-red-700">
             <LoadErrorText message="exp.categoriesError" />{' '}
@@ -220,7 +216,11 @@ export function TransactionsPage({ embedded = false }: { embedded?: boolean } = 
       {list.status === 'ready' && (
         <>
           <p className="mt-6 text-sm text-gray-600">
-            {categoryId ? t('exp.totalCategory') : t('exp.total')}
+            {categoryIds.length === 0
+              ? t('exp.total')
+              : categoryIds.length === 1
+                ? t('exp.totalCategory')
+                : t('exp.totalCategories')}
           </p>
           <p className="text-xl font-semibold" data-testid="month-total">
             {formatMoney(list.data.totalMinor)}

@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 export interface MultiSelectOption {
   value: string;
   label: string;
+  /** Options with the same group name (next to each other) are listed under that heading. */
+  group?: string;
 }
 
 interface MultiSelectProps {
@@ -17,6 +19,17 @@ interface MultiSelectProps {
   /** Accessible name for a chip's remove button, e.g. "Remove Restaurants". */
   removeLabel: (name: string) => string;
   disabled?: boolean;
+}
+
+/** Splits the options into runs that share a group heading, keeping their order. */
+function sections(options: MultiSelectOption[]) {
+  const result: { group?: string; options: MultiSelectOption[] }[] = [];
+  for (const option of options) {
+    const last = result[result.length - 1];
+    if (last && last.group === option.group) last.options.push(option);
+    else result.push({ group: option.group, options: [option] });
+  }
+  return result;
 }
 
 /**
@@ -99,27 +112,43 @@ export function MultiSelect({
           aria-labelledby={labelId}
           className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
         >
-          {options.map((option) => (
-            <label
-              key={option.value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
+          {sections(options).map((section, index) => (
+            <div
+              key={`${section.group ?? ''}-${index}`}
+              role={section.group ? 'group' : undefined}
+              aria-label={section.group}
             >
-              <input
-                type="checkbox"
-                checked={value.includes(option.value)}
-                onChange={() => toggle(option.value)}
-                className="size-5 shrink-0 accent-emerald-700"
-              />
-              <span className="text-sm text-gray-900">{option.label}</span>
-            </label>
+              {section.group && (
+                <p
+                  aria-hidden="true"
+                  className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-600"
+                >
+                  {section.group}
+                </p>
+              )}
+              {section.options.map((option) => (
+                <label
+                  key={option.value}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 hover:bg-gray-50 has-focus-visible:ring-2 has-focus-visible:ring-emerald-500"
+                >
+                  <input
+                    type="checkbox"
+                    checked={value.includes(option.value)}
+                    onChange={() => toggle(option.value)}
+                    className="size-5 shrink-0 accent-emerald-700"
+                  />
+                  <span className="text-sm text-gray-900">{option.label}</span>
+                </label>
+              ))}
+            </div>
           ))}
         </div>
       )}
 
       {chosen.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           {chosen.map((option) => (
-            <li
+            <span
               key={option.value}
               className="flex items-center gap-1 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-sm text-emerald-900"
             >
@@ -133,9 +162,9 @@ export function MultiSelect({
               >
                 <span aria-hidden="true">×</span>
               </button>
-            </li>
+            </span>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

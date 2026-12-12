@@ -185,9 +185,24 @@ describe('listMonth', () => {
   });
 
   it('narrows the list and the total to one category', async () => {
-    const result = await service.listMonth(A, '2025-11', categoryId('Groceries'));
+    const result = await service.listMonth(A, '2025-11', [categoryId('Groceries')]);
     expect(result.transactions.map((t) => t.amountMinor)).toEqual([4000, 20]);
     expect(result.totalMinor).toBe(4020);
+  });
+
+  it('narrows the list and the total to several categories at once', async () => {
+    const both = await service.listMonth(A, '2025-11', [
+      categoryId('Groceries'),
+      categoryId('Restaurants'),
+    ]);
+    expect(both.transactions.map((t) => t.amountMinor)).toEqual([4000, 300, 20]);
+    expect(both.totalMinor).toBe(4320);
+
+    const restaurantsAndWater = await service.listMonth(A, '2025-11', [
+      categoryId('Restaurants'),
+      categoryId('Water'),
+    ]);
+    expect(restaurantsAndWater.totalMinor).toBe(300);
   });
 
   it('has a total of 0 for a month without expenses', async () => {
@@ -208,7 +223,7 @@ describe('listMonth', () => {
     expect(mine.transactions).toHaveLength(3);
     // Asking for the other user's category shows nothing, not their data.
     expect(
-      (await service.listMonth(A, '2025-11', categoryId('Groceries', B))).transactions,
+      (await service.listMonth(A, '2025-11', [categoryId('Groceries', B)])).transactions,
     ).toEqual([]);
   });
 });

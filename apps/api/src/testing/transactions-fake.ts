@@ -60,11 +60,11 @@ export class InMemoryTransactions implements TransactionsRepository {
   async listMonth(
     userId: string,
     month: string,
-    categoryId?: string,
+    categoryIds?: readonly string[],
   ): Promise<TransactionResponse[]> {
     return this.own(userId)
       .filter((r) => r.occurredOn.startsWith(`${month}-`))
-      .filter((r) => categoryId === undefined || r.categoryId === categoryId)
+      .filter((r) => !categoryIds?.length || categoryIds.includes(r.categoryId))
       .map((r) => InMemoryTransactions.response(r));
   }
 

@@ -150,10 +150,10 @@ function fakeApi(initial: Tx[] = rows()) {
       }
       const query = new URLSearchParams(path.split('?')[1]);
       const month = query.get('month')!;
-      const categoryId = query.get('categoryId');
+      const categoryIds = query.get('categoryIds')?.split(',') ?? [];
       const found = data
         .filter((t) => t.occurredOn.startsWith(`${month}-`))
-        .filter((t) => !categoryId || t.categoryId === categoryId)
+        .filter((t) => categoryIds.length === 0 || categoryIds.includes(t.categoryId))
         .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn));
       return reply(200, {
         month,
@@ -325,54 +325,70 @@ describe('moving between months', () => {
 });
 
 describe('filtering by category', () => {
+  const openFilter = (user: ReturnType<typeof setup>['user']) =>
+    user.click(screen.getByRole('button', { name: 'Filter by category' }));
+
   it('lists every category, grouped, with archived ones marked', async () => {
-    setup();
+    const { user } = setup();
     await ready();
-    const select = screen.getByRole('combobox', { name: 'Filter by category' });
-    const labels = within(select)
-      .getAllByRole('option')
-      .map((o) => o.textContent);
-    expect(labels).toEqual([
-      'All categories',
-      'Groceries',
-      'Restaurants',
-      'Water',
-      'Old bill (archived)',
-      'Cash withdrawal',
-    ]);
+    await openFilter(user);
+    const panel = document.getElementById(
+      screen.getByRole('button', { name: 'Filter by category' }).getAttribute('aria-controls')!,
+    )!;
     expect(
-      within(select)
+      within(panel)
         .getAllByRole('group')
-        .map((g) => g.getAttribute('label')),
+        .map((g) => g.getAttribute('aria-label')),
     ).toEqual(['Food', 'Home', 'Banks']);
+    expect(screen.getAllByRole('checkbox').map((box) => box.closest('label')?.textContent)).toEqual(
+      ['Groceries', 'Restaurants', 'Water', 'Old bill (archived)', 'Cash withdrawal'],
+    );
+    expect(screen.getByRole('button', { name: 'Filter by category' }).textContent).toContain(
+      'All categories',
+    );
   });
 
   it('narrows the list and the total, and can be undone', async () => {
     const { user, api } = setup();
     await ready();
-    const select = screen.getByRole('combobox', { name: 'Filter by category' });
+    await openFilter(user);
 
-    await user.selectOptions(select, 'Groceries');
+    await user.click(screen.getByRole('checkbox', { name: 'Groceries' }));
     await waitFor(() => expect(items()).toHaveLength(1));
-    expect(total()).toContain('MKD 450');
+    expect(total()).toMatch(/MKD\s450/);
     expect(screen.getByText('Total (this category)')).toBeTruthy();
-    expect(api.gets('/transactions')).toContain(`/transactions?month=2026-11&categoryId=${C1}`);
+    expect(api.gets('/transactions')).toContain(`/transactions?month=2026-11&categoryIds=${C1}`);
 
-    await user.selectOptions(select, 'All categories');
+    await user.click(screen.getByRole('button', { name: 'Remove Groceries' }));
     await waitFor(() => expect(items()).toHaveLength(4));
     expect(screen.getByText('Total')).toBeTruthy();
+  });
+
+  it('can combine several categories, and the total follows', async () => {
+    const { user, api } = setup();
+    await ready();
+    await openFilter(user);
+
+    await user.click(screen.getByRole('checkbox', { name: 'Groceries' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Restaurants' }));
+    await waitFor(() => expect(items()).toHaveLength(2));
+    expect(screen.getByText('Total (selected categories)')).toBeTruthy();
+    expect(api.gets('/transactions')).toContain(
+      `/transactions?month=2026-11&categoryIds=${C1},${C2}`,
+    );
   });
 
   it('keeps the filter when changing month', async () => {
     const { user, api } = setup();
     await ready();
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Filter by category' }), 'Water');
+    await openFilter(user);
+    await user.click(screen.getByRole('checkbox', { name: 'Water' }));
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
 
     await waitFor(() =>
-      expect(api.gets('/transactions')).toContain(`/transactions?month=2026-10&categoryId=${C3}`),
+      expect(api.gets('/transactions')).toContain(`/transactions?month=2026-10&categoryIds=${C3}`),
     );
-    await waitFor(() => expect(total()).toContain('MKD 640'));
+    await waitFor(() => expect(total()).toMatch(/MKD\s640/));
   });
 });
 
@@ -503,7 +519,7 @@ describe('editing', () => {
       (screen.getByRole('button', { name: 'Previous month' }) as HTMLButtonElement).disabled,
     ).toBe(true);
     expect(
-      (screen.getByRole('combobox', { name: 'Filter by category' }) as HTMLSelectElement).disabled,
+      (screen.getByRole('button', { name: 'Filter by category' }) as HTMLButtonElement).disabled,
     ).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -674,13 +690,12 @@ describe('loading', () => {
     expect(items()).toHaveLength(4);
     expect(await screen.findByText(/Could not load your categories/)).toBeTruthy();
     expect(
-      (screen.getByRole('combobox', { name: 'Filter by category' }) as HTMLSelectElement).disabled,
+      (screen.getByRole('button', { name: 'Filter by category' }) as HTMLButtonElement).disabled,
     ).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() =>
       expect(
-        (screen.getByRole('combobox', { name: 'Filter by category' }) as HTMLSelectElement)
-          .disabled,
+        (screen.getByRole('button', { name: 'Filter by category' }) as HTMLButtonElement).disabled,
       ).toBe(false),
     );
   });

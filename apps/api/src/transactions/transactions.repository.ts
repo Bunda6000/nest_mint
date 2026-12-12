@@ -43,8 +43,12 @@ export interface TransactionsRepository {
   /** Newest first: by date, then by when it was entered. */
   listRecent(userId: string, limit: number): Promise<TransactionResponse[]>;
 
-  /** Every transaction of a calendar month ("YYYY-MM"), newest first, optionally of one category. */
-  listMonth(userId: string, month: string, categoryId?: string): Promise<TransactionResponse[]>;
+  /** Every transaction of a calendar month ("YYYY-MM"), newest first, optionally of some categories. */
+  listMonth(
+    userId: string,
+    month: string,
+    categoryIds?: readonly string[],
+  ): Promise<TransactionResponse[]>;
 
   /**
    * The total, in hundredths, of everything the user spent in a calendar month ("YYYY-MM"):
