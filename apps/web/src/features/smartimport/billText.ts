@@ -13,13 +13,16 @@ const TOTAL =
   /(total|[pnп][pр][oо][mм][eе][tт]|вкупен\s*промет|вкупно|vkupen\s*promet|за\s*плаќање|за\s*плаќ|износ\s*за|amount\s*due|sum|сума|zbir|vkupno|za\s*plakanje|iznos|gesamt|summe|endbetrag|zu\s*zahlen|zahlbetrag|rechnungsbetrag|montant|à\s*payer|a\s*payer|net\s*à\s*payer|somme|ttc)/i;
 /** Lines every fiscal receipt starts with, which say nothing about who sold. */
 const GENERIC =
-  /фискал|сметка|fiskal|smetka|receipt|касов|копија|копи[ја]|rechnung|kassenbon|quittung|beleg|kassenzettel|facture|ticket\s*de\s*caisse|reçu|recu\b/i;
+  /фискал|сметка|fiskal|smetka|cmetka|receipt|касов|копија|копи[ја]|rechnung|kassenbon|quittung|beleg|kassenzettel|facture|ticket\s*de\s*caisse|reçu|recu\b/i;
 const COMPANY =
   /дооел|доо\b|\bад\b|јп\b|трговско|магазин|d\.?o\.?o|ltd|gmbh|\bag\b|\bkg\b|\bug\b|\bsarl\b|\bsas\b|\bsa\b/i;
 /** "Д.О.О.Е.Л." as printed with dots, and as OCR often misreads its letters as zeros. */
 const LEGAL_FORM = /\s+д\.\s?[о0]\.\s?[о0]\.\s?е\.\s?[л0n]\.?(?=\s|$).*$/iu;
 const PAYMENT =
-  /картич|готов[оа]|kartic|gotov|card|cash|\bbar\b|karte|carte|esp[eè]ces|bargeld|bezahlt/i;
+  /картич|готов[оа]|на\s*кредит|kartic|gotov|na\s*kredit|card|cash|\bbar\b|karte|carte|esp[eè]ces|bargeld|bezahlt/i;
+/** Street addresses and tax numbers: they sit right under the seller's name but are not the seller. */
+const ADDRESS =
+  /^\W*(улица|ул\.|булевар|бул\.|street|str\.|ulica|bulevar|dan\.|дан\.|ддв\s*број|даночен|\bid\s*no|vat\s*(no|id))/i;
 const NUMBER = /\d[\d.,\s]*\d|\d/g;
 
 /** The amounts on a line, ignoring dates and things like tax percentages. */
@@ -51,6 +54,15 @@ export function readBillText(text: string): ReadBill {
     /€|\beur\b/i.test(text) && !/ден|mkd|\bden\b/i.test(text) ? 'EUR' : 'MKD';
 
   let amount: number | null = null;
+  // Macedonian fiscal receipts print the grand total as "ВКУПЕН ПРОМЕТ". It beats every other line,
+  // including a "ВКУПНО ДДВ" tax line whose word for tax OCR garbled so that it looks like a total.
+  // "ПРОМЕТ ОД МАКЕДОНСКИ ПР." is the turnover of Macedonian products, not the total.
+  for (const line of lines) {
+    if (!/(в[кеи][уи]п[еи]н|vkupen)\s*[пn][pр][oо][mм][eе][tт]/i.test(line)) continue;
+    if (/ддв|македон|make[dд]|%/i.test(line)) continue;
+    const found = amountsIn(line);
+    if (found.length) amount = Math.max(...found);
+  }
   for (let i = lines.length - 1; i >= 0 && amount === null; i--) {
     const line = lines[i]!;
     // A percent sign means a tax-rate line, even when OCR garbled the word "ддв" on it.
@@ -67,7 +79,7 @@ export function readBillText(text: string): ReadBill {
   // Paying by card charges exactly the total, and that line is short and clean even when the lines
   // above it are not. A card amount bigger than what was found means the total line was misread.
   const card =
-    /^\W*(со\s+|by\s+|paid\s+by\s+|mit\s+|par\s+)?(картич|kartic|card|ec-?karte|kartenzahlung|karte|carte)/i;
+    /^\W*(со\s+|на\s+|by\s+|paid\s+by\s+|mit\s+|par\s+)?(картич|кредит|kartic|kredit|card|ec-?karte|kartenzahlung|karte|carte)/i;
   for (const line of lines) {
     if (!card.test(line)) continue;
     const paid = Math.max(0, ...amountsIn(line));
@@ -128,6 +140,9 @@ export function readBillText(text: string): ReadBill {
     const words = l.match(/\p{L}+/gu) ?? [];
     if (!words.length) return false;
     const real = words.filter((w) => w.length >= 3).length;
+    // Two or more lower-to-upper jumps inside one word ("gHucKA") is never a name.
+    const mixed = (w: string) => (w.match(/\p{Ll}(?=\p{Lu})/gu)?.length ?? 0) >= 2;
+    if (words.some(mixed)) return false;
     const jumbled = words.filter((w) => /\p{Ll}\p{Lu}/u.test(w)).length;
     return real / words.length >= 0.5 && jumbled <= 1;
   };
@@ -140,6 +155,7 @@ export function readBillText(text: string): ReadBill {
       letters / l.replace(/\s/g, '').length > 0.6 &&
       !/^\d/.test(l) &&
       !GENERIC.test(l) &&
+      !ADDRESS.test(l) &&
       merchantKey(l) !== ''
     );
   };

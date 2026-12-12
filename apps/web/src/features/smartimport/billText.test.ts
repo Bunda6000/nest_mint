@@ -89,4 +89,53 @@ describe('readBillText in German and French', () => {
     expect(bill.currency).toBe('EUR');
     expect(bill.date).toBe('2026-12-10');
   });
+
+  describe('a Macedonian fiscal receipt with a street address under the company name', () => {
+    const receipt = (taxLine: string, company = 'ГРАНАПРОМ - ЗУР [,0.0.Е.Й.') =>
+      [
+        'gHucKA/IHA CMETKA',
+        'HB137',
+        company,
+        'УЛИЦА 7 260 С. ОРЕШАНИ ЗЕЙЕНИКОВО',
+        'ЗУР МАРКЕТ bP.8',
+        'БУЛЕВАР АСНОМ 52/1-1',
+        'NAH. bPOJ: 4038082418891',
+        'КЕСА ykpcHa мери 2х 38,00',
+        'ПИНК CTAQ за чистеве',
+        'подови 1/1 229,08 А',
+        'ПРОМЕТ Of МАКЕДОНСКИ ПР. 152,00',
+        'ВКУПНО ДДВ 14,27',
+        'ВИУПЕН ПРОМЕТ 719,08 |',
+        taxLine,
+        'ВКУПНО ДДВ А=18,00% 74,90',
+        '#81/433-315',
+        'НА КРЕДИТ 719,00',
+        'ДАТУМ 11-12-2026 17:50:34',
+      ].join('\n');
+
+    it('takes the grand total, not the tax total printed under it', () => {
+      expect(readBillText(receipt('BAYNHO ДДВ 85,76.')).amount).toBe(719);
+    });
+
+    it('still takes the grand total when OCR garbled the word for tax', () => {
+      expect(readBillText(receipt('ВКУПНО ЛЛВ 85,76')).amount).toBe(719);
+    });
+
+    it('does not take the street address as the seller', () => {
+      const bill = readBillText(receipt('ВКУПНО ДДВ 85,76'));
+      expect(bill.merchant).not.toMatch(/УЛИЦА|ОРЕШАНИ/);
+      expect(bill.merchant).toMatch(/ЗУР|ГРАНАПРОМ/);
+    });
+
+    it('reads the date printed on the receipt', () => {
+      expect(readBillText(receipt('ВКУПНО ДДВ 85,76')).date).toBe('2026-12-11');
+    });
+  });
+
+  it('takes the amount charged "на кредит" when the total line was lost', () => {
+    const bill = readBillText(
+      ['ЗУР МАРКЕТ', 'леб 45,00', 'ВКУПНО ЛЛВ 6,86', 'НА КРЕДИТ 719,00'].join('\n'),
+    );
+    expect(bill.amount).toBe(719);
+  });
 });
