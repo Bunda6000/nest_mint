@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import * as webpush from 'web-push';
 import type { StoredSubscription } from './push.repository.js';
 
@@ -26,6 +26,7 @@ export interface PushSender {
  */
 @Injectable()
 export class WebPushSender implements PushSender {
+  private readonly log = new Logger(WebPushSender.name);
   private configured: boolean | null = null;
 
   private setup(): boolean {
@@ -37,7 +38,8 @@ export class WebPushSender implements PushSender {
       try {
         webpush.setVapidDetails(subject, pub, priv);
         this.configured = true;
-      } catch {
+      } catch (error) {
+        this.log.warn(`VAPID setup failed: ${(error as Error).message}`);
         this.configured = false;
       }
     }
@@ -49,7 +51,10 @@ export class WebPushSender implements PushSender {
   }
 
   async send(subscription: StoredSubscription, message: PushMessage): Promise<PushOutcome> {
-    if (!this.setup()) return 'failed';
+    if (!this.setup()) {
+      this.log.warn('Push not sent: VAPID keys are missing or invalid.');
+      return 'failed';
+    }
     try {
       await webpush.sendNotification(
         {
@@ -62,6 +67,16 @@ export class WebPushSender implements PushSender {
       return 'sent';
     } catch (error) {
       const status = (error as { statusCode?: number }).statusCode;
+      const body = String((error as { body?: unknown }).body ?? '').slice(0, 200);
+      let host = 'unknown';
+      try {
+        host = new URL(subscription.endpoint).host;
+      } catch {
+        // keep "unknown"
+      }
+      this.log.warn(
+        `Push failed via ${host}: status=${status ?? 'none'} ${(error as Error).message} ${body}`,
+      );
       // 404 and 410 mean the person removed the subscription: forget the device.
       return status === 404 || status === 410 ? 'gone' : 'failed';
     }
