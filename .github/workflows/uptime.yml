@@ -1,0 +1,18 @@
+name: Uptime watch
+
+# Checks the live app every 30 minutes. A failed run makes GitHub email the repository owner,
+# so an outage is noticed before a user reports it.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: API health
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 30 https://pennypeak-app-api.vercel.app/api/v1/health
+      - name: Web app
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 30 --output /dev/null https://pennypeak.vercel.app/

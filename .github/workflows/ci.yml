@@ -38,3 +38,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Start the built API the way a deploy does and check it answers (catches start-up crashes
+      # that unit tests miss, such as a wrongly imported library).
+      - run: node scripts/smoke-api.mjs
+        env:
+          JWT_SECRET: ci-smoke-secret-ci-smoke-secret-ci-smoke-1
