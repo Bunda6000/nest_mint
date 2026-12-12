@@ -1,17 +1,19 @@
 import {
   FEEDBACK_KINDS,
+  FEEDBACK_MAX_ATTACHMENTS,
   FEEDBACK_MAX_LENGTH,
   FEEDBACK_MIN_LENGTH,
   type FeedbackKind,
   type FeedbackResponse,
   feedbackSchema,
 } from '@pennypeak/shared';
-import { type FormEvent, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { errorText } from '../../api/errorMessage';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
+import { preparePicture } from './preparePicture';
 
 /** The screen the person came from, passed along by the "Send feedback" link. Only app paths count. */
 function cameFrom(state: unknown): string | undefined {
@@ -30,6 +32,30 @@ export function FeedbackPage() {
   const [error, setError] = useState<string | undefined>();
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  /** Pictures ready to send: JPEG as base64. */
+  const [pictures, setPictures] = useState<string[]>([]);
+  const [reading, setReading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function pick(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []).slice(
+      0,
+      FEEDBACK_MAX_ATTACHMENTS - pictures.length,
+    );
+    event.target.value = '';
+    if (files.length === 0) return;
+    setError(undefined);
+    setReading(true);
+    try {
+      const ready: string[] = [];
+      for (const file of files) ready.push(await preparePicture(file));
+      setPictures((current) => [...current, ...ready].slice(0, FEEDBACK_MAX_ATTACHMENTS));
+    } catch {
+      setError(t('fb.attach.failed'));
+    } finally {
+      setReading(false);
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -41,9 +67,13 @@ export function FeedbackPage() {
     setError(undefined);
     setSending(true);
     try {
-      await authedSend<FeedbackResponse>('POST', '/feedback', parsed.data);
+      const body = pictures.length
+        ? { ...parsed.data, attachments: pictures.map((data) => ({ data })) }
+        : parsed.data;
+      await authedSend<FeedbackResponse>('POST', '/feedback', body);
       setSent(true);
       setMessage('');
+      setPictures([]);
     } catch (e) {
       setError(errorText(e, t, 'fb.failed'));
     } finally {
@@ -113,6 +143,54 @@ export function FeedbackPage() {
             <p className="text-right text-xs text-gray-500">
               {t('fb.count', { n: message.length, max: FEEDBACK_MAX_LENGTH })}
             </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-gray-800">{t('fb.attach.title')}</p>
+            <p className="text-xs text-gray-600">
+              {t('fb.attach.hint', { n: FEEDBACK_MAX_ATTACHMENTS })}
+            </p>
+            {pictures.length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {pictures.map((data, index) => (
+                  <li key={data.slice(-40) + index} className="relative">
+                    <img
+                      src={`data:image/jpeg;base64,${data}`}
+                      alt={t('fb.attach.alt', { n: index + 1 })}
+                      className="h-20 w-20 rounded-xl border border-gray-300 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPictures((current) => current.filter((_, i) => i !== index))
+                      }
+                      aria-label={t('fb.attach.remove', { n: index + 1 })}
+                      className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-gray-800 text-sm text-white shadow hover:bg-gray-900"
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={pick}
+              aria-label={t('fb.attach.add')}
+              className="hidden"
+              data-testid="feedback-file"
+            />
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={reading || pictures.length >= FEEDBACK_MAX_ATTACHMENTS}
+              className="min-h-11 self-start rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+            >
+              {t(reading ? 'fb.attach.reading' : 'fb.attach.add')}
+            </button>
           </div>
 
           {error && (

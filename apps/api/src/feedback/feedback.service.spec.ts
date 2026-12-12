@@ -12,7 +12,16 @@ class InMemoryFeedback implements FeedbackRepository {
   async save(feedback: NewFeedback): Promise<SavedFeedback> {
     const createdAt = this.clock.now();
     this.rows.push({ ...feedback, createdAt });
-    return { id: `id-${this.rows.length}`, createdAt, userEmail: 'sender@example.com' };
+    return {
+      id: `id-${this.rows.length}`,
+      createdAt,
+      userEmail: 'sender@example.com',
+      attachmentTokens: feedback.attachments.map((_, i) => `token-${this.rows.length}-${i}`),
+    };
+  }
+
+  async findAttachment(token: string): Promise<Buffer | null> {
+    return token === 'known-token' ? Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1]) : null;
   }
 
   async countSince(userId: string, since: Date): Promise<number> {
@@ -101,5 +110,43 @@ describe('FeedbackService', () => {
     await expect(
       service.submit('u1', { kind: 'other', message: 'Back again later' }),
     ).resolves.toBeDefined();
+  });
+
+  describe('pictures', () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).toString('base64');
+    const base = { kind: 'bug', message: 'See the picture' } as const;
+
+    it('saves them and links each one in the email', async () => {
+      await service.submit(
+        'u1',
+        { ...base, attachments: [{ data: jpeg }, { data: jpeg }] },
+        'https://api.test/api/v1',
+      );
+      expect(repo.rows[0]!.attachments).toHaveLength(2);
+      expect(sent[0]!.text).toContain(
+        'Picture 1: https://api.test/api/v1/feedback/attachments/token-1-0',
+      );
+      expect(sent[0]!.text).toContain(
+        'Picture 2: https://api.test/api/v1/feedback/attachments/token-1-1',
+      );
+    });
+
+    it('has no picture lines when none were sent', async () => {
+      await service.submit('u1', base);
+      expect(sent[0]!.text).not.toContain('Picture');
+    });
+
+    it('refuses data that is not a JPEG', async () => {
+      const notJpeg = Buffer.from('<html>not a picture</html>').toString('base64');
+      await expect(
+        service.submit('u1', { ...base, attachments: [{ data: notJpeg }] }),
+      ).rejects.toBeInstanceOf(HttpException);
+      expect(repo.rows).toHaveLength(0);
+    });
+
+    it('serves a known picture and says not found for an unknown one', async () => {
+      expect((await service.attachment('known-token')).length).toBe(5);
+      await expect(service.attachment('nope')).rejects.toBeInstanceOf(HttpException);
+    });
   });
 });

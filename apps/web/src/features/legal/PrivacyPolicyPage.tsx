@@ -57,7 +57,9 @@ export function PrivacyPolicyPage() {
       <p>
         <strong>Feedback you send.</strong> If you send a suggestion or bug report from the app, we
         keep your message and the screen you sent it from, and we email it to us together with your
-        account email address so we can reply.
+        account email address so we can reply. If you attach pictures, we keep them with the
+        feedback and the email holds private links to them. Look through a screenshot first: it may
+        show your own amounts.
       </p>
       <p>
         <strong>Files you import.</strong> A budget spreadsheet you upload is read on our server and

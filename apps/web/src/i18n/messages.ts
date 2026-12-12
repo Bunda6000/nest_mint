@@ -919,6 +919,13 @@ export const en = {
   'fb.thanks': 'Thank you! Your feedback was sent.',
   'fb.another': 'Send more feedback',
   'fb.failed': 'Could not send your feedback. Please try again.',
+  'fb.attach.title': 'Pictures (optional)',
+  'fb.attach.hint': 'A screenshot or photo helps me see the problem. Up to {n}.',
+  'fb.attach.add': 'Add a picture',
+  'fb.attach.reading': 'Preparing…',
+  'fb.attach.remove': 'Remove picture {n}',
+  'fb.attach.alt': 'Picture {n}',
+  'fb.attach.failed': 'That picture could not be read. Please try another one.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -1845,6 +1852,13 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'fb.thanks': 'Ви благодариме! Вашата порака е испратена.',
   'fb.another': 'Испрати уште',
   'fb.failed': 'Не успеавме да ја испратиме пораката. Обидете се повторно.',
+  'fb.attach.title': 'Слики (по избор)',
+  'fb.attach.hint': 'Слика од екранот или фотографија ми помага да го видам проблемот. До {n}.',
+  'fb.attach.add': 'Додај слика',
+  'fb.attach.reading': 'Се подготвува…',
+  'fb.attach.remove': 'Отстрани слика {n}',
+  'fb.attach.alt': 'Слика {n}',
+  'fb.attach.failed': 'Сликата не можеше да се прочита. Обидете се со друга.',
 };
 
 /**

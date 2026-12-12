@@ -46,6 +46,7 @@ model User {
     inboundEmails InboundEmail[]
   trustedSenders TrustedSender[]
   feedback       Feedback[]
+  feedbackAttachments FeedbackAttachment[]
 
   @@map("users")
 }
@@ -510,8 +511,26 @@ model Feedback {
   page      String?
   createdAt DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachments FeedbackAttachment[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("feedback")
+}
+
+/// A picture sent with feedback. The token in the emailed link is the only way to open it.
+model FeedbackAttachment {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  feedbackId String   @map("feedback_id") @db.Uuid
+  token      String   @unique
+  /// Always a JPEG.
+  data       Bytes
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedback Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId])
+  @@map("feedback_attachments")
 }
