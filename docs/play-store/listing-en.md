@@ -35,4 +35,4 @@ PennyPeak gives general budgeting guidance, not financial, tax or legal advice.
 **Category:** Finance
 **Contact email:** TODO (a mailbox on the new domain)
 **Privacy policy URL:** https://TODO-DOMAIN/privacy
-**Account deletion URL (required):** https://TODO-DOMAIN/delete-account (check the route name in `routes.tsx` before use)
+**Account deletion URL (required):** https://TODO-DOMAIN/delete-account

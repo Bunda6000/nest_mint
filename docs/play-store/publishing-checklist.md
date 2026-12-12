@@ -1,6 +1,6 @@
 # Publishing PennyPeak on Google Play (Trusted Web Activity)
 
-PennyPeak is a installable web app (manifest, service worker, maskable icons). Play accepts it as a Trusted Web Activity, an Android wrapper with no browser bar.
+PennyPeak is an installable web app (manifest, service worker, maskable icons). Play accepts it as a Trusted Web Activity, an Android wrapper with no browser bar.
 
 ## Needs from the owner first
 
