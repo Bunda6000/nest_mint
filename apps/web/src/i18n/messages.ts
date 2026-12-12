@@ -470,11 +470,13 @@ export const en = {
   'bank.title': 'Import bank transactions',
   'bank.privacy':
     'The file is read on your device and is never uploaded or stored. Only the entries you confirm are saved.',
-  'bank.choose': 'Choose a statement file (CSV or Excel)',
+  'bank.choose': 'Choose a statement file (CSV or Excel: .xlsx, .xls)',
   'bank.hint': 'Export it from your online banking. PDF statements are not supported yet.',
   'bank.errColumns': 'I could not tell which columns are the date, description and amount.',
   'bank.errEmpty': 'No transactions were found in this file.',
   'bank.errRead': 'Could not read this file.',
+  'bank.errFormat':
+    'This file type is not supported. Save the statement as CSV or Excel (.xlsx or .xls) and try again.',
   'bank.errSave': 'Could not save. Nothing was lost, please try again.',
   'bank.period': 'Which period do you want to import?',
   'bank.from': 'From',
@@ -1510,11 +1512,13 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'bank.title': 'Увези банкарски трансакции',
   'bank.privacy':
     'Датотеката се чита на вашиот уред и никогаш не се праќа или чува. Се зачувуваат само записите што ќе ги потврдите.',
-  'bank.choose': 'Изберете датотека со извод (CSV или Excel)',
+  'bank.choose': 'Изберете датотека со извод (CSV или Excel: .xlsx, .xls)',
   'bank.hint': 'Извезете ја од вашето е-банкарство. PDF изводите уште не се поддржани.',
   'bank.errColumns': 'Не можев да утврдам кои колони се датум, опис и износ.',
   'bank.errEmpty': 'Во датотеката нема трансакции.',
   'bank.errRead': 'Не успеа читањето на датотеката.',
+  'bank.errFormat':
+    'Овој тип датотека не се поддржува. Зачувајте го изводот како CSV или Excel (.xlsx или .xls) и обидете се повторно.',
   'bank.errSave': 'Не успеа зачувувањето. Ништо не е изгубено, обидете се повторно.',
   'bank.period': 'Кој период сакате да го увезете?',
   'bank.from': 'Од',

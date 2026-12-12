@@ -7,7 +7,7 @@ import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { type BankRow, detectColumns, hasNoSigns, readBankRows } from './bankStatement';
 import { CategorySelect } from './CategorySelect';
-import { parseCsv } from './csv';
+import { readStatementRows, UnsupportedStatementError } from './readStatement';
 import { looksLikeCashWithdrawal } from './merchant';
 import { useSmartData } from './useSmartData';
 
@@ -27,19 +27,6 @@ interface Group {
 
 const INCOME = 'income';
 const SKIP = 'skip';
-
-async function readRows(file: File): Promise<string[][]> {
-  if (/\.xlsx$/i.test(file.name)) {
-    const { default: readXlsxFile } = await import('read-excel-file/browser');
-    const sheets = await readXlsxFile(file);
-    return (sheets[0]?.data ?? []).map((row) =>
-      row.map((cell) =>
-        cell instanceof Date ? cell.toISOString().slice(0, 10) : cell == null ? '' : String(cell),
-      ),
-    );
-  }
-  return parseCsv(await file.text());
-}
 
 export function BankImportPage() {
   const { authedSend } = useAuth();
@@ -66,7 +53,7 @@ export function BankImportPage() {
     setError(null);
     setResult(null);
     try {
-      const table = await readRows(file);
+      const table = await readStatementRows(file);
       const map = detectColumns(table);
       if (!map) return setError(t('bank.errColumns'));
       const parsed = readBankRows(table, map);
@@ -80,8 +67,8 @@ export function BankImportPage() {
       setFrom(days[0]!);
       setTo(days[days.length - 1]! > today ? today : days[days.length - 1]!);
       setAnswers({});
-    } catch {
-      setError(t('bank.errRead'));
+    } catch (err) {
+      setError(err instanceof UnsupportedStatementError ? t('bank.errFormat') : t('bank.errRead'));
     }
   }
 
@@ -245,7 +232,7 @@ export function BankImportPage() {
           <input
             id="bank-file"
             type="file"
-            accept=".csv,.tsv,.txt,.xlsx,text/csv"
+            accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv"
             onChange={(event) => void onFile(event.target.files?.[0])}
             className="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-emerald-700 file:px-4 file:text-white"
           />

@@ -486,13 +486,15 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'bank.title': 'Importer des opérations bancaires',
   'bank.privacy':
     'Le fichier est lu sur votre appareil et n’est jamais envoyé ni conservé. Seules les lignes que vous confirmez sont enregistrées.',
-  'bank.choose': 'Choisir un relevé (CSV ou Excel)',
+  'bank.choose': 'Choisir un relevé (CSV ou Excel : .xlsx, .xls)',
   'bank.hint':
     'Exportez-le depuis votre banque en ligne. Les relevés PDF ne sont pas encore pris en charge.',
   'bank.errColumns':
     'Je n’ai pas pu déterminer quelles colonnes sont la date, le libellé et le montant.',
   'bank.errEmpty': 'Aucune opération n’a été trouvée dans ce fichier.',
   'bank.errRead': 'Impossible de lire ce fichier.',
+  'bank.errFormat':
+    'Ce type de fichier n’est pas pris en charge. Enregistrez le relevé en CSV ou Excel (.xlsx ou .xls) et réessayez.',
   'bank.errSave': 'Enregistrement impossible. Rien n’a été perdu, veuillez réessayer.',
   'bank.period': 'Quelle période voulez-vous importer ?',
   'bank.from': 'Du',

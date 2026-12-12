@@ -485,13 +485,15 @@ export const de: Partial<Record<MessageKey, string>> = {
   'bank.title': 'Banktransaktionen importieren',
   'bank.privacy':
     'Die Datei wird auf deinem Gerät gelesen und nie hochgeladen oder gespeichert. Nur die Einträge, die du bestätigst, werden gespeichert.',
-  'bank.choose': 'Kontoauszugsdatei wählen (CSV oder Excel)',
+  'bank.choose': 'Kontoauszugsdatei wählen (CSV oder Excel: .xlsx, .xls)',
   'bank.hint':
     'Exportiere sie aus deinem Online-Banking. PDF-Auszüge werden noch nicht unterstützt.',
   'bank.errColumns':
     'Ich konnte nicht erkennen, welche Spalten Datum, Beschreibung und Betrag sind.',
   'bank.errEmpty': 'In dieser Datei wurden keine Transaktionen gefunden.',
   'bank.errRead': 'Diese Datei konnte nicht gelesen werden.',
+  'bank.errFormat':
+    'Dieser Dateityp wird nicht unterstützt. Speichere den Auszug als CSV oder Excel (.xlsx oder .xls) und versuche es erneut.',
   'bank.errSave': 'Speichern nicht möglich. Nichts ging verloren, bitte versuche es erneut.',
   'bank.period': 'Welchen Zeitraum möchtest du importieren?',
   'bank.from': 'Von',
