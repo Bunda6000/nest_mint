@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import type { StoredSubscription } from './push.repository.js';
 
 export const PUSH_SENDER = Symbol('PUSH_SENDER');
