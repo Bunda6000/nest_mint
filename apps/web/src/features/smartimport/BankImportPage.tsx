@@ -47,6 +47,7 @@ export function BankImportPage() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
   const [result, setResult] = useState<CommitImportResponse | null>(null);
   const today = localDay();
 
@@ -154,7 +155,15 @@ export function BankImportPage() {
   const toMinor = (amount: number) => Math.max(1, Math.abs(amount));
 
   async function save() {
-    if (data.status !== 'ready' || open.length > 0) return;
+    if (data.status !== 'ready') return;
+    if (open.length > 0) {
+      // Say what is missing and take the person to the first unanswered line.
+      setTried(true);
+      const field = document.getElementById(`g-${open[0]!.id}`);
+      field?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      field?.focus({ preventScroll: true });
+      return;
+    }
     setSaving(true);
     setError(null);
     const expenses: object[] = [];
@@ -361,7 +370,14 @@ export function BankImportPage() {
                   const total = group.rows.reduce((s, r) => s + Math.abs(r.amount), 0);
                   const first = group.rows[0]!;
                   return (
-                    <li key={group.id} className="py-3">
+                    <li
+                      key={group.id}
+                      className={`py-3 ${
+                        tried && answerOf(group) === ''
+                          ? '-mx-2 rounded-xl border border-amber-400 bg-amber-50/10 px-2'
+                          : ''
+                      }`}
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <p className="min-w-0 break-words text-sm font-medium">{group.label}</p>
                         <p className="shrink-0 text-sm tabular-nums">
@@ -408,10 +424,15 @@ export function BankImportPage() {
                 />
                 {t('bank.remember')}
               </label>
+              {tried && open.length > 0 && (
+                <p role="alert" className="mt-4 text-sm font-medium text-amber-700">
+                  {t('bank.missing', { n: open.length })}
+                </p>
+              )}
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
-                  disabled={saving || open.length > 0}
+                  disabled={saving}
                   onClick={() => void save()}
                   className={primary}
                 >

@@ -506,6 +506,8 @@ export const de: Partial<Record<MessageKey, string>> = {
   'bank.nothing': 'Keine Transaktionen in diesem Zeitraum.',
   'bank.questions': 'Sag mir, was das ist ({n} offen)',
   'bank.allAnswered': 'Alles ist sortiert. Prüfen und speichern.',
+  'bank.missing':
+    '{n} brauchen noch eine Kategorie. Wählen Sie für jede markierte Zeile eine aus oder „Nicht importieren“.',
   'bank.lines': '{n} Transaktionen',
   'bank.whatIs': 'Was ist {name}?',
   'bank.asIncome': 'Einkommen',

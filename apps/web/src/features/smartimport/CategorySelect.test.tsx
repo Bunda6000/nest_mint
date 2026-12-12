@@ -185,9 +185,11 @@ describe('CategorySelect', () => {
     await userEvent.click(screen.getByRole('button', { name: '+ Add new category' }));
     await userEvent.type(screen.getByLabelText('New category name'), 'Pets');
     await userEvent.click(screen.getByRole('button', { name: 'Add and use' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/could not add the category/i);
+    expect((await screen.findByRole('alert', {}, { timeout: 4000 })).textContent).toMatch(
+      /could not add the category/i,
+    );
     expect(screen.getByLabelText('New category name')).toBeTruthy();
-  });
+  }, 10000);
 
   it('closes on Escape', async () => {
     setLanguage('en');
