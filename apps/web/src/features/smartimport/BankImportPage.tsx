@@ -326,9 +326,7 @@ export function BankImportPage() {
                   return (
                     <li key={group.id} className="py-3">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 break-words text-sm font-medium">
-                          {group.label}
-                        </p>
+                        <p className="min-w-0 break-words text-sm font-medium">{group.label}</p>
                         <p className="shrink-0 text-sm tabular-nums">
                           {group.type === 'income' ? '+' : '−'}
                           {formatMoney(total)}
