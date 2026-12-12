@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CoachService } from '../coach/coach.service.js';
 import { FakePushSender, InMemoryPush } from '../testing/push-fakes.js';
 import type { UsersRepository } from '../users/users.repository.js';
+import type { Clock } from '../common/clock.js';
 import { noteMessage } from './push-text.js';
-import { PushService } from './push.service.js';
+import { localDay, PushService } from './push.service.js';
 
 const under: CoachNoteResponse = {
   month: '2026-12',
@@ -37,6 +38,7 @@ const sub = (endpoint: string, language = 'en') => ({
   endpoint,
   keys: { p256dh: 'p', auth: 'a' },
   language: language as 'en',
+  timeZone: 'UTC',
 });
 
 describe('noteMessage', () => {
@@ -73,7 +75,8 @@ describe('PushService', () => {
     const users = {
       findById: async (id: string) => ({ id, baseCurrency: 'USD' }),
     } as unknown as UsersRepository;
-    service = new PushService(repo, sender, users, { note } as unknown as CoachService);
+    const clock = { now: () => new Date('2026-12-12T15:00:00Z') } as Clock;
+    service = new PushService(repo, sender, users, { note } as unknown as CoachService, clock);
   });
 
   it('reports the key and whether this person has a device', async () => {
@@ -119,6 +122,18 @@ describe('PushService', () => {
     expect(sender.sent[1]!.message.body).toContain('avance de 5 mois');
   });
 
+  it('writes each device its own day, once per day', async () => {
+    await service.subscribe('u1', { ...sub('https://push.example/1'), timeZone: 'Europe/Skopje' });
+    await service.subscribe('u1', { ...sub('https://push.example/2'), timeZone: 'Europe/Berlin' });
+    await service.subscribe('u1', {
+      ...sub('https://push.example/3'),
+      timeZone: 'Pacific/Auckland',
+    });
+    await service.sendDailyNotes();
+    // 15:00 UTC is already the early morning of the 13th in Auckland.
+    expect(note.mock.calls.map((call) => call[1])).toEqual(['2026-12-12', '2026-12-13']);
+  });
+
   it('skips people with nothing to say and survives one failing user', async () => {
     await service.subscribe('u1', sub('https://push.example/1'));
     await service.subscribe('u2', sub('https://push.example/2'));
@@ -135,5 +150,18 @@ describe('PushService', () => {
     sender.outcomes.set('https://push.example/2', 'gone');
     expect(await service.sendDailyNotes()).toEqual({ sent: 0, skipped: 0, removed: 1, failed: 1 });
     expect(repo.rows.map((r) => r.endpoint)).toEqual(['https://push.example/1']);
+  });
+});
+
+describe('localDay', () => {
+  it('gives the date where the device is', () => {
+    const now = new Date('2026-12-12T23:30:00Z');
+    expect(localDay(now, 'UTC')).toBe('2026-12-12');
+    expect(localDay(now, 'Europe/Skopje')).toBe('2026-12-13');
+    expect(localDay(now, 'America/Los_Angeles')).toBe('2026-12-12');
+  });
+
+  it('falls back to UTC for a zone it cannot read', () => {
+    expect(localDay(new Date('2026-12-12T23:30:00Z'), 'Not/AZone')).toBe('2026-12-12');
   });
 });

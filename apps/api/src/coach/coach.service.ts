@@ -67,12 +67,26 @@ export class CoachService {
   }
 
   /**
+   * The moment the note is written for. A day the device sends ("YYYY-MM-DD", its own local date)
+   * is used when it is within a day of the server's, so a phone far from UTC gets its own day and
+   * a wrong or made-up date changes nothing.
+   */
+  private dayOf(today?: string): Date {
+    const now = this.clock.now();
+    if (!today || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return now;
+    const asked = new Date(`${today}T12:00:00Z`);
+    if (Number.isNaN(asked.getTime()) || asked.toISOString().slice(0, 10) !== today) return now;
+    const offset = Math.abs(asked.getTime() - now.getTime());
+    return offset <= 36 * 3_600_000 ? asked : now;
+  }
+
+  /**
    * The proactive note for the running month: spending against the plan so far, and what the
    * money left over at this pace would do for the goal that matters most. Numbers only; the
    * screen words them. `note` is null while there is no plan or too few days have passed.
    */
-  async note(userId: string): Promise<CoachNoteEnvelope> {
-    const now = this.clock.now();
+  async note(userId: string, today?: string): Promise<CoachNoteEnvelope> {
+    const now = this.dayOf(today);
     const year = now.getUTCFullYear();
     const monthIndex = now.getUTCMonth();
     const month = now.toISOString().slice(0, 7);

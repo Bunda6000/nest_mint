@@ -577,6 +577,8 @@ model PushSubscription {
   auth      String
   /// The app's language on that device when it subscribed: en, mk, de or fr.
   language  String   @default("en")
+  /// The device's IANA time zone, for the person's own day.
+  timeZone  String   @default("UTC") @map("time_zone")
   createdAt DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

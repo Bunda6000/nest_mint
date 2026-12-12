@@ -52,6 +52,22 @@ describe.skipIf(!process.env.DATABASE_URL)('push', () => {
     ).toBe(false);
   });
 
+  it('takes a time zone and rejects an unknown one', async () => {
+    const user = await e2e.newUser();
+    await e2e
+      .post('/push/subscriptions', user, {
+        ...subscription('https://push.example/tz'),
+        timeZone: 'Europe/Skopje',
+      })
+      .expect(204);
+    await e2e
+      .post('/push/subscriptions', user, {
+        ...subscription('https://push.example/tz2'),
+        timeZone: 'Not/AZone',
+      })
+      .expect(400);
+  });
+
   it('rejects an insecure address and a missing key', async () => {
     const user = await e2e.newUser();
     await e2e

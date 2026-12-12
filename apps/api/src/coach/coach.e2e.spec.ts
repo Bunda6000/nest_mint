@@ -44,5 +44,13 @@ describe.skipIf(!process.env.DATABASE_URL)('coach', () => {
       const body = (await e2e.get('/coach/note', user).expect(200)).body as CoachNoteEnvelope;
       expect(body).toEqual({ note: null });
     });
+
+    it('accepts the device day, and ignores one that is wrong', async () => {
+      const user = await e2e.newUser();
+      const today = new Date().toISOString().slice(0, 10);
+      for (const value of [today, '1999-01-01', '2026-02-31', 'tomorrow', '']) {
+        await e2e.get(`/coach/note?today=${value}`, user).expect(200);
+      }
+    });
   });
 });

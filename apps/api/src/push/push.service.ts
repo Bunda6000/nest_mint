@@ -5,6 +5,7 @@ import {
   type PushLanguage,
   type PushSubscribeData,
 } from '@pennypeak/shared';
+import { Clock } from '../common/clock.js';
 import { CoachService } from '../coach/coach.service.js';
 import { USERS_REPOSITORY, type UsersRepository } from '../users/users.repository.js';
 import { noteMessage, testMessage } from './push-text.js';
@@ -21,6 +22,20 @@ export interface PushJobResult {
   failed: number;
 }
 
+/** The calendar day, "YYYY-MM-DD", in the given time zone. A zone that cannot be read counts as UTC. */
+export function localDay(now: Date, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}
+
 const asLanguage = (value: string): PushLanguage =>
   (PUSH_LANGUAGES as readonly string[]).includes(value) ? (value as PushLanguage) : 'en';
 
@@ -33,6 +48,7 @@ export class PushService {
     @Inject(PUSH_SENDER) private readonly sender: PushSender,
     @Inject(USERS_REPOSITORY) private readonly users: UsersRepository,
     private readonly coach: CoachService,
+    private readonly clock: Clock,
   ) {}
 
   async config(userId: string): Promise<PushConfigResponse> {
@@ -46,6 +62,7 @@ export class PushService {
       p256dh: data.keys.p256dh,
       auth: data.keys.auth,
       language: data.language,
+      timeZone: data.timeZone,
     });
   }
 
@@ -77,16 +94,19 @@ export class PushService {
     }
     for (const [userId, devices] of byUser) {
       try {
-        const [user, { note }] = await Promise.all([
-          this.users.findById(userId),
-          this.coach.note(userId),
-        ]);
-        if (!user || !note) {
+        const user = await this.users.findById(userId);
+        if (!user) {
           result.skipped += 1;
           continue;
         }
+        // The note is for the day where the device is, so it is built once per local day.
+        const notes = new Map<string, Awaited<ReturnType<CoachService['note']>>['note']>();
         let any = false;
         for (const device of devices) {
+          const day = localDay(this.clock.now(), device.timeZone);
+          if (!notes.has(day)) notes.set(day, (await this.coach.note(userId, day)).note);
+          const note = notes.get(day);
+          if (!note) continue;
           const message = noteMessage(note, user.baseCurrency, asLanguage(device.language));
           if (!message) continue;
           any = true;

@@ -6,6 +6,8 @@ export interface StoredSubscription {
   p256dh: string;
   auth: string;
   language: string;
+  /** IANA time zone of the device. */
+  timeZone: string;
 }
 
 export interface PushRepository {

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
 import {
   type CoachAnswerResponse,
   type CoachNoteEnvelope,
@@ -25,7 +25,10 @@ export class CoachController {
 
   /** Spending against the plan for the running month, with what the leftover would do for a goal. */
   @Get('note')
-  note(@CurrentUser() user: AuthenticatedUser): Promise<CoachNoteEnvelope> {
-    return this.coach.note(user.id);
+  note(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('today') today?: string,
+  ): Promise<CoachNoteEnvelope> {
+    return this.coach.note(user.id, today);
   }
 }

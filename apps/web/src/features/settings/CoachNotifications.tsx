@@ -65,6 +65,7 @@ export function CoachNotifications() {
         endpoint: json.endpoint,
         keys: json.keys,
         language,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
       setView({ kind: 'ready', publicKey, on: true });
       setMessage({ text: t('push.enabled'), ok: true });

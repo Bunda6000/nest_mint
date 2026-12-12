@@ -57,6 +57,7 @@ describe('CoachNotifications', () => {
         endpoint: 'https://push.example/abc',
         keys: { p256dh: 'p', auth: 'a' },
         language: 'en',
+        timeZone: expect.any(String),
       }),
     );
     expect(pushManager.subscribe).toHaveBeenCalledWith(

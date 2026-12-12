@@ -67,6 +67,19 @@ export const pushSubscribeSchema = z.object({
   endpoint: z.url().max(2048).startsWith('https://', 'Notifications need a secure address'),
   keys: z.object({ p256dh: z.string().min(1).max(512), auth: z.string().min(1).max(512) }),
   language: z.enum(PUSH_LANGUAGES).default('en'),
+  /** The device's time zone, so the daily note is for the person's own day. */
+  timeZone: z
+    .string()
+    .max(64)
+    .refine((zone) => {
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: zone });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Unknown time zone')
+    .default('UTC'),
 });
 export type PushSubscribeData = z.output<typeof pushSubscribeSchema>;
 

@@ -8,12 +8,14 @@ const toStored = (row: {
   p256dh: string;
   auth: string;
   language: string;
+  timeZone: string;
 }): StoredSubscription => ({
   userId: row.userId,
   endpoint: row.endpoint,
   p256dh: row.p256dh,
   auth: row.auth,
   language: row.language,
+  timeZone: row.timeZone,
 });
 
 @Injectable()
@@ -29,8 +31,15 @@ export class PrismaPushRepository implements PushRepository {
         p256dh: s.p256dh,
         auth: s.auth,
         language: s.language,
+        timeZone: s.timeZone,
       },
-      update: { userId, p256dh: s.p256dh, auth: s.auth, language: s.language },
+      update: {
+        userId,
+        p256dh: s.p256dh,
+        auth: s.auth,
+        language: s.language,
+        timeZone: s.timeZone,
+      },
     });
   }
 

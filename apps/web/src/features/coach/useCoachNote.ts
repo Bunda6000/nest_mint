@@ -1,7 +1,7 @@
 import type { CoachNoteEnvelope, CoachNoteResponse } from '@pennypeak/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import { hideNoteForToday, isNoteHidden } from './noteStorage';
+import { hideNoteForToday, isNoteHidden, todayKey } from './noteStorage';
 
 /**
  * Today's coach note. It is a nicety, so a failed load simply shows nothing, and "Not now" hides
@@ -15,7 +15,7 @@ export function useCoachNote(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    authedGet<CoachNoteEnvelope>('/coach/note')
+    authedGet<CoachNoteEnvelope>(`/coach/note?today=${todayKey()}`)
       .then((response) => active && setNote(response.note))
       .catch(() => active && setNote(null));
     return () => {

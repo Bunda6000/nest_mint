@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { Clock } from '../common/clock.js';
 import { CoachModule } from '../coach/coach.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { PrismaPushRepository } from './prisma-push.repository.js';
@@ -12,6 +13,7 @@ import { PushService } from './push.service.js';
   controllers: [PushController],
   providers: [
     PushService,
+    Clock,
     { provide: PUSH_REPOSITORY, useClass: PrismaPushRepository },
     { provide: PUSH_SENDER, useClass: WebPushSender },
   ],
