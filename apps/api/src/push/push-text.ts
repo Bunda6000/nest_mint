@@ -52,13 +52,14 @@ const fill = (text: string, values: Record<string, string | number>) =>
 
 /** An amount in hundredths in the person's currency: 46600 → "$466". */
 export function formatPushMoney(minor: number, currency: string, language: PushLanguage): string {
+  // Whole amounts drop the cents ("$466"), as in the app.
+  const digits = minor % 100 === 0 ? 0 : 2;
   try {
     return new Intl.NumberFormat(LOCALE[language], {
       style: 'currency',
       currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      trailingZeroDisplay: 'stripIfInteger',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(minor / 100);
   } catch {
     return `${(minor / 100).toFixed(2)} ${currency}`;
