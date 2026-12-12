@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { Public } from '../auth/public.decorator.js';
 import { ApiException } from '../common/api.exception.js';
 import { ErrorCode } from '@pennypeak/shared';
+import { type PushJobResult, PushService } from '../push/push.service.js';
 import { type MonthlyJobResult, MonthlyJobService } from './monthly-job.service.js';
 
 /** True when `header` is exactly "Bearer <secret>", compared in constant time. */
@@ -21,7 +22,10 @@ export function isCronAuthorized(header: string | undefined, secret: string | un
 @Public()
 @Controller('jobs')
 export class JobsController {
-  constructor(private readonly monthly: MonthlyJobService) {}
+  constructor(
+    private readonly monthly: MonthlyJobService,
+    private readonly push: PushService,
+  ) {}
 
   @Get('monthly')
   run(@Headers('authorization') authorization?: string): Promise<MonthlyJobResult> {
@@ -29,5 +33,14 @@ export class JobsController {
       throw new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.Unauthorized, 'Not authorized.');
     }
     return this.monthly.run();
+  }
+
+  /** The coach's daily note as a phone notification, for people who turned notifications on. */
+  @Get('coach-notes')
+  coachNotes(@Headers('authorization') authorization?: string): Promise<PushJobResult> {
+    if (!isCronAuthorized(authorization, process.env.CRON_SECRET)) {
+      throw new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.Unauthorized, 'Not authorized.');
+    }
+    return this.push.sendDailyNotes();
   }
 }

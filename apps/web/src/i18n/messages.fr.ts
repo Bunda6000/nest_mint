@@ -361,6 +361,22 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'coach.set.saved': 'Enregistré.',
   'coach.set.failed': 'Enregistrement impossible. Réessayez.',
   'coach.set.loadError': 'Impossible de charger les réglages du coach.',
+  'push.title': 'Notifications du coach',
+  'push.intro':
+    'Recevez la note du coach comme notification sur cet appareil quand vos dépenses sont nettement en avance ou en retard sur votre plan.',
+  'push.turnOn': 'Activer les notifications',
+  'push.turnOff': 'Désactiver les notifications',
+  'push.test': 'Envoyer un test',
+  'push.enabled': 'Les notifications sont activées pour cet appareil.',
+  'push.disabled': 'Les notifications sont désactivées pour cet appareil.',
+  'push.testSent': 'Test envoyé. Il devrait arriver dans un instant.',
+  'push.denied':
+    'Le téléphone n’a pas autorisé les notifications. Vous pouvez les autoriser dans les réglages du navigateur ou de l’application.',
+  'push.failed': 'Cela n’a pas fonctionné. Réessayez.',
+  'push.unsupported':
+    'Ce navigateur ne peut pas afficher de notifications. Installer PennyPeak depuis Chrome sur Android règle souvent le problème.',
+  'push.note':
+    'Une par jour au maximum, seulement quand il y a quelque chose à dire. Vous pouvez les désactiver à tout moment.',
   'nav.quick': 'Menu rapide',
   'common.cancel': 'Annuler',
   'common.saving': 'Enregistrement…',

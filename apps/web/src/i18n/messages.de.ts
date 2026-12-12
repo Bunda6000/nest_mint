@@ -359,6 +359,22 @@ export const de: Partial<Record<MessageKey, string>> = {
   'coach.set.saved': 'Gespeichert.',
   'coach.set.failed': 'Speichern fehlgeschlagen. Versuch es noch einmal.',
   'coach.set.loadError': 'Die Coach-Einstellungen konnten nicht geladen werden.',
+  'push.title': 'Coach-Benachrichtigungen',
+  'push.intro':
+    'Erhalte die Notiz des Coachs als Benachrichtigung auf diesem Gerät, wenn deine Ausgaben deutlich vor oder hinter dem Plan liegen.',
+  'push.turnOn': 'Benachrichtigungen einschalten',
+  'push.turnOff': 'Benachrichtigungen ausschalten',
+  'push.test': 'Test senden',
+  'push.enabled': 'Benachrichtigungen sind für dieses Gerät an.',
+  'push.disabled': 'Benachrichtigungen sind für dieses Gerät aus.',
+  'push.testSent': 'Test gesendet. Er sollte gleich ankommen.',
+  'push.denied':
+    'Das Handy hat Benachrichtigungen nicht erlaubt. Du kannst sie in den Browser- oder App-Einstellungen erlauben.',
+  'push.failed': 'Das hat nicht geklappt. Versuch es noch einmal.',
+  'push.unsupported':
+    'Dieser Browser kann keine Benachrichtigungen zeigen. Meist hilft es, PennyPeak über Chrome auf Android zu installieren.',
+  'push.note':
+    'Höchstens eine pro Tag, nur wenn es etwas zu sagen gibt. Du kannst sie jederzeit ausschalten.',
   'nav.quick': 'Schnellmenü',
   'common.cancel': 'Abbrechen',
   'common.saving': 'Wird gespeichert …',

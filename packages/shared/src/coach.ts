@@ -57,3 +57,25 @@ export interface CoachNoteResponse {
 export interface CoachNoteEnvelope {
   note: CoachNoteResponse | null;
 }
+
+/** The languages a phone notification can be written in (the app's languages). */
+export const PUSH_LANGUAGES = ['en', 'mk', 'de', 'fr'] as const;
+export type PushLanguage = (typeof PUSH_LANGUAGES)[number];
+
+/** What the browser hands over when the person turns on notifications (PushSubscription.toJSON()). */
+export const pushSubscribeSchema = z.object({
+  endpoint: z.url().max(2048).startsWith('https://', 'Notifications need a secure address'),
+  keys: z.object({ p256dh: z.string().min(1).max(512), auth: z.string().min(1).max(512) }),
+  language: z.enum(PUSH_LANGUAGES).default('en'),
+});
+export type PushSubscribeData = z.output<typeof pushSubscribeSchema>;
+
+export const pushUnsubscribeSchema = z.object({ endpoint: z.url().max(2048) });
+export type PushUnsubscribeData = z.output<typeof pushUnsubscribeSchema>;
+
+/** `publicKey` is null while the server has no VAPID keys: notifications are then unavailable. */
+export interface PushConfigResponse {
+  publicKey: string | null;
+  /** True when the signed-in person has at least one subscribed device. */
+  subscribed: boolean;
+}

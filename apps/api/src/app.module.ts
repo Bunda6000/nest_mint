@@ -17,6 +17,7 @@ import { BudgetModule } from './budget/budget.module.js';
 import { InsightsModule } from './insights/insights.module.js';
 import { LoansModule } from './loans/loans.module.js';
 import { BudgetImportModule } from './budget-import/budget-import.module.js';
+import { PushModule } from './push/push.module.js';
 import { JobsModule } from './jobs/jobs.module.js';
 import { BalanceCheckInsModule } from './balance-check-ins/balance-check-ins.module.js';
 import { ObligationLedgerModule } from './obligation-ledger/obligation-ledger.module.js';
@@ -43,6 +44,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     JobsModule,
     ForecastModule,
     CoachModule,
+    PushModule,
     FeedbackModule,
     GoalsModule,
     HealthScoreModule,

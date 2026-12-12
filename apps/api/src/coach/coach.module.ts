@@ -12,6 +12,7 @@ import { RuleBasedCoachProvider } from './rule-based-coach.provider.js';
 @Module({
   imports: [BudgetModule, GoalsModule, HealthScoreModule, InsightsModule],
   controllers: [CoachController],
+  exports: [CoachService],
   providers: [CoachService, Clock, { provide: COACH_PROVIDER, useClass: RuleBasedCoachProvider }],
 })
 export class CoachModule {}

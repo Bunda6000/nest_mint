@@ -7,6 +7,10 @@
     {
       "path": "/api/v1/jobs/monthly",
       "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/v1/jobs/coach-notes",
+      "schedule": "0 7 * * *"
     }
   ]
 }

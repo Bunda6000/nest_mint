@@ -348,6 +348,22 @@ export const en = {
   'coach.set.saved': 'Saved.',
   'coach.set.failed': 'Could not save. Try again.',
   'coach.set.loadError': 'Could not load the coach settings.',
+  'push.title': 'Coach notifications',
+  'push.intro':
+    "Get the coach's note as a notification on this device when your spending is clearly ahead of or behind your plan.",
+  'push.turnOn': 'Turn on notifications',
+  'push.turnOff': 'Turn off notifications',
+  'push.test': 'Send a test',
+  'push.enabled': 'Notifications are on for this device.',
+  'push.disabled': 'Notifications are off for this device.',
+  'push.testSent': 'Test sent. It should arrive in a moment.',
+  'push.denied':
+    'The phone did not allow notifications. You can allow them in the browser or app settings.',
+  'push.failed': 'That did not work. Try again.',
+  'push.unsupported':
+    'This browser cannot show notifications. Installing PennyPeak from Chrome on Android usually fixes this.',
+  'push.note':
+    'At most one a day, only when there is something to say. You can turn it off any time.',
   'nav.quick': 'Quick menu',
   'common.cancel': 'Cancel',
   'common.saving': 'Saving…',
@@ -1337,6 +1353,22 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'coach.set.saved': 'Зачувано.',
   'coach.set.failed': 'Не успеа зачувувањето. Обидете се повторно.',
   'coach.set.loadError': 'Поставките на тренерот не можеа да се вчитаат.',
+  'push.title': 'Известувања од тренерот',
+  'push.intro':
+    'Добивајте ја белешката од тренерот како известување на овој уред кога трошењето јасно го надминува или заостанува зад планот.',
+  'push.turnOn': 'Вклучи известувања',
+  'push.turnOff': 'Исклучи известувања',
+  'push.test': 'Испрати проба',
+  'push.enabled': 'Известувањата се вклучени за овој уред.',
+  'push.disabled': 'Известувањата се исклучени за овој уред.',
+  'push.testSent': 'Пробата е испратена. Треба да пристигне за момент.',
+  'push.denied':
+    'Телефонот не дозволи известувања. Можете да ги дозволите во поставките на прелистувачот или апликацијата.',
+  'push.failed': 'Не успеа. Обидете се повторно.',
+  'push.unsupported':
+    'Овој прелистувач не може да прикажува известувања. Инсталирањето на PennyPeak од Chrome на Android обично го решава тоа.',
+  'push.note':
+    'Најмногу едно дневно, само кога има што да се каже. Можете да го исклучите во секое време.',
   'nav.quick': 'Брзо мени',
   'common.cancel': 'Откажи',
   'common.saving': 'Се зачувува…',

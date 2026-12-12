@@ -49,6 +49,7 @@ model User {
   feedbackAttachments FeedbackAttachment[]
   coachSetting        CoachSetting?
   ideaExclusions      IdeaExclusion[]
+  pushSubscriptions   PushSubscription[]
 
   @@map("users")
 }
@@ -562,4 +563,23 @@ model IdeaExclusion {
 
   @@id([userId, categoryId])
   @@map("idea_exclusions")
+}
+
+/// One phone or browser that agreed to get the coach's notes (Web Push). The keys are the
+/// browser's own public keys for encrypting what is sent; they cannot read anything.
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// The push service's address for this device. Unique: a device belongs to one account.
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  /// The app's language on that device when it subscribed: en, mk, de or fr.
+  language  String   @default("en")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
