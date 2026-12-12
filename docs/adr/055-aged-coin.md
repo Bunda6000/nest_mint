@@ -1,19 +1,19 @@
-# ADR-055: An older, bumped coin
+# ADR-055: An older, cracked coin
 
 Status: accepted
 
 ## Context
 
-The realistic coin (ADR-054) looked new and flawless. The owner asked for it to look slightly older, bumped.
+The realistic coin (ADR-054) looked new and flawless. The owner asked for it to look slightly older and damaged. A first try with dirt looked too dirty, and round dents looked like holes.
 
 ## Decision
 
-- Each face gets a second, separate "wear" picture laid over the face art (`--wear`): a faint overall tint, dirt in the rim and ring grooves, a few rubbed bright spots, six dents per face (dark upper-left wall, bright lower-right wall), and short scratches that mostly run one way. The front and back have different marks.
-- The rim shades are no longer a formula. They are 36 written-out numbers with a little randomness, a few darker dirty strips and five bare-metal scrape strips (`--w`), the same in `index.html` and `SpinningCoin.tsx`.
-- Old metal is duller: the base gold is a little darker and the glint peaks at 0.6 instead of 0.85.
+- Each face gets a separate "wear" picture over the face art (`--wear`): three jagged cracks per face (a dark line with a light lip, some with short branches), five faint scratches, and three short cracks that start at the outer edge and run inwards. The front and back have different marks.
+- The ridged rim has six strips with a thin dark crack and a light lip (`--k`).
+- The rim shades are 36 written-out numbers with a little randomness (not a formula), the same in `index.html` and `SpinningCoin.tsx`.
+- The glint peaks at 0.78 instead of 0.85, a little softer. The gold stays clean: no dirt, no tint.
 
 ## Consequences
 
 - Still pure CSS and SVG data URIs, no images to load, and reduced motion is unchanged.
-- The wear is subtle on purpose, so the coin still reads as gold at 120 px.
-- Changing the look means editing the two lists of numbers together.
+- Changing the look means editing the two lists of rim numbers together.
