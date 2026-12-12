@@ -10,5 +10,6 @@ import { BudgetService } from './budget.service.js';
   imports: [BillsModule, CategoriesModule, IncomeModule, TransactionsModule],
   controllers: [BudgetController],
   providers: [BudgetService],
+  exports: [BudgetService],
 })
 export class BudgetModule {}

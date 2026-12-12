@@ -304,6 +304,63 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'coach.chip.score': 'Où en est mon score de santé financière ?',
   'coach.chip.goals': 'Vais-je atteindre mes objectifs ?',
   'coach.chip.first': 'Que dois-je faire en premier ?',
+  'coach.note.new': 'Nouveau',
+  'coach.note.label': 'Note du coach',
+  'coach.note.headline.under': 'Vous êtes {amount} sous votre rythme de dépenses.',
+  'coach.note.headline.on_track': 'Vous êtes exactement à votre rythme de dépenses.',
+  'coach.note.headline.over': 'Vous êtes {amount} au-dessus de votre rythme de dépenses.',
+  'coach.note.text.under':
+    '{month} est écoulé à {gone} % et vous avez dépensé {spentPct} % des {planned} prévus. À ce rythme, il vous resterait environ {left} à la fin du mois.',
+  'coach.note.text.on_track':
+    '{month} est écoulé à {gone} % et vous avez dépensé {spentPct} % des {planned} prévus. À ce rythme, vous finiriez près de votre plan.',
+  'coach.note.text.over':
+    '{month} est écoulé à {gone} % et vous avez dépensé {spentPct} % des {planned} prévus. À ce rythme, vous finiriez environ {over} au-dessus de votre plan.',
+  'coach.note.calc.under':
+    '{planned} × {gone} % = {expected} attendus jusqu’ici. Vous avez dépensé {spent}, donc {gap} de moins.',
+  'coach.note.calc.over':
+    '{planned} × {gone} % = {expected} attendus jusqu’ici. Vous avez dépensé {spent}, donc {gap} de plus.',
+  'coach.note.calc.left':
+    '{spent} ÷ {share} = {projected} pour le mois, donc {planned} − {projected} = {left} restants.',
+  'coach.note.calc.overrun':
+    '{spent} ÷ {share} = {projected} pour le mois, donc {projected} − {planned} = {over} de dépassement.',
+  'coach.note.do': 'Ce que je ferais avec cet argent',
+  'coach.note.goal.one':
+    'Mettez ces {amount} dans « {goal} » et l’objectif est atteint 1 mois plus tôt',
+  'coach.note.goal.other':
+    'Mettez ces {amount} dans « {goal} » et l’objectif est atteint {n} mois plus tôt',
+  'coach.note.goal.start': 'Mettez ces {amount} dans « {goal} » pour le lancer',
+  'coach.note.goalSaved': '{saved} sur {target}',
+  'coach.note.finish': 'Date de fin',
+  'coach.note.goalCalc.pace':
+    '{remaining} restants ÷ {pace} par mois = {before} mois. {remaining} ÷ ({pace} + {amount}) = {after} mois.',
+  'coach.note.goalCalc.nopace': '{remaining} restants ÷ {amount} = {after} mois.',
+  'coach.note.putAside': 'Mettre {amount} de côté',
+  'coach.note.done': 'C’est fait. {amount} ajoutés à « {goal} ».',
+  'coach.note.failed': 'Impossible d’ajouter l’argent. Réessayez.',
+  'coach.note.footnote': 'Basé sur {days} jours de dépenses. Mis à jour au fil du mois.',
+  'home.strip.goal.one': 'Avec {amount}, « {goal} » avance de 1 mois.',
+  'home.strip.goal.other': 'Avec {amount}, « {goal} » avance de {n} mois.',
+  'home.strip.under': 'Vous êtes {amount} sous votre rythme de dépenses.',
+  'home.strip.on_track': 'Vos dépenses suivent exactement votre rythme.',
+  'home.strip.over': 'Vous êtes {amount} au-dessus de votre rythme de dépenses.',
+  'coach.tune': 'Régler les idées · {level}',
+  'coach.level.fewer': 'Moins d’idées',
+  'coach.level.balanced': 'Équilibré',
+  'coach.level.more': 'Plus d’idées',
+  'coach.set.title': 'Idées du coach',
+  'coach.set.intro':
+    'Choisissez combien d’idées d’épargne le coach affiche. Les seuils sont une part de votre revenu : ils s’adaptent à ce que vous gagnez.',
+  'coach.set.recommended': 'Recommandé',
+  'coach.set.hint': 'Les réductions commencent vers {amount} par mois',
+  'coach.set.count.zero': 'À ce niveau, vous ne verriez aucune idée pour l’instant.',
+  'coach.set.count.one': 'À ce niveau, vous verriez 1 idée pour l’instant.',
+  'coach.set.count.other': 'À ce niveau, vous verriez {n} idées pour l’instant.',
+  'coach.set.never': 'Ne jamais proposer de réduction sur',
+  'coach.set.note':
+    'Les changements s’appliquent tout de suite. Les idées écartées restent écartées.',
+  'coach.set.saved': 'Enregistré.',
+  'coach.set.failed': 'Enregistrement impossible. Réessayez.',
+  'coach.set.loadError': 'Impossible de charger les réglages du coach.',
   'nav.quick': 'Menu rapide',
   'common.cancel': 'Annuler',
   'common.saving': 'Enregistrement…',

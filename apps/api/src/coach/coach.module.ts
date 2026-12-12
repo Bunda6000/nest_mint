@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BudgetModule } from '../budget/budget.module.js';
 import { Clock } from '../common/clock.js';
 import { GoalsModule } from '../goals/goals.module.js';
 import { HealthScoreModule } from '../health-score/health-score.module.js';
@@ -9,7 +10,7 @@ import { CoachService } from './coach.service.js';
 import { RuleBasedCoachProvider } from './rule-based-coach.provider.js';
 
 @Module({
-  imports: [GoalsModule, HealthScoreModule, InsightsModule],
+  imports: [BudgetModule, GoalsModule, HealthScoreModule, InsightsModule],
   controllers: [CoachController],
   providers: [CoachService, Clock, { provide: COACH_PROVIDER, useClass: RuleBasedCoachProvider }],
 })

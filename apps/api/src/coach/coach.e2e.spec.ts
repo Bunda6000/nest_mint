@@ -1,4 +1,4 @@
-import type { CoachAnswerResponse } from '@pennypeak/shared';
+import type { CoachAnswerResponse, CoachNoteEnvelope } from '@pennypeak/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { E2eHarness } from '../testing/e2e.js';
 
@@ -32,5 +32,17 @@ describe.skipIf(!process.env.DATABASE_URL)('coach', () => {
       await e2e.post('/coach/ask', user, { question: 'Will I reach my goal?' }).expect(200)
     ).body as CoachAnswerResponse;
     expect(body.answer).toContain('no savings goals');
+  });
+
+  describe('note', () => {
+    it('needs a login', async () => {
+      await e2e.http().get('/api/v1/coach/note').expect(401);
+    });
+
+    it('has nothing to say without a plan for the month', async () => {
+      const user = await e2e.newUser();
+      const body = (await e2e.get('/coach/note', user).expect(200)).body as CoachNoteEnvelope;
+      expect(body).toEqual({ note: null });
+    });
   });
 });

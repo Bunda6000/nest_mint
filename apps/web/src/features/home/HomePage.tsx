@@ -14,6 +14,7 @@ import { type HomeTab, HomePanel, HomeTabBar } from './HomeTabs';
 import { amountChangeView, rateChangeView, type ChangeView } from './kpi';
 import { formatMoney } from '../../money';
 import { KpiCard } from './KpiCard';
+import { CoachNoteStrip } from './CoachNoteStrip';
 import { HomeHero } from './HomeHero';
 import { GetStartedCard } from './GetStartedCard';
 
@@ -203,6 +204,8 @@ export function HomePage() {
           )}
         </div>
       )}
+
+      {!fresh && month === thisMonth && <CoachNoteStrip enabled />}
 
       {load.status === 'loading' && (
         <p className="mt-6 text-gray-600" role="status">

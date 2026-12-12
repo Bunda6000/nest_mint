@@ -27,26 +27,28 @@ model User {
   /// Set once when the default categories were created; never seeded again after that.
   categoriesSeededAt DateTime? @map("categories_seeded_at")
 
-  refreshTokens     RefreshToken[]
+  refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
-  categoryGroups    CategoryGroup[]
-  categories        Category[]
-  transactions      Transaction[]
-  incomes           Income[]
-  obligations       Obligation[]
-  obligationGroups  ObligationGroup[]
-  balanceCheckIns   BalanceCheckIn[]
-  savingsGoals      SavingsGoal[]
-  goalContributions GoalContribution[]
-  bills             Bill[]
-  loanExtraPayments LoanExtraPayment[]
-  loanRateChanges   LoanRateChange[]
-  merchantRules     MerchantRule[]
+  categoryGroups      CategoryGroup[]
+  categories          Category[]
+  transactions        Transaction[]
+  incomes             Income[]
+  obligations         Obligation[]
+  obligationGroups    ObligationGroup[]
+  balanceCheckIns     BalanceCheckIn[]
+  savingsGoals        SavingsGoal[]
+  goalContributions   GoalContribution[]
+  bills               Bill[]
+  loanExtraPayments   LoanExtraPayment[]
+  loanRateChanges     LoanRateChange[]
+  merchantRules       MerchantRule[]
 
-    inboundEmails InboundEmail[]
-  trustedSenders TrustedSender[]
-  feedback       Feedback[]
+  inboundEmails       InboundEmail[]
+  trustedSenders      TrustedSender[]
+  feedback            Feedback[]
   feedbackAttachments FeedbackAttachment[]
+  coachSetting        CoachSetting?
+  ideaExclusions      IdeaExclusion[]
 
   @@map("users")
 }
@@ -116,8 +118,9 @@ model Category {
   user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   group CategoryGroup @relation(fields: [groupId, userId], references: [id, userId], onDelete: Cascade)
 
-  transactions Transaction[]
-  obligations  Obligation[]
+  transactions   Transaction[]
+  obligations    Obligation[]
+  ideaExclusions IdeaExclusion[]
 
   @@unique([groupId, name])
   /// Lets transactions reference (category, owner) together, so a transaction can never use another user's category.
@@ -136,17 +139,17 @@ enum TransactionKind {
 
 /// Money that moved. For now only expenses; amounts are whole denars (see docs/adr/008-money-and-exchange-rates.md).
 model Transaction {
-  id         String          @id @default(uuid()) @db.Uuid
-  userId     String          @map("user_id") @db.Uuid
-  categoryId String          @map("category_id") @db.Uuid
-  kind       TransactionKind @default(expense)
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  categoryId  String          @map("category_id") @db.Uuid
+  kind        TransactionKind @default(expense)
   /// Whole denars, always above 0 (checked in the database as well).
-  amountMinor  BigInt             @map("amount_minor")
+  amountMinor BigInt          @map("amount_minor")
   /// The calendar day the money was spent, no time of day.
-  occurredOn DateTime        @map("occurred_on") @db.Date
-  note       String?
-  createdAt  DateTime        @default(now()) @map("created_at")
-  updatedAt  DateTime        @updatedAt @map("updated_at")
+  occurredOn  DateTime        @map("occurred_on") @db.Date
+  note        String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// NoAction: a category in use cannot be deleted; deleting the whole user still works because both cascade.
@@ -171,17 +174,17 @@ enum IncomeRecurrence {
 /// Money coming in. Amounts are whole denars. Monthly: startMonth, optional endMonth (both the first
 /// day of their month) and payDay; one-off: receivedOn. The database checks that the right ones are set.
 model Income {
-  id         String           @id @default(uuid()) @db.Uuid
-  userId     String           @map("user_id") @db.Uuid
-  name       String
-  amountMinor  BigInt              @map("amount_minor")
-  recurrence IncomeRecurrence
-  receivedOn DateTime?        @map("received_on") @db.Date
-  startMonth DateTime?        @map("start_month") @db.Date
-  endMonth   DateTime?        @map("end_month") @db.Date
-  payDay     Int?             @map("pay_day") @db.SmallInt
-  createdAt  DateTime         @default(now()) @map("created_at")
-  updatedAt  DateTime         @updatedAt @map("updated_at")
+  id          String           @id @default(uuid()) @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  name        String
+  amountMinor BigInt           @map("amount_minor")
+  recurrence  IncomeRecurrence
+  receivedOn  DateTime?        @map("received_on") @db.Date
+  startMonth  DateTime?        @map("start_month") @db.Date
+  endMonth    DateTime?        @map("end_month") @db.Date
+  payDay      Int?             @map("pay_day") @db.SmallInt
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -223,33 +226,33 @@ enum LoanType {
 /// `loan`: it is paid monthly (expectedAmountMinor is the monthly payment), the lender is the payee,
 /// and it has a principal, a yearly rate in basis points (450 = 4.50 %) and a last month.
 model Obligation {
-  id                  String               @id @default(uuid()) @db.Uuid
-  userId              String               @map("user_id") @db.Uuid
-  categoryId          String               @map("category_id") @db.Uuid
-  name                String
-  payee               String?
-  expectedAmountMinor   BigInt                  @map("expected_amount_minor")
-  dueDay              Int                  @map("due_day") @db.SmallInt
-  recurrence          ObligationRecurrence
-  everyNMonths        Int?                 @map("every_n_months") @db.SmallInt
-  months              Int[]                @default([]) @db.SmallInt
-  startMonth          DateTime             @map("start_month") @db.Date
-  endMonth            DateTime?            @map("end_month") @db.Date
-  kind                ObligationKind       @default(bill)
-  loanType            LoanType?            @map("loan_type")
-  principalMinor        BigInt?                 @map("principal_minor")
-  annualRateBp        Int?                 @map("annual_rate_bp")
+  id                    String               @id @default(uuid()) @db.Uuid
+  userId                String               @map("user_id") @db.Uuid
+  categoryId            String               @map("category_id") @db.Uuid
+  name                  String
+  payee                 String?
+  expectedAmountMinor   BigInt               @map("expected_amount_minor")
+  dueDay                Int                  @map("due_day") @db.SmallInt
+  recurrence            ObligationRecurrence
+  everyNMonths          Int?                 @map("every_n_months") @db.SmallInt
+  months                Int[]                @default([]) @db.SmallInt
+  startMonth            DateTime             @map("start_month") @db.Date
+  endMonth              DateTime?            @map("end_month") @db.Date
+  kind                  ObligationKind       @default(bill)
+  loanType              LoanType?            @map("loan_type")
+  principalMinor        BigInt?              @map("principal_minor")
+  annualRateBp          Int?                 @map("annual_rate_bp")
   /// Installment plans only: what the whole purchase costs, and the first installment. The regular
   /// installment is expectedAmountMinor.
-  contractTotalMinor    BigInt?                 @map("contract_total_minor")
-  firstInstallmentMinor BigInt?                 @map("first_installment_minor")
+  contractTotalMinor    BigInt?              @map("contract_total_minor")
+  firstInstallmentMinor BigInt?              @map("first_installment_minor")
   /// Set when a bill or loan with payments is taken out of use: it is hidden and makes no more
   /// bills, but its paid bills stay, so history and totals do not change.
-  archivedAt          DateTime?            @map("archived_at")
+  archivedAt            DateTime?            @map("archived_at")
   /// The group this obligation is a line of (NM-17); null for a stand-alone obligation.
-  groupId             String?              @map("group_id") @db.Uuid
-  createdAt           DateTime             @default(now()) @map("created_at")
-  updatedAt           DateTime             @updatedAt @map("updated_at")
+  groupId               String?              @map("group_id") @db.Uuid
+  createdAt             DateTime             @default(now()) @map("created_at")
+  updatedAt             DateTime             @updatedAt @map("updated_at")
 
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// NoAction: a category in use cannot be deleted; deleting the whole user still works because both cascade.
@@ -288,14 +291,14 @@ model ObligationGroup {
 /// loan's own rate and payment are the terms of its first month. At most one change per loan and
 /// month; a second one for the same month replaces the first.
 model LoanRateChange {
-  id                String   @id @default(uuid()) @db.Uuid
-  userId            String   @map("user_id") @db.Uuid
-  obligationId      String   @map("obligation_id") @db.Uuid
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  obligationId        String   @map("obligation_id") @db.Uuid
   /// The first month the new terms apply: the first day of that month.
-  effectiveMonth    DateTime @map("effective_month") @db.Date
-  annualRateBp      Int      @map("annual_rate_bp")
-  monthlyPaymentMinor BigInt      @map("monthly_payment_minor")
-  createdAt         DateTime @default(now()) @map("created_at")
+  effectiveMonth      DateTime @map("effective_month") @db.Date
+  annualRateBp        Int      @map("annual_rate_bp")
+  monthlyPaymentMinor BigInt   @map("monthly_payment_minor")
+  createdAt           DateTime @default(now()) @map("created_at")
 
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Cascade: the changes are details of the loan and go with it (deleting an obligation, NM-18).
@@ -313,7 +316,7 @@ model LoanExtraPayment {
   userId       String           @map("user_id") @db.Uuid
   obligationId String           @map("obligation_id") @db.Uuid
   paidOn       DateTime         @map("paid_on") @db.Date
-  amountMinor    BigInt              @map("amount_minor")
+  amountMinor  BigInt           @map("amount_minor")
   kind         ExtraPaymentKind
   createdAt    DateTime         @default(now()) @map("created_at")
 
@@ -335,21 +338,21 @@ enum ExtraPaymentKind {
 /// One bill: an obligation's expected amount due in one month. Created from the obligation, at most
 /// one per obligation and month (the unique key below is what stops duplicates).
 model Bill {
-  id                String   @id @default(uuid()) @db.Uuid
-  userId            String   @map("user_id") @db.Uuid
-  obligationId      String   @map("obligation_id") @db.Uuid
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  obligationId        String   @map("obligation_id") @db.Uuid
   /// The month the bill belongs to: the first day of that month.
-  periodMonth       DateTime @map("period_month") @db.Date
-  dueDate           DateTime @map("due_date") @db.Date
+  periodMonth         DateTime @map("period_month") @db.Date
+  dueDate             DateTime @map("due_date") @db.Date
   /// What the obligation expected when this bill was created.
-  expectedAmountMinor BigInt      @map("expected_amount_minor")
+  expectedAmountMinor BigInt   @map("expected_amount_minor")
   /// The real amount from the invoice, once known; replaces the expected amount until the bill is paid.
-  actualAmountMinor   BigInt?     @map("actual_amount_minor")
-  invoiceRef        String?  @map("invoice_ref")
+  actualAmountMinor   BigInt?  @map("actual_amount_minor")
+  invoiceRef          String?  @map("invoice_ref")
   /// The expense that records the payment. A bill is paid exactly when this is set; the paid day
   /// and amount are the expense's own, so there is one place to correct them.
-  transactionId     String?  @map("transaction_id") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at")
+  transactionId       String?  @map("transaction_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at")
 
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// NoAction: an obligation with bills cannot be deleted; deleting the whole user still works because both cascade.
@@ -366,14 +369,14 @@ model Bill {
 /// A monthly check of the books against the real balance of the main salary account. The opening
 /// balance is stored only on the first check-in; later ones start from the previous closing balance.
 model BalanceCheckIn {
-  id                String   @id @default(uuid()) @db.Uuid
-  userId            String   @map("user_id") @db.Uuid
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
   /// The month checked: the first day of that month.
-  month             DateTime @db.Date
-  closingBalanceMinor BigInt      @map("closing_balance_minor")
-  openingBalanceMinor BigInt?     @map("opening_balance_minor")
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
+  month               DateTime @db.Date
+  closingBalanceMinor BigInt   @map("closing_balance_minor")
+  openingBalanceMinor BigInt?  @map("opening_balance_minor")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -385,21 +388,21 @@ model BalanceCheckIn {
 /// Something to save toward (NM-50). kind: target | target_date | monthly. The amount saved so far
 /// is the sum of its contributions, never stored on the goal itself.
 model SavingsGoal {
-  id          String    @id @default(uuid()) @db.Uuid
-  userId      String    @map("user_id") @db.Uuid
-  name        String
-  kind        String
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  name         String
+  kind         String
   /// Whole denars to reach; null for a monthly goal.
-  targetMinor   BigInt?      @map("target_minor")
+  targetMinor  BigInt?   @map("target_minor")
   /// The first day of the last month money may be added; target_date goals only.
-  targetMonth DateTime? @map("target_month") @db.Date
+  targetMonth  DateTime? @map("target_month") @db.Date
   /// Planned amount per month; required for monthly goals.
-  monthlyMinor  BigInt?      @map("monthly_minor")
+  monthlyMinor BigInt?   @map("monthly_minor")
   /// 1 = high, 2 = normal, 3 = low.
-  priority    Int       @default(2) @db.SmallInt
-  archivedAt  DateTime? @map("archived_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  priority     Int       @default(2) @db.SmallInt
+  archivedAt   DateTime? @map("archived_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   contributions GoalContribution[]
@@ -411,13 +414,13 @@ model SavingsGoal {
 
 /// Money put into (positive) or taken out of (negative) a goal on a day.
 model GoalContribution {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @map("user_id") @db.Uuid
-  goalId     String   @map("goal_id") @db.Uuid
-  amountMinor  BigInt      @map("amount_minor")
-  occurredOn DateTime @map("occurred_on") @db.Date
-  note       String?
-  createdAt  DateTime @default(now()) @map("created_at")
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  goalId      String   @map("goal_id") @db.Uuid
+  amountMinor BigInt   @map("amount_minor")
+  occurredOn  DateTime @map("occurred_on") @db.Date
+  note        String?
+  createdAt   DateTime @default(now()) @map("created_at")
 
   user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   goal SavingsGoal @relation(fields: [goalId, userId], references: [id, userId], onDelete: Cascade)
@@ -533,4 +536,30 @@ model FeedbackAttachment {
 
   @@index([feedbackId])
   @@map("feedback_attachments")
+}
+
+/// How many savings ideas the coach shows this person. No row means the default.
+model CoachSetting {
+  userId    String   @map("user_id") @db.Uuid
+  /// fewer | balanced | more
+  ideaLevel String   @default("balanced") @map("idea_level")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId])
+  @@map("coach_settings")
+}
+
+/// A category the person never wants a suggestion about (costs they cannot change).
+model IdeaExclusion {
+  userId     String @map("user_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ties the category to the same owner, so another user's category can never be listed.
+  category Category @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([userId, categoryId])
+  @@map("idea_exclusions")
 }

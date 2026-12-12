@@ -1,6 +1,7 @@
 import type { IncomeResponse } from '@pennypeak/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { NewIncome } from '../income/income.repository.js';
+import { InMemoryIdeaSettings } from '../testing/idea-settings-fake.js';
 import { InMemoryIncome } from '../testing/income-fake.js';
 import { InMemoryTransactions } from '../testing/transactions-fake.js';
 import { InsightsService } from './insights.service.js';
@@ -26,7 +27,7 @@ beforeEach(() => {
     (_user, id) => NAMES[id] ?? 'Other',
     (_user, id) => GROUPS[id] ?? { id: 'g-other', name: 'Other' },
   );
-  service = new InsightsService(income, transactions);
+  service = new InsightsService(income, transactions, new InMemoryIdeaSettings());
 });
 
 const salary = (user: string, over: Partial<NewIncome> = {}): Promise<IncomeResponse> =>

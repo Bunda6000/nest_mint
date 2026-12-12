@@ -1,6 +1,7 @@
 import type {
   CategoriesResponse,
   HistoryResponse,
+  IdeaSettingsResponse,
   MonthBreakdownResponse,
   MonthSummaryResponse,
   SavingsIdeasResponse,
@@ -358,6 +359,73 @@ describe.skipIf(!process.env.DATABASE_URL)('insights', () => {
       const empty = (await e2e.get('/insights/ideas?month=2026-11', other).expect(200))
         .body as SavingsIdeasResponse;
       expect(empty).toMatchObject({ ideas: [], months: [] });
+    });
+
+    it('scales the bars to income and reports how many ideas each level would show', async () => {
+      const user = await e2e.newUser();
+      await salary(user, { amountMinor: 320_000 });
+      await spend(user, 24_000, '2026-09-10', 'Restaurants');
+      await spend(user, 24_000, '2026-10-10', 'Restaurants');
+      const body = (await e2e.get('/insights/ideas?month=2026-11', user).expect(200))
+        .body as SavingsIdeasResponse;
+      expect(body.level).toBe('balanced');
+      expect(body.counts.more).toBeGreaterThanOrEqual(body.counts.balanced);
+      expect(body.counts.balanced).toBeGreaterThanOrEqual(body.counts.fewer);
+    });
+  });
+
+  describe('idea settings', () => {
+    it('needs a login and starts at the defaults', async () => {
+      await e2e.http().get('/api/v1/insights/settings').expect(401);
+      const user = await e2e.newUser();
+      const body = (await e2e.get('/insights/settings', user).expect(200))
+        .body as IdeaSettingsResponse;
+      expect(body).toEqual({ level: 'balanced', excludedCategoryIds: [] });
+    });
+
+    it('saves the level and the excluded categories, and they change the ideas', async () => {
+      const user = await e2e.newUser();
+      const restaurants = await category(user, 'Restaurants');
+      await spend(user, 1_000_000, '2026-09-10', 'Restaurants');
+      await spend(user, 1_000_000, '2026-10-10', 'Restaurants');
+
+      const saved = (
+        await e2e
+          .put('/insights/settings', user, {
+            level: 'more',
+            excludedCategoryIds: [restaurants.id],
+          })
+          .expect(200)
+      ).body as IdeaSettingsResponse;
+      expect(saved).toEqual({ level: 'more', excludedCategoryIds: [restaurants.id] });
+      expect((await e2e.get('/insights/settings', user).expect(200)).body).toEqual(saved);
+
+      const ideas = (await e2e.get('/insights/ideas?month=2026-11', user).expect(200))
+        .body as SavingsIdeasResponse;
+      expect(ideas.level).toBe('more');
+      expect(ideas.ideas.some((i) => i.categoryName === 'Restaurants')).toBe(false);
+
+      await e2e
+        .put('/insights/settings', user, { level: 'balanced', excludedCategoryIds: [] })
+        .expect(200);
+      const again = (await e2e.get('/insights/ideas?month=2026-11', user).expect(200))
+        .body as SavingsIdeasResponse;
+      expect(again.ideas.some((i) => i.categoryName === 'Restaurants')).toBe(true);
+    });
+
+    it("rejects a bad level and ignores another user's category", async () => {
+      const user = await e2e.newUser();
+      const other = await e2e.newUser();
+      await e2e
+        .put('/insights/settings', user, { level: 'lots', excludedCategoryIds: [] })
+        .expect(400);
+      const theirs = await category(other, 'Restaurants');
+      const body = (
+        await e2e
+          .put('/insights/settings', user, { level: 'fewer', excludedCategoryIds: [theirs.id] })
+          .expect(200)
+      ).body as IdeaSettingsResponse;
+      expect(body).toEqual({ level: 'fewer', excludedCategoryIds: [] });
     });
   });
 });

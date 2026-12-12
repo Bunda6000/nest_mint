@@ -5,7 +5,11 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CoachPage } from './CoachPage';
 
-const auth = vi.hoisted(() => ({ authedGet: vi.fn(), authedSend: vi.fn() }));
+const auth = vi.hoisted(() => ({
+  authedGet: vi.fn(),
+  authedSend: vi.fn(),
+  state: { status: 'authenticated', user: { displayName: 'Filip', email: 'f@example.com' } },
+}));
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => auth }));
 
 const idea = (over: Partial<SavingsIdeaResponse> = {}): SavingsIdeaResponse => ({
@@ -37,12 +41,19 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  auth.authedGet.mockResolvedValue({
-    months: ['2026-10'],
-    ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
-    totalMonthlyMinor: 300_000,
-    totalYearlyMinor: 3_600_000,
-  });
+  auth.authedGet.mockImplementation(async (path: string) =>
+    path === '/coach/note'
+      ? { note: null }
+      : {
+          level: 'balanced',
+          counts: { fewer: 1, balanced: 2, more: 3 },
+          trimStartMinor: { fewer: 12_800, balanced: 8_000, more: 4_800 },
+          months: ['2026-10'],
+          ideas: [idea(), idea({ id: 'i2', categoryId: 'c2', title: 'Groceries are rising' })],
+          totalMonthlyMinor: 300_000,
+          totalYearlyMinor: 3_600_000,
+        },
+  );
   auth.authedSend.mockResolvedValue({
     answer: 'Start with Restaurants.',
     why: 'Because.',
@@ -63,6 +74,12 @@ describe('CoachPage', () => {
     expect(hero.textContent).toContain('Spend MKD 1,500 less on Restaurants');
     expect(hero.textContent).toContain('15% of 10,000 = 1,500 a month');
     expect(screen.getByText('Groceries are rising')).toBeTruthy();
+  });
+
+  it('links to the idea settings with the current level', async () => {
+    renderPage();
+    const link = await screen.findByRole('link', { name: 'Tune ideas · Balanced' });
+    expect(link.getAttribute('href')).toBe('/settings#coach-ideas');
   });
 
   it('opens the what-if with the idea filled in', async () => {

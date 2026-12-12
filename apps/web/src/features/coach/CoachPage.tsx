@@ -1,24 +1,40 @@
-import type { SavingsIdeaResponse, SavingsIdeasResponse } from '@pennypeak/shared';
+import type { IdeaLevel, SavingsIdeaResponse, SavingsIdeasResponse } from '@pennypeak/shared';
 import { LoadErrorText } from '../../components/LoadErrorText';
 import { useEffect, useState } from 'react';
 import { swipeIcons, SwipeRow } from '../../components/SwipeRow';
 import { UndoToast } from '../../components/useUndoable';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
 import { useT } from '../../i18n/translate';
 import { useAuth } from '../auth/AuthContext';
 import { AskCoach } from '../forecast/AskCoach';
 import { formatMoney } from '../../money';
 import { currentMonth } from '../spending/months';
+import { CoachNoteCard } from './CoachNoteCard';
 import { readDismissed, saveDismissed } from './dismissed';
+import { useCoachNote } from './useCoachNote';
 
 type Load =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: SavingsIdeasResponse };
 
 /** Phase 4/5: the coach in one place: the biggest opportunity, more ideas, and a box to ask. */
-export function CoachPage() {
-  const { authedGet } = useAuth();
+function TuneLink({ level }: { level: IdeaLevel }) {
   const { t } = useT();
+  return (
+    <Link
+      to="/settings#coach-ideas"
+      className="inline-flex min-h-10 items-center text-sm font-medium text-emerald-700 hover:underline"
+    >
+      {t('coach.tune', { level: t(`coach.level.${level}`) })}
+    </Link>
+  );
+}
+
+export function CoachPage() {
+  const { authedGet, state } = useAuth();
+  const { t } = useT();
+  const { note, hidden, hide } = useCoachNote();
+  const name = state.status === 'authenticated' ? (state.user.displayName ?? state.user.email) : '';
   const navigate = useNavigate();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -96,6 +112,8 @@ export function CoachPage() {
         </p>
       )}
 
+      {note && !hidden && <CoachNoteCard note={note} name={name} onNotNow={hide} />}
+
       {load.status === 'ready' && (
         <>
           {hero && (
@@ -122,14 +140,18 @@ export function CoachPage() {
           )}
 
           {visible.length === 0 && (
-            <p className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-gray-700">
-              {ideas.length === 0 ? t('forecast.ideas.empty') : t('coach.noneLeft')}
-            </p>
+            <div className="mt-4 rounded-2xl border border-gray-200 bg-white shadow-sm p-4 text-gray-700">
+              <p>{ideas.length === 0 ? t('forecast.ideas.empty') : t('coach.noneLeft')}</p>
+              <TuneLink level={load.data.level} />
+            </div>
           )}
 
           {others.length > 0 && (
             <div className="mt-6">
-              <h2 className="font-display text-base font-semibold">{t('coach.more')}</h2>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-display text-base font-semibold">{t('coach.more')}</h2>
+                <TuneLink level={load.data.level} />
+              </div>
               <ul className="mt-2 flex flex-col gap-3">
                 {others.map((idea) => (
                   <SwipeRow

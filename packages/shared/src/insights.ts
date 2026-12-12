@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { TransactionResponse } from './transactions.js';
 
 /** How many months the history chart covers, ending at the month asked for. */
@@ -61,7 +62,25 @@ export interface SavingsIdeaResponse {
   yearlyImpactMinor: number;
 }
 
+/** How many savings ideas the coach shows. */
+export const IDEA_LEVELS = ['fewer', 'balanced', 'more'] as const;
+export type IdeaLevel = (typeof IDEA_LEVELS)[number];
+
+/** The coach's idea settings: how many ideas, and the categories it never suggests cuts in. */
+export const ideaSettingsSchema = z.object({
+  level: z.enum(IDEA_LEVELS),
+  excludedCategoryIds: z.array(z.uuid()).max(200),
+});
+export type IdeaSettingsData = z.infer<typeof ideaSettingsSchema>;
+export type IdeaSettingsResponse = IdeaSettingsData;
+
 export interface SavingsIdeasResponse {
+  /** The level the ideas below were worked out at. */
+  level: IdeaLevel;
+  /** How many ideas each level would show right now, so the choice can be made with the effect in view. */
+  counts: Record<IdeaLevel, number>;
+  /** What a category must cost per month, at each level, before the coach suggests trimming it (hundredths). */
+  trimStartMinor: Record<IdeaLevel, number>;
   /** The complete months the rules looked at, oldest first. */
   months: string[];
   ideas: SavingsIdeaResponse[];

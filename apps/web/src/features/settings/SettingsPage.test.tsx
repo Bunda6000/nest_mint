@@ -9,6 +9,9 @@ const auth = vi.hoisted(() => ({
   changeCurrency: vi.fn(),
   logoutEverywhere: vi.fn(),
   deleteAccount: vi.fn(),
+  // The coach settings section loads its own data; these tests are about the rest of the page.
+  authedGet: vi.fn(() => new Promise(() => {})),
+  authedSend: vi.fn(),
 }));
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => auth }));
 

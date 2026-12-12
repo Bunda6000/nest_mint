@@ -1,10 +1,14 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import type {
-  HistoryResponse,
-  MonthBreakdownResponse,
-  SavingsIdeasResponse,
+import { Body, Controller, Get, Put, Query } from '@nestjs/common';
+import {
+  type HistoryResponse,
+  type IdeaSettingsData,
+  type IdeaSettingsResponse,
+  ideaSettingsSchema,
+  type MonthBreakdownResponse,
+  type SavingsIdeasResponse,
 } from '@pennypeak/shared';
 import { type AuthenticatedUser, CurrentUser } from '../auth/current-user.decorator.js';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { parseMonthQuery } from '../common/month-query.js';
 import { InsightsService } from './insights.service.js';
 
@@ -37,5 +41,19 @@ export class InsightsController {
     @Query('month') month?: unknown,
   ): Promise<SavingsIdeasResponse> {
     return this.insights.ideas(user.id, parseMonthQuery(month));
+  }
+
+  /** How many ideas the coach shows and the categories it never suggests cuts in. */
+  @Get('settings')
+  settings(@CurrentUser() user: AuthenticatedUser): Promise<IdeaSettingsResponse> {
+    return this.insights.ideaSettings(user.id);
+  }
+
+  @Put('settings')
+  saveSettings(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(ideaSettingsSchema)) body: IdeaSettingsData,
+  ): Promise<IdeaSettingsResponse> {
+    return this.insights.saveIdeaSettings(user.id, body);
   }
 }
