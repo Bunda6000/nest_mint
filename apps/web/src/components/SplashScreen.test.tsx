@@ -17,7 +17,7 @@ describe('start-up screen', () => {
     expect(coin.getAttribute('aria-hidden')).toBe('true');
     // Two faces and the seven discs of the rim, the same coin as in index.html.
     expect(coin.querySelectorAll('.pp-coin-face')).toHaveLength(2);
-    expect(coin.querySelectorAll('.pp-coin-edge')).toHaveLength(7);
+    expect(coin.querySelectorAll('.pp-coin-edge')).toHaveLength(36);
   });
 
   it('puts the coin on the page clock so it carries on from the first screen', () => {

@@ -1,4 +1,18 @@
-import { useLayoutEffect, useRef } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+
+/**
+ * The rim is 36 narrow strips round the coin. Each is shaded by where it sits (lit from above, so
+ * bright on top and dark underneath); the same numbers are written out in index.html.
+ */
+const RIM = Array.from({ length: 36 }, (_, i) => {
+  const angle = i * 10;
+  const radians = (angle * Math.PI) / 180;
+  const shade = Math.max(
+    0,
+    Math.min(0.6, 0.25 * (1 - Math.cos(radians)) + 0.07 * Math.sin(radians)),
+  );
+  return { angle, shade: shade.toFixed(2) };
+});
 
 /**
  * The Minted penny turning in 3D, the coin of the start-up screen (ADR-044). Its look and motion
@@ -23,8 +37,12 @@ export function SpinningCoin() {
       <div className="pp-coin-shadow" />
       <div className="pp-coin-tilt">
         <div className="pp-coin-spin">
-          {Array.from({ length: 7 }, (_, i) => (
-            <div key={i} className="pp-coin-edge" />
+          {RIM.map(({ angle, shade }) => (
+            <div
+              key={angle}
+              className="pp-coin-edge"
+              style={{ '--a': `${angle}deg`, '--d': shade } as CSSProperties}
+            />
           ))}
           <div className="pp-coin-face front" />
           <div className="pp-coin-face back" />
