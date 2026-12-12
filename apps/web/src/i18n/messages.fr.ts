@@ -734,6 +734,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'catsel.addNew': '+ Ajouter une catégorie',
   'catsel.newName': 'Nom de la nouvelle catégorie',
   'catsel.group': 'Groupe',
+  'catsel.newGroupOption': '+ Nouveau groupe…',
+  'catsel.newGroupName': 'Nom du nouveau groupe',
   'catsel.create': 'Ajouter et utiliser',
   'catsel.back': 'Retour',
   'catsel.failed': 'Impossible d’ajouter la catégorie. Veuillez réessayer.',

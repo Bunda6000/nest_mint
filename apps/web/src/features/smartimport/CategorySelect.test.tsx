@@ -35,9 +35,11 @@ const allGroups: CategoryGroupResponse[] = [
 
 function Harness({
   onCreate,
+  onCreateGroup,
   initial = '',
 }: {
   onCreate?: (groupId: string, name: string) => Promise<never>;
+  onCreateGroup?: (name: string) => Promise<never>;
   initial?: string;
 }) {
   const [value, setValue] = useState(initial);
@@ -49,6 +51,7 @@ function Harness({
         groups={groups}
         allGroups={allGroups}
         onCreate={onCreate as never}
+        onCreateGroup={onCreateGroup as never}
         value={value}
         onChange={setValue}
         extra={[{ value: 'skip', label: 'Skip these' }]}
@@ -114,6 +117,50 @@ describe('CategorySelect', () => {
 
     await waitFor(() => expect(screen.getByTestId('value').textContent).toBe('new1'));
     expect(onCreate).toHaveBeenCalledWith('g3', 'Pets');
+  });
+
+  it('creates a new group and puts the new category in it', async () => {
+    setLanguage('en');
+    const onCreateGroup = vi.fn(async (name: string) => ({ id: 'g9', name, archived: false }));
+    const onCreate = vi.fn(async (groupId: string, name: string) => ({
+      id: 'new2',
+      groupId,
+      name,
+      archived: false,
+    }));
+    render(<Harness onCreate={onCreate as never} onCreateGroup={onCreateGroup as never} />);
+    await userEvent.click(screen.getByLabelText('Which category?'));
+    await userEvent.click(screen.getByRole('button', { name: '+ Add new category' }));
+    await userEvent.type(screen.getByLabelText('New category name'), 'Vet');
+    await userEvent.selectOptions(screen.getByLabelText('Group'), '+ New group…');
+    const add = screen.getByRole('button', { name: 'Add and use' }) as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+    await userEvent.type(screen.getByLabelText('New group name'), 'Pets');
+    await userEvent.click(add);
+
+    await waitFor(() => expect(screen.getByTestId('value').textContent).toBe('new2'));
+    expect(onCreateGroup).toHaveBeenCalledWith('Pets');
+    expect(onCreate).toHaveBeenCalledWith('g9', 'Vet');
+  });
+
+  it('does not make a second group when retrying after the category failed', async () => {
+    setLanguage('en');
+    const onCreateGroup = vi.fn(async (name: string) => ({ id: 'g9', name, archived: false }));
+    const onCreate = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce({ id: 'new3', groupId: 'g9', name: 'Vet', archived: false });
+    render(<Harness onCreate={onCreate as never} onCreateGroup={onCreateGroup as never} />);
+    await userEvent.click(screen.getByLabelText('Which category?'));
+    await userEvent.click(screen.getByRole('button', { name: '+ Add new category' }));
+    await userEvent.type(screen.getByLabelText('New category name'), 'Vet');
+    await userEvent.selectOptions(screen.getByLabelText('Group'), '+ New group…');
+    await userEvent.type(screen.getByLabelText('New group name'), 'Pets');
+    await userEvent.click(screen.getByRole('button', { name: 'Add and use' }));
+    await screen.findByRole('alert');
+    await userEvent.click(screen.getByRole('button', { name: 'Add and use' }));
+    await waitFor(() => expect(screen.getByTestId('value').textContent).toBe('new3'));
+    expect(onCreateGroup).toHaveBeenCalledTimes(1);
   });
 
   it('uses the existing category instead of adding a duplicate', async () => {

@@ -1,4 +1,4 @@
-import type { CategoryGroupResponse, CategoryResponse } from '@pennypeak/shared';
+import type { CategoryGroupResponse, CategoryResponse, GroupResponse } from '@pennypeak/shared';
 import { MAX_CATEGORY_NAME_LENGTH } from '@pennypeak/shared';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../../i18n/translate';
@@ -14,7 +14,11 @@ interface Props {
   /** Every group, empty ones too. With `onCreate`, it lets the list offer "+ Add new category". */
   allGroups?: CategoryGroupResponse[];
   onCreate?: (groupId: string, name: string) => Promise<CategoryResponse>;
+  /** With this, the group choice also offers "+ New group…". */
+  onCreateGroup?: (name: string) => Promise<GroupResponse>;
 }
+
+const NEW_GROUP = '__new-group__';
 
 /** Lower case without accents, so "cafe" finds "Café". */
 function plain(text: string): string {
@@ -37,6 +41,7 @@ export function CategorySelect({
   placeholder,
   allGroups,
   onCreate,
+  onCreateGroup,
 }: Props) {
   const { t, category: label } = useT();
   const [open, setOpen] = useState(false);
@@ -44,6 +49,7 @@ export function CategorySelect({
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
   const [groupId, setGroupId] = useState('');
+  const [newGroupName, setNewGroupName] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -105,22 +111,36 @@ export function CategorySelect({
   function startAdding() {
     const current = groups.find((g) => g.categories.some((c) => c.id === value));
     setNewName(query.trim().slice(0, MAX_CATEGORY_NAME_LENGTH));
-    setGroupId(current?.id ?? allGroups?.[0]?.id ?? '');
+    setGroupId(current?.id ?? allGroups?.[0]?.id ?? (onCreateGroup ? NEW_GROUP : ''));
+    setNewGroupName('');
     setFailed(false);
     setAdding(true);
   }
 
   async function create() {
     const name = newName.trim();
+    const makingGroup = groupId === NEW_GROUP;
     if (!name || !groupId || !onCreate || busy) return;
+    if (makingGroup && (newGroupName.trim() === '' || !onCreateGroup)) return;
+    const sameGroup = makingGroup
+      ? allGroups?.find((g) => plain(label(g.name)) === plain(newGroupName.trim()))
+      : undefined;
+    const target = sameGroup?.id ?? groupId;
     const same = allGroups
-      ?.find((g) => g.id === groupId)
+      ?.find((g) => g.id === target)
       ?.categories.find((c) => plain(label(c.name)) === plain(name));
     if (same) return choose(same.id);
     setBusy(true);
     setFailed(false);
     try {
-      const created = await onCreate(groupId, name);
+      let useGroup = target;
+      if (makingGroup && !sameGroup) {
+        const group = await onCreateGroup!(newGroupName.trim());
+        useGroup = group.id;
+        // If adding the category fails, a retry goes into this group instead of making another.
+        setGroupId(group.id);
+      }
+      const created = await onCreate(useGroup, name);
       choose(created.id);
     } catch {
       setFailed(true);
@@ -193,8 +213,27 @@ export function CategorySelect({
                       {label(g.name)}
                     </option>
                   ))}
+                  {onCreateGroup && <option value={NEW_GROUP}>{t('catsel.newGroupOption')}</option>}
                 </select>
               </label>
+              {groupId === NEW_GROUP && (
+                <label className="block text-sm font-medium text-gray-700">
+                  {t('catsel.newGroupName')}
+                  <input
+                    type="text"
+                    value={newGroupName}
+                    maxLength={MAX_CATEGORY_NAME_LENGTH}
+                    onChange={(e) => setNewGroupName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void create();
+                      }
+                    }}
+                    className="mt-1 min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 text-sm text-gray-900"
+                  />
+                </label>
+              )}
               {failed && (
                 <p role="alert" className="text-sm text-red-700">
                   {t('catsel.failed')}
@@ -210,7 +249,11 @@ export function CategorySelect({
                 </button>
                 <button
                   type="button"
-                  disabled={busy || newName.trim() === ''}
+                  disabled={
+                    busy ||
+                    newName.trim() === '' ||
+                    (groupId === NEW_GROUP && newGroupName.trim() === '')
+                  }
                   onClick={() => void create()}
                   className="min-h-11 flex-1 rounded-xl bg-emerald-700 px-3 text-sm font-medium text-white disabled:opacity-60"
                 >

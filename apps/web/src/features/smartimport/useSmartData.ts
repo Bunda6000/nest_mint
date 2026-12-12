@@ -2,6 +2,7 @@ import type {
   CategoriesResponse,
   CategoryGroupResponse,
   CategoryResponse,
+  GroupResponse,
   MerchantRuleResponse,
   MerchantRulesResponse,
 } from '@pennypeak/shared';
@@ -29,6 +30,8 @@ export type SmartData =
       rules: ReadonlyMap<string, MerchantRuleResponse>;
       /** Creates a category in a group and makes it available straight away. */
       addCategory: (groupId: string, name: string) => Promise<CategoryResponse>;
+      /** Creates an empty group, so a new category can go into it. */
+      addGroup: (name: string) => Promise<GroupResponse>;
     };
 
 /** The person's categories and what the app has learned so far, loaded once per page. */
@@ -73,6 +76,19 @@ export function useSmartData(): SmartData {
     [authedSend],
   );
 
+  const addGroup = useCallback(
+    async (name: string) => {
+      const created = await authedSend<GroupResponse>('POST', '/categories/groups', { name });
+      setData((d) =>
+        d.status !== 'ready'
+          ? d
+          : { ...d, allGroups: [...d.allGroups, { ...created, categories: [] }] },
+      );
+      return created;
+    },
+    [authedSend],
+  );
+
   return useMemo<SmartData>(
     () =>
       data.status !== 'ready'
@@ -83,7 +99,8 @@ export function useSmartData(): SmartData {
             allGroups: data.allGroups,
             rules: data.rules,
             addCategory,
+            addGroup,
           },
-    [data, addCategory],
+    [data, addCategory, addGroup],
   );
 }

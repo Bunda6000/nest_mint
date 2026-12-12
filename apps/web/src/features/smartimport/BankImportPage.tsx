@@ -325,8 +325,8 @@ export function BankImportPage() {
                   const first = group.rows[0]!;
                   return (
                     <li key={group.id} className="py-3">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="min-w-0 truncate text-sm font-medium" title={group.label}>
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 break-words text-sm font-medium">
                           {group.label}
                         </p>
                         <p className="shrink-0 text-sm tabular-nums">
@@ -347,6 +347,7 @@ export function BankImportPage() {
                           groups={data.groups}
                           allGroups={data.allGroups}
                           onCreate={data.addCategory}
+                          onCreateGroup={data.addGroup}
                           value={answerOf(group)}
                           onChange={(value) => setAnswers((a) => ({ ...a, [group.id]: value }))}
                           extra={[

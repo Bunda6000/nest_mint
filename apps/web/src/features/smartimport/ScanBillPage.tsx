@@ -548,6 +548,7 @@ export function ScanBillPage() {
               groups={data.groups}
               allGroups={data.allGroups}
               onCreate={data.addCategory}
+              onCreateGroup={data.addGroup}
               value={categoryId}
               onChange={setCategoryId}
               placeholder={t('scan.choosePlaceholder')}
