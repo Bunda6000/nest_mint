@@ -65,10 +65,14 @@ export const en = {
   'start.progress': '{done} of {total} done. Keep going!',
   'start.hide': 'Hide',
   'start.stepDone': '(done)',
-  'welcome.tagline': 'See where your money goes, pay bills on time and save for what matters.',
-  'welcome.point1': 'Log spending in seconds, or scan a bill with your camera',
-  'welcome.point2': 'Get reminded before a bill is due',
-  'welcome.point3': 'Set savings goals and watch them grow',
+  'welcome.tagline':
+    'Your personal financial coach. Entering data takes seconds, so you can focus on what your numbers mean.',
+  'welcome.point1':
+    'Effortless entry: scan a bill, import a bank statement or add a spend in seconds',
+  'welcome.point2':
+    'Know where you stand: a financial health score, forecasts and clear savings ideas',
+  'welcome.point3':
+    'Reach your goals sooner with what-if scenarios and coaching built on your own numbers',
   'welcome.haveAccount': 'I already have an account',
   'reg.currency': 'Currency',
   'reg.currencyHint': 'Amounts are shown in this currency. You can change it later in Settings.',
@@ -993,10 +997,12 @@ export const mk: Partial<Record<MessageKey, string>> = {
   'start.hide': 'Скриј',
   'start.stepDone': '(готово)',
   'welcome.tagline':
-    'Видете каде одат парите, платете ги сметките навреме и штедете за она што е важно.',
-  'welcome.point1': 'Запишете трошок за неколку секунди или скенирајте сметка со камерата',
-  'welcome.point2': 'Добијте потсетник пред да стаса сметката',
-  'welcome.point3': 'Поставете цели за штедење и следете како растат',
+    'Вашиот личен финансиски советник. Внесот на податоци трае секунди, за да се фокусирате на тоа што значат бројките.',
+  'welcome.point1':
+    'Лесен внес: скенирајте сметка, увезете банкарски извод или запишете трошок за неколку секунди',
+  'welcome.point2':
+    'Знајте каде стоите: оцена за финансиско здравје, прогнози и јасни идеи за штедење',
+  'welcome.point3': 'Побрзо до целите со сценарија „што ако“ и совети врз основа на вашите бројки',
   'welcome.haveAccount': 'Веќе имам профил',
   'reg.currency': 'Валута',
   'reg.currencyHint':

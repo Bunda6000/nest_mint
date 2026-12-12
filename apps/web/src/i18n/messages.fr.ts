@@ -64,11 +64,13 @@ export const fr: Partial<Record<MessageKey, string>> = {
   'start.hide': 'Masquer',
   'start.stepDone': '(fait)',
   'welcome.tagline':
-    'Voyez où va votre argent, payez vos factures à temps et épargnez pour ce qui compte.',
+    'Votre coach financier personnel. Saisir vos données prend quelques secondes, pour vous concentrer sur ce que disent vos chiffres.',
   'welcome.point1':
-    'Notez une dépense en quelques secondes ou scannez une facture avec l’appareil photo',
-  'welcome.point2': 'Un rappel avant l’échéance de chaque facture',
-  'welcome.point3': 'Fixez des objectifs d’épargne et regardez-les grandir',
+    'Saisie sans effort : scannez une facture, importez un relevé bancaire ou notez une dépense en quelques secondes',
+  'welcome.point2':
+    'Sachez où vous en êtes : score de santé financière, prévisions et idées d’épargne claires',
+  'welcome.point3':
+    'Atteignez vos objectifs plus vite avec des scénarios « et si » et des conseils basés sur vos propres chiffres',
   'welcome.haveAccount': 'J’ai déjà un compte',
   'reg.currency': 'Devise',
   'reg.currencyHint':

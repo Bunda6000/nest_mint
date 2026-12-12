@@ -64,10 +64,12 @@ export const de: Partial<Record<MessageKey, string>> = {
   'start.hide': 'Ausblenden',
   'start.stepDone': '(erledigt)',
   'welcome.tagline':
-    'Sieh, wohin dein Geld geht, zahle Rechnungen pünktlich und spare für das, was zählt.',
-  'welcome.point1': 'Ausgaben in Sekunden erfassen oder eine Rechnung mit der Kamera scannen',
-  'welcome.point2': 'Erinnerung, bevor eine Rechnung fällig ist',
-  'welcome.point3': 'Sparziele setzen und wachsen sehen',
+    'Dein persönlicher Finanzcoach. Daten einzugeben dauert Sekunden, damit du dich darauf konzentrieren kannst, was deine Zahlen bedeuten.',
+  'welcome.point1':
+    'Mühelos erfassen: Rechnung scannen, Kontoauszug importieren oder eine Ausgabe in Sekunden eintragen',
+  'welcome.point2': 'Wisse, wo du stehst: Finanz-Gesundheitswert, Prognosen und klare Spartipps',
+  'welcome.point3':
+    'Ziele schneller erreichen mit Was-wäre-wenn-Szenarien und Coaching auf Basis deiner eigenen Zahlen',
   'welcome.haveAccount': 'Ich habe schon ein Konto',
   'reg.currency': 'Währung',
   'reg.currencyHint':
