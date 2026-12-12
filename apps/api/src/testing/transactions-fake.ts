@@ -57,6 +57,10 @@ export class InMemoryTransactions implements TransactionsRepository {
       .map((r) => InMemoryTransactions.response(r));
   }
 
+  async listAll(userId: string): Promise<TransactionResponse[]> {
+    return this.own(userId).map((r) => InMemoryTransactions.response(r));
+  }
+
   async listMonth(
     userId: string,
     month: string,

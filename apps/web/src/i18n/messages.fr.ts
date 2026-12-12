@@ -377,6 +377,13 @@ export const fr: Partial<Record<MessageKey, string>> = {
     'Le téléphone n’a pas autorisé les notifications. Vous pouvez les autoriser dans les réglages du navigateur ou de l’application.',
   'push.failed': 'Cela n’a pas fonctionné. Réessayez.',
   'push.gone': 'Ce téléphone n’est plus enregistré. Réactivez les notifications.',
+  'data.title': 'Vos données',
+  'data.intro':
+    'Téléchargez vos dépenses et revenus sous forme de fichiers tableur (CSV) qui s’ouvrent dans Excel ou Google Sheets.',
+  'data.expenses': 'Télécharger les dépenses',
+  'data.income': 'Télécharger les revenus',
+  'data.done': '{n} lignes téléchargées.',
+  'data.failed': 'Le téléchargement n’a pas fonctionné. Réessayez.',
   'push.unsupported':
     'Ce navigateur ne peut pas afficher de notifications. Installer PennyPeak depuis Chrome sur Android règle souvent le problème.',
   'push.note':

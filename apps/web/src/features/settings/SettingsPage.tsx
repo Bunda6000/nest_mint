@@ -10,6 +10,7 @@ import { type ThemePreference, useThemePreference } from '../../theme';
 import { useAuth } from '../auth/AuthContext';
 import { CoachIdeasSettings } from './CoachIdeasSettings';
 import { CoachNotifications } from './CoachNotifications';
+import { DownloadData } from './DownloadData';
 import { DeleteAccount } from './DeleteAccount';
 
 interface ThemeOption {
@@ -164,6 +165,8 @@ export function SettingsPage() {
       <CoachIdeasSettings />
 
       <CoachNotifications />
+
+      <DownloadData />
 
       <h2 className="mt-6 font-display text-xl font-semibold text-gray-900">{t('set.security')}</h2>
       <p className="mt-1 text-sm text-gray-600">{t('set.securityText')}</p>

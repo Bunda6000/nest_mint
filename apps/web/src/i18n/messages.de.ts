@@ -375,6 +375,13 @@ export const de: Partial<Record<MessageKey, string>> = {
     'Das Handy hat Benachrichtigungen nicht erlaubt. Du kannst sie in den Browser- oder App-Einstellungen erlauben.',
   'push.failed': 'Das hat nicht geklappt. Versuch es noch einmal.',
   'push.gone': 'Dieses Handy ist nicht mehr angemeldet. Schalte die Hinweise bitte neu ein.',
+  'data.title': 'Deine Daten',
+  'data.intro':
+    'Lade deine eigenen Ausgaben und Einnahmen als Tabellendateien (CSV) herunter, die sich in Excel oder Google Sheets öffnen lassen.',
+  'data.expenses': 'Ausgaben herunterladen',
+  'data.income': 'Einnahmen herunterladen',
+  'data.done': '{n} Zeilen heruntergeladen.',
+  'data.failed': 'Der Download hat nicht geklappt. Versuch es noch einmal.',
   'push.unsupported':
     'Dieser Browser kann keine Benachrichtigungen zeigen. Meist hilft es, PennyPeak über Chrome auf Android zu installieren.',
   'push.note':

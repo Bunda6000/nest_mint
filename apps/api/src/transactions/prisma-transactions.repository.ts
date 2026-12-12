@@ -85,6 +85,15 @@ export class PrismaTransactionsRepository implements TransactionsRepository {
     return rows.map(toResponse);
   }
 
+  async listAll(userId: string): Promise<TransactionResponse[]> {
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId },
+      orderBy: [...newestFirst],
+      select,
+    });
+    return rows.map(toResponse);
+  }
+
   async listMonth(
     userId: string,
     month: string,

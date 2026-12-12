@@ -70,6 +70,11 @@ export function PrivacyPolicyPage() {
         notification was sent and its size, and carries the text in encrypted form.
       </p>
       <p>
+        <strong>Your data, to take with you.</strong> In Settings you can download your expenses and
+        your income as spreadsheet files at any time. The files are made on request and are not kept
+        on our server.
+      </p>
+      <p>
         <strong>Files you import.</strong> A budget spreadsheet you upload is read on our server and
         only the entries you confirm are saved; the file itself is not kept. Bank statements and
         photos or PDFs of bills are read on your own device. The photos are never uploaded: only the

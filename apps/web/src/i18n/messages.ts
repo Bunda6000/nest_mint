@@ -364,6 +364,13 @@ export const en = {
     'The phone did not allow notifications. You can allow them in the browser or app settings.',
   'push.failed': 'That did not work. Try again.',
   'push.gone': 'This phone is no longer registered. Turn notifications on again.',
+  'data.title': 'Your data',
+  'data.intro':
+    'Download your own expenses and income as spreadsheet files (CSV) that open in Excel or Google Sheets.',
+  'data.expenses': 'Download expenses',
+  'data.income': 'Download income',
+  'data.done': 'Downloaded {n} rows.',
+  'data.failed': 'The download did not work. Try again.',
   'push.unsupported':
     'This browser cannot show notifications. Installing PennyPeak from Chrome on Android usually fixes this.',
   'push.note':
@@ -1376,6 +1383,13 @@ export const mk: Partial<Record<MessageKey, string>> = {
     'Телефонот не дозволи известувања. Можете да ги дозволите во поставките на прелистувачот или апликацијата.',
   'push.failed': 'Не успеа. Обидете се повторно.',
   'push.gone': 'Овој телефон повеќе не е регистриран. Вклучете ги известувањата повторно.',
+  'data.title': 'Вашите податоци',
+  'data.intro':
+    'Преземете ги вашите трошоци и приходи како табеларни датотеки (CSV) што се отвораат во Excel или Google Sheets.',
+  'data.expenses': 'Преземи трошоци',
+  'data.income': 'Преземи приходи',
+  'data.done': 'Преземени се {n} редови.',
+  'data.failed': 'Преземањето не успеа. Обидете се повторно.',
   'push.unsupported':
     'Овој прелистувач не може да прикажува известувања. Инсталирањето на PennyPeak од Chrome на Android обично го решава тоа.',
   'push.note':

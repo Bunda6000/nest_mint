@@ -6,6 +6,7 @@ export * from './currency.js';
 export * from './budget.js';
 export * from './categories.js';
 export * from './income.js';
+export * from './export.js';
 export * from './insights.js';
 export * from './balance-check-ins.js';
 export * from './budget-import.js';

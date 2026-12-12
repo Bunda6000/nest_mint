@@ -43,6 +43,9 @@ export interface TransactionsRepository {
   /** Newest first: by date, then by when it was entered. */
   listRecent(userId: string, limit: number): Promise<TransactionResponse[]>;
 
+  /** Everything the user ever entered, newest first. Only for the data download. */
+  listAll(userId: string): Promise<TransactionResponse[]>;
+
   /** Every transaction of a calendar month ("YYYY-MM"), newest first, optionally of some categories. */
   listMonth(
     userId: string,
